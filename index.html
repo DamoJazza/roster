@@ -11,8 +11,8 @@
   Data is saved in this screen's own browser storage only. There is no sync between screens.
 
   Layout of this file (each feature is its own block, so blocks can be added or removed):
-    CSS   : BASE, HEADER, PEOPLE, LAYOUT, ROSTER, AGENDA, NOTES, EDIT PANEL, DIALOGS, FRIDGE FIT
-    HTML  : header, people, edit panel, roster, agenda + notes, footer, dialogs
+    CSS   : BASE, HEADER, PEOPLE, LAYOUT, ROSTER, ROTATION, AGENDA, NOTES, EDIT PANEL, DIALOGS, FRIDGE FIT
+    HTML  : header, people, rotation, edit panel, roster, agenda + notes, footer, dialogs
     JS    : CORE (helpers, state, storage, module list), then one MODULE per feature.
   To add a feature (for example weather or games): add its HTML block, its CSS block,
   and one App.add({...}) module. Nothing else needs to change.
@@ -108,6 +108,22 @@ textarea:focus{border-color:#ff5a36;outline:0}
 .keys button{width:30%;margin:4px 1.5%;min-height:60px;font-size:26px;font-weight:800;border-radius:12px;border:2px solid #d4dae2;background:#f3f5f8}
 #pinmsg{min-height:1.4em;color:#c62828;font-weight:800}
 
+/* ===== ROTATION (kids' daily turn, dishwasher week, Ted's poo week; worked out from the date) ===== */
+#rotwrap{padding-top:6px;padding-bottom:2px}
+#rot .rr{display:-webkit-flex;display:flex;margin:0 -5px}
+#rot .rc{-webkit-flex:1 1 0;flex:1 1 0;background:#f3f5f8;border-radius:16px;padding:10px 14px;margin:0 5px;min-width:0}
+#rot .rc.big{-webkit-flex:1.5 1 0;flex:1.5 1 0;border-left:6px solid #ff5a36}
+#rot .rl{font-size:15px;font-weight:800;color:#5b6673;text-transform:uppercase;letter-spacing:.04em}
+#rot .who{display:inline-block;color:#ffffff;border-radius:999px;padding:3px 16px;font-weight:900;font-size:24px;margin:4px 0;background:#455a64}
+#rot .rs{font-size:17px;font-weight:700}
+#rot .rs .who{font-size:17px;padding:1px 10px;margin:2px 4px 2px 0}
+#rot .cov{color:#c62828;font-weight:900}
+#rot .ahead{display:-webkit-flex;display:flex;margin:8px -4px 0}
+#rot .ad{-webkit-flex:1 1 0;flex:1 1 0;min-width:0;text-align:center;background:#f3f5f8;border-radius:12px;padding:5px 4px;margin:0 4px;font-size:15px;font-weight:800;line-height:1.25}
+#rot .ad .who{font-size:16px;padding:1px 8px;margin:3px 0 1px}
+#rot .ad small{display:block;font-size:13px;font-weight:700;color:#5b6673}
+#rot .ad .cov{font-size:13px}
+
 /* ===== FOOTER ===== */
 #bar{color:#5b6673;font-size:15px;padding-bottom:20px;overflow:hidden}
 #bar span{display:inline-block;margin-right:24px}
@@ -116,7 +132,7 @@ textarea:focus{border-color:#ff5a36;outline:0}
 /* ===== FRIDGE FIT (tall screens: whole board on one screen, no scrolling) ===== */
 html.fit body{display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;overflow:hidden}
 html.fit body.editing{display:block;overflow:visible}
-html.fit header,html.fit #pwrap,html.fit #bar{-webkit-flex:none;flex:none}
+html.fit header,html.fit #pwrap,html.fit #rotwrap,html.fit #bar{-webkit-flex:none;flex:none}
 html.fit main.wrap{-webkit-flex:1 1 0;flex:1 1 0;min-height:0;width:100%;-webkit-flex-direction:column;flex-direction:column;-webkit-flex-wrap:nowrap;flex-wrap:nowrap;padding-bottom:6px}
 html.fit body.editing main.wrap{display:block}
 html.fit #rsec{-webkit-flex:1.75 1 0;flex:1.75 1 0;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;min-height:0;width:100%;margin:0 0 10px}
@@ -153,6 +169,9 @@ html.fit #bar{padding-bottom:10px}
 
 <!-- ===== PEOPLE legend ===== -->
 <div class="wrap" id="pwrap"><div id="people"></div></div>
+
+<!-- ===== ROTATION: whose day, dishwasher week, Ted's poo week ===== -->
+<div class="wrap" id="rotwrap"><div id="rot"></div></div>
 
 <main class="wrap">
   <!-- ===== EDIT PANEL (shown after the PIN) ===== -->
@@ -368,6 +387,68 @@ App.add({
       h+='</tr>';
     }
     el.innerHTML=h+'</tbody></table>';
+  }
+});
+
+/* =====================================================================
+   MODULE: rotation (kids' turns, worked out from today's date on this screen)
+   Rules, from the family calendar:
+     - Daily turn, 3-day cycle: 13 Dec 2026 = Emi, then Zez, then Eggy, repeating.
+       The person whose day it is does the DAY_DUTIES below.
+     - Dishwasher week, 3-week cycle, weeks start Sunday: Eggy, Zez, Emi.
+     - Ted's poo week, 2-week cycle, weeks start Sunday: Zez, Eggy (never Emi).
+     - On Emi's day, that week's poo person does any duty marked cover:true (walking Ted).
+   To change the rules, edit ROT below. To remove this feature, delete this module,
+   the ROTATION CSS block, the #rotwrap HTML block and "#rotwrap" in FRIDGE FIT.
+   ===================================================================== */
+var ROT={
+  anchor:[2026,11,13],            /* Sunday 13 Dec 2026 (months count from 0) */
+  daily:['p5','p3','p4'],         /* Emi, Zez, Eggy */
+  dishwasher:['p4','p3','p5'],    /* Eggy, Zez, Emi */
+  poo:['p3','p4'],                /* Zez, Eggy */
+  coveredBy:{p5:'poo'},           /* on Emi's day the poo person covers */
+  names:{p3:'Zez',p4:'Eggy',p5:'Emi'},  /* used if a person is renamed or removed in Edit */
+  DAY_DUTIES:[                    /* add more daily jobs here, e.g. {name:'Feed Ted'} */
+    {name:'Walk Ted',cover:true}
+  ],
+  ahead:6                         /* how many days to show after today */
+};
+App.add({
+  idx:function(d){
+    var a=ROT.anchor,n=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(a[0],a[1],a[2]);
+    return Math.round(n/86400000);
+  },
+  pick:function(arr,n){return arr[((n%arr.length)+arr.length)%arr.length]},
+  day:function(d){
+    var i=this.idx(d),w=Math.floor(i/7),r={holder:this.pick(ROT.daily,i),dish:this.pick(ROT.dishwasher,w),poo:this.pick(ROT.poo,w),duties:[]},j,du,who,cov;
+    for(j=0;j<ROT.DAY_DUTIES.length;j++){
+      du=ROT.DAY_DUTIES[j];who=r.holder;cov=null;
+      if(du.cover&&ROT.coveredBy[r.holder]==='poo'){cov=r.holder;who=r.poo}
+      r.duties.push({name:du.name,who:who,cover:cov});
+    }
+    return r;
+  },
+  nm:function(id){var p=App.person(id);return p?p.name:(ROT.names[id]||'?')},
+  tag:function(id){var p=App.person(id);return '<span class="who" style="background:'+(p?colorOf(p):'#455a64')+'">'+esc(this.nm(id))+'</span>'},
+  render:function(){
+    var n=new Date(),t=this.day(n),h='',i,d,x,wk0=addDays(n,-n.getDay()),wk1=addDays(wk0,6),du;
+    h+='<div class="rr"><div class="rc big"><div class="rl">Today &#183; '+DAYS[(n.getDay()+6)%7]+' '+n.getDate()+' '+MONTHS[n.getMonth()]+'</div>';
+    h+=this.tag(t.holder)+'<span class="rs">&#8217;s day</span>';
+    for(i=0;i<t.duties.length;i++){
+      du=t.duties[i];
+      h+='<div class="rs">'+esc(du.name)+': '+this.tag(du.who)+(du.cover?'<span class="cov">for '+esc(this.nm(du.cover))+' (poo week)</span>':'')+'</div>';
+    }
+    h+='</div><div class="rc"><div class="rl">Dishwasher week</div>'+this.tag(t.dish)+'<div class="rs">Sun '+wk0.getDate()+' '+MONTHS[wk0.getMonth()]+' &#8211; Sat '+wk1.getDate()+' '+MONTHS[wk1.getMonth()]+'</div></div>';
+    h+='<div class="rc"><div class="rl">Ted&#8217;s poo week</div>'+this.tag(t.poo)+'<div class="rs">Also walks Ted on '+esc(this.nm('p5'))+'&#8217;s days</div></div></div>';
+    h+='<div class="ahead">';
+    for(i=1;i<=ROT.ahead;i++){
+      d=addDays(n,i);x=this.day(d);du=x.duties[0];
+      h+='<div class="ad">'+DAYS[(d.getDay()+6)%7]+' '+d.getDate()+'<br>'+this.tag(x.holder);
+      if(du)h+='<small>'+esc(du.name)+': '+esc(this.nm(du.who))+'</small>'+(du.cover?'<small class="cov">covering '+esc(this.nm(du.cover))+'</small>':'');
+      if(d.getDay()===0)h+='<small>New week: dishes '+esc(this.nm(x.dish))+', poo '+esc(this.nm(x.poo))+'</small>';
+      h+='</div>';
+    }
+    $('rot').innerHTML=h+'</div>';
   }
 });
 
