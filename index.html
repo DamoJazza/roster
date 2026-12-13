@@ -265,19 +265,16 @@ var DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 var LONGD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 var MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 var PAL=['#1e6fd9','#d81b60','#2e7d32','#e65100','#6a1b9a','#00838f','#6d4c41','#c62828','#455a64','#7c4dff'];
-var KEY='family-roster-v1';
+var KEY='family-roster-v2';
 var START={pin:'0000',notes:'',ticks:{},agenda:{},
-  people:{p1:{name:'Dad',color:'#1e6fd9',order:1},p2:{name:'Mum',color:'#d81b60',order:2},p3:{name:'Zez',color:'#2e7d32',order:3},p4:{name:'Eggy',color:'#e65100',order:4},p5:{name:'Emi',color:'#6a1b9a',order:5}},
+  people:{p1:{name:'Dad',color:'#2e7d32',order:1},p2:{name:'Mum',color:'#d81b60',order:2},p3:{name:'Zez',color:'#7c4dff',order:3},p4:{name:'Eggy',color:'#e65100',order:4},p5:{name:'Emi',color:'#00838f',order:5}},
   chores:{
-    c1:{name:'Set the table',order:1,days:['p3','p4','p5','p3','p4','p5','p3']},
-    c2:{name:'Clear table and wipe benches',order:2,days:['p4','p5','p3','p4','p5','p3','p4']},
-    c3:{name:'Load dishwasher',order:3,days:['p5','p3','p4','p5','p3','p4','p5']},
-    c4:{name:'Unload dishwasher',order:4,days:['p3','p4','p5','p3','p4','p5','p3']},
-    c5:{name:'Cook dinner',order:5,days:['p2','p1','p2','p1','p2','p1','p2']},
-    c6:{name:'Washing (hang and fold)',order:6,days:['','p2','','p4','','p1','']},
-    c7:{name:'Rubbish and recycling',order:7,days:['','','p3','','','','']},
-    c8:{name:'Vacuum',order:8,days:['','','','','','p4','']},
-    c9:{name:'Bathroom wipe-down',order:9,days:['','','','','','p3','']}}};
+    c1:{name:'Take out the trash!',order:1,days:['p4','p4','p4','p4','p4','p4','p4']},
+    c2:{name:'Reslyking',order:2,days:['p4','p5','p3','p4','p5','p3','p4']},
+    c3:{name:'Wipe the benches',order:3,days:['p5','p3','p4','p5','p3','p4','p5']},
+    c4:{name:'Put away your own mess',order:4,days:['p3','p4','p5','p3','p4','p5','p3']},
+    c6:{name:'Walk the Piggle',order:6,days:['','p2','','p4','','p1','']},
+    c7:{name:'Take a chill pill',order:7,days:['','','p3','','','','']}}};
 
 function $(id){return document.getElementById(id)}
 function pad(n){return (n<10?'0':'')+n}
