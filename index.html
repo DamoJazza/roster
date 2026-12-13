@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Our Family Roster</title>
+<!--
+  Our Family Roster: one self-contained page (no fonts, libraries or build step).
+  Written for old browsers: ES5 JavaScript, plain CSS with hard-coded colours.
+  Data is saved in this screen's own browser storage only. There is no sync between screens.
+
+  Layout of this file (each feature is its own block, so blocks can be added or removed):
+    CSS   : BASE, HEADER, PEOPLE, LAYOUT, ROSTER, AGENDA, NOTES, EDIT PANEL, DIALOGS, FRIDGE FIT
+    HTML  : header, people, edit panel, roster, agenda + notes, footer, dialogs
+    JS    : CORE (helpers, state, storage, module list), then one MODULE per feature.
+  To add a feature (for example weather or games): add its HTML block, its CSS block,
+  and one App.add({...}) module. Nothing else needs to change.
+-->
+<style>
+/* ===== BASE ===== */
+[hidden]{display:none!important}
+*{-webkit-box-sizing:border-box;box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#ffffff;color:#17202b;font-family:"SamsungOne","Samsung Sans",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:18px;font-weight:500;line-height:1.45;overflow-x:hidden}
+button,input,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer}
+button:focus,input:focus,textarea:focus{outline:3px solid #ff5a36;outline-offset:1px}
+.wrap{max-width:1880px;margin:0 auto;padding:0 20px}
+.hint{color:#5b6673;font-size:15px;margin:6px 6px 0}
+h2{font-size:24px;font-weight:900;margin:8px 0 10px}
+
+/* ===== HEADER ===== */
+header{background:#233142;color:#ffffff}
+header .wrap{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between;padding-top:14px;padding-bottom:14px}
+h1{margin:0 24px 0 0;font-weight:900;font-size:44px;line-height:1.05}
+#today{font-size:20px;color:#c9d2dc}
+.nav{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+.nav b,.nav button{margin:4px}
+.nav b{font-size:22px;min-width:9em;text-align:center}
+.hb{background:#3a4859;border:2px solid #56657a;color:#ffffff;border-radius:12px;min-height:48px;min-width:48px;padding:6px 16px;font-weight:800;font-size:18px}
+.hb.on{background:#ff5a36;border-color:#ff5a36}
+
+/* ===== PEOPLE (legend with each person's colour and ticks this week) ===== */
+#people{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;padding:12px 0 4px;margin:0 -5px}
+.pp{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;color:#ffffff;background:#455a64;border-radius:999px;padding:6px 16px 6px 8px;margin:5px;font-weight:800;font-size:19px}
+.pp i{font-style:normal;background:rgba(0,0,0,.22);border-radius:999px;padding:2px 10px;margin-right:10px;font-size:16px}
+
+/* ===== LAYOUT ===== */
+main.wrap{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;padding-top:8px;padding-bottom:20px}
+#panel,#rsec,aside{width:100%}
+@media (min-width:1001px){#rsec{width:68%;margin-right:2%}aside{width:30%}}
+
+/* ===== ROSTER (chores by day, tap to tick) ===== */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:separate;border-spacing:6px;min-width:760px}
+th{font-weight:800;font-size:18px;color:#5b6673;padding:6px 4px;text-align:center;border-radius:12px}
+th small{display:block;font-size:14px;font-weight:700}
+th.t{background:#ff5a36;color:#ffffff}
+th.cn{text-align:left}
+td{padding:3px}
+td.cn{font-weight:800;font-size:19px;padding-right:8px;width:15%;text-align:left}
+td.t{background:#ffe6df;border-radius:14px}
+.chip{width:100%;min-height:60px;border:0;border-radius:12px;background:#455a64;color:#ffffff;font-weight:800;font-size:18px;padding:6px 8px;line-height:1.15;text-align:center;word-wrap:break-word}
+.chip.done{opacity:.4;text-decoration:line-through}
+.chip .k{display:none;font-size:24px;margin-left:6px}
+.chip.done .k{display:inline}
+.chip.none{background:transparent;border:2px dashed #d4dae2;color:#5b6673;font-weight:700}
+.edit .chip{box-shadow:inset 0 0 0 3px rgba(255,255,255,.55)}
+.empty{padding:24px;background:#f3f5f8;border-radius:16px;font-size:20px}
+
+/* ===== AGENDA (one card per day of the shown week) ===== */
+.day{display:-webkit-flex;display:flex;-webkit-align-items:flex-start;align-items:flex-start;background:#f3f5f8;border-radius:14px;padding:8px 10px;margin-bottom:6px}
+.day.t{border-left:6px solid #ff5a36}
+.day b{-webkit-flex:none;flex:none;width:4.2em;margin-right:10px;font-weight:900;font-size:18px;padding-top:6px}
+.day b small{display:block;font-weight:700;color:#5b6673;font-size:14px}
+textarea{-webkit-flex:1;flex:1;width:100%;border:2px solid #ffffff;border-radius:10px;background:#ffffff;padding:6px 10px;font-size:17px;min-height:44px;resize:vertical}
+textarea:focus{border-color:#ff5a36;outline:0}
+
+/* ===== NOTES ===== */
+#notes{min-height:110px}
+
+/* ===== EDIT PANEL (PIN only: people, colours, chores, PIN, backup) ===== */
+#panel{background:#f3f5f8;border-radius:18px;padding:14px 18px 18px;margin-bottom:12px}
+.cols{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -12px}
+.cols>div{-webkit-flex:1 1 420px;flex:1 1 420px;margin:0 12px;max-width:100%}
+.row{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-align-items:center;align-items:center;padding:6px 0;border-bottom:1px solid #d4dae2}
+.row>*{margin:3px 8px 3px 0}
+.row input{-webkit-flex:1 1 180px;flex:1 1 180px;min-height:48px;font-size:18px;font-weight:700;border:2px solid #d4dae2;border-radius:10px;padding:6px 10px;background:#ffffff}
+.sw button{width:36px;height:36px;border-radius:50%;border:3px solid transparent;margin:2px;vertical-align:middle}
+.sw button.on{border-color:#17202b}
+.btn{min-height:48px;border-radius:10px;border:2px solid #d4dae2;background:#ffffff;padding:6px 14px;font-weight:800}
+.btn.add{border-style:dashed;margin-top:10px}
+.btn.rm{color:#c62828}
+.btn.rm.sure{background:#c62828;color:#ffffff;border-color:#c62828}
+.small input{min-height:48px;font-size:18px;border:2px solid #d4dae2;border-radius:10px;padding:6px 10px;background:#ffffff;width:9em;margin:4px 8px 4px 0}
+.small .btn{margin:4px 8px 4px 0}
+#bk{width:100%;min-height:80px;font-size:14px;margin-top:8px;border:2px solid #d4dae2}
+
+/* ===== DIALOGS (who-does-it picker and PIN pad) ===== */
+.ov{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);z-index:5;padding:16px;text-align:center}
+.ov .box{display:inline-block;background:#ffffff;border-radius:20px;padding:20px;width:100%;max-width:560px;margin-top:12vh;text-align:left}
+#lock .box{max-width:380px;text-align:center}
+.opts{margin:12px -5px}
+.opts .chip{width:46%;margin:5px 2%;min-height:64px;font-size:20px}
+#pin{font-size:34px;letter-spacing:.4em;text-align:center;width:100%;border:2px solid #d4dae2;border-radius:12px;padding:8px;background:#f3f5f8}
+.keys{margin:12px -4px}
+.keys button{width:30%;margin:4px 1.5%;min-height:60px;font-size:26px;font-weight:800;border-radius:12px;border:2px solid #d4dae2;background:#f3f5f8}
+#pinmsg{min-height:1.4em;color:#c62828;font-weight:800}
+
+/* ===== FOOTER ===== */
+#bar{color:#5b6673;font-size:15px;padding-bottom:20px;overflow:hidden}
+#bar span{display:inline-block;margin-right:24px}
+#st.warn{color:#c62828;font-weight:800}
+
+/* ===== FRIDGE FIT (tall screens: whole board on one screen, no scrolling) ===== */
+html.fit body{display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;overflow:hidden}
+html.fit body.editing{display:block;overflow:visible}
+html.fit header,html.fit #pwrap,html.fit #bar{-webkit-flex:none;flex:none}
+html.fit main.wrap{-webkit-flex:1 1 0;flex:1 1 0;min-height:0;width:100%;-webkit-flex-direction:column;flex-direction:column;-webkit-flex-wrap:nowrap;flex-wrap:nowrap;padding-bottom:6px}
+html.fit body.editing main.wrap{display:block}
+html.fit #rsec{-webkit-flex:1.75 1 0;flex:1.75 1 0;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;min-height:0;width:100%;margin:0 0 10px}
+html.fit aside{-webkit-flex:1 1 0;flex:1 1 0;min-height:0;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;width:100%}
+html.fit body.editing #rsec,html.fit body.editing aside{display:block}
+html.fit h1{font-size:40px}
+html.fit h2{margin:4px 0 6px}
+html.fit #rost{-webkit-flex:1 1 0;flex:1 1 0;min-height:0;overflow:auto}
+html.fit #rost table{height:100%;min-width:0}
+html.fit td.cn{width:19%}
+html.fit .chip{height:100%;min-height:44px}
+html.fit #cal{-webkit-flex:1 1 0;flex:1 1 0;min-height:0;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-align-content:stretch;align-content:stretch;margin:0 -5px}
+html.fit #cal .day{width:23%;width:calc(25% - 10px);margin:5px;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:stretch;align-items:stretch;min-height:0}
+html.fit #cal .day b{width:auto;margin:0 0 4px;padding:0}
+html.fit #cal textarea{-webkit-flex:1 1 0;flex:1 1 0;min-height:0;resize:none}
+html.fit #notes{min-height:0}
+html.fit .hint{margin-top:4px}
+html.fit #bar{padding-bottom:10px}
+</style>
+</head>
+<body>
+
+<!-- ===== HEADER: title, today's date, week arrows, Edit ===== -->
+<header><div class="wrap">
+  <div><h1>Our Family Roster</h1><div id="today"></div></div>
+  <div class="nav">
+    <button class="hb" id="prev" aria-label="Previous week">&#8249;</button>
+    <b id="wk"></b>
+    <button class="hb" id="next" aria-label="Next week">&#8250;</button>
+    <button class="hb" id="now" hidden>This week</button>
+    <button class="hb" id="ed">Edit</button>
+  </div>
+</div></header>
+
+<!-- ===== PEOPLE legend ===== -->
+<div class="wrap" id="pwrap"><div id="people"></div></div>
+
+<main class="wrap">
+  <!-- ===== EDIT PANEL (shown after the PIN) ===== -->
+  <section id="panel" hidden>
+    <div class="cols">
+      <div><h2>People and colours</h2><div id="plist"></div><button class="btn add" id="addp">+ Add person</button></div>
+      <div><h2>Chores</h2><div id="clist"></div><button class="btn add" id="addc">+ Add chore</button></div>
+    </div>
+    <p class="hint">While editing, tap a box in the roster to choose who does it. Tap Done editing at the top when you're finished.</p>
+    <div class="cols">
+      <div><h2>Edit PIN</h2>
+        <div class="small"><input id="newpin" maxlength="8" placeholder="New PIN" aria-label="New PIN"><button class="btn" id="savepin">Change PIN</button><span id="pinok" class="hint"></span></div>
+      </div>
+      <div><h2>Backup</h2>
+        <p class="hint">Copy the roster to keep a backup or move it to another screen, then paste it here and tap Restore.</p>
+        <div class="small"><button class="btn" id="copybk">Copy backup</button><button class="btn" id="restore">Restore from pasted text</button><span id="bkmsg" class="hint"></span></div>
+        <textarea id="bk" placeholder="Paste a backup here"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ROSTER ===== -->
+  <section id="rsec">
+    <h2>Duties this week</h2>
+    <div class="scroll" id="rost"></div>
+    <p class="hint" id="hint">Tap your name when the job's done to tick it off. Tap Edit and enter the PIN to change people, colours and chores.</p>
+  </section>
+
+  <!-- ===== AGENDA + NOTES ===== -->
+  <aside>
+    <h2>Agenda and notes</h2>
+    <div id="cal"><div class="day nt" id="ntc"><b>Notes</b><textarea id="notes" placeholder="Shopping, reminders, messages for everyone"></textarea></div></div>
+  </aside>
+</main>
+
+<!-- ===== FOOTER ===== -->
+<div class="wrap" id="bar"><span id="st">Saved on this screen.</span><span>Ticks start fresh each Monday.</span></div>
+
+<!-- ===== DIALOGS ===== -->
+<div id="pick" class="ov" hidden role="dialog" aria-modal="true" aria-labelledby="pickt"><div class="box">
+  <h2 id="pickt">Who does this?</h2>
+  <div class="opts" id="opts"></div>
+  <button class="btn" id="pickx">Cancel</button>
+</div></div>
+<div id="lock" class="ov" hidden role="dialog" aria-modal="true" aria-labelledby="lockt"><div class="box">
+  <h2 id="lockt">Enter the PIN to edit</h2>
+  <input id="pin" maxlength="8" autocomplete="off" aria-label="PIN">
+  <div id="pinmsg"></div>
+  <div class="keys" id="keys"></div>
+  <button class="btn" id="lockx">Cancel</button>
+</div></div>
+
+<script>
+(function(){
+/* =====================================================================
+   CORE: helpers, state, storage and the module list
+   ===================================================================== */
+var DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+var LONGD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+var MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var PAL=['#1e6fd9','#d81b60','#2e7d32','#e65100','#6a1b9a','#00838f','#6d4c41','#c62828','#455a64','#7c4dff'];
+var KEY='family-roster-v1';
+var START={pin:'0000',notes:'',ticks:{},agenda:{},
+  people:{p1:{name:'Dad',color:'#1e6fd9',order:1},p2:{name:'Mum',color:'#d81b60',order:2},p3:{name:'Zez',color:'#2e7d32',order:3},p4:{name:'Eggy',color:'#e65100',order:4},p5:{name:'Emi',color:'#6a1b9a',order:5}},
+  chores:{
+    c1:{name:'Set the table',order:1,days:['p3','p4','p5','p3','p4','p5','p3']},
+    c2:{name:'Clear table and wipe benches',order:2,days:['p4','p5','p3','p4','p5','p3','p4']},
+    c3:{name:'Load dishwasher',order:3,days:['p5','p3','p4','p5','p3','p4','p5']},
+    c4:{name:'Unload dishwasher',order:4,days:['p3','p4','p5','p3','p4','p5','p3']},
+    c5:{name:'Cook dinner',order:5,days:['p2','p1','p2','p1','p2','p1','p2']},
+    c6:{name:'Washing (hang and fold)',order:6,days:['','p2','','p4','','p1','']},
+    c7:{name:'Rubbish and recycling',order:7,days:['','','p3','','','','']},
+    c8:{name:'Vacuum',order:8,days:['','','','','','p4','']},
+    c9:{name:'Bathroom wipe-down',order:9,days:['','','','','','p3','']}}};
+
+function $(id){return document.getElementById(id)}
+function pad(n){return (n<10?'0':'')+n}
+function key(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function mondayOf(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-(x.getDay()+6)%7);return x}
+function addDays(d,n){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function list(m){var a=[],k;for(k in m){if(m.hasOwnProperty(k)){m[k].id=k;a.push(m[k])}}a.sort(function(x,y){return (x.order||0)-(y.order||0)||(x.id<y.id?-1:1)});return a}
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function newId(p){return p+new Date().getTime().toString(36)+Math.floor(Math.random()*1296).toString(36)}
+function colorOf(p){return /^#[0-9a-fA-F]{6}$/.test(p.color||'')?p.color:'#455a64'}
+function hasClass(el,c){return (' '+el.className+' ').indexOf(' '+c+' ')>-1}
+function setClass(el,c,on){var has=hasClass(el,c);if(on&&!has)el.className=(el.className+' '+c).replace(/^\s+/,'');if(!on&&has)el.className=(' '+el.className+' ').replace(' '+c+' ',' ').replace(/^\s+|\s+$/g,'')}
+/* find the nearest ancestor (or the element itself) that has an attribute */
+function up(el,attr,stop){while(el&&el!==stop&&el.nodeType===1){if(el.getAttribute(attr)!==null)return el;el=el.parentNode}return null}
+function on(el,ev,fn){el.addEventListener(ev,fn,false)}
+function keyOf(e){return e.key||({13:'Enter',27:'Escape',37:'ArrowLeft',39:'ArrowRight'})[e.keyCode]||''}
+
+var App={
+  S:null,canSave:true,edit:false,week:mondayOf(new Date()),
+  modules:[],
+  add:function(m){this.modules.push(m)},
+  render:function(){for(var i=0;i<this.modules.length;i++){if(this.modules[i].render)this.modules[i].render()}},
+  init:function(){for(var i=0;i<this.modules.length;i++){if(this.modules[i].init)this.modules[i].init()}},
+  wk:function(){return key(this.week)},
+  isNow:function(){return this.wk()===key(mondayOf(new Date()))},
+  todayIdx:function(){return this.isNow()?(new Date().getDay()+6)%7:-1},
+  person:function(id){return id&&this.S.people[id]?this.S.people[id]:null},
+  changed:function(){this.save();this.render()},
+  setWeek:function(n){App.flush();this.week=n===0?mondayOf(new Date()):addDays(this.week,7*n);this.render()},
+  flush:function(){for(var i=0;i<this.modules.length;i++){if(this.modules[i].flush)this.modules[i].flush()}}
+};
+
+/* ---- storage: this screen's browser only ---- */
+function valid(o){return o&&typeof o==='object'&&o.people&&typeof o.people==='object'&&o.chores&&typeof o.chores==='object'}
+function tidy(o){
+  if(!o.ticks||typeof o.ticks!=='object')o.ticks={};
+  if(!o.agenda||typeof o.agenda!=='object')o.agenda={};
+  if(typeof o.notes!=='string')o.notes='';
+  if(typeof o.pin!=='string'||!/^\d{4,8}$/.test(o.pin))o.pin='0000';
+  var cut=key(addDays(mondayOf(new Date()),-7*12)),k,id;
+  for(k in {ticks:1,agenda:1}){for(id in o[k]){if(o[k].hasOwnProperty(id)&&id.slice(0,10)<cut)delete o[k][id]}}
+  return o;
+}
+App.load=function(){
+  var raw=null;
+  try{raw=window.localStorage.getItem(KEY)}catch(e){App.canSave=false}
+  if(raw){try{var o=JSON.parse(raw);if(valid(o))return tidy(o)}catch(e2){}}
+  return tidy(clone(START));
+};
+App.save=function(){
+  if(App.canSave){try{window.localStorage.setItem(KEY,JSON.stringify(App.S))}catch(e){App.canSave=false}}
+  status();
+};
+function status(){
+  var el=$('st');
+  if(App.canSave){el.innerHTML='Saved on this screen.';el.className=''}
+  else{el.innerHTML='This screen can&#8217;t save, so changes will be lost when the page reloads.';el.className='warn'}
+}
+
+/* =====================================================================
+   MODULE: header (date, clock, week arrows)
+   ===================================================================== */
+App.add({
+  init:function(){
+    on($('prev'),'click',function(){App.setWeek(-1)});
+    on($('next'),'click',function(){App.setWeek(1)});
+    on($('now'),'click',function(){App.setWeek(0)});
+    var me=this;setInterval(function(){me.render()},30000);
+  },
+  render:function(){
+    var a=App.week,b=addDays(a,6),n=new Date();
+    $('wk').innerHTML=a.getDate()+(a.getMonth()!==b.getMonth()?' '+MONTHS[a.getMonth()]:'')+' &#8211; '+b.getDate()+' '+MONTHS[b.getMonth()];
+    $('now').hidden=App.isNow();
+    $('today').innerHTML=LONGD[n.getDay()]+' '+n.getDate()+' '+MONTHS[n.getMonth()]+' &#183; '+(n.getHours()%12||12)+':'+pad(n.getMinutes())+(n.getHours()<12?' am':' pm');
+  }
+});
+
+/* =====================================================================
+   MODULE: people legend (colour + jobs ticked this week)
+   ===================================================================== */
+App.add({
+  render:function(){
+    var w=App.wk(),ch=list(App.S.chores),ps=list(App.S.people),h='',i,j,d,tot,done,p,days;
+    for(i=0;i<ps.length;i++){
+      p=ps[i];tot=0;done=0;
+      for(j=0;j<ch.length;j++){days=ch[j].days||[];for(d=0;d<7;d++){if(days[d]===p.id){tot++;if(App.S.ticks[w+'_'+ch[j].id+'_'+d])done++}}}
+      h+='<span class="pp" style="background:'+colorOf(p)+'"><i>'+done+'/'+tot+'</i>'+esc(p.name)+'</span>';
+    }
+    $('people').innerHTML=h;
+  }
+});
+
+/* =====================================================================
+   MODULE: roster grid + ticks (anyone can tick; PIN mode assigns people)
+   ===================================================================== */
+App.add({
+  pickAt:null,
+  init:function(){
+    var me=this;
+    on($('rost'),'click',function(e){
+      var b=up(e.target,'data-c',$('rost'));if(!b||b.disabled)return;
+      var c=b.getAttribute('data-c'),d=+b.getAttribute('data-d');
+      if(App.edit)me.openPick(c,d);else me.tick(c,d);
+    });
+    on($('opts'),'click',function(e){var b=up(e.target,'data-who',$('opts'));if(b)me.assign(b.getAttribute('data-who'))});
+    on($('pickx'),'click',function(){me.closePick()});
+    on($('pick'),'click',function(e){if(e.target===$('pick'))me.closePick()});
+    App.closePick=function(){me.closePick()};
+  },
+  tick:function(c,d){var id=App.wk()+'_'+c+'_'+d;if(App.S.ticks[id])delete App.S.ticks[id];else App.S.ticks[id]=1;App.changed()},
+  openPick:function(c,d){
+    var ch=App.S.chores[c],ps=list(App.S.people),h='',i;if(!ch)return;
+    this.pickAt={c:c,d:d};
+    $('pickt').innerHTML=esc(ch.name)+' on '+LONGD[(d+1)%7];
+    for(i=0;i<ps.length;i++)h+='<button class="chip" style="background:'+colorOf(ps[i])+'" data-who="'+esc(ps[i].id)+'">'+esc(ps[i].name)+'</button>';
+    $('opts').innerHTML=h+'<button class="chip none" data-who="">Nobody</button>';
+    $('pick').hidden=false;
+  },
+  closePick:function(){$('pick').hidden=true;this.pickAt=null},
+  assign:function(who){
+    if(!this.pickAt)return;var c=App.S.chores[this.pickAt.c],days;
+    if(c){days=(c.days||[]).slice();while(days.length<7)days.push('');days[this.pickAt.d]=who;c.days=days;App.changed()}
+    this.closePick();
+  },
+  render:function(){
+    var ch=list(App.S.chores),w=App.wk(),ti=App.todayIdx(),el=$('rost'),h,i,d,c,p,done,dt;
+    el.className='scroll'+(App.edit?' edit':'');
+    if(!ch.length){el.innerHTML='<div class="empty">No chores yet. Tap Edit to add your family and chores.</div>';return}
+    h='<table><thead><tr><th class="cn">Chore</th>';
+    for(i=0;i<7;i++){dt=addDays(App.week,i);h+='<th'+(i===ti?' class="t"':'')+'>'+DAYS[i]+'<small>'+dt.getDate()+'</small></th>'}
+    h+='</tr></thead><tbody>';
+    for(i=0;i<ch.length;i++){
+      c=ch[i];h+='<tr><td class="cn">'+esc(c.name)+'</td>';
+      for(d=0;d<7;d++){
+        p=App.person((c.days||[])[d]);done=!!App.S.ticks[w+'_'+c.id+'_'+d];
+        h+='<td'+(d===ti?' class="t"':'')+'><button class="chip'+(p?(done?' done':''):' none')+'" data-c="'+esc(c.id)+'" data-d="'+d+'"'+(p?' style="background:'+colorOf(p)+'"':'')+((!p&&!App.edit)?' disabled':'')+'>'+(p?esc(p.name)+'<span class="k">&#10003;</span>':(App.edit?'+':'&#8211;'))+'</button></td>';
+      }
+      h+='</tr>';
+    }
+    el.innerHTML=h+'</tbody></table>';
+  }
+});
+
+/* ---- shared helper for text boxes that save as you type (agenda and notes) ---- */
+var Typing={deb:{},dirty:{},
+  queue:function(el,save){var me=this;me.dirty[el.id]=true;clearTimeout(me.deb[el.id]);me.deb[el.id]=setTimeout(function(){me.dirty[el.id]=false;save(el)},700)},
+  done:function(el,save){clearTimeout(this.deb[el.id]);if(this.dirty[el.id]){this.dirty[el.id]=false;save(el)}},
+  busy:function(el){return document.activeElement===el||!!this.dirty[el.id]}
+};
+
+/* =====================================================================
+   MODULE: agenda (a box per day; anyone can write)
+   ===================================================================== */
+App.add({
+  shown:'',
+  init:function(){
+    var me=this;
+    on($('cal'),'input',function(e){if(e.target.getAttribute('data-d')!==null)Typing.queue(e.target,me.save)});
+    on($('cal'),'blur',function(e){if(e.target.getAttribute('data-d')!==null)Typing.done(e.target,me.save)},true);
+  },
+  save:function(el){
+    var id=App.wk()+'_'+el.getAttribute('data-d'),v=el.value;
+    if(v===(App.S.agenda[id]||''))return;
+    if(v.replace(/\s/g,''))App.S.agenda[id]=v;else delete App.S.agenda[id];App.save();
+  },
+  flush:function(){for(var i=0;i<7;i++){var t=$('ag'+i);if(t)Typing.done(t,this.save)}},
+  build:function(){
+    var cal=$('cal'),old=cal.getElementsByClassName?cal.getElementsByClassName('ag'):cal.querySelectorAll('.ag'),i,h='',dt,ti=App.todayIdx();
+    for(i=old.length-1;i>=0;i--)cal.removeChild(old[i]);
+    for(i=0;i<7;i++){dt=addDays(App.week,i);h+='<div class="day ag'+(i===ti?' t':'')+'"><b>'+DAYS[i]+'<small>'+dt.getDate()+' '+MONTHS[dt.getMonth()]+'</small></b><textarea id="ag'+i+'" data-d="'+i+'" rows="1" placeholder="Plans, pickups, appointments"></textarea></div>'}
+    $('ntc').insertAdjacentHTML('beforebegin',h);
+    this.shown=App.wk()+'/'+ti;
+  },
+  render:function(){
+    if(this.shown!==App.wk()+'/'+App.todayIdx())this.build();
+    var w=App.wk(),i,t;
+    for(i=0;i<7;i++){t=$('ag'+i);if(t&&!Typing.busy(t))t.value=App.S.agenda[w+'_'+i]||''}
+  }
+});
+
+/* =====================================================================
+   MODULE: notes (one shared box; anyone can write)
+   ===================================================================== */
+App.add({
+  init:function(){
+    var me=this,t=$('notes');
+    on(t,'input',function(){Typing.queue(t,me.save)});
+    on(t,'blur',function(){Typing.done(t,me.save)});
+  },
+  save:function(el){if(el.value!==App.S.notes){App.S.notes=el.value;App.save()}},
+  flush:function(){Typing.done($('notes'),this.save)},
+  render:function(){var t=$('notes');if(!Typing.busy(t))t.value=App.S.notes||''}
+});
+
+/* =====================================================================
+   MODULE: PIN lock + edit mode (people, colours, chores, assignments)
+   ===================================================================== */
+App.add({
+  init:function(){
+    var me=this,keys=['1','2','3','4','5','6','7','8','9','Clear','0','OK'],h='',i;
+    for(i=0;i<keys.length;i++)h+='<button data-k="'+keys[i]+'"'+(keys[i].length>1?' style="font-size:18px"':'')+'>'+keys[i]+'</button>';
+    $('keys').innerHTML=h;
+    on($('keys'),'click',function(e){
+      var b=up(e.target,'data-k',$('keys'));if(!b)return;var k=b.getAttribute('data-k'),p=$('pin');
+      if(k==='Clear'){p.value='';$('pinmsg').innerHTML=''}
+      else if(k==='OK'){me.check(true)}
+      else if(p.value.length<8){p.value+=k;$('pinmsg').innerHTML='';me.check(false)}
+    });
+    on($('pin'),'keydown',function(e){if(keyOf(e)==='Enter'){e.preventDefault();me.check(true)}});
+    on($('pin'),'input',function(){$('pinmsg').innerHTML='';me.check(false)});
+    on($('lockx'),'click',function(){me.closeLock()});
+    on($('lock'),'click',function(e){if(e.target===$('lock'))me.closeLock()});
+    on($('ed'),'click',function(){if(App.edit)me.setEdit(false);else me.openLock()});
+    on($('addp'),'click',function(){me.addPerson()});
+    on($('addc'),'click',function(){me.addChore()});
+    on($('savepin'),'click',function(){
+      var v=$('newpin').value.replace(/\s/g,'');
+      if(!/^\d{4,8}$/.test(v)){$('pinok').innerHTML='Use 4 to 8 numbers.';return}
+      App.S.pin=v;App.save();$('newpin').value='';$('pinok').innerHTML='PIN changed.';
+    });
+    on($('panel'),'change',function(e){
+      var t=e.target,v=(t.value||'').replace(/^\s+|\s+$/g,''),p,c;
+      if(t.getAttribute('data-p')!==null){p=App.S.people[t.getAttribute('data-p')];if(p&&v&&v!==p.name){p.name=v.slice(0,40);App.changed()}}
+      if(t.getAttribute('data-cn')!==null){c=App.S.chores[t.getAttribute('data-cn')];if(c&&v&&v!==c.name){c.name=v.slice(0,60);App.changed()}}
+    });
+    on($('panel'),'keydown',function(e){var t=e.target;if(keyOf(e)==='Enter'&&t.tagName==='INPUT'&&t.id!=='newpin')t.blur()});
+    on($('panel'),'click',function(e){
+      var b=up(e.target,'data-act',$('panel'));if(!b)return;
+      var act=b.getAttribute('data-act'),id=b.getAttribute('data-id'),p;
+      if(act==='col'){p=App.S.people[id];if(p){p.color=b.getAttribute('data-col');App.changed()}return}
+      if(!hasClass(b,'sure')){setClass(b,'sure',true);b.innerHTML='Tap again to remove';setTimeout(function(){if(b.parentNode){setClass(b,'sure',false);b.innerHTML='Remove'}},4000);return}
+      if(act==='rp')delete App.S.people[id];else if(act==='rc')delete App.S.chores[id];
+      App.changed();
+    });
+    App.setEdit=function(v){me.setEdit(v)};
+    App.closeLock=function(){me.closeLock()};
+  },
+  check:function(final){
+    if($('pin').value===App.S.pin){this.closeLock();this.setEdit(true)}
+    else if(final){$('pinmsg').innerHTML='That PIN isn&#8217;t right.';$('pin').value=''}
+  },
+  openLock:function(){$('pin').value='';$('pinmsg').innerHTML='';$('lock').hidden=false},
+  closeLock:function(){$('lock').hidden=true},
+  setEdit:function(v){
+    App.edit=v;setClass(document.body,'editing',v);
+    $('ed').innerHTML=v?'Done editing':'Edit';$('ed').className='hb'+(v?' on':'');
+    $('panel').hidden=!v;$('hint').hidden=v;$('pinok').innerHTML='';$('bkmsg').innerHTML='';$('bk').value='';
+    if(App.fit)App.fit();
+    App.render();
+  },
+  addPerson:function(){
+    var used={},ps=list(App.S.people),i,col=PAL[0];
+    for(i=0;i<ps.length;i++)used[colorOf(ps[i]).toLowerCase()]=1;
+    for(i=0;i<PAL.length;i++){if(!used[PAL[i]]){col=PAL[i];break}}
+    App.S.people[newId('p')]={name:'New person',color:col,order:maxOrder(App.S.people)+1};App.changed();
+  },
+  addChore:function(){App.S.chores[newId('c')]={name:'New chore',order:maxOrder(App.S.chores)+1,days:['','','','','','','']};App.changed()},
+  render:function(){
+    if(!App.edit)return;
+    var a=document.activeElement;
+    if(a&&a.tagName==='INPUT'&&($('plist').contains(a)||$('clist').contains(a)))return;
+    var ps=list(App.S.people),cs=list(App.S.chores),h='',i,j,cur;
+    for(i=0;i<ps.length;i++){
+      cur=colorOf(ps[i]).toLowerCase();
+      h+='<div class="row"><input data-p="'+esc(ps[i].id)+'" value="'+esc(ps[i].name)+'" maxlength="40" aria-label="Name"><span class="sw">';
+      for(j=0;j<PAL.length;j++)h+='<button style="background:'+PAL[j]+'" data-act="col" data-id="'+esc(ps[i].id)+'" data-col="'+PAL[j]+'" class="'+(PAL[j]===cur?'on':'')+'" aria-label="Colour"></button>';
+      h+='</span><button class="btn rm" data-act="rp" data-id="'+esc(ps[i].id)+'">Remove</button></div>';
+    }
+    $('plist').innerHTML=h||'<p class="hint">No one yet.</p>';
+    h='';
+    for(i=0;i<cs.length;i++)h+='<div class="row"><input data-cn="'+esc(cs[i].id)+'" value="'+esc(cs[i].name)+'" maxlength="60" aria-label="Chore name"><button class="btn rm" data-act="rc" data-id="'+esc(cs[i].id)+'">Remove</button></div>';
+    $('clist').innerHTML=h||'<p class="hint">No chores yet.</p>';
+  }
+});
+function maxOrder(m){var a=list(m),x=0,i;for(i=0;i<a.length;i++)x=Math.max(x,a[i].order||0);return x}
+
+/* =====================================================================
+   MODULE: backup (copy the roster, paste it back on this or another screen)
+   ===================================================================== */
+App.add({
+  init:function(){
+    on($('copybk'),'click',function(){
+      var bk=$('bk');bk.value=JSON.stringify(App.S);bk.focus();bk.select();
+      var ok=false;try{ok=document.execCommand('copy')}catch(e){}
+      $('bkmsg').innerHTML=ok?'Copied.':'Select the text below and copy it.';
+    });
+    on($('restore'),'click',function(){
+      var b=$('restore'),o=null;try{o=JSON.parse($('bk').value)}catch(e){}
+      if(!valid(o)){$('bkmsg').innerHTML='That doesn&#8217;t look like a roster backup.';return}
+      if(!hasClass(b,'sure')){setClass(b,'sure',true);b.innerHTML='Tap again to replace this screen&#8217;s roster';return}
+      setClass(b,'sure',false);b.innerHTML='Restore from pasted text';
+      var pin=App.S.pin;App.S=tidy(o);App.S.pin=pin;$('bk').value='';$('bkmsg').innerHTML='Restored.';App.changed();
+    });
+  }
+});
+
+/* =====================================================================
+   MODULE: fridge fit (tall screens show the whole board with no scrolling,
+   scaled to the screen width; 1080 x 1920 is the fridge's own size)
+   ===================================================================== */
+App.add({
+  init:function(){
+    App.fit=function(){
+      var w=window.innerWidth,h=window.innerHeight,fit=h>w*1.2&&w>=700,z=fit?Math.max(0.8,Math.min(2.4,w/1080)):1,b=document.body;
+      setClass(document.documentElement,'fit',fit);
+      b.style.zoom=fit?String(z):'';
+      b.style.height=(fit&&!App.edit)?Math.floor(h/z)+'px':'';
+    };
+    App.fit();on(window,'resize',App.fit);
+  }
+});
+
+/* =====================================================================
+   MODULE: keyboard, other tabs, and moving to the new week at midnight
+   ===================================================================== */
+App.add({
+  init:function(){
+    on(document,'keydown',function(e){
+      var k=keyOf(e),a=document.activeElement,tag=a&&a.tagName;
+      if(k==='Escape'){App.closePick();App.closeLock()}
+      if(tag==='INPUT'||tag==='TEXTAREA'||!$('pick').hidden||!$('lock').hidden)return;
+      if(k==='ArrowLeft')App.setWeek(-1);if(k==='ArrowRight')App.setWeek(1);
+    });
+    on(window,'storage',function(e){if(e.key===KEY){App.S=App.load();App.render()}});
+    on(window,'pagehide',function(){App.flush()});
+    var lastDay=new Date().getDate(),lastWk=key(mondayOf(new Date()));
+    setInterval(function(){
+      var n=new Date(),nowWk;if(n.getDate()===lastDay)return;lastDay=n.getDate();nowWk=key(mondayOf(n));
+      if(lastWk!==nowWk&&App.wk()===lastWk){lastWk=nowWk;App.setWeek(0)}else{lastWk=nowWk;App.render()}
+    },60000);
+  }
+});
+
+/* =====================================================================
+   START
+   ===================================================================== */
+App.S=App.load();
+App.init();
+App.render();
+status();
+})();
+</script>
+</body>
+</html>
