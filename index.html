@@ -788,11 +788,12 @@ App.add({
         img.onload=function(){
           var max=1280,w=img.width,h=img.height,r=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas'),out;
           c.width=Math.round(w*r);c.height=Math.round(h*r);
-          var cx=c.getContext('2d');cx.drawImage(img,0,0,c.width,c.height);
-          try{out=c.toDataURL('image/jpeg',0.7)}catch(e){out=null}
+          /* this fridge's browser turns a shrunk photo into one flat colour, so only shrink big photos */
+          var cx=c.getContext('2d');
+          if(r<1){cx.drawImage(img,0,0,c.width,c.height);try{out=c.toDataURL('image/jpeg',0.7)}catch(e){out=null}}else{out=null}
           /* some older screens draw a blank, single-colour picture: then use the photo as it is */
           var path='shrunk';
-          if(out&&me.blank(cx,c.width,c.height)){out=null;path='blank shrink, used original'}
+          if(out&&(me.blank(cx,c.width,c.height)||me.flat)){out=null;path='blank shrink, used original'}
           if(!out){out=rd.result;if(path==='shrunk')path='original'}
           me.diag='Read as '+String(rd.result).substring(5,String(rd.result).indexOf(';'))+', '+Math.round(String(rd.result).length/1024)+' KB. Used: '+path+'.';
           try{window.localStorage.setItem(me.BGKEY,out);msg.innerHTML='Background saved on this screen ('+img.width+' x '+img.height+'). '+me.diag}
