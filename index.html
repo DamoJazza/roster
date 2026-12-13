@@ -232,7 +232,7 @@ html.fit #bar{padding-bottom:10px}
     <div id="bgsec"><h2>Background picture</h2>
       <p class="hint">Pick a photo from this screen. It stays on this screen only and is never put on the website.</p>
       <div class="small"><input type="file" id="bgfile" accept="image/*" aria-label="Choose a background picture"><button class="btn" id="bgclear">Remove picture</button><span id="bgmsg" class="hint"></span></div>
-      <img id="bgprev" alt="" hidden>
+      <img id="bgraw" hidden alt="" style="max-width:160px;max-height:160px;margin:6px 6px 0 0;border:1px solid #ccc"><img id="bgprev" alt="" hidden>
     </div>
   </section>
 
@@ -781,6 +781,7 @@ App.add({
     on($('bgfile'),'change',function(){
       var f=this.files&&this.files[0],msg=$('bgmsg');if(!f)return;
       msg.innerHTML='Loading...';
+      try{var raw=$('bgraw');if(raw&&window.URL&&URL.createObjectURL){raw.src=URL.createObjectURL(f);raw.hidden=false}}catch(e3){}
       var rd=new FileReader();
       rd.onload=function(){
         var img=new Image();
@@ -790,9 +791,11 @@ App.add({
           var cx=c.getContext('2d');cx.drawImage(img,0,0,c.width,c.height);
           try{out=c.toDataURL('image/jpeg',0.7)}catch(e){out=null}
           /* some older screens draw a blank, single-colour picture: then use the photo as it is */
-          if(out&&me.blank(cx,c.width,c.height))out=null;
-          if(!out)out=rd.result;
-          try{window.localStorage.setItem(me.BGKEY,out);msg.innerHTML='Background saved on this screen ('+img.width+' x '+img.height+').'}
+          var path='shrunk';
+          if(out&&me.blank(cx,c.width,c.height)){out=null;path='blank shrink, used original'}
+          if(!out){out=rd.result;if(path==='shrunk')path='original'}
+          me.diag='Read as '+String(rd.result).substring(5,String(rd.result).indexOf(';'))+', '+Math.round(String(rd.result).length/1024)+' KB. Used: '+path+'.';
+          try{window.localStorage.setItem(me.BGKEY,out);msg.innerHTML='Background saved on this screen ('+img.width+' x '+img.height+'). '+me.diag}
           catch(e2){msg.innerHTML='Shown for now, but this screen couldn&#8217;t save it.'}
           me.apply(out);
         };
