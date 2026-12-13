@@ -11,8 +11,8 @@
   Data is saved in this screen's own browser storage only. There is no sync between screens.
 
   Layout of this file (each feature is its own block, so blocks can be added or removed):
-    CSS   : BASE, HEADER, PEOPLE, LAYOUT, ROSTER, ROTATION, AGENDA, NOTES, EDIT PANEL, DIALOGS, FRIDGE FIT
-    HTML  : header, people, rotation, edit panel, roster, agenda + notes, footer, dialogs
+    CSS   : BASE, HEADER, PEOPLE, LAYOUT, ROSTER, ROTATION, ME, AGENDA, NOTES, EDIT PANEL, DIALOGS, FRIDGE FIT
+    HTML  : header, people, me, rotation, edit panel, roster, agenda + notes, footer, dialogs
     JS    : CORE (helpers, state, storage, module list), then one MODULE per feature.
   To add a feature (for example weather or games): add its HTML block, its CSS block,
   and one App.add({...}) module. Nothing else needs to change.
@@ -124,6 +124,34 @@ textarea:focus{border-color:#ff5a36;outline:0}
 #rot .ad small{display:block;font-size:13px;font-weight:700;color:#5b6673}
 #rot .ad .cov{font-size:13px}
 
+/* ===== ME (tap your name: your day, then your week; goes back to the family view when idle) ===== */
+#mebar{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;padding:4px 0 2px;margin:0 -5px}
+#mebar b{font-size:18px;font-weight:900;margin:0 6px 0 5px;white-space:nowrap}
+#mebar button{-webkit-flex:1 1 0;flex:1 1 0;min-height:56px;margin:0 5px;border:0;border-radius:14px;color:#ffffff;font-weight:900;font-size:22px;background:#455a64}
+#me{position:fixed;top:0;left:0;right:0;bottom:0;background:#ffffff;z-index:6;overflow:hidden;padding:0}
+#me .mh{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between;color:#ffffff;padding:16px 24px;background:#455a64}
+#me .mh h2{margin:0;font-size:40px}
+#me .mh small{display:block;font-size:18px;font-weight:700;opacity:.85}
+#me .mx{background:#ffffff;color:#17202b;border:0;border-radius:14px;min-height:60px;padding:6px 22px;font-weight:900;font-size:22px}
+#me .mb{padding:14px 24px}
+#me h3{font-size:24px;font-weight:900;margin:6px 0 8px}
+#me .it{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;background:#f3f5f8;border-radius:14px;padding:10px 16px;margin-bottom:8px;font-size:24px;font-weight:800;width:100%;border:0;text-align:left}
+#me .it i{font-style:normal;font-size:15px;font-weight:800;color:#ffffff;background:#5b6673;border-radius:999px;padding:3px 12px;margin-right:14px;white-space:nowrap}
+#me .it .cov{color:#c62828;font-weight:900;margin-left:8px;font-size:18px}
+#me .it.chore i{background:#1e6fd9}
+#me .it.done{opacity:.45;text-decoration:line-through}
+#me .it .k{margin-left:auto;font-size:30px;padding-left:12px}
+#me .none{color:#5b6673;font-size:20px;padding:8px 4px}
+#me .wd{display:-webkit-flex;display:flex;-webkit-align-items:flex-start;align-items:flex-start;border-top:1px solid #d4dae2;padding:8px 0}
+#me .wd b{-webkit-flex:none;flex:none;width:5.6em;font-size:19px;font-weight:900}
+#me .wd b small{display:block;font-size:14px;color:#5b6673}
+#me .wd.t b{color:#ff5a36}
+#me .wd span{display:inline-block;background:#f3f5f8;border-radius:999px;padding:3px 12px;margin:2px 6px 2px 0;font-size:17px;font-weight:800}
+#me .wd span.r{background:#fff1d6}
+#me .wd span.dn{opacity:.45;text-decoration:line-through}
+#me .wd em{font-style:normal;color:#5b6673;font-size:17px}
+#me .mf{color:#5b6673;font-size:16px;padding:0 24px}
+
 /* ===== FOOTER ===== */
 #bar{color:#5b6673;font-size:15px;padding-bottom:20px;overflow:hidden}
 #bar span{display:inline-block;margin-right:24px}
@@ -132,7 +160,7 @@ textarea:focus{border-color:#ff5a36;outline:0}
 /* ===== FRIDGE FIT (tall screens: whole board on one screen, no scrolling) ===== */
 html.fit body{display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;overflow:hidden}
 html.fit body.editing{display:block;overflow:visible}
-html.fit header,html.fit #pwrap,html.fit #rotwrap,html.fit #bar{-webkit-flex:none;flex:none}
+html.fit header,html.fit #pwrap,html.fit #mewrap,html.fit #rotwrap,html.fit #bar{-webkit-flex:none;flex:none}
 html.fit main.wrap{-webkit-flex:1 1 0;flex:1 1 0;min-height:0;width:100%;-webkit-flex-direction:column;flex-direction:column;-webkit-flex-wrap:nowrap;flex-wrap:nowrap;padding-bottom:6px}
 html.fit body.editing main.wrap{display:block}
 html.fit #rsec{-webkit-flex:1.75 1 0;flex:1.75 1 0;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;min-height:0;width:100%;margin:0 0 10px}
@@ -169,6 +197,10 @@ html.fit #bar{padding-bottom:10px}
 
 <!-- ===== PEOPLE legend ===== -->
 <div class="wrap" id="pwrap"><div id="people"></div></div>
+
+<!-- ===== ME: name buttons, and the personal view they open ===== -->
+<div class="wrap" id="mewrap"><div id="mebar"></div></div>
+<div id="me" hidden role="dialog" aria-modal="true"></div>
 
 <!-- ===== ROTATION: whose day, dishwasher week, Ted's poo week ===== -->
 <div class="wrap" id="rotwrap"><div id="rot"></div></div>
@@ -428,6 +460,7 @@ App.add({
     }
     return r;
   },
+  init:function(){var me=this;App.rotDay=function(d){return me.day(d)};App.rotName=function(id){return me.nm(id)};App.rotCover=ROT.coveredBy},
   nm:function(id){var p=App.person(id);return p?p.name:(ROT.names[id]||'?')},
   tag:function(id){var p=App.person(id);return '<span class="who" style="background:'+(p?colorOf(p):'#455a64')+'">'+esc(this.nm(id))+'</span>'},
   render:function(){
@@ -449,6 +482,76 @@ App.add({
       h+='</div>';
     }
     $('rot').innerHTML=h+'</div>';
+  }
+});
+
+/* =====================================================================
+   MODULE: me (tap your name for your own day, then the next 7 days)
+   Shows that person's chores from the roster, plus their rotation jobs if the
+   rotation module is on this page. Today's chores can be ticked here too.
+   Goes back to the family view after ME_IDLE seconds with no taps.
+   To remove this feature, delete this module, the ME CSS block,
+   the #mewrap/#me HTML block and "#mewrap" in FRIDGE FIT.
+   ===================================================================== */
+var ME_IDLE=60;
+App.add({
+  who:null,timer:null,
+  init:function(){
+    var me=this;
+    on($('mebar'),'click',function(e){var b=up(e.target,'data-me',$('mebar'));if(b)me.open(b.getAttribute('data-me'))});
+    on($('me'),'click',function(e){
+      me.poke();
+      if(up(e.target,'data-x',$('me'))){me.close();return}
+      var b=up(e.target,'data-c',$('me'));if(!b)return;
+      var id=b.getAttribute('data-wk')+'_'+b.getAttribute('data-c')+'_'+b.getAttribute('data-d');
+      if(App.S.ticks[id])delete App.S.ticks[id];else App.S.ticks[id]=1;App.changed();
+    });
+    on($('me'),'touchstart',function(){me.poke()});
+    on(document,'keydown',function(e){if(me.who&&keyOf(e)==='Escape')me.close()});
+  },
+  open:function(id){if(!App.person(id))return;this.who=id;$('me').hidden=false;this.poke();this.draw()},
+  close:function(){this.who=null;$('me').hidden=true;clearTimeout(this.timer)},
+  poke:function(){var me=this;clearTimeout(me.timer);me.timer=setTimeout(function(){me.close()},ME_IDLE*1000)},
+  /* everything one person does on one date */
+  jobs:function(id,dt){
+    var out=[],ch=list(App.S.chores),d=(dt.getDay()+6)%7,wk=key(mondayOf(dt)),i,r,j,du;
+    if(App.rotDay){
+      r=App.rotDay(dt);
+      if(r.holder===id)out.push({rot:1,text:'Your day'});
+      for(j=0;j<r.duties.length;j++){du=r.duties[j];if(du.who===id)out.push({rot:1,text:du.name,cover:du.cover});else if(du.cover===id)out.push({rot:1,text:du.name+': '+(App.rotName?App.rotName(du.who):'')+' covers you'})}
+      if(r.dish===id)out.push({rot:1,text:'Dishwasher week'});
+      if(r.poo===id)out.push({rot:1,text:'Ted’s poo week'});
+    }
+    for(i=0;i<ch.length;i++){if((ch[i].days||[])[d]===id)out.push({c:ch[i].id,text:ch[i].name,d:d,wk:wk,done:!!App.S.ticks[wk+'_'+ch[i].id+'_'+d]})}
+    return out;
+  },
+  draw:function(){
+    if(!this.who)return;
+    var p=App.person(this.who);if(!p){this.close();return}
+    var n=new Date(),t=this.jobs(this.who,n),h='',i,j,dt,js,x,nm=App.rotName||function(){return ''};
+    h+='<div class="mh" style="background:'+colorOf(p)+'"><h2>'+esc(p.name)+'<small>'+LONGD[n.getDay()]+' '+n.getDate()+' '+MONTHS[n.getMonth()]+'</small></h2><button class="mx" data-x="1">Back to family</button></div><div class="mb"><h3>Today</h3>';
+    for(i=0;i<t.length;i++){
+      x=t[i];
+      if(x.rot)h+='<div class="it"><i>Rotation</i>'+esc(x.text)+(x.cover?'<span class="cov">for '+esc(nm(x.cover))+'</span>':'')+'</div>';
+      else h+='<button class="it chore'+(x.done?' done':'')+'" data-c="'+esc(x.c)+'" data-d="'+x.d+'" data-wk="'+x.wk+'"><i>Chore</i>'+esc(x.text)+'<span class="k">'+(x.done?'&#10003;':'&#9633;')+'</span></button>';
+    }
+    if(!t.length)h+='<div class="none">Nothing on today.</div>';
+    h+='<h3>Next 7 days</h3>';
+    for(i=1;i<=7;i++){
+      dt=addDays(n,i);js=this.jobs(this.who,dt);
+      h+='<div class="wd"><b>'+DAYS[(dt.getDay()+6)%7]+'<small>'+dt.getDate()+' '+MONTHS[dt.getMonth()]+'</small></b><div>';
+      for(j=0;j<js.length;j++){x=js[j];h+='<span class="'+(x.rot?'r':'')+(x.done?' dn':'')+'">'+esc(x.text)+(x.cover?' for '+esc(nm(x.cover)):'')+'</span>'}
+      if(!js.length)h+='<em>Nothing on</em>';
+      h+='</div></div>';
+    }
+    h+='</div><p class="mf">Tap a chore to tick it. This goes back to the family view after '+ME_IDLE+' seconds.</p>';
+    $('me').innerHTML=h;
+  },
+  render:function(){
+    var ps=list(App.S.people),h='<b>Tap your name</b>',i;
+    for(i=0;i<ps.length;i++)h+='<button data-me="'+esc(ps[i].id)+'" style="background:'+colorOf(ps[i])+'">'+esc(ps[i].name)+'</button>';
+    $('mebar').innerHTML=h;
+    if(this.who)this.draw();
   }
 });
 
