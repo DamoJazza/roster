@@ -11,7 +11,7 @@
   Data is saved in this screen's own browser storage only. There is no sync between screens.
 
   Layout of this file (each feature is its own block, so blocks can be added or removed):
-    CSS   : BASE, HEADER, PEOPLE, LAYOUT, ROSTER, ROTATION, ME, AGENDA, NOTES, EDIT PANEL, DIALOGS, FRIDGE FIT
+    CSS   : BASE, HEADER, PEOPLE, LAYOUT, ROSTER, ROTATION, ME, AGENDA, NOTES, EDIT PANEL, BACKGROUND, DIALOGS, FRIDGE FIT
     HTML  : header, people, me, rotation, edit panel, roster, agenda + notes, footer, dialogs
     JS    : CORE (helpers, state, storage, module list), then one MODULE per feature.
   To add a feature (for example weather or games): add its HTML block, its CSS block,
@@ -96,6 +96,11 @@ textarea:focus{border-color:#ff5a36;outline:0}
 .small input{min-height:48px;font-size:18px;border:2px solid #d4dae2;border-radius:10px;padding:6px 10px;background:#ffffff;width:9em;margin:4px 8px 4px 0}
 .small .btn{margin:4px 8px 4px 0}
 #bk{width:100%;min-height:80px;font-size:14px;margin-top:8px;border:2px solid #d4dae2}
+
+/* ===== BACKGROUND (a picture kept on this screen only, never on the website) ===== */
+body.bgpic{background-color:#ffffff;background-size:cover;background-position:center center;background-repeat:no-repeat}
+#bgprev{display:block;max-width:220px;max-height:140px;border-radius:10px;margin:8px 0}
+#bgfile{max-width:100%;margin:4px 8px 4px 0}
 
 /* ===== DIALOGS (who-does-it picker and PIN pad) ===== */
 .ov{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);z-index:5;padding:16px;text-align:center}
@@ -222,6 +227,12 @@ html.fit #bar{padding-bottom:10px}
         <div class="small"><button class="btn" id="copybk">Copy backup</button><button class="btn" id="restore">Restore from pasted text</button><span id="bkmsg" class="hint"></span></div>
         <textarea id="bk" placeholder="Paste a backup here"></textarea>
       </div>
+    </div>
+    <!-- ===== BACKGROUND (picture stays on this screen) ===== -->
+    <div id="bgsec"><h2>Background picture</h2>
+      <p class="hint">Pick a photo from this screen. It stays on this screen only and is never put on the website.</p>
+      <div class="small"><input type="file" id="bgfile" accept="image/*" aria-label="Choose a background picture"><button class="btn" id="bgclear">Remove picture</button><span id="bgmsg" class="hint"></span></div>
+      <img id="bgprev" alt="" hidden>
     </div>
   </section>
 
@@ -739,6 +750,52 @@ App.add({
       var n=new Date(),nowWk;if(n.getDate()===lastDay)return;lastDay=n.getDate();nowWk=key(mondayOf(n));
       if(lastWk!==nowWk&&App.wk()===lastWk){lastWk=nowWk;App.setWeek(0)}else{lastWk=nowWk;App.render()}
     },60000);
+  }
+});
+
+/* =====================================================================
+   MODULE: background picture (kept in this screen's storage, not in the backup)
+   ===================================================================== */
+App.add({
+  BGKEY:'family-roster-bg',
+  apply:function(url){
+    var b=document.body,pv=$('bgprev');
+    if(url){
+      var g='linear-gradient(rgba(255,255,255,0.72),rgba(255,255,255,0.72)), url('+url+')';
+      b.style.backgroundImage='-webkit-'+g;
+      b.style.backgroundImage=g;
+      setClass(b,'bgpic',true);pv.src=url;pv.hidden=false;
+    }else{b.style.backgroundImage='';setClass(b,'bgpic',false);pv.removeAttribute('src');pv.hidden=true}
+  },
+  init:function(){
+    var me=this,url=null;
+    try{url=window.localStorage.getItem(me.BGKEY)}catch(e){}
+    me.apply(url);
+    on($('bgfile'),'change',function(){
+      var f=this.files&&this.files[0],msg=$('bgmsg');if(!f)return;
+      msg.innerHTML='Loading...';
+      var rd=new FileReader();
+      rd.onload=function(){
+        var img=new Image();
+        img.onload=function(){
+          var max=1280,w=img.width,h=img.height,r=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas'),out;
+          c.width=Math.round(w*r);c.height=Math.round(h*r);
+          c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+          try{out=c.toDataURL('image/jpeg',0.7)}catch(e){out=null}
+          if(!out){msg.innerHTML='That picture couldn&#8217;t be used.';return}
+          try{window.localStorage.setItem(me.BGKEY,out);msg.innerHTML='Background saved on this screen.'}
+          catch(e2){msg.innerHTML='Shown for now, but this screen couldn&#8217;t save it.'}
+          me.apply(out);
+        };
+        img.onerror=function(){msg.innerHTML='That file isn&#8217;t a picture this screen can read.'};
+        img.src=rd.result;
+      };
+      rd.readAsDataURL(f);
+    });
+    on($('bgclear'),'click',function(){
+      try{window.localStorage.removeItem(me.BGKEY)}catch(e){}
+      $('bgfile').value='';$('bgmsg').innerHTML='Picture removed.';me.apply(null);
+    });
   }
 });
 
