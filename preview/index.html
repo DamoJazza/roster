@@ -400,6 +400,7 @@ html.fit #bar{padding-bottom:10px}
 #hmorn .mb.over{background:#e53935}
 #hmorn .mdoor{position:absolute;top:-6px;bottom:-6px;width:4px;margin-left:-2px;background:#1d2633;border-radius:2px}
 #hmorn .mdoor i{position:absolute;top:100%;right:-2px;margin-top:4px;font-style:normal;font-size:16px;font-weight:900;white-space:nowrap;color:#1d2633}
+#hmorn .mdoor.lo i{right:auto;left:-2px}
 #hmorn .mmmsg{font-size:26px;font-weight:900;border-radius:16px;padding:10px 16px;margin-bottom:12px}
 #hmorn .mmmsg.ok{background:#e8f5e9;color:#1b5e20}
 #hmorn .mmmsg.hurry{background:#fff3e0;color:#a14a00}
@@ -2028,7 +2029,7 @@ App.add({
       bl+='<span class="mb'+(x+jobs[i].m>left?' over':'')+'" style="left:'+(x/sc*100)+'%;width:'+(jobs[i].m/sc*100)+'%"></span>';x+=jobs[i].m}
     h='<div class="mmh"><span class="mmw" style="background:'+col+'">'+esc(nm)+'</span>, it&#8217;s a school morning!</div>'
       +'<div class="mmbig"><b>'+(left?left:'&lt;1')+'</b>'+(left===1?' minute':' minutes')+' until you leave at '+this.clock(c.leave,lv)+'</div>'
-      +'<div class="mmbar"><span class="mz" style="width:'+(left/sc*100)+'%"></span>'+bl+'<span class="mdoor" style="left:'+(left/sc*100)+'%"><i>Out the door</i></span></div>'
+      +'<div class="mmbar"><span class="mz" style="width:'+(left/sc*100)+'%"></span>'+bl+'<span class="mdoor'+(left/sc<0.3?' lo':'')+'" style="left:'+(left/sc*100)+'%"><i>Out the door</i></span></div>'
       +'<div class="mmmsg '+cls+'">'+msg+'</div><div class="mmlist">';
     for(i=0;i<jobs.length;i++)h+='<button type="button" class="mmt'+(dn[jobs[i].t]?' dn':'')+'" data-mt="'+i+'"><span class="bx">&#10003;</span><b>'+esc(jobs[i].t)+'</b><span class="mm1">'+jobs[i].m+' min</span></button>';
     h+='</div><button type="button" class="mmed" data-mlist="1">&#9998; Change my list</button>';
