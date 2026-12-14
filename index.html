@@ -189,6 +189,12 @@ body.bgpic{background-color:#ffffff;background-size:cover;background-position:ce
 .pgt{display:block;text-align:center;font-size:15px;font-weight:800;color:#5b6673;margin-top:3px;white-space:nowrap}
 .pgt.full{color:#2e7d32}
 td.cn .pgt{text-align:left}
+/* columns keep the same width however many are ticked: widths come from the header row only */
+#rost table{table-layout:fixed}
+#rost th.cn{width:15%}
+html.fit #rost th.cn{width:19%}
+.pgt{white-space:normal;overflow:hidden;font-size:14px;line-height:1.2}
+.chip{overflow:hidden}
 
 /* ===== TYPING PREVIEW (a big copy of what you type, pinned to the top, above the on-screen keyboard) ===== */
 #tp{position:fixed;top:0;left:0;right:0;z-index:7;background:#1f2a3a;color:#ffffff;padding:12px 16px 14px;box-shadow:0 6px 18px rgba(0,0,0,.4);border-bottom:4px solid #ff5a36}
