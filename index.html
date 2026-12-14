@@ -251,7 +251,7 @@ html.fit #bar{padding-bottom:10px}
     </div>
     <!-- ===== FUN NAMES: daily names for any chore ===== -->
     <div id="funsec"><h2>Fun names</h2>
-      <p class="hint">Pick a chore, then add doing words and names, one per line. Each day that chore shows one of each, like &#8220;Ambulate Ted&#8221;, and keeps it until midnight. Leave both lists empty for its plain name.</p>
+      <p class="hint">Pick a chore, then add doing words and names, one per line. Each day that chore shows one of each, like &#8220;Escort Ted&#8221;, and keeps it until midnight. If a word needs a joining word to read properly, put it on the same line, like &#8220;Amble with&#8221;, so it reads &#8220;Amble with Ted&#8221;. Leave both lists empty for its plain name.</p>
       <select id="funpick" aria-label="Chore"></select>
       <div class="cols">
         <div><b>Doing words</b><textarea id="funwords" aria-label="Doing words"></textarea></div>
@@ -808,8 +808,13 @@ App.add({
    To remove: delete this module, the FUN NAMES CSS and the #funsec HTML.
    ===================================================================== */
 var FUN_START={
-  walk:{words:['Walk','Ambulate','Stroll','Amble','Saunter','Promenade','Perambulate','Mosey','Escort','Wander'],things:['Ted','the Piggle']}
+  /* a word that needs a joining word keeps it on the same line ("Amble with"), so it reads "Amble with Ted" */
+  walk:{words:['Walk','Escort','Exercise','Lead','Parade',
+    'Amble with','Stroll with','Saunter with','Mosey with','Wander with','Ramble with','Meander with','Promenade with',
+    'Perambulate with','Ambulate with','Traipse with','Trek with','Hike with','Trudge with','Toddle with'],things:['Ted','the Piggle']}
 };
+/* screens saved before 14 Dec 2026 have the old walking words without "with": fixed once on load */
+var FUN_FIX={v:2,needWith:['Ambulate','Stroll','Amble','Saunter','Promenade','Perambulate','Mosey','Wander']};
 var FUN_EXTRA={walk:'Ted’s walk (rotation)'};
 App.add({
   sel:'walk',
@@ -830,6 +835,7 @@ App.add({
   init:function(){
     var me=this;
     App.funName=function(id,d,plain){return me.name(id,d,plain)};
+    me.upgrade();
     on($('funpick'),'change',function(){me.sel=this.value;me.fill(true)});
     function save(k,el){
       if(!App.S.fun)App.S.fun=clone(FUN_START);
@@ -842,6 +848,18 @@ App.add({
     on($('funthings'),'change',function(){save('things',this)});
   },
   plainOf:function(id){var c=App.S.chores[id];return c?c.name:'Walk Ted'},
+  /* once per screen: add "with" to the old walking words, and add the new starter words */
+  upgrade:function(){
+    var f=App.S.fun,w,i,j,have={},sw=FUN_START.walk.words,first;
+    if(!f||(App.S.funv||0)>=FUN_FIX.v)return;
+    if(f.walk&&f.walk.words){
+      w=f.walk.words;
+      for(i=0;i<w.length;i++){for(j=0;j<FUN_FIX.needWith.length;j++){if(String(w[i]).replace(/^\s+|\s+$/g,'')===FUN_FIX.needWith[j])w[i]=FUN_FIX.needWith[j]+' with'}}
+      for(i=0;i<w.length;i++){first=String(w[i]).replace(/^\s+/,'').split(/\s+/)[0].toLowerCase();have[first]=1}
+      for(i=0;i<sw.length;i++){first=sw[i].split(' ')[0].toLowerCase();if(!have[first])w.push(sw[i])}
+    }
+    App.S.funv=FUN_FIX.v;App.save();
+  },
   fill:function(force){
     var f=this.all()[this.sel]||{},a=document.activeElement;
     if(force||a!==$('funwords'))$('funwords').value=this.lines(f.words).join('\n');
@@ -894,8 +912,19 @@ var WORD_START={
   perambulate:{m:'To walk all around or through a place.',f:'Latin: per means through and ambulare means walk. A pram was first called a perambulator.'},
   mosey:{m:'To wander along slowly, like a cowboy with nowhere to be.',f:'American, from the 1800s. Nobody’s quite sure where it comes from. Maybe the Spanish vamos, “let’s go”.'},
   escort:{m:'To go along with someone to look after them on the way.',f:'From an Italian word, scorta, meaning a guide.'},
-  wander:{m:'To walk around without a plan for where you’ll end up.',f:'A very old English word, wandrian. It comes from an even older word meaning to turn or wind.'}
+  wander:{m:'To walk around without a plan for where you\u2019ll end up.',f:'A very old English word, wandrian. It comes from an even older word meaning to turn or wind.'},
+  exercise:{m:'To get moving so your body stays fit and strong.',f:'Latin exercere. Its parts mean roughly \u201coff\u201d and \u201ckeep away\u201d, but nobody\u2019s quite sure how they first fitted together.'},
+  lead:{m:'To go in front and show someone the way.',f:'Old English l\u00e6dan, which meant to make someone go along with you. It comes from an old word for travel.'},
+  parade:{m:'To march or walk along so everyone can see you.',f:'French, from Latin parare, to get ready or dress up.'},
+  ramble:{m:'A long, easy walk, wherever your feet take you.',f:'Nobody\u2019s quite sure. It may come from roam, or from an old Dutch word.'},
+  meander:{m:'To wander along slowly, twisting and turning.',f:'From the Maiandros, a very bendy river the ancient Greeks knew, in what is now Turkey.'},
+  traipse:{m:'To walk around a lot, often when you\u2019re tired or fed up.',f:'About 400 years old. Nobody\u2019s quite sure where it comes from.'},
+  trek:{m:'A long, hard journey on foot.',f:'Afrikaans, from Dutch trekken, to pull. It first meant a trip by ox wagon in South Africa.'},
+  hike:{m:'A long walk in the countryside or the hills.',f:'An English country word from the early 1800s. Nobody\u2019s quite sure where it comes from.'},
+  trudge:{m:'To walk slowly with heavy, tired steps.',f:'Nearly 500 years old, and nobody knows where it comes from.'},
+  toddle:{m:'To walk with short, wobbly steps, like a little kid.',f:'Nobody\u2019s quite sure, maybe a cousin of totter. It gave us the word toddler.'}
 };
+var WN_SKIP={'with':1,'the':1,'and':1,'for':1,'your':1,'own':1};   /* small joining words left out of the Edit list */
 var WN_IDLE=45;   /* seconds before an open note closes by itself */
 App.add({
   sel:'walk',timer:null,
@@ -944,7 +973,7 @@ App.add({
   /* every word in the fun-name lists, plus every word that has a note */
   words:function(){
     var seen={},out=[],k,f,lists,i,j,t,re=/[A-Za-zÀ-ɏ]{3,}/g,m,all=this.all();
-    function add(w){w=w.toLowerCase();if(!seen[w]){seen[w]=1;out.push(w)}}
+    function add(w){w=w.toLowerCase();if(!seen[w]&&!WN_SKIP[w]){seen[w]=1;out.push(w)}}
     for(k in all){if(all.hasOwnProperty(k))add(k)}
     f=App.S.fun||(typeof FUN_START!=='undefined'?FUN_START:{});
     for(k in f){if(f.hasOwnProperty(k)){lists=[f[k].words||[],f[k].things||[]];for(i=0;i<2;i++){for(j=0;j<lists[i].length;j++){t=String(lists[i][j]);re.lastIndex=0;while((m=re.exec(t))!==null)add(m[0])}}}}
