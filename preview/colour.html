@@ -23,6 +23,7 @@
 [hidden]{display:none!important}
 *{-webkit-box-sizing:border-box;box-sizing:border-box}
 html,body{margin:0;padding:0}
+html{height:100%;background:#fbf6ee}
 body{min-height:100%;background:#fbf6ee;background:-webkit-linear-gradient(160deg,#fff7ec 0%,#fce4ec 50%,#e6eefb 100%);background:linear-gradient(160deg,#fff7ec 0%,#fce4ec 50%,#e6eefb 100%);color:#1d2633;font-family:"SamsungOne","Samsung Sans",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-user-select:none;user-select:none}
 button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;border:0;background:none}
 #app{max-width:60em;margin:0 auto;padding:.6em}
@@ -44,7 +45,7 @@ svg{display:block}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 
 /* ===== SHARED: picture box, choice row, palette, buttons, stars ===== */
-.box{position:relative;background:#ffffff;border-radius:1.2em;border:3px solid #f8bbd0;box-shadow:0 8px 22px rgba(60,20,40,.12);padding:.4em;margin-bottom:.6em}
+.box{position:relative;overflow:hidden;background:#ffffff;border-radius:1.2em;border:3px solid #f8bbd0;box-shadow:0 8px 22px rgba(60,20,40,.12);padding:.4em;margin-bottom:.6em}
 .box svg{width:100%;height:auto}
 .say{font-size:1.35em;font-weight:900;text-align:center;margin:.1em 0 .5em;min-height:1.4em}
 .row{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-justify-content:center;justify-content:center;margin-bottom:.5em}
@@ -71,7 +72,7 @@ svg{display:block}
 #dots .dt.done{fill:#9aa6a6}
 #dots .nx{fill:#ec407a;-webkit-animation:beat 1s ease-in-out infinite;animation:beat 1s ease-in-out infinite;-webkit-transform-origin:center;transform-origin:center}
 #dots .hit{fill:transparent;cursor:pointer}
-#dots .nm{font-size:7px;font-weight:800;fill:#4a5563;pointer-events:none}
+#dots .nm{font-size:9px;font-weight:800;fill:#4a5563;pointer-events:none}
 #dots .lnk{stroke:#1d2633;stroke-width:2.4;stroke-linecap:round;fill:none}
 #dots .reveal{opacity:0;-webkit-transition:opacity 1s;transition:opacity 1s}
 #dots .reveal.on{opacity:1}
@@ -279,12 +280,12 @@ addMode({id:'colour',name:'Colour in',color:'#ec407a',blurb:'Pick a colour, then
   drawPal:function(){$('cpal').innerHTML=palette(this.col)},
   drawPic:function(){$('cbox').innerHTML=this.svg(this.pic,false)},
   svg:function(n,small){
-    var P=PICS[n].parts,f=small?{}:this.fills(),h='<svg viewBox="0 0 200 200">',i,s;
+    var P=PICS[n].parts,f=small?{}:this.fills(),h='<svg viewBox="-3 -3 206 206">',i,s;
     if(small)f=(load().fills||{})[PICS[n].id]||{};
     for(i=0;i<P.length;i++){
       s=P[i];
       if(s.charAt(0)==='-'){h+=s.slice(1);continue}
-      h+=s.replace(/^<(\w+)/,'<$1 class="rg" data-rg="'+i+'" style="fill:'+(f[i]||'#ffffff')+'"');
+      h+=s.replace(/^<(\w+)/,'<$1 class="rg" data-rg="'+i+'"'+(small?'':' role="button" aria-label="Part '+i+'"')+' style="fill:'+(f[i]||'#ffffff')+'"');
     }
     return h+'</svg>';
   }
@@ -336,9 +337,9 @@ addMode({id:'dots',name:'Dot to dot',color:'#1e88e5',blurb:'Tap the dots in orde
     if(done){for(i=0;i<P.length;i++)lp+=P[i][0]+','+P[i][1]+' ';h+='<polygon class="reveal" id="drev" points="'+lp+'" style="fill:'+D.fill+'" stroke="#1d2633" stroke-width="2.4" stroke-linejoin="round"/><g class="reveal" id="drev2">'+D.extra+'</g>'}
     else if(this.at>1){for(i=0;i<this.at;i++)lp+=P[i][0]+','+P[i][1]+' ';h+='<polyline class="lnk" points="'+lp+'"/>'}
     if(!done)for(i=0;i<P.length;i++){
-      h+='<circle class="dt'+(i<this.at?' done':'')+(i===this.at?' nx':'')+'" cx="'+P[i][0]+'" cy="'+P[i][1]+'" r="'+(i===this.at?4.5:3.5)+'"/>'
-        +'<text class="nm" x="'+(P[i][0]+5)+'" y="'+(P[i][1]-5)+'">'+(i+1)+'</text>'
-        +'<circle class="hit" data-dot="'+i+'" cx="'+P[i][0]+'" cy="'+P[i][1]+'" r="11"/>';
+      h+='<circle class="dt'+(i<this.at?' done':'')+(i===this.at?' nx':'')+'" cx="'+P[i][0]+'" cy="'+P[i][1]+'" r="'+(i===this.at?5.5:4.5)+'"/>'
+        +'<text class="nm" x="'+(P[i][0]+6)+'" y="'+(P[i][1]-6)+'">'+(i+1)+'</text>'
+        +'<circle class="hit" role="button" aria-label="Dot '+(i+1)+'" data-dot="'+i+'" cx="'+P[i][0]+'" cy="'+P[i][1]+'" r="11"/>';
     }
     $('dbox').innerHTML='<svg viewBox="0 0 200 200" id="dsvg">'+h+'</svg>';
     if(done){setTimeout(function(){var a=$('drev'),b=$('drev2');if(a)a.setAttribute('class','reveal on');if(b)b.setAttribute('class','reveal on')},40)}
@@ -477,7 +478,7 @@ addMode({id:'pixel',name:'Pixel art',color:'#8e24aa',blurb:'Tap squares to paint
     var g=this.grid(),h='<div class="say" id="psay">'+(this.tgt<0?'Tap squares to paint. Tap again to rub out.':'Copy the '+PXT[this.tgt].name.toLowerCase()+', square by square.')+'</div><div class="row">',i,s;
     for(i=0;i<PXT.length;i++)h+='<button type="button" class="ch'+(i===this.tgt?' on':'')+'" data-t="'+i+'" aria-label="'+PXT[i].name+'">'+this.mini(i)+'</button>';
     h+='<button type="button" class="tb'+(this.tgt<0?' on':'')+'" data-do="free">My own</button></div><div class="pxw"><div class="box grid" id="pbox"><svg viewBox="0 0 '+PXN+' '+PXN+'">';
-    for(i=0;i<PXN*PXN;i++)h+='<rect data-px="'+i+'" x="'+(i%PXN)+'" y="'+Math.floor(i/PXN)+'" width="1" height="1" style="fill:'+g[i]+'"/>';
+    for(i=0;i<PXN*PXN;i++)h+='<rect role="button" aria-label="Square '+(i+1)+'" data-px="'+i+'" x="'+(i%PXN)+'" y="'+Math.floor(i/PXN)+'" width="1" height="1" style="fill:'+g[i]+'"/>';
     h+='</svg></div>';
     if(this.tgt>=0)h+='<div class="tgt">'+this.mini(this.tgt)+'<small>Copy this</small></div>';
     h+='</div><div class="pal" id="ppal">'+palette(this.col)+'</div><div class="row"><button type="button" class="tb" data-do="clear">Start again</button></div>';
