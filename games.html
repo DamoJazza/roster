@@ -18,9 +18,15 @@
     GAME: Who goes first? (a spinning wheel with the family's names)
     GAME: Joke of the day (old playground jokes, tap for the answer)
     GAME: Life (Conway's Game of Life on a grid you tap)
+    PART: Pet drawings (our own cat and dog faces, used by the next four games)
+    GAME: Cat or dog? (a clue: is it a cat, a dog, or both?)
+    GAME: Pet pairs (a memory game with our own pet drawings)
+    GAME: Make a pet (build and dress up a cat or dog; up to 8 kept on this screen)
+    GAME: World woofs (what dogs and cats say in other languages)
+  The picker groups the games: Cats and dogs, Words, Puzzles and play (SECS in START).
   Country outlines: Natural Earth (public domain), via the world-atlas package, simplified.
   Word origins: checked against the Online Etymology Dictionary (etymonline.com).
-  Nothing personal is kept: only each screen's best streak, in this screen's own storage.
+  Nothing personal is kept: only each screen's best streaks and made-up pets, in this screen's own storage.
   After 3 quiet minutes the page goes back to the home page, which then rests.
 -->
 <style>
@@ -148,6 +154,91 @@ button:focus{outline:3px solid #ff5a36;outline-offset:1px}
 #life .lbtns{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-justify-content:center;justify-content:center}
 #life .lbtns .big{margin:5px}
 #life .lb2{background:#ffffff;color:#1d2633;border:2px solid #d8ccb9}
+/* ===== PART: Pet drawings ===== */
+svg.pet{display:block;overflow:visible}
+svg.pet .ec{opacity:0;-webkit-animation:bc 5s infinite;animation:bc 5s infinite}
+svg.pet .eo{-webkit-animation:bo 5s infinite;animation:bo 5s infinite}
+@-webkit-keyframes bo{0%,92%,98%,100%{opacity:1}94%,96%{opacity:0}}
+@keyframes bo{0%,92%,98%,100%{opacity:1}94%,96%{opacity:0}}
+@-webkit-keyframes bc{0%,92%,98%,100%{opacity:0}94%,96%{opacity:1}}
+@keyframes bc{0%,92%,98%,100%{opacity:0}94%,96%{opacity:1}}
+svg.pet.bob{-webkit-animation:bob 2.6s ease-in-out infinite;animation:bob 2.6s ease-in-out infinite}
+@-webkit-keyframes bob{0%,100%{-webkit-transform:translateY(0) rotate(-2deg)}50%{-webkit-transform:translateY(-10px) rotate(2deg)}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
+
+/* ===== GAME: Cat or dog? ===== */
+.bubble{position:relative;display:inline-block;max-width:92%;margin:8px auto 18px;padding:18px 26px;border-radius:28px;background:#fff3e0;border:3px solid #ffcc80;font-size:32px;font-weight:900;line-height:1.3;color:#5d3a12}
+.bubble:after{content:"";position:absolute;left:50%;bottom:-16px;margin-left:-14px;border:14px solid transparent;border-bottom:0;border-top-color:#ffcc80}
+#catdog .cdb{display:-webkit-flex;display:flex;margin:0 -6px}
+#catdog .cdo{-webkit-flex:1 1 30%;flex:1 1 30%;padding:12px 6px 10px}
+#catdog .cdo svg{width:72%;max-width:150px;margin:0 auto}
+#catdog .cdo .both{display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center}
+#catdog .cdo .both svg{width:48%;margin:0 -4%}
+#catdog .cdo span{display:block;margin-top:6px}
+#catdog .reveal{border-left-color:#ff7043}
+
+/* ===== GAME: Pet pairs ===== */
+#pairs .pgrid{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -5px}
+#pairs .pc{position:relative;-webkit-flex:0 0 23%;flex:0 0 23%;margin:1%;padding:0;border:0;border-radius:18px;background:transparent;-webkit-animation:pop .4s ease-out both;animation:pop .4s ease-out both}
+#pairs .pc:before{content:"";display:block;padding-top:118%}
+#pairs .pb,#pairs .pf{position:absolute;left:0;top:0;right:0;bottom:0;border-radius:18px;-webkit-transition:opacity .25s,-webkit-transform .3s;transition:opacity .25s,transform .3s}
+#pairs .pb{background:#ec407a;background:-webkit-linear-gradient(135deg,#f06292,#ab47bc);background:linear-gradient(135deg,#f06292,#ab47bc);border:4px solid #ffffff;box-shadow:0 4px 10px rgba(0,0,0,.18)}
+#pairs .pb .paw{position:absolute;left:25%;top:25%;width:50%;height:50%;opacity:.85}
+#pairs .pf{background:#ffffff;border:4px solid #f8bbd0;opacity:0;-webkit-transform:scale(.6);transform:scale(.6);padding:8%}
+#pairs .pf svg{width:100%;height:100%}
+#pairs .pc.up .pb{opacity:0;-webkit-transform:scale(.6);transform:scale(.6)}
+#pairs .pc.up .pf{opacity:1;-webkit-transform:none;transform:none}
+#pairs .pc.got .pf{border-color:#66bb6a;background:#f1f8e9}
+#pairs .reveal{border-left-color:#ec407a}
+
+/* ===== GAME: Make a pet ===== */
+#makepet .mpet svg{width:62%;max-width:360px;margin:0 auto}
+#makepet .mname{font-size:40px;font-weight:900;margin:4px 0 12px;color:#2e7d32}
+#makepet .mbtns{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-justify-content:center;justify-content:center}
+#makepet .mbtns .big{margin:5px}
+#makepet .mb2{background:#ffffff;color:#1d2633;border:2px solid #d8ccb9}
+#makepet .mctl,#makepet .mgal{margin-top:16px;padding:12px 18px}
+#makepet .mrow{padding:8px 0;border-bottom:2px dashed #efe6d8}
+#makepet .mrow:last-child{border-bottom:0}
+#makepet .ml{font-size:20px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;color:#6b5a48;margin-bottom:6px}
+#makepet .mch{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+#makepet .mc{min-height:56px;min-width:56px;margin:4px;padding:6px 18px;border-radius:999px;border:3px solid #eadfce;background:#ffffff;font-size:22px;font-weight:800}
+#makepet .mc.sw{width:56px;padding:0;border-color:#ffffff;box-shadow:0 0 0 2px #d8ccb9}
+#makepet .mc.on{border-color:#2e7d32;background:#e8f5e9;color:#1b5e20}
+#makepet .mc.sw.on{border-color:#ffffff;box-shadow:0 0 0 5px #2e7d32}
+#makepet .mgrid{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+#makepet .mg{position:relative;-webkit-flex:0 0 23%;flex:0 0 23%;margin:1%;padding:8px 4px;border-radius:18px;border:2px solid #eadfce;background:#ffffff;-webkit-animation:pop .4s ease-out both;animation:pop .4s ease-out both}
+#makepet .mg svg{width:80%;margin:0 auto}
+#makepet .mg span{display:block;font-size:16px;font-weight:800;line-height:1.2;margin-top:4px}
+
+/* ===== GAME: World woofs ===== */
+#woof .wf{position:relative;width:46%;max-width:260px;margin:0 auto 6px}
+#woof .wf svg{width:100%}
+#woof .wsay{position:absolute;right:-46%;top:6%;min-width:46%;padding:10px 16px;border-radius:22px;background:#1e88e5;color:#ffffff;font-size:30px;font-weight:900;white-space:nowrap;-webkit-animation:pop .45s ease-out both;animation:pop .45s ease-out both}
+#woof .wsay:before{content:"";position:absolute;left:-14px;top:22px;border:10px solid transparent;border-left:0;border-right:16px solid #1e88e5}
+#woof .opt{-webkit-flex:1 1 100%;flex:1 1 100%}
+#woof .reveal{border-left-color:#1e88e5}
+
+/* ===== PICKER SECTIONS (polish) ===== */
+.sech{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin:22px 4px 12px;font-size:30px;font-weight:900;color:#1d2633;-webkit-animation:rise .5s ease-out both;animation:rise .5s ease-out both}
+.sech:first-child{margin-top:4px}
+.sech i{display:inline-block;width:46px;height:46px;border-radius:50%;margin-right:12px;padding:9px;box-shadow:0 3px 8px rgba(0,0,0,.15)}
+.sech i svg{display:block;width:100%;height:100%}
+.sech:after{content:"";-webkit-flex:1;flex:1;height:4px;margin-left:16px;border-radius:4px;background:-webkit-linear-gradient(left,rgba(29,38,51,.18),rgba(29,38,51,0));background:linear-gradient(to right,rgba(29,38,51,.18),rgba(29,38,51,0))}
+/* coloured stars in the burst */
+.burst i:nth-child(2n){background:#ff7043}
+.burst i:nth-child(3n){background:#42a5f5}
+.burst i:nth-child(5n){background:#66bb6a}
+html.fit .bubble{font-size:42px}
+html.fit #makepet .mname{font-size:54px}
+html.fit #makepet .ml{font-size:26px}
+html.fit #makepet .mc{min-height:76px;min-width:76px;font-size:30px}
+html.fit #makepet .mc.sw{width:76px}
+html.fit #makepet .mg span{font-size:22px}
+html.fit #woof .wsay{font-size:40px}
+html.fit .sech{font-size:42px}
+html.fit .sech i{width:62px;height:62px;padding:12px}
+
 /* ===== FRIDGE FIT (the 1080 x 1920 fridge: everything a little bigger) ===== */
 html.fit .wrap{padding:28px 26px}
 html.fit #top h1{font-size:52px}
@@ -346,6 +437,10 @@ var ROOTS=[
   {w:'galaxy',r:'milky',f:['star cloud','great circle','sky river'],s:'It comes from Greek <i>galaxias</i>, milky, from <i>gala</i>, milk. That&#8217;s why our galaxy is called the Milky Way.'},
   {w:'spider',r:'spinner',f:['eight legs','creeper','hairy hunter'],s:'It comes from Old English <i>spi&#240;ra</i>, the spinner, from the word for spinning thread.'},
   {w:'tulip',r:'turban',f:['cup flower','red bell','spring lamp'],s:'It comes from Turkish <i>t&#252;lbent</i>, a turban, because the flower looks like one.'},
+  {w:'puppy',r:'doll',f:['tiny wolf','tail chaser','little barker'],s:'Nobody&#8217;s quite sure, but it probably comes from French <i>poup&#233;e</i>, a doll or toy, because people petted little dogs like dolls.'},
+  {w:'poodle',r:'puddle dog',f:['curly dog','fancy dog','cloud dog'],s:'It comes from German <i>Pudelhund</i>: <i>Pudel</i> means puddle and <i>Hund</i> means dog. Poodles were probably first used to fetch water birds.'},
+  {w:'dachshund',r:'badger dog',f:['sausage dog','long dog','tunnel dog'],s:'It&#8217;s German: <i>Dachs</i> means badger and <i>Hund</i> means dog. Their long, thin bodies could squeeze into badger burrows.'},
+  {w:'tabby',r:'striped silk',f:['tiger cat','grey cat','ginger fur'],s:'First, tabby was a kind of striped silk, named after a part of Baghdad where it was made. Then people called striped cats tabby cats.'},
   {w:'volcano',r:'fire god',f:['fire mountain','smoking hill','burning rock'],s:'It comes from Vulcan, the Roman god of fire. The Romans thought Mount Etna was where he worked at his forge.'}
 ];
 var ROOTFAKE=['sea monster','small boat','bright light','tall tower','green leaf','little bell','cold wind','sleepy bear',
@@ -910,14 +1005,355 @@ G.add({
 });
 
 /* =====================================================================
+   PART: Pet drawings (used by the cat and dog games)
+   petSVG(o) draws a cat or dog face from simple shapes, all our own art:
+   o = {k:'cat'|'dog', fur:'#hex', eye:'#hex', pat:0 plain|1 spots|2 stripes|3 patch,
+        ear:0 floppy|1 pointy (dogs), hat:0 none|1 bow|2 party hat|3 crown|4 glasses|5 collar,
+        tongue:true|false (dogs)}
+   Eyes blink with an opacity-only animation (.eo open, .ec closed).
+   To remove the cat and dog games, delete this part, the four games after
+   it (Cat or dog?, Pet pairs, Make a pet, World woofs) and their CSS.
+   ===================================================================== */
+function mixC(h,t,a){
+  var i,o='#',x,y,v;
+  for(i=1;i<7;i+=2){x=parseInt(h.substr(i,2),16);y=parseInt(t.substr(i,2),16);v=Math.round(x+(y-x)*a);o+=(v<16?'0':'')+v.toString(16)}
+  return o;
+}
+var PETFUR=['#f4a340','#8d5a2b','#3b3b3b','#f5efe4','#a9b2bf','#e7c29b','#c9653a','#5d4037'];
+var PETEYE=['#5cb85c','#ffb300','#42a5f5','#8d5a2b'];
+var PETHAT=['#e53935','#7c4dff','#00acc1','#ffb300','#43a047','#ec407a'];
+function petSVG(o,cls){
+  var f=o.fur,d=mixC(f,'#000000',0.38),l=mixC(f,'#ffffff',0.62),ink='#1d2633',s='',x,k,hc=PETHAT[(o.hc||0)%PETHAT.length],cat=o.k==='cat',hy=cat?112:108;
+  /* on dark fur, spots and stripes are lighter so they show */
+  var pc=(parseInt(f.substr(1,2),16)*0.3+parseInt(f.substr(3,2),16)*0.59+parseInt(f.substr(5,2),16)*0.11)<90?mixC(f,'#ffffff',0.35):d;
+  s+='<ellipse cx="100" cy="192" rx="58" ry="6" fill="rgba(60,40,20,.14)"/>';
+  s+='<ellipse cx="100" cy="184" rx="46" ry="18" fill="'+f+'" stroke="'+d+'" stroke-width="3"/>';
+  /* ears behind the head */
+  if(cat){
+    s+='<path d="M50 86 L56 24 L96 60 Z" fill="'+f+'" stroke="'+d+'" stroke-width="3" stroke-linejoin="round"/><path d="M59 72 L62 40 L84 59 Z" fill="#f7a9b8"/>';
+    s+='<path d="M150 86 L144 24 L104 60 Z" fill="'+f+'" stroke="'+d+'" stroke-width="3" stroke-linejoin="round"/><path d="M141 72 L138 40 L116 59 Z" fill="#f7a9b8"/>';
+  }else if(o.ear){
+    s+='<path d="M50 84 Q52 26 92 56 Z" fill="'+f+'" stroke="'+d+'" stroke-width="3" stroke-linejoin="round"/><path d="M60 72 Q62 44 82 58 Z" fill="'+d+'"/>';
+    s+='<path d="M150 84 Q148 26 108 56 Z" fill="'+f+'" stroke="'+d+'" stroke-width="3" stroke-linejoin="round"/><path d="M140 72 Q138 44 118 58 Z" fill="'+d+'"/>';
+  }
+  /* head */
+  s+='<ellipse cx="100" cy="'+hy+'" rx="'+(cat?64:60)+'" ry="'+(cat?56:58)+'" fill="'+f+'" stroke="'+d+'" stroke-width="3"/>';
+  /* pattern */
+  if(o.pat===1)s+='<circle cx="68" cy="'+(hy-26)+'" r="8" fill="'+pc+'"/><circle cx="136" cy="'+(hy+16)+'" r="7" fill="'+pc+'"/><circle cx="128" cy="'+(hy-32)+'" r="5.5" fill="'+pc+'"/><circle cx="62" cy="'+(hy+20)+'" r="5" fill="'+pc+'"/>';
+  if(o.pat===2)s+='<path d="M100 '+(hy-54)+' v18 M84 '+(hy-51)+' l5 14 M116 '+(hy-51)+' l-5 14 M40 '+(hy-4)+' h12 M42 '+(hy+10)+' h10 M160 '+(hy-4)+' h-12 M158 '+(hy+10)+' h-10" stroke="'+pc+'" stroke-width="5" stroke-linecap="round" fill="none"/>';
+  if(o.pat===3)s+='<ellipse cx="124" cy="'+(hy-6)+'" rx="25" ry="22" fill="'+pc+'"/>';
+  /* floppy ears go in front */
+  if(!cat&&!o.ear){
+    s+='<path d="M58 62 C20 66 22 140 44 142 C62 144 66 104 70 76 Z" fill="'+d+'" stroke="'+mixC(d,'#000000',0.25)+'" stroke-width="2"/>';
+    s+='<path d="M142 62 C180 66 178 140 156 142 C138 144 134 104 130 76 Z" fill="'+d+'" stroke="'+mixC(d,'#000000',0.25)+'" stroke-width="2"/>';
+  }
+  /* muzzle and cheeks */
+  s+='<ellipse cx="100" cy="'+(cat?136:138)+'" rx="'+(cat?27:32)+'" ry="'+(cat?19:24)+'" fill="'+l+'"/>';
+  s+='<circle cx="66" cy="'+(hy+18)+'" r="8" fill="#ff8a80" opacity=".4"/><circle cx="134" cy="'+(hy+18)+'" r="8" fill="#ff8a80" opacity=".4"/>';
+  /* eyes: open and closed, for blinking */
+  s+='<g class="eo">';
+  for(k=0;k<2;k++){x=k?122:78;
+    if(cat)s+='<ellipse cx="'+x+'" cy="104" rx="11" ry="13" fill="'+o.eye+'" stroke="'+ink+'" stroke-width="2"/><ellipse cx="'+x+'" cy="104" rx="3.5" ry="10" fill="'+ink+'"/><circle cx="'+(x+3.5)+'" cy="99" r="2.6" fill="#ffffff"/>';
+    else s+='<circle cx="'+x+'" cy="102" r="10" fill="'+o.eye+'"/><circle cx="'+x+'" cy="102" r="6.5" fill="'+ink+'"/><circle cx="'+(x+3)+'" cy="99" r="2.6" fill="#ffffff"/>';
+  }
+  s+='</g><g class="ec">';
+  for(k=0;k<2;k++){x=k?122:78;s+='<path d="M'+(x-11)+' 103 q11 8 22 0" stroke="'+ink+'" stroke-width="3" fill="none" stroke-linecap="round"/>'}
+  s+='</g>';
+  /* nose, mouth, tongue, whiskers */
+  if(cat){
+    s+='<path d="M92 124 h16 l-8 9 z" fill="#f06a8a" stroke-linejoin="round"/>';
+    s+='<path d="M100 133 q-6 9 -14 4 M100 133 q6 9 14 4" stroke="'+ink+'" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+    s+='<path d="M70 131 h-36 M70 137 l-34 9 M130 131 h36 M130 137 l34 9" stroke="#5b4a3a" stroke-width="2" stroke-linecap="round"/>';
+  }else{
+    if(o.tongue)s+='<path d="M90 146 q10 22 20 0 z" fill="#f06a8a" stroke="#c94a6a" stroke-width="2"/>';
+    s+='<path d="M100 132 v10 M100 142 q-10 8 -18 0 M100 142 q10 8 18 0" stroke="'+ink+'" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+    s+='<ellipse cx="100" cy="125" rx="13" ry="9" fill="'+ink+'"/><ellipse cx="96" cy="122" rx="4" ry="2.4" fill="#ffffff" opacity=".6"/>';
+  }
+  /* extras */
+  if(o.hat===1)s+='<path d="M62 62 L42 50 L44 74 Z M62 62 L80 46 L82 70 Z" fill="'+hc+'" stroke="'+mixC(hc,'#000000',0.3)+'" stroke-width="2" stroke-linejoin="round"/><circle cx="62" cy="61" r="6" fill="'+mixC(hc,'#000000',0.2)+'"/>';
+  if(o.hat===2)s+='<path d="M78 '+(hy-50)+' L100 4 L122 '+(hy-50)+' Z" fill="'+hc+'" stroke="'+mixC(hc,'#000000',0.3)+'" stroke-width="2" stroke-linejoin="round"/><path d="M85 '+(hy-62)+' L115 '+(hy-62)+' M92 '+(hy-80)+' L108 '+(hy-80)+'" stroke="#ffffff" stroke-width="4"/><circle cx="100" cy="6" r="7" fill="#ffd54a"/>';
+  if(o.hat===3)s+='<path d="M70 '+(hy-50)+' L72 '+(hy-80)+' L87 '+(hy-64)+' L100 '+(hy-86)+' L113 '+(hy-64)+' L128 '+(hy-80)+' L130 '+(hy-50)+' Z" fill="#ffc531" stroke="#c99400" stroke-width="2.5" stroke-linejoin="round"/><circle cx="100" cy="'+(hy-62)+'" r="4.5" fill="#e53935"/>';
+  if(o.hat===4)s+='<g fill="rgba(255,255,255,.25)" stroke="'+hc+'" stroke-width="4"><circle cx="78" cy="103" r="17"/><circle cx="122" cy="103" r="17"/></g><path d="M95 101 q5 -5 10 0" stroke="'+hc+'" stroke-width="4" fill="none"/>';
+  if(o.hat===5)s+='<path d="M60 162 q40 22 80 0" stroke="'+hc+'" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="100" cy="180" r="8" fill="#ffc531" stroke="#c99400" stroke-width="2"/>';
+  return '<svg class="pet'+(cls?' '+cls:'')+'" viewBox="0 0 200 200" role="img" aria-label="A drawing of a '+(cat?'cat':'dog')+'">'+s+'</svg>';
+}
+function randPet(k){
+  var r=function(n){return Math.floor(Math.random()*n)};
+  return {k:k||(r(2)?'cat':'dog'),fur:PETFUR[r(PETFUR.length)],eye:PETEYE[r(PETEYE.length)],pat:r(4),ear:r(2),hat:r(6),hc:r(PETHAT.length),tongue:!!r(2)};
+}
+
+/* =====================================================================
+   GAME: Cat or dog?
+   A clue about a cat, a dog, or both. Tap Cat, Dog or Both. Facts are
+   written in our own words from well-known pet care and breed facts.
+   To add one, add [clue, 'c' cat | 'd' dog | 'b' both, why] to CATDOG.
+   ===================================================================== */
+var CATDOG=[
+['I purr when I&#8217;m happy and relaxed.','c','Cats purr when they&#8217;re content. Sometimes they purr to calm themselves when they&#8217;re hurt, too.'],
+['I bark to say hello, or to warn you about the postie.','d','Barking is one of the ways dogs talk to us and to each other.'],
+['I wag my tail when I&#8217;m happy.','d','A loose, wagging tail usually means a happy dog. A cat swishing its tail is often cross!'],
+['I have whiskers on my face.','b','Both! Dogs have whiskers too. They help both animals feel what&#8217;s around them.'],
+['I can pull my claws in when I&#8217;m not using them.','c','Cats can pull their claws in, which keeps them sharp. Dogs can&#8217;t.'],
+['When I fall, I can twist in the air to land on my feet.','c','Cats have a special skill for turning the right way up as they fall.'],
+['On New Zealand farms, I help move the sheep.','d','Farm dogs, like the Huntaway, help farmers move sheep.'],
+['A baby one of me is called a kitten.','c','Baby cats are kittens.'],
+['A baby one of me is called a puppy.','d','Baby dogs are puppies.'],
+['I pant with my tongue out to cool down.','d','Dogs pant to cool off, because they can&#8217;t sweat much through their skin.'],
+['I sweat a little through the pads on my paws.','b','Both! Cats and dogs both sweat a little through their paw pads.'],
+['My eyes shine in the dark when light hits them.','b','Both! A shiny layer at the back of the eye helps them see in dim light.'],
+['Lions and tigers are my wild cousins.','c','Lions and tigers are big cats.'],
+['Wolves are my wild cousins.','d','Dogs and wolves come from the same family, long ago.'],
+['My tongue is rough, like sandpaper, for cleaning my fur.','c','A cat&#8217;s tongue has tiny hooks that work like a comb.'],
+['Chocolate is poisonous to me.','b','Both! Never give chocolate to a cat or a dog. It can make them very sick.'],
+['I can hear much higher sounds than people can.','b','Both! Cats and dogs can hear high squeaks that we can&#8217;t.'],
+['Police use my nose to sniff things out.','d','Dogs have an amazing sense of smell.'],
+['I chatter my teeth when I watch birds out the window.','c','Lots of cats chatter or chirp when they spot a bird.'],
+['I push my paws in and out on soft blankets, like kneading bread.','c','Cats knead. It&#8217;s something they did as tiny kittens.'],
+['I howl, sometimes when I hear a siren.','d','Some dogs howl back at sirens.'],
+['I hiss when I&#8217;m scared or cross.','c','A cat&#8217;s hiss means: back off!'],
+['I have a third eyelid, tucked in the corner of my eye.','b','Both! A hidden third eyelid helps keep their eyes clean and safe.'],
+['A group of my babies can be called a kindle.','c','A kindle of kittens! Puppies come in a litter.'],
+['Ted is one of me!','d','Ted is a dog, of course. Woof!'],
+['A Siamese is a kind of me.','c','Siamese cats have pale fur with a darker face, ears, paws and tail.'],
+['A Labrador is a kind of me.','d','Labradors were bred to fetch birds for hunters, even from water.'],
+['A Dalmatian is a kind of me.','d','Dalmatians are born white, and their spots appear as they grow.'],
+['A Persian is a kind of me.','c','Persian cats have long, thick fur and flat faces.'],
+['A Maine Coon is a kind of me.','c','Maine Coons are one of the biggest kinds of pet cat.'],
+['A Poodle is a kind of me.','d','Poodles have curly fur. Their name probably comes from an old German word for puddle!'],
+['A Sphynx is a kind of me.','c','A Sphynx cat has almost no fur at all.'],
+['A Dachshund is a kind of me.','d','Dachshund means badger dog in German. Their long bodies could fit into burrows.'],
+['A Border Collie is a kind of me.','d','Border Collies are famous sheepdogs, and very clever.'],
+['A Ragdoll is a kind of me.','c','Ragdolls are big, gentle cats that often flop when you pick them up.'],
+['A Huntaway is a kind of me.','d','The Huntaway is a New Zealand farm dog that uses its big bark to move sheep.'],
+['A Bengal is a kind of me.','c','Bengal cats have spotty coats, like little leopards.'],
+['A Pug is a kind of me.','d','Pugs have squashed faces and curly tails.'],
+['A Beagle is a kind of me.','d','Beagles have great noses and long, floppy ears.']
+];
+var CDCAT={k:'cat',fur:'#f4a340',eye:'#5cb85c',pat:2,hat:0},CDDOG={k:'dog',fur:'#8d5a2b',eye:'#8d5a2b',pat:3,ear:0,hat:0,tongue:true};
+G.add({
+  id:'catdog',name:'Cat or dog?',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#ff7043" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10l1-6 4 3h6l4-3 1 6"/><path d="M4 10c0 6 3.5 10 8 10s8-4 8-10"/><circle cx="9" cy="12" r=".6" fill="#ff7043"/><circle cx="15" cy="12" r=".6" fill="#ff7043"/><path d="M11 15h2"/></svg>',color:'#ff7043',
+  blurb:'A clue about a pet. Is it a cat, a dog, or both?',
+  i:0,done:false,streak:0,last:[],
+  start:function(){this.streak=0;this.next()},
+  next:function(){
+    var me=this,i,c,h;
+    do{i=Math.floor(Math.random()*CATDOG.length)}while(me.last.indexOf(i)>-1);
+    me.last.push(i);if(me.last.length>25)me.last.shift();
+    me.i=i;me.done=false;c=CATDOG[i];
+    h='<div class="card stage"><div class="bubble">'+c[0]+'</div><div class="q">Who am I?</div><div class="cdb">'
+      +'<button class="opt cdo" data-a="c">'+petSVG(CDCAT)+'<span>Cat</span></button>'
+      +'<button class="opt cdo" data-a="b"><span class="both">'+petSVG(CDCAT)+petSVG(CDDOG)+'</span><span>Both</span></button>'
+      +'<button class="opt cdo" data-a="d">'+petSVG(CDDOG)+'<span>Dog</span></button></div>'
+      +'<div class="score"><span>Streak: <b>'+me.streak+'</b></span><span>Best on this screen: <b>'+G.best('catdog')+'</b></span></div></div><div id="cdrev"></div>';
+    $('catdog').innerHTML=h;
+  },
+  pick:function(b){
+    if(this.done)return;this.done=true;
+    var me=this,c=CATDOG[me.i],a=b.getAttribute('data-a'),ok=a===c[1],all=$('catdog').getElementsByTagName('button'),k;
+    for(k=0;k<all.length;k++){if(all[k].getAttribute('data-a')===c[1])all[k].className='opt cdo right';else if(all[k]!==b)all[k].className='opt cdo dim'}
+    if(ok){G.burst(b);me.streak++;G.setBest('catdog',me.streak)}else{b.className='opt cdo wrong';me.streak=0}
+    $('cdrev').innerHTML='<div class="card reveal"><p><b>'+(ok?'Yes! ':'Not this time. ')+'It&#8217;s '+(c[1]==='c'?'a cat':c[1]==='d'?'a dog':'both')+'.</b></p><p>'+c[2]+'</p><button class="big" data-next="1">Next clue</button></div>';
+    setTimeout(function(){var r=$('cdrev');if(r&&r.scrollIntoView)r.scrollIntoView(false)},250);
+  },
+  init:function(){
+    var me=this;
+    on($('catdog'),'click',function(e){
+      if(up(e.target,'data-next',$('catdog'))){me.next();window.scrollTo(0,0);return}
+      var b=up(e.target,'data-a',$('catdog'));if(b)me.pick(b);
+    });
+  }
+});
+
+/* =====================================================================
+   GAME: Pet pairs
+   A memory game: 16 cards, 8 pairs of our own cat and dog drawings.
+   Turn over two at a time and find the pairs. Fewest turns is kept on
+   this screen ('family-games', pairsLow).
+   ===================================================================== */
+var PAIRPETS=[
+{k:'cat',fur:'#f4a340',eye:'#5cb85c',pat:2,hat:0},
+{k:'dog',fur:'#8d5a2b',eye:'#8d5a2b',pat:3,ear:0,hat:5,hc:2,tongue:true},
+{k:'cat',fur:'#3b3b3b',eye:'#ffb300',pat:0,hat:1,hc:5},
+{k:'dog',fur:'#f5efe4',eye:'#8d5a2b',pat:1,ear:1,hat:0},
+{k:'cat',fur:'#a9b2bf',eye:'#42a5f5',pat:0,hat:3},
+{k:'dog',fur:'#e7c29b',eye:'#8d5a2b',pat:0,ear:0,hat:2,hc:1,tongue:true},
+{k:'cat',fur:'#f5efe4',eye:'#42a5f5',pat:3,hat:4,hc:0},
+{k:'dog',fur:'#3b3b3b',eye:'#ffb300',pat:0,ear:1,hat:1,hc:3}
+];
+var PAWBACK='<svg class="paw" viewBox="0 0 40 40"><ellipse cx="20" cy="26" rx="9" ry="7.5" fill="#ffffff"/><circle cx="10" cy="16" r="4" fill="#ffffff"/><circle cx="16.5" cy="10" r="4" fill="#ffffff"/><circle cx="23.5" cy="10" r="4" fill="#ffffff"/><circle cx="30" cy="16" r="4" fill="#ffffff"/></svg>';
+G.add({
+  id:'pairs',name:'Pet pairs',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#ec407a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="8" height="12" rx="2"/><rect x="13" y="7" width="8" height="12" rx="2"/><circle cx="17" cy="13" r="1.6" fill="#ec407a"/></svg>',color:'#ec407a',
+  blurb:'Turn over two cards at a time and find the matching pets.',
+  cards:[],open:[],got:0,turns:0,busy:false,
+  low:function(n){try{var o=JSON.parse(localStorage.getItem(SKEY)||'{}');if(n&&(!o.pairsLow||n<o.pairsLow)){o.pairsLow=n;localStorage.setItem(SKEY,JSON.stringify(o))}return o.pairsLow||0}catch(e){return 0}},
+  start:function(){
+    var me=this,k,h='';me.cards=[];for(k=0;k<PAIRPETS.length;k++){me.cards.push(k);me.cards.push(k)}
+    shuffle(me.cards);me.open=[];me.got=0;me.turns=0;me.busy=false;
+    for(k=0;k<me.cards.length;k++)h+='<button class="pc" data-c="'+k+'" style="-webkit-animation-delay:'+(k*0.03)+'s;animation-delay:'+(k*0.03)+'s"><span class="pb">'+PAWBACK+'</span><span class="pf">'+petSVG(PAIRPETS[me.cards[k]])+'</span></button>';
+    $('pairs').innerHTML='<div class="card stage"><div class="q">Find the pairs</div><div class="pgrid">'+h+'</div><div class="score"><span>Turns: <b id="pturns">0</b></span><span>Fewest turns on this screen: <b>'+(me.low(0)||'none yet')+'</b></span></div></div><div id="pairsrev"></div>';
+  },
+  flip:function(b){
+    var me=this,i=+b.getAttribute('data-c'),a,c;
+    if(me.busy||hasCls(b,'up')||hasCls(b,'got'))return;
+    b.className='pc up';me.open.push(b);
+    if(me.open.length<2)return;
+    me.turns++;$('pturns').innerHTML=me.turns;
+    a=me.open[0];c=me.open[1];me.open=[];
+    if(me.cards[+a.getAttribute('data-c')]===me.cards[i]){
+      a.className=c.className='pc up got';me.got++;G.burst(c);
+      if(me.got===PAIRPETS.length){var best=me.low(me.turns);
+        $('pairsrev').innerHTML='<div class="card reveal"><p><b>All the pairs in '+me.turns+' turns!</b></p><p>'+(best===me.turns?'That&#8217;s the fewest turns on this screen.':'The fewest on this screen is '+best+'.')+'</p><button class="big" data-again="1">Play again</button></div>';
+        setTimeout(function(){var r=$('pairsrev');if(r&&r.scrollIntoView)r.scrollIntoView(false)},300);}
+    }else{
+      me.busy=true;setTimeout(function(){a.className='pc';c.className='pc';me.busy=false},1000);
+    }
+  },
+  init:function(){
+    var me=this;
+    on($('pairs'),'click',function(e){
+      if(up(e.target,'data-again',$('pairs'))){me.start();window.scrollTo(0,0);return}
+      var b=up(e.target,'data-c',$('pairs'));if(b)me.flip(b);
+    });
+  }
+});
+function hasCls(el,c){return (' '+el.className+' ').indexOf(' '+c+' ')>-1}
+
+/* =====================================================================
+   GAME: Make a pet
+   Build your own cat or dog: fur, pattern, ears, eyes and something to
+   wear, with a silly name. Keep up to 8 pets on this screen
+   ('family-pets'); tap one in the gallery to bring it back.
+   No typing, so no keyboard: tap New name for another name.
+   ===================================================================== */
+var PETN1=['Sir','Captain','Lady','Little','Professor','Princess','Mister','Doctor','King','Queen','Baby','Big'];
+var PETN2=['Fluffy','Wiggles','Biscuit','Noodle','Pickles','Muffin','Sprout','Pudding','Waffles','Socks','Pebble','Bean','Nugget','Marshmallow','Crumpet','Kiwi','Pavlova','Jandal','Hokey Pokey','Wobble','Pancake','Sausage','Tiny','Puddle','Sneezy','Sunny','Mittens','Zoomy'];
+var PETKEY='family-pets';
+G.add({
+  id:'makepet',name:'Make a pet',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#43a047" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-9.5A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 7 2.5C19 15.6 12 20 12 20z"/></svg>',color:'#43a047',
+  blurb:'Make your own cat or dog, dress it up and give it a silly name.',
+  p:null,saved:[],
+  newName:function(){return PETN1[Math.floor(Math.random()*PETN1.length)]+' '+PETN2[Math.floor(Math.random()*PETN2.length)]},
+  load:function(){var o;try{o=JSON.parse(localStorage.getItem(PETKEY)||'null')}catch(e){}if(!o||!o.cur){o={cur:randPet('cat'),saved:[]};o.cur.name=this.newName()}this.p=o.cur;this.saved=o.saved||[]},
+  save:function(){try{localStorage.setItem(PETKEY,JSON.stringify({cur:this.p,saved:this.saved}))}catch(e){}},
+  start:function(){this.load();this.paint()},
+  row:function(label,key,vals,names,cols){
+    var h='<div class="mrow"><div class="ml">'+label+'</div><div class="mch">',k,on;
+    for(k=0;k<vals.length;k++){on=this.p[key]===vals[k];
+      h+='<button class="mc'+(on?' on':'')+(cols?' sw':'')+'" data-k="'+key+'" data-v="'+k+'"'+(cols?' style="background:'+cols[k]+'" aria-label="colour '+(k+1)+'"':'')+'>'+(cols?'':names[k])+'</button>'}
+    return h+'</div></div>';
+  },
+  paint:function(){
+    var me=this,p=me.p,h='',k;
+    h+='<div class="card stage mk"><div class="mpet">'+petSVG(p,'bob')+'</div><div class="mname">'+esc(p.name)+'</div>'
+      +'<div class="mbtns"><button class="big mb2" data-do="name">New name</button><button class="big mb2" data-do="rand">Surprise me</button><button class="big" data-do="keep">Keep this pet</button></div></div>';
+    h+='<div class="card mctl">'+me.row('Cat or dog','k',['cat','dog'],['Cat','Dog'])
+      +me.row('Fur','fur',PETFUR,null,PETFUR)
+      +me.row('Pattern','pat',[0,1,2,3],['Plain','Spots','Stripes','Patch']);
+    if(p.k==='dog')h+=me.row('Ears','ear',[0,1],['Floppy','Pointy'])+me.row('Tongue','tongue',[false,true],['In','Out']);
+    h+=me.row('Eyes','eye',PETEYE,null,PETEYE)
+      +me.row('Wear','hat',[0,1,2,3,4,5],['Nothing','Bow','Party hat','Crown','Glasses','Collar']);
+    if(p.hat)h+=me.row('Colour','hc',[0,1,2,3,4,5],null,PETHAT);
+    h+='</div>';
+    if(me.saved.length){h+='<div class="card mgal"><div class="ml">Your pets</div><div class="mgrid">';
+      for(k=me.saved.length-1;k>=0;k--)h+='<button class="mg" data-s="'+k+'">'+petSVG(me.saved[k])+'<span>'+esc(me.saved[k].name)+'</span></button>';
+      h+='</div></div>'}
+    $('makepet').innerHTML=h;
+  },
+  init:function(){
+    var me=this;
+    on($('makepet'),'click',function(e){
+      var b=up(e.target,'data-k',$('makepet')),a,key,v,i;
+      if(b){key=b.getAttribute('data-k');i=+b.getAttribute('data-v');
+        v={k:['cat','dog'],fur:PETFUR,pat:[0,1,2,3],ear:[0,1],tongue:[false,true],eye:PETEYE,hat:[0,1,2,3,4,5],hc:[0,1,2,3,4,5]}[key][i];
+        me.p[key]=v;if(key==='k'&&v==='dog'&&me.p.eye===PETEYE[2])me.p.eye=PETEYE[3];me.save();me.paint();return}
+      b=up(e.target,'data-do',$('makepet'));
+      if(b){a=b.getAttribute('data-do');
+        if(a==='name')me.p.name=me.newName();
+        if(a==='rand'){v=randPet();v.name=me.newName();me.p=v}
+        if(a==='keep'){me.saved.push(JSON.parse(JSON.stringify(me.p)));if(me.saved.length>8)me.saved.shift();
+          me.save();me.paint();var g=$('makepet').querySelector('.mg');if(g)G.burst(g);return}
+        me.save();me.paint();return}
+      b=up(e.target,'data-s',$('makepet'));
+      if(b){me.p=JSON.parse(JSON.stringify(me.saved[+b.getAttribute('data-s')]));me.save();me.paint();window.scrollTo(0,0)}
+    });
+  }
+});
+
+/* =====================================================================
+   GAME: World woofs
+   What do dogs (and cats) say in other languages? Sounds are from
+   Wikipedia's list of animal sounds in different languages
+   (Cross-linguistic onomatopoeias), written in English letters.
+   To add one, add [language, dog sound, cat sound or '' to skip] to WOOF.
+   ===================================================================== */
+var WOOF=[
+['Japanese','wan wan','nyaa'],['Spanish','guau guau',''],['French','ouaf ouaf',''],['German','wau wau',''],
+['Italian','bau bau',''],['Korean','meong meong','yaong'],['Russian','gav gav',''],['Dutch','waf waf',''],
+['Mandarin Chinese','wang wang',''],['Greek','ghav ghav','niau'],['Hindi','bhau bhau',''],['Turkish','hav hav','miyav'],
+['Indonesian','guk guk','meong'],['Swedish','vov vov','mjau'],['Vietnamese','g&#226;u g&#226;u','meo'],['Thai','hong hong','ngaew']
+];
+G.add({
+  id:'woof',name:'World woofs',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#1e88e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v10H9l-5 4z"/><path d="M8 10h.01M12 10h.01M16 10h.01"/></svg>',color:'#1e88e5',
+  blurb:'Dogs say woof in English. What do they say in Japan, Greece or Korea?',
+  qs:[],n:0,done:false,streak:0,
+  start:function(){
+    var k,q=[];for(k=0;k<WOOF.length;k++){q.push([k,'d']);if(WOOF[k][2])q.push([k,'c'])}
+    this.qs=shuffle(q);this.n=0;this.streak=0;this.show();
+  },
+  show:function(){
+    var me=this,q,w,dog,ans,pool=[],k,s,opts,h;
+    if(me.n>=me.qs.length){me.qs=shuffle(me.qs);me.n=0}
+    q=me.qs[me.n];w=WOOF[q[0]];dog=q[1]==='d';ans=dog?w[1]:w[2];me.done=false;me.ans=ans;me.q=q;
+    for(k=0;k<WOOF.length;k++){s=dog?WOOF[k][1]:WOOF[k][2];if(s&&s!==ans&&pool.indexOf(s)<0)pool.push(s)}
+    shuffle(pool);opts=shuffle([ans,pool[0],pool[1]]);me.opts=opts;
+    h='<div class="card stage"><div class="wf">'+petSVG(dog?CDDOG:CDCAT)+'<div class="wsay">?</div></div>'
+      +'<div class="q">In '+w[0]+', a '+(dog?'dog':'cat')+' says&#8230;</div><div class="opts">';
+    for(k=0;k<3;k++)h+='<button class="opt" data-o="'+k+'">'+opts[k]+'!</button>';
+    h+='</div><div class="score"><span>Streak: <b>'+me.streak+'</b></span><span>Best on this screen: <b>'+G.best('woof')+'</b></span></div></div><div id="woofrev"></div>';
+    $('woof').innerHTML=h;
+  },
+  pick:function(b){
+    if(this.done)return;this.done=true;
+    var me=this,got=me.opts[+b.getAttribute('data-o')],ok=got===me.ans,all=$('woof').getElementsByTagName('button'),k,w=WOOF[me.q[0]],say;
+    for(k=0;k<all.length;k++){if(me.opts[+all[k].getAttribute('data-o')]===me.ans)all[k].className='opt right';else if(all[k]!==b)all[k].className='opt dim'}
+    if(ok){G.burst(b);me.streak++;G.setBest('woof',me.streak)}else{b.className='opt wrong';me.streak=0}
+    $('woof').querySelector('.wsay').innerHTML=me.ans+'!';
+    say='In '+w[0]+', dogs say <b>'+w[1]+'</b>'+(w[2]?' and cats say <b>'+w[2]+'</b>':'')+'. Try saying it out loud!';
+    $('woofrev').innerHTML='<div class="card reveal"><p><b>'+(ok?'Yes! ':'Not this time. ')+'</b>'+say+'</p><p class="src">Sounds from Wikipedia&#8217;s list of animal sounds in different languages.</p><button class="big" data-next="1">Next one</button></div>';
+    me.n++;
+    setTimeout(function(){var r=$('woofrev');if(r&&r.scrollIntoView)r.scrollIntoView(false)},250);
+  },
+  init:function(){
+    var me=this;
+    on($('woof'),'click',function(e){
+      if(up(e.target,'data-next',$('woof'))){me.show();window.scrollTo(0,0);return}
+      var b=up(e.target,'data-o',$('woof'));if(b)me.pick(b);
+    });
+  }
+});
+
+/* =====================================================================
    START
    ===================================================================== */
 (function(){
-  var h='',i,g;
+  var h='',i,g,s,n=0;
+  /* the picker shows the games in groups; a game not named here goes in the last group */
+  var SECS=[
+    ['Cats and dogs','#ff7043','<svg viewBox="0 0 40 40"><ellipse cx="20" cy="26" rx="9" ry="7.5" fill="#ffffff"/><circle cx="10" cy="16" r="4" fill="#ffffff"/><circle cx="16.5" cy="10" r="4" fill="#ffffff"/><circle cx="23.5" cy="10" r="4" fill="#ffffff"/><circle cx="30" cy="16" r="4" fill="#ffffff"/></svg>',['catdog','pairs','makepet','woof','ted']],
+    ['Words','#7c4dff','<svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19L9 5l5 14M6 14h6M15 11h5M15 15h5M15 19h5"/></svg>',['root','place','ladder','joke']],
+    ['Puzzles and play','#00838f','<svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>',['geo','odd','spin','life']]
+  ];
+  function inSec(id,k){var j;if(SECS[k][3].indexOf(id)>-1)return true;if(k<SECS.length-1)return false;for(j=0;j<SECS.length-1;j++)if(SECS[j][3].indexOf(id)>-1)return false;return SECS[k][3].indexOf(id)<0}
   for(i=0;i<G.games.length;i++){g=G.games[i];
     /* each game gets its own box, made here if the HTML doesn't already have one */
     if(!$(g.id)){var d=document.createElement('div');d.id=g.id;d.hidden=true;$('games').appendChild(d)}
-    h+='<button class="card pick" data-g="'+g.id+'" style="border-top-color:'+g.color+';-webkit-animation-delay:'+(i*0.06)+'s;animation-delay:'+(i*0.06)+'s"><i>'+g.icon+'</i><b>'+g.name+'</b><span>'+g.blurb+'</span></button>';if(g.init)g.init()}
+    if(g.init)g.init()}
+  for(s=0;s<SECS.length;s++){
+    h+='<div class="sech" style="-webkit-animation-delay:'+(n*0.05)+'s;animation-delay:'+(n*0.05)+'s"><i style="background:'+SECS[s][1]+'">'+SECS[s][2]+'</i>'+SECS[s][0]+'</div>';n++;
+    var ids=SECS[s][3].slice(0);for(i=0;i<G.games.length;i++)if(inSec(G.games[i].id,s)&&ids.indexOf(G.games[i].id)<0)ids.push(G.games[i].id);
+    for(i=0;i<ids.length;i++)for(var k=0;k<G.games.length;k++){g=G.games[k];if(g.id!==ids[i])continue;
+      h+='<button class="card pick" data-g="'+g.id+'" style="border-top-color:'+g.color+';-webkit-animation-delay:'+(n*0.05)+'s;animation-delay:'+(n*0.05)+'s"><i>'+g.icon+'</i><b>'+g.name+'</b><span>'+g.blurb+'</span></button>';n++}
+  }
   $('picker').innerHTML=h;
   on($('picker'),'click',function(e){var b=up(e.target,'data-g',$('picker'));if(b){location.hash=b.getAttribute('data-g')}});
   on($('back'),'click',function(){location.hash=''});

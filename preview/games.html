@@ -22,7 +22,7 @@
     GAME: Cat or dog? (a clue: is it a cat, a dog, or both?)
     GAME: Pet pairs (a memory game with our own pet drawings)
     GAME: Make a pet (build and dress up a cat or dog; up to 8 kept on this screen)
-    GAME: Woof around the world (what dogs and cats say in other languages)
+    GAME: World woofs (what dogs and cats say in other languages)
   The picker groups the games: Cats and dogs, Words, Puzzles and play (SECS in START).
   Country outlines: Natural Earth (public domain), via the world-atlas package, simplified.
   Word origins: checked against the Online Etymology Dictionary (etymonline.com).
@@ -211,7 +211,7 @@ svg.pet.bob{-webkit-animation:bob 2.6s ease-in-out infinite;animation:bob 2.6s e
 #makepet .mg svg{width:80%;margin:0 auto}
 #makepet .mg span{display:block;font-size:16px;font-weight:800;line-height:1.2;margin-top:4px}
 
-/* ===== GAME: Woof around the world ===== */
+/* ===== GAME: World woofs ===== */
 #woof .wf{position:relative;width:46%;max-width:260px;margin:0 auto 6px}
 #woof .wf svg{width:100%}
 #woof .wsay{position:absolute;right:-46%;top:6%;min-width:46%;padding:10px 16px;border-radius:22px;background:#1e88e5;color:#ffffff;font-size:30px;font-weight:900;white-space:nowrap;-webkit-animation:pop .45s ease-out both;animation:pop .45s ease-out both}
@@ -1012,7 +1012,7 @@ G.add({
         tongue:true|false (dogs)}
    Eyes blink with an opacity-only animation (.eo open, .ec closed).
    To remove the cat and dog games, delete this part, the four games after
-   it (Cat or dog?, Pet pairs, Make a pet, Woof around the world) and their CSS.
+   it (Cat or dog?, Pet pairs, Make a pet, World woofs) and their CSS.
    ===================================================================== */
 function mixC(h,t,a){
   var i,o='#',x,y,v;
@@ -1024,6 +1024,8 @@ var PETEYE=['#5cb85c','#ffb300','#42a5f5','#8d5a2b'];
 var PETHAT=['#e53935','#7c4dff','#00acc1','#ffb300','#43a047','#ec407a'];
 function petSVG(o,cls){
   var f=o.fur,d=mixC(f,'#000000',0.38),l=mixC(f,'#ffffff',0.62),ink='#1d2633',s='',x,k,hc=PETHAT[(o.hc||0)%PETHAT.length],cat=o.k==='cat',hy=cat?112:108;
+  /* on dark fur, spots and stripes are lighter so they show */
+  var pc=(parseInt(f.substr(1,2),16)*0.3+parseInt(f.substr(3,2),16)*0.59+parseInt(f.substr(5,2),16)*0.11)<90?mixC(f,'#ffffff',0.35):d;
   s+='<ellipse cx="100" cy="192" rx="58" ry="6" fill="rgba(60,40,20,.14)"/>';
   s+='<ellipse cx="100" cy="184" rx="46" ry="18" fill="'+f+'" stroke="'+d+'" stroke-width="3"/>';
   /* ears behind the head */
@@ -1037,9 +1039,9 @@ function petSVG(o,cls){
   /* head */
   s+='<ellipse cx="100" cy="'+hy+'" rx="'+(cat?64:60)+'" ry="'+(cat?56:58)+'" fill="'+f+'" stroke="'+d+'" stroke-width="3"/>';
   /* pattern */
-  if(o.pat===1)s+='<circle cx="68" cy="'+(hy-26)+'" r="8" fill="'+d+'"/><circle cx="136" cy="'+(hy+16)+'" r="7" fill="'+d+'"/><circle cx="128" cy="'+(hy-32)+'" r="5.5" fill="'+d+'"/><circle cx="62" cy="'+(hy+20)+'" r="5" fill="'+d+'"/>';
-  if(o.pat===2)s+='<path d="M100 '+(hy-54)+' v18 M84 '+(hy-51)+' l5 14 M116 '+(hy-51)+' l-5 14 M40 '+(hy-4)+' h12 M42 '+(hy+10)+' h10 M160 '+(hy-4)+' h-12 M158 '+(hy+10)+' h-10" stroke="'+d+'" stroke-width="5" stroke-linecap="round" fill="none"/>';
-  if(o.pat===3)s+='<ellipse cx="124" cy="'+(hy-6)+'" rx="25" ry="22" fill="'+d+'"/>';
+  if(o.pat===1)s+='<circle cx="68" cy="'+(hy-26)+'" r="8" fill="'+pc+'"/><circle cx="136" cy="'+(hy+16)+'" r="7" fill="'+pc+'"/><circle cx="128" cy="'+(hy-32)+'" r="5.5" fill="'+pc+'"/><circle cx="62" cy="'+(hy+20)+'" r="5" fill="'+pc+'"/>';
+  if(o.pat===2)s+='<path d="M100 '+(hy-54)+' v18 M84 '+(hy-51)+' l5 14 M116 '+(hy-51)+' l-5 14 M40 '+(hy-4)+' h12 M42 '+(hy+10)+' h10 M160 '+(hy-4)+' h-12 M158 '+(hy+10)+' h-10" stroke="'+pc+'" stroke-width="5" stroke-linecap="round" fill="none"/>';
+  if(o.pat===3)s+='<ellipse cx="124" cy="'+(hy-6)+'" rx="25" ry="22" fill="'+pc+'"/>';
   /* floppy ears go in front */
   if(!cat&&!o.ear){
     s+='<path d="M58 62 C20 66 22 140 44 142 C62 144 66 104 70 76 Z" fill="'+d+'" stroke="'+mixC(d,'#000000',0.25)+'" stroke-width="2"/>';
@@ -1278,7 +1280,7 @@ G.add({
 });
 
 /* =====================================================================
-   GAME: Woof around the world
+   GAME: World woofs
    What do dogs (and cats) say in other languages? Sounds are from
    Wikipedia's list of animal sounds in different languages
    (Cross-linguistic onomatopoeias), written in English letters.
@@ -1291,7 +1293,7 @@ var WOOF=[
 ['Indonesian','guk guk','meong'],['Swedish','vov vov','mjau'],['Vietnamese','g&#226;u g&#226;u','meo'],['Thai','hong hong','ngaew']
 ];
 G.add({
-  id:'woof',name:'Woof around the world',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#1e88e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v10H9l-5 4z"/><path d="M8 10h.01M12 10h.01M16 10h.01"/></svg>',color:'#1e88e5',
+  id:'woof',name:'World woofs',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#1e88e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v10H9l-5 4z"/><path d="M8 10h.01M12 10h.01M16 10h.01"/></svg>',color:'#1e88e5',
   blurb:'Dogs say woof in English. What do they say in Japan, Greece or Korea?',
   qs:[],n:0,done:false,streak:0,
   start:function(){
