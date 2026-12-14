@@ -11,7 +11,7 @@
   Data is saved in this screen's own browser storage only. There is no sync between screens.
 
   Layout of this file (each feature is its own block, so blocks can be added or removed):
-    CSS   : BASE, HEADER, PEOPLE, LAYOUT, ROSTER, ROTATION, ME, FUN NAMES, WALK TICK, WORD NOTES, PROGRESS, AGENDA, NOTES, EDIT PANEL, BACKGROUND, DIALOGS, FRIDGE FIT
+    CSS   : BASE, HEADER, PEOPLE, LAYOUT, ROSTER, ROTATION, ME, FUN NAMES, WALK TICK, WORD NOTES, PROGRESS, AGENDA, NOTES, EDIT PANEL, BACKGROUND, DIALOGS, HOME, RESTING SCREEN, FRIDGE FIT
     HTML  : header, people, me, rotation, edit panel, roster, agenda + notes, footer, dialogs
     JS    : CORE (helpers, state, storage, module list), then one MODULE per feature.
   To add a feature (for example weather or games): add its HTML block, its CSS block,
@@ -220,6 +220,109 @@ html.fit #rost th.cn{width:19%}
 #bar span{display:inline-block;margin-right:24px}
 #st.warn{color:#c62828;font-weight:800}
 
+/* ===== HOME (the front page: clock, today, and a tile for each part of the fridge) =====
+   Theme: "paper and magnets". Warm paper, white cards with a coloured top edge, soft shadows.
+   Only opacity and transform move, so the 2016 fridge can keep up. */
+body.homing{overflow:hidden}
+body.homing>*{visibility:hidden}
+body.homing>#home,body.homing>#bgl{visibility:visible}
+#home{position:fixed;top:0;left:0;right:0;bottom:0;z-index:4;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fbf6ee;background:-webkit-linear-gradient(160deg,#fff7ec 0%,#fde9de 48%,#e6eefb 100%);background:linear-gradient(160deg,#fff7ec 0%,#fde9de 48%,#e6eefb 100%);color:#1d2633}
+body.bgpic #home{background:transparent}
+#home .hm{max-width:1400px;margin:0 auto;padding:18px 16px 16px}
+#home .htop{position:relative;background:rgba(255,255,255,.82);border:2px solid #ffffff;border-radius:28px;padding:16px 22px 18px;box-shadow:0 10px 28px rgba(60,40,20,.12);overflow:hidden}
+#home .htop:before{content:"";position:absolute;left:0;top:0;bottom:0;width:10px;background:#ff5a36}
+#home .hgreet{font-size:22px;font-weight:800;color:#8a5a44;letter-spacing:.02em}
+#home .hclock{font-size:72px;font-weight:900;line-height:1;margin:4px 0 2px;letter-spacing:-.02em}
+#home .hclock small{font-size:.32em;font-weight:800;margin-left:.25em;color:#5b6673;letter-spacing:0}
+#home .hc{-webkit-animation:hblink 2s steps(1) infinite;animation:hblink 2s steps(1) infinite}
+#home .hdate{font-size:22px;font-weight:700;color:#3a4654}
+#home .htoday{margin-top:12px;padding-top:12px;border-top:2px dashed #eadfce;font-size:20px;font-weight:700;line-height:1.5}
+#home .htoday div{margin:2px 0}
+#home .hp{display:inline-block;color:#ffffff;border-radius:999px;padding:1px 14px;font-weight:900;border:3px solid rgba(255,255,255,.9);box-shadow:0 2px 6px rgba(0,0,0,.18);background:#455a64}
+#home .hl{color:#5b6673;font-weight:800}
+#home .tiles{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:10px -7px 0}
+#home .tile{position:relative;display:block;width:46%;width:calc(50% - 14px);min-height:190px;margin:7px;padding:18px 18px 16px;text-align:left;background:rgba(255,255,255,.94);border:2px solid #eadfce;border-top:12px solid #ff5a36;border-radius:24px;box-shadow:0 8px 22px rgba(60,40,20,.13);color:#1d2633;-webkit-transition:-webkit-transform .15s ease-out,box-shadow .15s ease-out;transition:transform .15s ease-out,box-shadow .15s ease-out;-webkit-tap-highlight-color:transparent}
+#home .tile:active{-webkit-transform:scale(.97);transform:scale(.97);box-shadow:0 3px 10px rgba(60,40,20,.15)}
+#home .ti{display:inline-block;width:64px;height:64px;border-radius:50%;padding:13px;background:#ff5a36;box-shadow:0 4px 10px rgba(0,0,0,.16)}
+#home .ti svg{display:block;width:100%;height:100%}
+#home .tile b{display:block;font-size:30px;font-weight:900;margin:10px 0 2px;line-height:1.1}
+#home .ts{display:block;font-size:18px;font-weight:700;color:#4b5664;line-height:1.3}
+#home .tgo{position:absolute;right:18px;top:14px;font-size:44px;font-weight:900;line-height:1;color:#c9bba5}
+#home .tile.soon{background:rgba(255,255,255,.72);border-style:dashed;border-top-style:solid;box-shadow:0 4px 12px rgba(60,40,20,.08)}
+#home .tile.soon .ti{opacity:.7}
+#home .tile.soon b{color:#3a4654}
+#home .tsoon{display:inline-block;font-size:15px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:3px 12px;margin-top:6px;background:#f1ebe2;color:#6b5a48}
+#home .hfoot{text-align:center;color:#5b6673;font-size:16px;font-weight:700;margin:10px 0 4px}
+#home .htoast{position:fixed;left:50%;bottom:28px;width:560px;max-width:90%;margin-left:-280px;background:#1d2633;color:#ffffff;border-radius:999px;padding:14px 22px;text-align:center;font-size:20px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.3);-webkit-animation:hfade 2.6s ease-out both;animation:hfade 2.6s ease-out both}
+@media (max-width:620px){#home .htoast{margin-left:-45%}}
+/* entrance: the top card drops in, then the tiles rise one after another */
+#home.anim .htop{-webkit-animation:hdrop .5s ease-out both;animation:hdrop .5s ease-out both}
+#home.anim .tile{-webkit-animation:hrise .5s ease-out both;animation:hrise .5s ease-out both}
+#home.anim .tile:nth-child(2){-webkit-animation-delay:.06s;animation-delay:.06s}
+#home.anim .tile:nth-child(3){-webkit-animation-delay:.12s;animation-delay:.12s}
+#home.anim .tile:nth-child(4){-webkit-animation-delay:.18s;animation-delay:.18s}
+#home.anim .tile:nth-child(5){-webkit-animation-delay:.24s;animation-delay:.24s}
+#home.anim .tile:nth-child(6){-webkit-animation-delay:.3s;animation-delay:.3s}
+#home.anim .tile:nth-child(7){-webkit-animation-delay:.36s;animation-delay:.36s}
+#home .tile.wig{-webkit-animation:hwig .5s ease-in-out;animation:hwig .5s ease-in-out}
+@-webkit-keyframes hdrop{from{opacity:0;-webkit-transform:translateY(-18px)}to{opacity:1;-webkit-transform:none}}
+@keyframes hdrop{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:none}}
+@-webkit-keyframes hrise{from{opacity:0;-webkit-transform:translateY(26px)}to{opacity:1;-webkit-transform:none}}
+@keyframes hrise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@-webkit-keyframes hwig{0%,100%{-webkit-transform:none}25%{-webkit-transform:rotate(-1.5deg)}75%{-webkit-transform:rotate(1.5deg)}}
+@keyframes hwig{0%,100%{transform:none}25%{transform:rotate(-1.5deg)}75%{transform:rotate(1.5deg)}}
+@-webkit-keyframes hblink{0%{opacity:1}50%{opacity:.3}}
+@keyframes hblink{0%{opacity:1}50%{opacity:.3}}
+@-webkit-keyframes hfade{0%{opacity:0;-webkit-transform:translateY(12px)}12%{opacity:1;-webkit-transform:none}80%{opacity:1}100%{opacity:0}}
+@keyframes hfade{0%{opacity:0;transform:translateY(12px)}12%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
+@media (max-width:640px){#home .tile{width:100%;width:calc(100% - 14px);min-height:150px}#home .hclock{font-size:60px}}
+@media (min-width:1001px){html:not(.fit) #home .tile{width:31%;width:calc(33.333% - 14px)}}
+#hbtn svg{width:22px;height:22px;vertical-align:-4px;margin-right:6px}
+/* on the fridge the home page fills the screen: tiles share the space left under the clock */
+html.fit #home{overflow-y:auto}
+html.fit #home .hm{min-height:100%;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;padding:26px 24px 18px}
+html.fit #home .htop{-webkit-flex:none;flex:none;padding:22px 30px 24px}
+html.fit #home .hgreet{font-size:30px}
+html.fit #home .hclock{font-size:150px}
+html.fit #home .hdate{font-size:32px}
+html.fit #home .htoday{font-size:28px;margin-top:16px;padding-top:16px}
+html.fit #home .tiles{-webkit-flex:1 0 auto;flex:1 0 auto;margin-top:14px;-webkit-align-content:stretch;align-content:stretch}
+html.fit #home .tile{min-height:0;padding:26px 26px 22px;border-top-width:16px;border-radius:30px}
+html.fit #home .ti{width:96px;height:96px;padding:20px}
+html.fit #home .tile b{font-size:46px;margin-top:16px}
+html.fit #home .ts{font-size:24px}
+html.fit #home .tsoon{font-size:18px;padding:4px 14px}
+html.fit #home .tgo{font-size:64px;right:26px;top:18px}
+html.fit #home .hfoot{-webkit-flex:none;flex:none;font-size:20px}
+
+/* ===== RESTING SCREEN (after a few quiet minutes: big clock, whose day, who walks Ted) =====
+   The words drift slowly so nothing sits still on the screen. Tap anywhere to wake. */
+body.resting{overflow:hidden}
+body.resting>*{visibility:hidden}
+body.resting>#rest,body.resting>#bgl{visibility:visible}
+body.resting #bgl i{background:rgba(10,18,30,.12)}
+#rest{position:fixed;top:0;left:0;right:0;bottom:0;z-index:20;overflow:hidden;color:#ffffff;cursor:pointer;-webkit-animation:rin 1.2s ease-out both;animation:rin 1.2s ease-out both;-webkit-tap-highlight-color:transparent}
+#rest.nophoto{background:#1d2b44;background:-webkit-linear-gradient(170deg,#16233a 0%,#2b4766 55%,#c9765a 100%);background:linear-gradient(170deg,#16233a 0%,#2b4766 55%,#c9765a 100%)}
+#rest .rg{position:absolute;left:0;right:0;bottom:0;height:70%;background:-webkit-linear-gradient(top,rgba(0,0,0,0),rgba(0,0,0,.6));background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.6))}
+#rest.night .rg{height:100%;background:rgba(0,0,0,.5)}
+#rest .rcard{position:absolute;left:6%;right:4%;bottom:12%;-webkit-animation:rdrift 120s ease-in-out infinite;animation:rdrift 120s ease-in-out infinite;text-shadow:0 2px 14px rgba(0,0,0,.5)}
+#rest .rclock{white-space:nowrap;font-size:120px;font-weight:900;line-height:.95;letter-spacing:-.03em}
+#rest .rclock small{font-size:.3em;font-weight:800;margin-left:.2em;letter-spacing:0}
+#rest .rdate{font-size:26px;font-weight:700;margin:6px 0 18px;opacity:.92}
+#rest .rline{font-size:28px;font-weight:800;margin:8px 0;line-height:1.35}
+#rest .rp{display:inline-block;border-radius:999px;padding:2px 18px;font-weight:900;border:3px solid rgba(255,255,255,.9);text-shadow:none;background:#455a64;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#rest .rhint{position:absolute;left:0;right:0;bottom:3%;text-align:center;font-size:18px;font-weight:700;opacity:.65;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+#rest.night .rcard{opacity:.85}
+@media (min-width:700px){#rest .rclock{font-size:200px}#rest .rdate{font-size:34px}#rest .rline{font-size:36px}}
+html.fit #rest .rclock{font-size:240px}
+html.fit #rest .rdate{font-size:44px}
+html.fit #rest .rline{font-size:46px}
+html.fit #rest .rhint{font-size:24px}
+@-webkit-keyframes rin{from{opacity:0}to{opacity:1}}
+@keyframes rin{from{opacity:0}to{opacity:1}}
+@-webkit-keyframes rdrift{0%,100%{-webkit-transform:translate(0,0)}25%{-webkit-transform:translate(24px,-70px)}50%{-webkit-transform:translate(-18px,-140px)}75%{-webkit-transform:translate(20px,-40px)}}
+@keyframes rdrift{0%,100%{transform:translate(0,0)}25%{transform:translate(24px,-70px)}50%{transform:translate(-18px,-140px)}75%{transform:translate(20px,-40px)}}
+
 /* ===== FRIDGE FIT (tall screens: whole board on one screen, no scrolling) ===== */
 html.fit body{display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;overflow:hidden}
 html.fit body.editing{display:block;overflow:visible}
@@ -258,6 +361,7 @@ html.fit #bar{padding-bottom:10px}
 <header><div class="wrap">
   <div><h1>Our Family Roster</h1><div id="today"></div></div>
   <div class="nav">
+    <button type="button" class="hb" id="hbtn" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6h-6v6H4z"/></svg>Home</button>
     <button class="hb" id="prev" aria-label="Previous week">&#8249;</button>
     <b id="wk"></b>
     <button class="hb" id="next" aria-label="Next week">&#8250;</button>
@@ -362,6 +466,22 @@ html.fit #bar{padding-bottom:10px}
   <h2 id="wnword"></h2><p id="wnm"></p><p id="wnf"><b id="wnfl">Where it comes from: </b><span id="wnft"></span></p>
   <button class="btn" data-wnx="1">Got it</button>
 </div></div>
+<!-- ===== HOME: the front page (clock, today, a tile for each part of the fridge) ===== -->
+<div id="home" hidden><div class="hm">
+  <div class="htop">
+    <div class="hgreet" id="hgreet"></div>
+    <div class="hclock" id="hclock"></div>
+    <div class="hdate" id="hdate"></div>
+    <div class="htoday" id="htoday"></div>
+  </div>
+  <div class="tiles" id="tiles"></div>
+  <div class="hfoot" id="hfoot"></div>
+  <div class="htoast" id="htoast" hidden></div>
+</div></div>
+
+<!-- ===== RESTING SCREEN: shown after a few quiet minutes; a tap wakes it ===== -->
+<div id="rest" hidden aria-label="Tap to wake"><div class="rg"></div><div class="rcard" id="rcard"></div><div class="rhint">Tap anywhere to wake</div></div>
+
 <script>
 (function(){
 /* =====================================================================
@@ -1300,6 +1420,157 @@ App.add({
       else{try{req.call(e)}catch(err){}}
     });
     on(d,'fullscreenchange',label);on(d,'webkitfullscreenchange',label);on(d,'MSFullscreenChange',label);
+  }
+});
+
+/* =====================================================================
+   MODULE: home (the front page)
+   Shows a greeting, a big clock, today's turns, and a tile for each part of
+   the fridge. The roster is one tile; the others say "Coming soon" until
+   they're built. To make a tile live, give it go:'#something' (or a page
+   address) in TILES. The address /roster/ opens home; /roster/#roster opens
+   the roster. To remove: delete this module, the HOME CSS, the #home HTML
+   and the Home button in the header.
+   ===================================================================== */
+var ICON={
+  roster:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9z"/><path d="M8.5 13l2.5 2.5 4.5-5"/>',
+  calendar:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',
+  weather:'<circle cx="9" cy="8" r="3"/><path d="M9 2.5v1M3.5 8h1M5 4l.8.8M13 4l-.8.8"/><path d="M8 20h9a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6 1.5A3 3 0 0 0 8 20z"/>',
+  whiteboard:'<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16l-3 5M12 16l3 5M7 10c2-2.5 3 2.5 5 0s3-2.5 5 0"/>',
+  todo:'<path d="M11 7h9M11 12h9M11 17h9M4 7l1.5 1.5L8 6M4 12l1.5 1.5L8 11"/><rect x="4" y="15.5" width="3.5" height="3.5" rx=".8"/>',
+  games:'<rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.2" fill="#fff"/><circle cx="15" cy="15" r="1.2" fill="#fff"/><circle cx="12" cy="12" r="1.2" fill="#fff"/><circle cx="15" cy="9" r="1.2" fill="#fff"/><circle cx="9" cy="15" r="1.2" fill="#fff"/>'
+};
+var TILES=[
+  {id:'roster',name:'Roster',color:'#ff5a36',go:'#roster'},
+  {id:'calendar',name:'Calendar',color:'#1e6fd9',soon:'What&#8217;s on this week'},
+  {id:'weather',name:'Weather',color:'#f29d12',soon:'Today and tomorrow'},
+  {id:'whiteboard',name:'Whiteboard',color:'#00838f',soon:'Draw and leave notes'},
+  {id:'todo',name:'To-do',color:'#2e7d32',soon:'Lists to tick off'},
+  {id:'games',name:'Games',color:'#7c4dff',go:'games.html',sub:'Where in the world? and Root of the day'}
+];
+App.add({
+  open:false,
+  svg:function(id){return '<svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(ICON[id]||'')+'</svg>'},
+  init:function(){
+    var me=this,h='',i,t;
+    for(i=0;i<TILES.length;i++){
+      t=TILES[i];
+      h+='<button type="button" class="tile'+(t.go?'':' soon')+'" data-tile="'+i+'" style="border-top-color:'+t.color+'">'
+        +'<span class="ti" style="background:'+t.color+'">'+me.svg(t.id)+'</span>'
+        +(t.go?'<span class="tgo">&#8250;</span>':'')
+        +'<b>'+t.name+'</b>'
+        +(t.go?'<span class="ts" id="tsub_'+t.id+'">'+(t.sub||'')+'</span>':'<span class="ts">'+t.soon+'</span><span class="tsoon">Coming soon</span>')
+        +'</button>';
+    }
+    $('tiles').innerHTML=h;
+    on($('tiles'),'click',function(e){
+      if(App.wokeAt&&new Date().getTime()-App.wokeAt<600)return;
+      var b=up(e.target,'data-tile',$('tiles'));if(!b)return;
+      t=TILES[+b.getAttribute('data-tile')];if(!t)return;
+      if(t.go){if(t.go.charAt(0)==='#')location.hash=t.go.slice(1);else location.href=t.go;return}
+      setClass(b,'wig',false);void b.offsetWidth;setClass(b,'wig',true);
+      me.toast(t.name+' is coming soon. It&#8217;s on the plan.');
+    });
+    on($('hbtn'),'click',function(){location.hash='home'});
+    on(window,'hashchange',function(){me.route()});
+    App.goHome=function(){if(location.hash==='#roster')location.hash='home';else me.show()};
+    setInterval(function(){if(me.open)me.render()},15000);
+    me.route();
+  },
+  route:function(){if(location.hash==='#roster')this.hide();else this.show()},
+  show:function(){
+    var el=$('home');App.flush();
+    if(!this.open){this.open=true;el.hidden=false;setClass(document.body,'homing',true);setClass(el,'anim',false);void el.offsetWidth;setClass(el,'anim',true);el.scrollTop=0}
+    this.render();
+  },
+  hide:function(){
+    if(!this.open)return;this.open=false;$('home').hidden=true;setClass(document.body,'homing',false);
+    if(App.fit)App.fit();if(App.gridAlign)setTimeout(App.gridAlign,30);App.render();
+  },
+  toast:function(msg){
+    var el=$('htoast');clearTimeout(this.tt);el.hidden=true;void el.offsetWidth;el.innerHTML=msg;el.hidden=false;
+    this.tt=setTimeout(function(){el.hidden=true},2600);
+  },
+  pill:function(id){var p=App.person(id),n=App.rotName?App.rotName(id):(p?p.name:'');return '<span class="hp" style="background:'+(p?colorOf(p):'#455a64')+'">'+esc(n)+'</span>'},
+  render:function(){
+    if(!this.open)return;
+    var n=new Date(),hr=n.getHours(),g,h='',r,j,du,ch,i,d=(n.getDay()+6)%7,wk=key(mondayOf(n)),tot=0,done=0;
+    g=hr<5?'Good evening':hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
+    $('hgreet').innerHTML=g;
+    $('hclock').innerHTML=(hr%12||12)+'<span class="hc">:</span>'+pad(n.getMinutes())+'<small>'+(hr<12?'am':'pm')+'</small>';
+    $('hdate').innerHTML=LONGD[n.getDay()]+' '+n.getDate()+' '+['January','February','March','April','May','June','July','August','September','October','November','December'][n.getMonth()];
+    if(App.rotDay){
+      r=App.rotDay(n);
+      h+='<div>'+this.pill(r.holder)+'&#8217;s day</div>';
+      for(j=0;j<r.duties.length;j++){du=r.duties[j];h+='<div><span class="hl">'+esc(du.name)+':</span> '+this.pill(du.who)+(du.cover?' covering for '+esc(App.rotName(du.cover)):'')+'</div>'}
+      h+='<div><span class="hl">Dishwasher week:</span> '+this.pill(r.dish)+'</div>';
+      for(j=0;j<r.duties.length;j++){du=r.duties[j];if(du.tick&&App.person(du.who)){tot++;if(App.S.ticks[wk+'_'+du.id+'_'+d])done++}}
+    }
+    $('htoday').innerHTML=h;
+    ch=list(App.S.chores);
+    for(i=0;i<ch.length;i++){if(App.person((ch[i].days||[])[d])){tot++;if(App.S.ticks[wk+'_'+ch[i].id+'_'+d])done++}}
+    var s=$('tsub_roster');
+    if(s)s.innerHTML=!tot?'No jobs on today':done>=tot?'All of today&#8217;s jobs are done &#10003;':done+' of '+tot+' jobs done today';
+  }
+});
+
+/* =====================================================================
+   MODULE: resting screen
+   After REST_MIN quiet minutes (no taps, no typing, not editing), the screen
+   shows a big clock, whose day it is and who walks Ted, over the background
+   photo if there is one. The words drift slowly so nothing sits still on the
+   screen. From 9 pm to 6 am it is dimmer. A tap wakes it to the home page.
+   To remove: delete this module, the RESTING SCREEN CSS and the #rest HTML.
+   ===================================================================== */
+var REST_MIN=3;
+App.add({
+  last:0,on:false,painted:'',
+  init:function(){
+    var me=this,ev=['touchstart','mousedown','keydown','input','wheel'],i;
+    me.last=new Date().getTime();
+    function poke(){me.last=new Date().getTime()}
+    for(i=0;i<ev.length;i++)document.addEventListener(ev[i],poke,true);
+    on($('rest'),'click',function(e){e.preventDefault();e.stopPropagation();me.wake()});
+    setInterval(function(){me.tick()},10000);
+    if($('hfoot'))$('hfoot').innerHTML='The screen rests after '+REST_MIN+' quiet minutes. Tap it to wake.';
+    App.restNow=function(){me.sleep()};
+  },
+  busy:function(){
+    var a=document.activeElement,t=a&&a.tagName;
+    return App.edit||t==='INPUT'||t==='TEXTAREA'||t==='SELECT'||!$('pick').hidden||!$('lock').hidden;
+  },
+  tick:function(){
+    if(this.on){this.paint();return}
+    if(new Date().getTime()-this.last>=REST_MIN*60000&&!this.busy())this.sleep();
+  },
+  sleep:function(){
+    if(this.on)return;
+    if(App.flush)App.flush();
+    this.on=true;this.painted='';this.paint();$('rest').hidden=false;setClass(document.body,'resting',true);
+  },
+  wake:function(){
+    if(!this.on)return;
+    this.on=false;$('rest').hidden=true;setClass(document.body,'resting',false);
+    this.last=App.wokeAt=new Date().getTime();
+    if(App.goHome)App.goHome();
+  },
+  paint:function(){
+    var n=new Date(),hr=n.getHours(),stamp=key(n)+' '+hr+':'+n.getMinutes(),h,r,j,du,el=$('rest'),p;
+    if(stamp===this.painted)return;this.painted=stamp;
+    setClass(el,'nophoto',!hasClass(document.body,'bgpic'));
+    setClass(el,'night',hr>=21||hr<6);
+    h='<div class="rclock">'+(hr%12||12)+':'+pad(n.getMinutes())+'<small>'+(hr<12?'am':'pm')+'</small></div>';
+    h+='<div class="rdate">'+LONGD[n.getDay()]+' '+n.getDate()+' '+['January','February','March','April','May','June','July','August','September','October','November','December'][n.getMonth()]+'</div>';
+    if(App.rotDay){
+      r=App.rotDay(n);
+      p=App.person(r.holder);
+      h+='<div class="rline"><span class="rp" style="background:'+(p?colorOf(p):'#455a64')+'">'+esc(App.rotName(r.holder))+'</span>&#8217;s day</div>';
+      for(j=0;j<r.duties.length;j++){
+        du=r.duties[j];p=App.person(du.who);
+        h+='<div class="rline">'+esc(du.name)+': <span class="rp" style="background:'+(p?colorOf(p):'#455a64')+'">'+esc(App.rotName(du.who))+'</span>'+(du.cover?' for '+esc(App.rotName(du.cover)):'')+'</div>';
+      }
+    }
+    $('rcard').innerHTML=h;
   }
 });
 
