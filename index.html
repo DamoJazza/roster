@@ -11,7 +11,7 @@
   Data is saved in this screen's own browser storage only. There is no sync between screens.
 
   Layout of this file (each feature is its own block, so blocks can be added or removed):
-    CSS   : BASE, HEADER, PEOPLE, LAYOUT, ROSTER, ROTATION, ME, FUN NAMES, WALK TICK, WORD NOTES, PROGRESS, AGENDA, NOTES, EDIT PANEL, BACKGROUND, DIALOGS, HOME, SLEEPS UNTIL, RESTING SCREEN, WORD CLOCK, MOON, FRIDGE FIT
+    CSS   : BASE, HEADER, PEOPLE, LAYOUT, ROSTER, ROTATION, ME, FUN NAMES, WALK TICK, WORD NOTES, PROGRESS, AGENDA, NOTES, EDIT PANEL, BACKGROUND, DIALOGS, HOME, SLEEPS UNTIL, WORD OF THE DAY, RESTING SCREEN, WORD CLOCK, MOON, FRIDGE FIT
     HTML  : header, people, me, rotation, edit panel, roster, agenda + notes, footer, dialogs
     JS    : CORE (helpers, state, storage, module list), then one MODULE per feature.
   To add a feature (for example weather or games): add its HTML block, its CSS block,
@@ -307,6 +307,13 @@ html.fit #home .hfoot{-webkit-flex:none;flex:none;font-size:20px}
 html.fit #home .hsl{font-size:26px}
 html.fit #home .hyr{font-size:22px}
 html.fit #home .hyrb{width:200px;height:14px}
+/* ===== WORD OF THE DAY (home page and resting screen) ===== */
+#home .hkupu{display:block;width:100%;margin:8px 0 2px;padding:8px 14px;border-radius:14px;background:#e0f2f1;border:2px solid #80cbc4;font-size:18px;font-weight:700;color:#1d3b3a;-webkit-animation:hrise .5s ease-out both;animation:hrise .5s ease-out both}
+#home .hkupu b{font-size:1.35em;font-weight:900;color:#00695c;margin-right:6px}
+#home .hkl{display:block;font-size:13px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#4f7d79}
+html.fit #home .hkupu{font-size:26px}
+html.fit #home .hkl{font-size:18px}
+#rest .rkupu b{font-weight:900}
 /* ===== RESTING SCREEN (after a few quiet minutes: big clock, whose day, who walks Ted) =====
    The words drift slowly so nothing sits still on the screen. Tap anywhere to wake. */
 body.resting{overflow:hidden}
@@ -1645,6 +1652,38 @@ App.add({
     h+='<span class="hyr"><span class="hyrt">'+y+' is '+pc+'% done</span><span class="hyrb"><i style="width:'+pc+'%"></i></span></span>';
     return h;
   });
+})();
+
+/* =====================================================================
+   MODULE: te reo word of the day (home page and resting screen)
+   One word a day, the same on every screen. Words and meanings are from
+   NZHistory's "100 Māori words every New Zealander should know"
+   (Manatū Taonga, licensed CC BY-NC 3.0 NZ), some meanings shortened.
+   Add or remove words in KUPU. To remove: delete this module and the
+   WORD OF THE DAY CSS.
+   ===================================================================== */
+(function(){
+  var KUPU=[
+    ['Kia ora','hi, g&#8217;day'],['M&#333;rena','good morning'],['Haere mai','welcome, come in'],['Nau mai','welcome'],
+    ['E noho r&#257;','goodbye (said by the person leaving)'],['Haere r&#257;','goodbye (said by the person staying)'],['Hei kon&#257; r&#257;','goodbye (less formal)'],
+    ['T&#275;n&#257; koe','hello (to one person)'],['T&#275;n&#257; k&#333;rua','hello (to two people)'],['T&#275;n&#257; koutou','hello (to many people)'],
+    ['Aroha','love, kindness, compassion'],['Manaakitanga','looking after guests, kindness'],['Tiaki','to care for, look after'],
+    ['Taonga','a treasure, anything precious'],['Taihoa','wait, hold on, not yet'],['Wh&#257;nau','family; to be born'],
+    ['Whanaunga','relatives'],['Tamariki','children'],['Tamaiti','one child'],['Tam&#257;hine','daughter'],['Tama','son, young man'],
+    ['Kaum&#257;tua','elders'],['Tupuna','ancestor'],['Tuakana','older brother of a brother, older sister of a sister'],
+    ['Teina','younger brother of a brother, younger sister of a sister'],['Hui','meeting, gathering'],['Koha','a gift'],
+    ['Manuhiri','guests, visitors'],['Waiata','song'],['Haka','chant with dance'],['Whare kai','dining hall'],['Whare paku','toilet'],
+    ['Whenua','land, country'],['Maunga','mountain'],['Moana','sea, or a big lake'],['Awa','river'],['Manga','stream'],
+    ['Motu','island'],['Roto','lake; inside'],['Wai','water'],['Whanga','harbour, bay'],['Puke','hill'],['One','sand, earth'],
+    ['Tai','coast, tide'],['Nui','big'],['Iti','small, little'],['Roa','long'],['Poto','short'],['Waka','canoe'],
+    ['Ihu','nose'],['Arero','tongue'],['Niho','teeth'],['Manawa','heart'],['Puku','tummy'],['Ringa','hand, arm'],
+    ['Waewae','feet, legs'],['Turi','knee'],['Upoko','head'],['Kak&#299;','neck']
+  ];
+  function today(n){return KUPU[Math.floor(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/86400000)%KUPU.length]}
+  App.homeBits=App.homeBits||[];
+  App.homeBits.push(function(n){var k=today(n);return '<span class="hkupu"><span class="hkl">Word of the day</span><b>'+k[0]+'</b> '+k[1]+'</span>'});
+  App.restBits=App.restBits||[];
+  App.restBits.push(function(n){var k=today(n);return '<div class="rline rkupu">Word of the day: <b>'+k[0]+'</b>, '+k[1]+'</div>'});
 })();
 
 /* =====================================================================
