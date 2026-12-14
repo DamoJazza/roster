@@ -13,8 +13,11 @@
     GAME: Root of the day (guess where a word comes from)
     GAME: Place names (what a Māori place name means; meanings from NZHistory, CC BY-NC 3.0 NZ)
     GAME: How is Ted feeling? (dog body language, from the RSPCA guide, in our own words)
-    GAME: Which one doesn't belong? (four numbers, every one can be the odd one out)
+    GAME: Odd one out (four numbers, every one can be the odd one out)
     GAME: Word ladder (change one letter at a time)
+    GAME: Who goes first? (a spinning wheel with the family's names)
+    GAME: Joke of the day (old playground jokes, tap for the answer)
+    GAME: Life (Conway's Game of Life on a grid you tap)
   Country outlines: Natural Earth (public domain), via the world-atlas package, simplified.
   Word origins: checked against the Online Etymology Dictionary (etymonline.com).
   Nothing personal is kept: only each screen's best streak, in this screen's own storage.
@@ -97,7 +100,7 @@ button:focus{outline:3px solid #ff5a36;outline-offset:1px}
 
 /* ===== GAME: Place names ===== */
 #place .word{font-size:72px;font-weight:900;line-height:1.05;margin:4px 0 6px;color:#1b5e20}
-#place .tag,#root .tag{display:inline-block;font-size:16px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#6b5a48;background:#f1ebe2;border-radius:999px;padding:4px 14px}
+#place .tag,#root .tag,#joke .tag{display:inline-block;font-size:16px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#6b5a48;background:#f1ebe2;border-radius:999px;padding:4px 14px}
 #place .opt{-webkit-flex:1 1 100%;flex:1 1 100%;font-size:26px}
 #place .reveal{border-left-color:#2e7d32}
 .src{font-size:18px!important;font-weight:600!important;color:#6b5a48}
@@ -125,6 +128,26 @@ button:focus{outline:3px solid #ff5a36;outline-offset:1px}
 #ladder .q.small{font-size:24px}
 #ladder .opt{-webkit-flex:1 1 28%;flex:1 1 28%;font-family:"Courier New",monospace;letter-spacing:.15em}
 
+/* ===== GAME: Who goes first? ===== */
+#spin .who{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-justify-content:center;justify-content:center;margin-bottom:4px}
+#spin .wp{margin:4px;min-height:56px;padding:6px 20px;border-radius:999px;border:3px solid #ffffff;color:#ffffff;font-size:24px;font-weight:900;box-shadow:0 3px 8px rgba(0,0,0,.2)}
+#spin .wp.off{opacity:.3;text-decoration:line-through}
+#spin .wheel{display:block;width:80%;max-width:520px;margin:6px auto 10px}
+#spin .wheel text{fill:#ffffff;font-size:15px;font-weight:900;font-family:inherit}
+#spin .wheel .ptr{fill:#1d2633;stroke:#ffffff;stroke-width:3}
+#spin .spinres{min-height:60px;font-size:32px;font-weight:900;position:relative}
+#spin .spinres span{display:inline-block;color:#ffffff;border-radius:999px;padding:2px 22px;-webkit-animation:yes .5s ease-out;animation:yes .5s ease-out}
+#spin .big[disabled]{opacity:.4}
+/* ===== GAME: Joke of the day ===== */
+#joke .jq{font-size:34px;font-weight:900;line-height:1.3;margin:14px 0 20px}
+#joke .ja{position:relative;font-size:32px;font-weight:800;color:#e65100;margin:0 0 18px;-webkit-animation:pop .45s ease-out both;animation:pop .45s ease-out both}
+/* ===== GAME: Life ===== */
+#life .lgrid{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;width:96%;max-width:600px;margin:0 auto;border:3px solid #1565c0;border-radius:12px;overflow:hidden;background:#e3ecf8}
+#life .lgrid i{display:block;width:4.1666%;padding-top:4.1666%;border:1px solid #ffffff;background:#e3ecf8;-webkit-transition:background .2s;transition:background .2s}
+#life .lgrid i.on{background:#1565c0}
+#life .lbtns{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-justify-content:center;justify-content:center}
+#life .lbtns .big{margin:5px}
+#life .lb2{background:#ffffff;color:#1d2633;border:2px solid #d8ccb9}
 /* ===== FRIDGE FIT (the 1080 x 1920 fridge: everything a little bigger) ===== */
 html.fit .wrap{padding:28px 26px}
 html.fit #top h1{font-size:52px}
@@ -630,6 +653,188 @@ G.add({
     on($('ladder'),'click',function(e){
       if(up(e.target,'data-more',$('ladder'))){var n;do{n=me.ok[Math.floor(Math.random()*me.ok.length)]}while(n===me.li&&me.ok.length>1);me.li=n;me.step=1;me.show();window.scrollTo(0,0);return}
       var b=up(e.target,'data-w',$('ladder'));if(b)me.pick(b);
+    });
+  }
+});
+
+/* =====================================================================
+   GAME: Who goes first?
+   A spinning wheel with the family's names (taken from the roster page on
+   this screen, so new colours and names show up here too). Tap a name to
+   leave them out. To remove the game, delete this module and its CSS.
+   ===================================================================== */
+G.add({
+  id:'spin',name:'Who goes first?',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#d81b60" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 13V5M12 13l6.5 4.5M12 13l-6.5 4.5"/><path d="M10 2h4l-2 3z" fill="#d81b60"/></svg>',color:'#d81b60',
+  blurb:'Spin the wheel to pick who goes first, or who chooses the movie.',
+  rot:0,busy:false,out:{},
+  people:function(){
+    var d=[['Dad','#2e7d32'],['Mum','#d81b60'],['Zez','#7c4dff'],['Eggy','#e65100'],['Emi','#00838f']],a=[],k,o,p;
+    try{o=JSON.parse(localStorage.getItem('family-roster-v2')||'null');
+      if(o&&o.people){for(k in o.people)if(o.people.hasOwnProperty(k)){p=o.people[k];if(p&&p.name)a.push({n:String(p.name),c:/^#[0-9a-fA-F]{6}$/.test(p.color||'')?p.color:'#455a64',o:p.order||0})}
+        a.sort(function(x,y){return x.o-y.o});}}catch(e){a=[]}
+    if(!a.length)for(k=0;k<d.length;k++)a.push({n:d[k][0],c:d[k][1]});
+    return a;
+  },
+  start:function(){this.all=this.people();this.busy=false;this.show()},
+  inn:function(){var a=[],i;for(i=0;i<this.all.length;i++)if(!this.out[this.all[i].n])a.push(this.all[i]);return a},
+  wheel:function(ps){
+    var n=ps.length,a=360/n,h='<svg class="wheel" viewBox="-110 -110 220 220" aria-hidden="true"><g id="wrot" style="-webkit-transform:rotate('+this.rot+'deg);transform:rotate('+this.rot+'deg)">',i,s,e,x1,y1,x2,y2,m,big;
+    if(n===1)h+='<circle r="100" fill="'+ps[0].c+'"/>';
+    for(i=0;n>1&&i<n;i++){
+      s=(i*a-90)*Math.PI/180;e=((i+1)*a-90)*Math.PI/180;big=a>180?1:0;
+      x1=(100*Math.cos(s)).toFixed(2);y1=(100*Math.sin(s)).toFixed(2);x2=(100*Math.cos(e)).toFixed(2);y2=(100*Math.sin(e)).toFixed(2);
+      h+='<path d="M0,0 L'+x1+','+y1+' A100,100 0 '+big+' 1 '+x2+','+y2+' Z" fill="'+ps[i].c+'" stroke="#ffffff" stroke-width="3"/>';
+    }
+    for(i=0;i<n;i++){m=i*a+a/2;h+='<text transform="rotate('+m+') translate(0,-62)" text-anchor="middle" dominant-baseline="middle">'+esc(ps[i].n)+'</text>'}
+    return h+'<circle r="14" fill="#ffffff" stroke="#1d2633" stroke-width="4"/></g><path class="ptr" d="M-12,-112 L12,-112 L0,-88 Z"/></svg>';
+  },
+  show:function(){
+    var me=this,ps=me.inn(),h='<div class="card stage"><div class="q">Who goes first?</div>',i;
+    h+='<div class="who">';
+    for(i=0;i<me.all.length;i++)h+='<button class="wp'+(me.out[me.all[i].n]?' off':'')+'" data-n="'+i+'" style="background:'+me.all[i].c+'">'+esc(me.all[i].n)+'</button>';
+    h+='</div><p class="clue">Tap a name to leave them out.</p>';
+    h+=ps.length?me.wheel(ps):'<p class="clue">Tap some names to put them back in.</p>';
+    h+='<div id="spinres" class="spinres"></div><button class="big" data-spin="1"'+(ps.length>1?'':' disabled')+'>Spin</button></div>';
+    $('spin').innerHTML=h;
+  },
+  go:function(){
+    var me=this,ps=me.inn(),n=ps.length,a=360/n,w,t,g;
+    if(me.busy||n<2)return;me.busy=true;
+    w=Math.floor(Math.random()*n);t=w*a+a*(0.2+0.6*Math.random());
+    me.rot=me.rot-me.rot%360+360*5+(360-t);
+    g=$('wrot');$('spinres').innerHTML='';
+    g.style.webkitTransition='-webkit-transform 4s cubic-bezier(.15,.7,.2,1)';g.style.transition='transform 4s cubic-bezier(.15,.7,.2,1)';
+    void g.getBoundingClientRect();
+    g.style.webkitTransform=g.style.transform='rotate('+me.rot+'deg)';
+    setTimeout(function(){
+      me.busy=false;
+      var r=$('spinres');if(!r)return;
+      r.innerHTML='<span style="background:'+ps[w].c+'">'+esc(ps[w].n)+'</span> goes first!';G.burst(r);
+    },4200);
+  },
+  init:function(){
+    var me=this;
+    on($('spin'),'click',function(e){
+      if(me.busy)return;
+      if(up(e.target,'data-spin',$('spin'))){me.go();return}
+      var b=up(e.target,'data-n',$('spin'));if(!b)return;
+      var p=me.all[+b.getAttribute('data-n')];if(!p)return;
+      if(me.out[p.n])delete me.out[p.n];else me.out[p.n]=1;me.show();
+    });
+  }
+});
+
+/* =====================================================================
+   GAME: Joke of the day
+   A riddle-style joke. Have a guess, then tap to see the answer. Old
+   playground jokes, written out by us. Add or remove lines in JOKES.
+   To remove the game, delete this module and its CSS.
+   ===================================================================== */
+var JOKES=[
+['What do you call a dinosaur that is sleeping?','A dino-snore.'],
+['Why did the cow cross the road?','To get to the udder side.'],
+['What do you call a fish with no eyes?','A fsh.'],
+['Why can&#8217;t a bicycle stand up by itself?','Because it&#8217;s two tyred.'],
+['What has four wheels and flies?','A rubbish truck.'],
+['What do you call a sheep with no legs?','A cloud.'],
+['Why did the banana go to the doctor?','Because it wasn&#8217;t peeling well.'],
+['What do you call a dog that does magic tricks?','A labracadabrador.'],
+['How do you make a tissue dance?','Put a little boogie in it.'],
+['What is a cat&#8217;s favourite colour?','Purrrple.'],
+['Why are fish so clever?','Because they live in schools.'],
+['What did the ocean say to the beach?','Nothing. It just waved.'],
+['What do you call a bear with no teeth?','A gummy bear.'],
+['Why did the teddy bear say no to pudding?','Because it was already stuffed.'],
+['What do elves learn at school?','The elf-abet.'],
+['What do you call a pig that does karate?','A pork chop.'],
+['Why did the scarecrow win a prize?','Because it was outstanding in its field.'],
+['What&#8217;s orange and sounds like a parrot?','A carrot.'],
+['What do you call a sleeping bull?','A bulldozer.'],
+['Why did the cookie go to the doctor?','Because it felt crummy.'],
+['What did one plate say to the other plate?','Dinner is on me.'],
+['Why do bees have sticky hair?','Because they use honeycombs.'],
+['What kind of tree fits in your hand?','A palm tree.'],
+['What do you call a snowman in summer?','A puddle.'],
+['Why did the kid bring a ladder to school?','Because they wanted to go to high school.'],
+['What do you get when you cross a vampire and a snowman?','Frostbite.'],
+['How does a penguin build its house?','Igloos it together.'],
+['Why are ghosts bad at telling lies?','Because you can see right through them.'],
+['What do you call a dog in a heatwave?','A hot dog.'],
+['What did the left eye say to the right eye?','Between you and me, something smells.'],
+['Why did the golfer bring two pairs of trousers?','In case they got a hole in one.']
+];
+G.add({
+  id:'joke',name:'Joke of the day',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#f9a825" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 14c1 2 2.5 3 4 3s3-1 4-3"/><path d="M9 9.5h.01M15 9.5h.01" stroke-width="3"/></svg>',color:'#f9a825',
+  blurb:'A new joke every day. Have a guess before you tap.',
+  i:0,
+  start:function(){this.i=dayNo()%JOKES.length;this.show(true)},
+  show:function(today){
+    var j=JOKES[this.i];
+    $('joke').innerHTML='<div class="card stage"><span class="tag">'+(today?'Today&#8217;s joke':'Another joke')+'</span>'
+      +'<div class="jq">'+j[0]+'</div><button class="big jbtn" data-ans="1">Show the answer</button><div id="jans"></div></div>';
+  },
+  init:function(){
+    var me=this;
+    on($('joke'),'click',function(e){
+      if(up(e.target,'data-ans',$('joke'))){var b=up(e.target,'data-ans',$('joke'));b.parentNode.removeChild(b);
+        $('jans').innerHTML='<div class="ja">'+JOKES[me.i][1]+'</div><button class="big" data-more="1">Another joke</button>';G.burst($('jans'));return}
+      if(up(e.target,'data-more',$('joke'))){var n;do{n=Math.floor(Math.random()*JOKES.length)}while(n===me.i);me.i=n;me.show(false)}
+    });
+  }
+});
+
+/* =====================================================================
+   GAME: Life
+   John Conway's Game of Life. Tap squares to bring them to life, then
+   press Play: a square with 2 or 3 live neighbours stays alive, an empty
+   square with exactly 3 comes alive, the rest die. To remove the game,
+   delete this module and its CSS.
+   ===================================================================== */
+G.add({
+  id:'life',name:'Life',icon:'<svg viewBox="0 0 24 24" fill="#1565c0"><rect x="9" y="3" width="5" height="5" rx="1"/><rect x="15" y="9" width="5" height="5" rx="1"/><rect x="3" y="15" width="5" height="5" rx="1"/><rect x="9" y="15" width="5" height="5" rx="1"/><rect x="15" y="15" width="5" height="5" rx="1"/></svg>',color:'#1565c0',
+  blurb:'Tap squares to make a pattern, press Play, and watch it grow, move or fade away.',
+  C:24,R:30,g:null,run:0,gen:0,
+  start:function(){
+    var me=this;
+    if(!me.g){me.g=[];me.clear();me.shape('glider',3,3);me.shape('blinker',14,8);me.shape('toad',8,18)}
+    $('life').innerHTML='<div class="card stage"><div class="q">Tap squares, then press Play</div><div id="lgrid" class="lgrid"></div>'
+      +'<p class="clue" id="lgen"></p><div class="lbtns"><button class="big" data-l="play">Play</button><button class="big lb2" data-l="step">One step</button>'
+      +'<button class="big lb2" data-l="rand">Mix it up</button><button class="big lb2" data-l="glider">Glider</button><button class="big lb2" data-l="clear">Clear</button></div></div>';
+    me.build();me.paint();
+  },
+  clear:function(){this.g=[];for(var i=0;i<this.C*this.R;i++)this.g.push(0);this.gen=0},
+  shape:function(n,x,y){
+    var S={glider:[[1,0],[2,1],[0,2],[1,2],[2,2]],blinker:[[0,0],[1,0],[2,0]],toad:[[1,0],[2,0],[3,0],[0,1],[1,1],[2,1]]},s=S[n],i;
+    for(i=0;i<s.length;i++)this.g[((y+s[i][1])%this.R)*this.C+((x+s[i][0])%this.C)]=1;
+  },
+  build:function(){
+    var h='',i;for(i=0;i<this.C*this.R;i++)h+='<i data-i="'+i+'"></i>';
+    $('lgrid').innerHTML=h;this.cells=$('lgrid').getElementsByTagName('i');
+  },
+  paint:function(){
+    var i,n=0;for(i=0;i<this.g.length;i++){if(this.g[i])n++;var c=this.g[i]?'on':'';if(this.cells[i].className!==c)this.cells[i].className=c}
+    var el=$('lgen');if(el)el.innerHTML='Step '+this.gen+' &#183; '+n+' alive';
+  },
+  step:function(){
+    var C=this.C,R=this.R,g=this.g,ng=[],x,y,dx,dy,k,v;
+    for(y=0;y<R;y++)for(x=0;x<C;x++){
+      k=0;for(dy=-1;dy<=1;dy++)for(dx=-1;dx<=1;dx++)if(dx||dy)k+=g[((y+dy+R)%R)*C+((x+dx+C)%C)];
+      v=g[y*C+x];ng.push(v?(k===2||k===3?1:0):(k===3?1:0));
+    }
+    this.g=ng;this.gen++;this.paint();
+  },
+  stop:function(){if(this.run){clearInterval(this.run);this.run=0}var b=$('life').querySelector('[data-l=play]');if(b)b.innerHTML='Play'},
+  init:function(){
+    var me=this;
+    on($('life'),'click',function(e){
+      var c=up(e.target,'data-i',$('life')),b,a;
+      if(c){var i=+c.getAttribute('data-i');me.g[i]=me.g[i]?0:1;me.paint();return}
+      b=up(e.target,'data-l',$('life'));if(!b)return;a=b.getAttribute('data-l');
+      if(a==='play'){if(me.run)me.stop();else{me.run=setInterval(function(){if($('life').hidden)me.stop();else me.step()},300);b.innerHTML='Pause'}}
+      else if(a==='step'){me.stop();me.step()}
+      else if(a==='rand'){me.stop();me.clear();for(var k=0;k<me.g.length;k++)me.g[k]=Math.random()<0.25?1:0;me.paint()}
+      else if(a==='glider'){me.shape('glider',Math.floor(Math.random()*(me.C-3)),Math.floor(Math.random()*(me.R-3)));me.paint()}
+      else if(a==='clear'){me.stop();me.clear();me.paint()}
     });
   }
 });
