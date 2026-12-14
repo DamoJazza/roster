@@ -213,7 +213,7 @@ html.fit #rost th.cn{width:19%}
 #tpt.empty{color:#8a94a3}
 
 /* ===== FULL SCREEN (a button that asks the browser to hide its address bar; hidden where it can't) ===== */
-#fsbtn{float:right;background:#1f2a3a;color:#ffffff;border:0;border-radius:10px;font-size:16px;font-weight:800;padding:8px 16px;min-height:44px;margin-top:-6px}
+#fsbtn{font-size:16px}
 
 /* ===== FOOTER ===== */
 #bar{color:#5b6673;font-size:15px;padding-bottom:20px;overflow:hidden}
@@ -262,6 +262,7 @@ html.fit #bar{padding-bottom:10px}
     <b id="wk"></b>
     <button class="hb" id="next" aria-label="Next week">&#8250;</button>
     <button class="hb" id="now" hidden>This week</button>
+    <button type="button" class="hb" id="fsbtn" hidden>Full screen</button>
     <button class="hb" id="ed">Edit</button>
   </div>
 </div></header>
@@ -337,7 +338,7 @@ html.fit #bar{padding-bottom:10px}
 </main>
 
 <!-- ===== FOOTER ===== -->
-<div class="wrap" id="bar"><button type="button" id="fsbtn" hidden>Full screen</button><span id="st">Saved on this screen.</span><span>Ticks start fresh each Monday.</span></div>
+<div class="wrap" id="bar"><span id="st">Saved on this screen.</span><span>Ticks start fresh each Monday.</span></div>
 
 <!-- ===== DIALOGS ===== -->
 <div id="pick" class="ov" hidden role="dialog" aria-modal="true" aria-labelledby="pickt"><div class="box">
