@@ -387,6 +387,82 @@ html.fit #cal textarea{-webkit-flex:1 1 0;flex:1 1 0;min-height:0;resize:none}
 html.fit #notes{min-height:0}
 html.fit .hint{margin-top:4px}
 html.fit #bar{padding-bottom:10px}
+/* ===== SCHOOL MORNINGS (home page list and countdown, the focus pop-up, and its Edit box) ===== */
+#home #hmorn{position:relative;margin:12px 0 0;background:rgba(255,255,255,.95);border:2px solid #ffffff;border-top:12px solid #00838f;border-radius:28px;padding:16px 20px 18px;box-shadow:0 10px 28px rgba(60,40,20,.14);-webkit-animation:hdrop .5s ease-out both;animation:hdrop .5s ease-out both}
+#hmorn .mmh{font-size:24px;font-weight:800;color:#3a4654}
+#hmorn .mmw{display:inline-block;color:#ffffff;border-radius:999px;padding:1px 16px;font-weight:900;margin-right:6px;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+#hmorn .mmbig{font-size:26px;font-weight:800;margin:6px 0 12px}
+#hmorn .mmbig b{font-size:72px;font-weight:900;line-height:1;margin-right:8px;letter-spacing:-.02em;vertical-align:-6px}
+#hmorn .mmbar{position:relative;height:46px;border-radius:14px;background:#ffcdd2;overflow:visible;margin:0 0 34px}
+#hmorn .mz{position:absolute;left:0;top:0;bottom:0;border-radius:14px 0 0 14px;background:#c8e6c9}
+#hmorn .mb{position:absolute;top:6px;bottom:6px;border-radius:8px;background:#26a69a;border:2px solid #ffffff;-webkit-box-sizing:border-box;box-sizing:border-box}
+#hmorn .mb:nth-child(odd){background:#00897b}
+#hmorn .mb.over{background:#e53935}
+#hmorn .mdoor{position:absolute;top:-6px;bottom:-6px;width:4px;margin-left:-2px;background:#1d2633;border-radius:2px}
+#hmorn .mdoor i{position:absolute;top:100%;right:-2px;margin-top:4px;font-style:normal;font-size:16px;font-weight:900;white-space:nowrap;color:#1d2633}
+#hmorn .mmmsg{font-size:26px;font-weight:900;border-radius:16px;padding:10px 16px;margin-bottom:12px}
+#hmorn .mmmsg.ok{background:#e8f5e9;color:#1b5e20}
+#hmorn .mmmsg.hurry{background:#fff3e0;color:#a14a00}
+#hmorn .mmmsg.late{background:#ffebee;color:#b71c1c;-webkit-animation:mpulse 1.6s ease-in-out infinite;animation:mpulse 1.6s ease-in-out infinite}
+#hmorn .mmmsg.done{background:#e3f2fd;color:#0d47a1}
+@-webkit-keyframes mpulse{0%,100%{-webkit-transform:scale(1)}50%{-webkit-transform:scale(1.02)}}
+@keyframes mpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
+#hmorn .mmlist{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -5px}
+#hmorn .mmt{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;width:46%;width:calc(50% - 10px);min-height:76px;margin:5px;padding:8px 14px;text-align:left;border:3px solid #eadfce;border-radius:18px;background:#ffffff;font-size:24px;box-shadow:0 3px 8px rgba(60,40,20,.08)}
+#hmorn .mmt:active{-webkit-transform:scale(.97);transform:scale(.97)}
+#hmorn .mmt b{-webkit-flex:1;flex:1;font-weight:900}
+#hmorn .bx{display:inline-block;width:40px;height:40px;line-height:34px;text-align:center;margin-right:12px;border-radius:10px;border:3px solid #b0bec5;color:transparent;font-weight:900;font-size:26px}
+#hmorn .mm1{font-size:18px;font-weight:800;color:#5b6673;margin-left:8px;white-space:nowrap}
+#hmorn .mmt.dn{background:#e8f5e9;border-color:#a5d6a7}
+#hmorn .mmt.dn b{text-decoration:line-through;color:#5b6673}
+#hmorn .mmt.dn .bx{background:#2e7d32;border-color:#2e7d32;color:#ffffff;-webkit-animation:yes .4s ease-out;animation:yes .4s ease-out}
+@-webkit-keyframes yes{0%{-webkit-transform:scale(.6)}60%{-webkit-transform:scale(1.2)}100%{-webkit-transform:scale(1)}}
+@keyframes yes{0%{transform:scale(.6)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
+#mpop{position:fixed;left:0;top:0;right:0;bottom:0;z-index:30;background:rgba(20,26,36,.55);display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center}
+body.homing>#mpop{visibility:visible}
+#mpop .mpc{width:620px;max-width:90%;background:#ffffff;border-radius:30px;border-top:14px solid #e53935;padding:24px 26px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35);-webkit-animation:hdrop .4s ease-out both;animation:hdrop .4s ease-out both}
+#mpop .mpc.no{border-top-color:#ff9800}
+#mpop .mpt{font-size:40px;font-weight:900;line-height:1.15;color:#1d2633}
+#mpop p{font-size:26px;font-weight:700;line-height:1.35;color:#3a4654;margin:12px 0 18px}
+#mpop .mpb{display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center}
+#mpop .mpb button{min-width:180px;min-height:76px;margin:0 8px;border-radius:20px;border:0;font-size:30px;font-weight:900;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+#mpop .mpok{background:#2e7d32;color:#ffffff}
+#mpop .mpik{background:#eceff1;color:#1d2633}
+body.homing>#mpop,body.homing>#medit,body.homing>#tp{visibility:visible}
+#home .hmlist{display:inline-block;margin:10px 10px 0 0;padding:10px 18px;border-radius:999px;border:3px solid #00838f;background:#ffffff;font-size:22px;font-weight:900;color:#1d2633;box-shadow:0 3px 8px rgba(60,40,20,.1)}
+#hmorn .mmed{margin-top:10px;padding:10px 18px;border-radius:14px;border:2px solid #d4dae2;background:#f7f9fb;font-size:19px;font-weight:800;color:#3a4654}
+#medit{position:fixed;left:0;top:0;right:0;bottom:0;z-index:6;background:rgba(20,26,36,.55);overflow:auto;-webkit-overflow-scrolling:touch}
+#medit .mec{width:760px;max-width:94%;margin:120px auto 40px;background:#ffffff;border-radius:28px;border-top:12px solid #00838f;padding:20px 22px;box-shadow:0 20px 50px rgba(0,0,0,.35);-webkit-animation:hdrop .4s ease-out both;animation:hdrop .4s ease-out both}
+#medit h2{font-size:32px;margin:0 0 4px}
+#medit .mrow{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin:8px 0}
+#medit .mno{width:36px;font-size:22px;font-weight:900;color:#5b6673}
+#medit .mrow input{-webkit-flex:1;flex:1;min-height:56px;font-size:22px;border:2px solid #d4dae2;border-radius:12px;padding:6px 12px;min-width:0}
+#medit .mrow select{min-height:56px;font-size:20px;font-weight:800;border:2px solid #d4dae2;border-radius:12px;margin:0 8px;background:#ffffff}
+#medit .mdel{width:56px;height:56px;border-radius:12px;border:0;background:#ffebee;color:#b71c1c;font-size:24px;font-weight:900}
+#medit .mebtn{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin-top:12px}
+#medit .mebtn .btn{margin:6px 10px 0 0;min-height:56px;font-size:20px}
+#medit .mesave{background:#2e7d32;color:#ffffff;border-color:#2e7d32}
+html.fit #medit .mec{width:980px;margin-top:220px}
+html.fit #medit h2{font-size:44px}
+html.fit #medit .mrow input,html.fit #medit .mrow select,html.fit #medit .mdel{min-height:76px;font-size:30px}
+html.fit #medit .mdel{width:76px}
+html.fit #home .hmlist{font-size:30px}
+#mornsec select{min-height:48px;font-size:18px;font-weight:700;border:2px solid #d4dae2;border-radius:10px;padding:6px 10px;background:#ffffff;margin:4px 8px 8px 0}
+#mornsec label{display:inline-block;font-size:17px;margin:4px 12px 8px 0}
+#mornsec input[type=checkbox]{width:26px;height:26px;vertical-align:middle;margin-right:6px}
+#mornsec textarea{width:100%;min-height:190px;border:2px solid #d4dae2;font-size:17px}
+html.fit #home #hmorn{padding:22px 26px 24px}
+html.fit #hmorn .mmh{font-size:32px}
+html.fit #hmorn .mmbig{font-size:34px}
+html.fit #hmorn .mmbig b{font-size:110px}
+html.fit #hmorn .mmbar{height:64px}
+html.fit #hmorn .mmmsg{font-size:34px}
+html.fit #hmorn .mmt{min-height:100px;font-size:32px}
+html.fit #hmorn .mm1{font-size:24px}
+html.fit #mpop .mpc{width:860px}
+html.fit #mpop .mpt{font-size:58px}
+html.fit #mpop p{font-size:36px}
+html.fit #mpop .mpb button{min-width:240px;min-height:100px;font-size:42px}
 </style>
 </head>
 <body>
@@ -460,6 +536,18 @@ html.fit #bar{padding-bottom:10px}
       <div class="small"><input type="file" id="bgfile" accept="image/*" aria-label="Choose a background picture"><button class="btn" id="bgclear">Remove picture</button><span id="bgmsg" class="hint"></span></div>
       <div id="bgtries" hidden><span class="bgtry"><img id="bgraw" alt="">1. From the file</span><span class="bgtry"><img id="bgcan" alt="">2. Resized copy</span><span class="bgtry"><img id="bgprev" alt="">3. Saved picture</span></div>
     </div>
+    <!-- ===== SCHOOL MORNINGS: the get-ready list and countdown ===== -->
+    <div id="mornsec"><h2>School mornings</h2>
+      <p class="hint">On the days ticked, between the start time and leaving time, the home page shows this person&#8217;s get-ready list with a countdown, and games are allowed only for the minutes chosen. Untick &#8220;On&#8221; for the school holidays.</p>
+      <div class="small"><label><input type="checkbox" id="mon"> On</label><select id="mwho" aria-label="Whose list"></select></div>
+      <div class="small"><label><input type="checkbox" id="mday0" data-md="0"> Mon</label><label><input type="checkbox" id="mday1" data-md="1"> Tue</label><label><input type="checkbox" id="mday2" data-md="2"> Wed</label><label><input type="checkbox" id="mday3" data-md="3"> Thu</label><label><input type="checkbox" id="mday4" data-md="4"> Fri</label><label><input type="checkbox" id="mday5" data-md="5"> Sat</label><label><input type="checkbox" id="mday6" data-md="6"> Sun</label></div>
+      <div class="small"><b>Starts</b> <select id="mfrom" aria-label="Starts"></select> <b>Leave</b> <select id="mleave" aria-label="Leave"></select> <b>Games</b> <select id="mgames" aria-label="Game minutes"><option value="0">No games</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option></select></div>
+      <h3>Trial morning</h3>
+      <p class="hint">Runs a pretend school morning from now, so you can try it any day: the list, the countdown, the pop-up and the games lock. It switches itself off at the end. Starting one clears today&#8217;s ticks.</p>
+      <div class="small"><b>Trial length</b> <select id="msimlen" aria-label="Trial length"><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="20" selected>20 minutes</option><option value="30">30 minutes</option><option value="45">45 minutes</option></select> <span id="msim"></span></div>
+      <b>Get-ready jobs, one per line, with the minutes after a comma</b>
+      <textarea id="mjobs" aria-label="Get-ready jobs (job, minutes)" placeholder="Get dressed, 5"></textarea>
+    </div>
   </section>
 
   <!-- ===== ROSTER ===== -->
@@ -510,10 +598,21 @@ html.fit #bar{padding-bottom:10px}
     <div class="htoday" id="htoday"></div>
     <div class="hcount" id="hcount"></div>
   </div>
+  <div id="hmorn" hidden></div>
   <div class="tiles" id="tiles"></div>
   <div class="hfoot" id="hfoot"></div>
   <div class="htoast" id="htoast" hidden></div>
 </div></div>
+
+<!-- ===== SCHOOL MORNINGS: her own list editor (no PIN) ===== -->
+<div id="medit" hidden role="dialog" aria-modal="true" aria-labelledby="meditw"><div class="mec">
+  <h2 id="meditw">My get-ready list</h2>
+  <p class="hint">Write each job you do before school, and pick how many minutes it takes.</p>
+  <div id="mrows"></div>
+  <div class="mebtn"><button type="button" class="btn add" data-me2="add">+ Add a job</button><button type="button" class="btn" data-me2="x">Cancel</button><button type="button" class="btn mesave" data-me2="save">Save my list</button></div>
+</div></div>
+<!-- ===== SCHOOL MORNINGS: the focus pop-up ===== -->
+<div id="mpop" hidden role="dialog" aria-modal="true"></div>
 
 <!-- ===== RESTING SCREEN: shown after a few quiet minutes; a tap wakes it ===== -->
 <div id="rest" hidden aria-label="Tap to wake"><div class="rg"></div><div class="rcard" id="rcard"></div><div class="rhint">Tap anywhere to wake</div></div>
@@ -1482,7 +1581,7 @@ var TILES=[
   {id:'weather',name:'Weather',color:'#f29d12',go:'weather.html',sub:'Today, tomorrow and what to wear'},
   {id:'whiteboard',name:'Whiteboard',color:'#00838f',go:'board.html',sub:'Draw and leave notes'},
   {id:'todo',name:'To-do',color:'#2e7d32',soon:'Lists to tick off'},
-  {id:'games',name:'Games',color:'#7c4dff',go:'games.html',sub:'Nine games: maps, words, jokes and Ted'}
+  {id:'games',name:'Games',color:'#7c4dff',go:'games.html',sub:'13 games: pets, words, maps and more'}
 ];
 App.add({
   open:false,
@@ -1509,6 +1608,7 @@ App.add({
     });
     on($('hbtn'),'click',function(){location.hash='home'});
     on(window,'hashchange',function(){me.route()});
+    App.homeToast=function(m){me.toast(m)};
     App.goHome=function(){if(location.hash==='#roster')location.hash='home';else me.show()};
     setInterval(function(){if(me.open)me.render()},15000);
     me.route();
@@ -1576,10 +1676,10 @@ App.add({
   },
   busy:function(){
     var a=document.activeElement,t=a&&a.tagName;
-    return App.edit||t==='INPUT'||t==='TEXTAREA'||t==='SELECT'||!$('pick').hidden||!$('lock').hidden;
+    return App.edit||(App.noRest&&App.noRest())||t==='INPUT'||t==='TEXTAREA'||t==='SELECT'||!$('pick').hidden||!$('lock').hidden||($('medit')&&!$('medit').hidden);
   },
   tick:function(){
-    if(this.on){this.paint();return}
+    if(this.on){if(App.noRest&&App.noRest())this.wake();else this.paint();return}
     if(new Date().getTime()-this.last>=REST_MIN*60000&&!this.busy())this.sleep();
   },
   sleep:function(){
@@ -1773,6 +1873,214 @@ App.add({
     return '<div class="rline rmoon">'+draw(f)+'Tonight&#8217;s moon: '+NAMES[i]+x+'</div>';
   });
 })();
+
+/* =====================================================================
+   MODULE: school mornings (a get-ready list with a countdown to leaving)
+   On school days, from 'from' until 'leave', the home page shows one
+   person's get-ready list. Each job has the minutes it takes. A bar shows the
+   jobs left against the time left, and if the jobs need more time than is
+   left, a pop-up says to focus ("OK" or "I know"; "I know" gets told off).
+   During that time the screen doesn't rest, and the Games page allows only
+   'games' minutes of play (see MORNING LOCK in games.html, which reads this
+   same morning setting from the roster's storage).
+   Saved with the roster (and in backups) as morning:{on, who, days, from,
+   leave, games, jobs:[{t,m}]}; today's ticks as mdone:{'YYYY-MM-DD':{job:1}}.
+   Edited under Edit (School mornings). Add ?mtest to the address to try it
+   at any time (it then pretends you leave 20 minutes after the page opened).
+   Trial: under Edit, "Start a trial now" runs a pretend school morning from
+   now for the minutes chosen (saved as morning.sim {start, until}), then
+   switches itself off. Her own list: a "get-ready list" button on the home
+   page (and on the countdown) opens a no-PIN editor where she writes her jobs
+   and minutes. It is kept in two places so it isn't lost: its own storage key
+   'family-morning-list' {jobs, at} (never touched by a new roster version)
+   and morning.jobs (so Copy backup carries it). The newer copy wins.
+   In a trial the pop-up has two extra joke steps after
+   "Don't say I know" (POP_TRIAL).
+   To remove: delete this module, the SCHOOL MORNINGS CSS, the #hmorn, #mpop
+   and #mornsec HTML, and the two App.noRest lines in the resting screen.
+   ===================================================================== */
+var MORNING_START={on:true,who:'p5',days:[1,1,1,1,1,0,0],from:'07:00',leave:'08:20',games:5,
+  /* example jobs until we have Emi's real list */
+  jobs:[{t:'Get dressed',m:5},{t:'Eat breakfast',m:15},{t:'Brush teeth',m:3},{t:'Brush hair',m:3},{t:'Pack lunch box',m:5},{t:'Pack school bag',m:3},{t:'Shoes and socks on',m:2}]};
+var MLIST='family-morning-list';
+var POP_TRIAL=['Go say &#8220;Daddy chill&#8221;','What the hell is even that!?'];
+var MTEST=/[?&]mtest/.test(location.search),MTEST_AT=new Date().getTime();
+App.add({
+  last:0,popAt:0,popping:false,stage:0,
+  cfg:function(){return App.S.morning||MORNING_START},
+  mins:function(s){var m=/^(\d{1,2}):(\d{2})$/.exec(s||'');return m?(+m[1])*60+(+m[2]):-1},
+  at:function(n,s){var m=this.mins(s);return new Date(n.getFullYear(),n.getMonth(),n.getDate(),Math.floor(m/60),m%60).getTime()},
+  /* leave time as a number, or 0 when it isn't a school-morning get-ready time right now */
+  leaveAt:function(n){
+    var c=this.cfg(),t=n.getTime();
+    if(c.sim){if(t<c.sim.until)return c.sim.until;delete c.sim;App.save();if(App.edit)App.render()}
+    if(MTEST)return MTEST_AT+20*60000>t?MTEST_AT+20*60000:0;
+    if(!c.on||!c.days||!c.days[(n.getDay()+6)%7])return 0;
+    if(t<this.at(n,c.from)||t>=this.at(n,c.leave))return 0;
+    return this.at(n,c.leave);
+  },
+  own:function(){try{return JSON.parse(localStorage.getItem(MLIST)||'null')}catch(e){return null}},
+  keep:function(a){
+    var c=App.S.morning||(App.S.morning=clone(MORNING_START)),at=new Date().getTime();
+    c.jobs=a;c.jobsAt=at;
+    try{localStorage.setItem(MLIST,JSON.stringify({jobs:a,at:at}))}catch(e){}
+    App.changed();
+  },
+  jobs:function(){var c=this.cfg(),w=this.own(),a=(w&&w.jobs&&(w.at||0)>=(c.jobsAt||0))?w.jobs:(c.jobs||[]),o=[],i;for(i=0;i<a.length;i++)if(a[i]&&a[i].t)o.push({t:String(a[i].t).slice(0,40),m:Math.max(0,Math.min(90,+a[i].m||0))});return o},
+  done:function(n){var d=(App.S.mdone||{})[key(n)];return d||{}},
+  plural:function(n,w){return n+' '+w+(n===1?'':'s')},
+  init:function(){
+    var me=this,ev=['touchstart','mousedown','keydown'],i;
+    if(!App.S.morning){App.S.morning=clone(MORNING_START);App.save()}
+    App.noRest=function(){return !!me.leaveAt(new Date())};
+    me.last=new Date().getTime();
+    for(i=0;i<ev.length;i++)document.addEventListener(ev[i],function(){me.last=new Date().getTime()},true);
+    on($('hmorn'),'click',function(e){
+      var b=up(e.target,'data-mt',$('hmorn')),n=new Date(),k,d;if(!b)return;
+      k=me.jobs()[+b.getAttribute('data-mt')];if(!k)return;
+      if(!App.S.mdone)App.S.mdone={};
+      for(d in App.S.mdone){if(App.S.mdone.hasOwnProperty(d)&&d!==key(n))delete App.S.mdone[d]}
+      d=App.S.mdone[key(n)]||(App.S.mdone[key(n)]={});
+      if(d[k.t])delete d[k.t];else d[k.t]=1;
+      App.save();me.paint(true);
+    });
+    on($('mpop'),'click',function(e){
+      var b=up(e.target,'data-mp',$('mpop'));if(!b)return;
+      if(b.getAttribute('data-mp')==='iknow'){me.stage=1;me.popDraw();return}
+      if(me.stage>0&&me.cfg().sim&&me.stage<=POP_TRIAL.length){me.stage++;me.popDraw();return}
+      me.popping=false;me.stage=0;$('mpop').hidden=true;me.popAt=new Date().getTime();
+    });
+    /* her own list: a button on the home page, and the editor */
+    if(!App.homeBits)App.homeBits=[];
+    App.homeBits.push(function(n){
+      var c=me.cfg(),p=App.person(c.who);if(!c.on&&!c.sim)return '';if(me.leaveAt(n))return '';
+      return '<button type="button" class="hmlist" data-mlist="1" style="border-color:'+(p?colorOf(p):'#00838f')+'">&#9998; '+esc(p?p.name:'My')+'&#8217;s get-ready list</button>';
+    });
+    on(document,'click',function(e){if(up(e.target,'data-mlist',document.body))me.listOpen()});
+    on($('medit'),'click',function(e){
+      var b=up(e.target,'data-me2',$('medit')),k,rows;if(!b)return;k=b.getAttribute('data-me2');
+      rows=me.listRead();
+      if(k==='add'){rows.push({t:'',m:5});me.listDraw(rows);var ins=$('medit').getElementsByTagName('input');if(ins.length)ins[ins.length-1].focus();return}
+      if(k==='x'){$('medit').hidden=true;return}
+      if(k==='save'){var o=[],i;for(i=0;i<rows.length;i++)if(rows[i].t)o.push(rows[i]);me.keep(o);$('medit').hidden=true;me.paint(false);if(App.homeToast)App.homeToast('Saved. Nice work!');return}
+      rows.splice(+k,1);me.listDraw(rows);
+    });
+    /* Edit: School mornings (the trial buttons) */
+    on($('mornsec'),'click',function(e){
+      var b=up(e.target,'data-msim',$('mornsec')),c,n=new Date().getTime();if(!b)return;
+      c=App.S.morning||(App.S.morning=clone(MORNING_START));
+      if(b.getAttribute('data-msim')==='stop'){delete c.sim;App.changed();return}
+      c.sim={start:n,until:n+(+$('msimlen').value||20)*60000};
+      if(App.S.mdone)delete App.S.mdone[key(new Date())];
+      me.popAt=0;me.stage=0;App.save();
+      if(App.setEdit)App.setEdit(false);
+      if(App.goHome)App.goHome();me.paint(false);
+    });
+    /* Edit: School mornings */
+    on($('mornsec'),'change',function(e){
+      var t=e.target,c=App.S.morning||(App.S.morning=clone(MORNING_START)),i,ln,m,a=[];
+      if(t.id==='msimlen')return;
+      if(t.id==='mon')c.on=t.checked;
+      else if(t.id==='mwho')c.who=t.value;
+      else if(t.id==='mfrom')c.from=t.value;
+      else if(t.id==='mleave')c.leave=t.value;
+      else if(t.id==='mgames')c.games=+t.value;
+      else if(t.getAttribute('data-md')!==null){c.days=c.days||[0,0,0,0,0,0,0];c.days[+t.getAttribute('data-md')]=t.checked?1:0}
+      else if(t.id==='mjobs'){
+        ln=t.value.split('\n');
+        for(i=0;i<ln.length;i++){m=/^\s*(.*?)\s*(?:[,\-]\s*(\d{1,2})\s*(?:min(?:ute)?s?)?)?\s*$/i.exec(ln[i]);if(m&&m[1])a.push({t:m[1].slice(0,40),m:m[2]?+m[2]:5})}
+        me.keep(a);return;
+      }
+      App.changed();
+    });
+    setInterval(function(){me.tick()},15000);
+    me.tick();
+  },
+  tick:function(){
+    var n=new Date(),on=!!this.leaveAt(n);
+    /* during get-ready time, a quiet screen goes back to the home page, where the list is */
+    if(on&&location.hash==='#roster'&&!App.edit&&n.getTime()-this.last>120000&&App.goHome)App.goHome();
+    this.paint(false);
+  },
+  paint:function(tapped){
+    var el=$('hmorn'),n=new Date(),lv=this.leaveAt(n),c=this.cfg(),p,col,nm,jobs,dn,need=0,left,i,h,sc,cls,msg,x,bl='',all=true,tot=0;
+    var gs=$('tsub_games');
+    if(gs)gs.innerHTML=(lv&&this.gameLeft(n)<=0)?'Game time is over until after school':'13 games: pets, words, maps and more';
+    if(!lv){if(!el.hidden){el.hidden=true}$('mpop').hidden=true;this.popping=false;return}
+    p=App.person(c.who);col=p?colorOf(p):'#00838f';nm=p?(App.rotName?App.rotName(c.who):p.name):'You';
+    jobs=this.jobs();dn=this.done(n);
+    left=Math.max(0,Math.floor((lv-n.getTime())/60000));
+    for(i=0;i<jobs.length;i++){tot+=jobs[i].m;if(!dn[jobs[i].t]){need+=jobs[i].m;all=false}}
+    sc=Math.max(left,need,1);
+    if(all){cls='done';msg='All done, '+esc(nm)+'! You&#8217;re ready for school.'}
+    else if(need>left){cls='late';msg='Time to hustle! Your jobs need '+this.plural(need,'minute')+', and you only have '+this.plural(left,'minute')+'.'}
+    else if(need>left*0.75){cls='hurry';msg='Keep moving. It&#8217;s going to be close.'}
+    else{cls='ok';msg='You&#8217;re on track. Nice and steady.'}
+    x=0;
+    for(i=0;i<jobs.length;i++){if(dn[jobs[i].t]||!jobs[i].m)continue;
+      bl+='<span class="mb'+(x+jobs[i].m>left?' over':'')+'" style="left:'+(x/sc*100)+'%;width:'+(jobs[i].m/sc*100)+'%"></span>';x+=jobs[i].m}
+    h='<div class="mmh"><span class="mmw" style="background:'+col+'">'+esc(nm)+'</span> it&#8217;s a school morning</div>'
+      +'<div class="mmbig"><b>'+(left?left:'&lt;1')+'</b>'+(left===1?' minute':' minutes')+' until you leave at '+this.clock(c.leave,lv)+'</div>'
+      +'<div class="mmbar"><span class="mz" style="width:'+(left/sc*100)+'%"></span>'+bl+'<span class="mdoor" style="left:'+(left/sc*100)+'%"><i>Out the door</i></span></div>'
+      +'<div class="mmmsg '+cls+'">'+msg+'</div><div class="mmlist">';
+    for(i=0;i<jobs.length;i++)h+='<button type="button" class="mmt'+(dn[jobs[i].t]?' dn':'')+'" data-mt="'+i+'"><span class="bx">&#10003;</span><b>'+esc(jobs[i].t)+'</b><span class="mm1">'+jobs[i].m+' min</span></button>';
+    h+='</div><button type="button" class="mmed" data-mlist="1">&#9998; Change my list</button>';
+    el.innerHTML=h;if(el.hidden){el.hidden=false}
+    if(cls==='late'&&!this.popping&&n.getTime()-this.popAt>=4*60000)this.pop(nm,need,left);
+    if(all&&this.popping){this.popping=false;$('mpop').hidden=true}
+  },
+  clock:function(s,lv){var d=new Date(lv),hr=d.getHours();return (hr%12||12)+':'+pad(d.getMinutes())+(hr<12?'am':'pm')},
+  listOpen:function(){
+    var c=this.cfg(),p=App.person(c.who),j=this.jobs(),i,r=[];
+    for(i=0;i<j.length;i++)r.push({t:j[i].t,m:j[i].m});if(!r.length)r.push({t:'',m:5});
+    $('meditw').innerHTML=esc(p?p.name:'My')+'&#8217;s get-ready list';
+    this.listDraw(r);$('medit').hidden=false;
+  },
+  listRead:function(){
+    var o=[],rs=$('mrows').childNodes,i,inp,sel;
+    for(i=0;i<rs.length;i++){inp=rs[i].getElementsByTagName('input')[0];sel=rs[i].getElementsByTagName('select')[0];if(inp)o.push({t:inp.value.replace(/^\s+|\s+$/g,'').slice(0,40),m:+sel.value})}
+    return o;
+  },
+  listDraw:function(r){
+    var h='',i,m,ms=[1,2,3,4,5,6,7,8,10,12,15,20,25,30,40,45,60];
+    for(i=0;i<r.length;i++){
+      h+='<div class="mrow"><span class="mno">'+(i+1)+'</span><input maxlength="40" value="'+esc(r[i].t)+'" placeholder="A job, like brush teeth" aria-label="Job '+(i+1)+'"><select aria-label="Minutes for job '+(i+1)+'">';
+      for(m=0;m<ms.length;m++)h+='<option value="'+ms[m]+'"'+(ms[m]===r[i].m?' selected':'')+'>'+ms[m]+' min</option>';
+      if(ms.indexOf(r[i].m)<0)h+='<option value="'+r[i].m+'" selected>'+r[i].m+' min</option>';
+      h+='</select><button type="button" class="mdel" data-me2="'+i+'" aria-label="Remove job '+(i+1)+'">&#10005;</button></div>';
+    }
+    $('mrows').innerHTML=h;
+  },
+  playDay:function(n){var s=this.cfg().sim;return s?'sim'+s.start:key(n)},
+  gameLeft:function(n){
+    var g,c=this.cfg();try{g=JSON.parse(localStorage.getItem('family-morning-play')||'null')}catch(e){}
+    if(!g||g.d!==this.playDay(n))return (MTEST?0.5:c.games)*60000;
+    return (MTEST?0.5:c.games)*60000-(g.ms||0);
+  },
+  pop:function(nm,need,left){
+    this.popping=true;this.stage=0;this.pnm=nm;this.pneed=need;this.pleft=left;this.popDraw();$('mpop').hidden=false;
+  },
+  popDraw:function(){
+    var h;
+    if(this.stage>1)h='<div class="mpc no"><div class="mpt">'+POP_TRIAL[this.stage-2]+'</div><div class="mpb"><button type="button" class="mpok" data-mp="ok">OK</button></div></div>';
+    else if(this.stage===1)h='<div class="mpc no"><div class="mpt">Don&#8217;t say &#8220;I know&#8221;!</div><p>Saying it won&#8217;t get you ready. Let&#8217;s go!</p><div class="mpb"><button type="button" class="mpok" data-mp="ok">OK</button></div></div>';
+    else h='<div class="mpc"><div class="mpt">'+esc(this.pnm)+', time to focus!</div><p>Your jobs need '+this.plural(this.pneed,'minute')+', but you only have '+this.plural(this.pleft,'minute')+' until you leave.</p><div class="mpb"><button type="button" class="mpok" data-mp="ok">OK</button><button type="button" class="mpik" data-mp="iknow">I know</button></div></div>';
+    $('mpop').innerHTML=h;
+  },
+  render:function(){
+    if(!App.edit)return;
+    var c=this.cfg(),pp=list(App.S.people),h='',i,a=document.activeElement,t;
+    $('mon').checked=!!c.on;
+    if(a!==$('mwho')){for(i=0;i<pp.length;i++)h+='<option value="'+esc(pp[i].id)+'">'+esc(pp[i].name)+'</option>';$('mwho').innerHTML=h;$('mwho').value=c.who}
+    for(i=0;i<7;i++)$('mday'+i).checked=!!(c.days&&c.days[i]);
+    function times(sel,v){var o='',m,s;for(m=6*60;m<=10*60;m+=5){s=pad(Math.floor(m/60))+':'+pad(m%60);o+='<option value="'+s+'">'+(Math.floor(m/60)%12||12)+':'+pad(m%60)+'am</option>'}if(a!==sel){sel.innerHTML=o;sel.value=v}}
+    times($('mfrom'),c.from);times($('mleave'),c.leave);
+    if(a!==$('mgames'))$('mgames').value=String(c.games);
+    if(c.sim&&new Date().getTime()<c.sim.until){var u=new Date(c.sim.until),uh=u.getHours();$('msim').innerHTML='<b>A trial is running until '+(uh%12||12)+':'+pad(u.getMinutes())+(uh<12?'am':'pm')+'.</b> <button type="button" class="btn" data-msim="stop">Stop the trial</button>'}
+    else $('msim').innerHTML='<button type="button" class="btn" data-msim="go">Start a trial now</button>';
+    if(a!==$('mjobs')){var jb=this.jobs();t=[];for(i=0;i<jb.length;i++)t.push(jb[i].t+', '+jb[i].m);$('mjobs').value=t.join('\n')}
+  }
+});
 
 /* =====================================================================
    START
