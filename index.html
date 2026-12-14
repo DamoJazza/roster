@@ -11,7 +11,7 @@
   Data is saved in this screen's own browser storage only. There is no sync between screens.
 
   Layout of this file (each feature is its own block, so blocks can be added or removed):
-    CSS   : BASE, HEADER, PEOPLE, LAYOUT, ROSTER, ROTATION, ME, FUN NAMES, WALK TICK, AGENDA, NOTES, EDIT PANEL, BACKGROUND, DIALOGS, FRIDGE FIT
+    CSS   : BASE, HEADER, PEOPLE, LAYOUT, ROSTER, ROTATION, ME, FUN NAMES, WALK TICK, WORD NOTES, AGENDA, NOTES, EDIT PANEL, BACKGROUND, DIALOGS, FRIDGE FIT
     HTML  : header, people, me, rotation, edit panel, roster, agenda + notes, footer, dialogs
     JS    : CORE (helpers, state, storage, module list), then one MODULE per feature.
   To add a feature (for example weather or games): add its HTML block, its CSS block,
@@ -166,6 +166,18 @@ body.bgpic{background-color:#ffffff;background-size:cover;background-position:ce
 #rot .wt{display:inline-block;vertical-align:middle;min-width:46px;min-height:46px;border:3px solid #17202b;border-radius:10px;background:#ffffff;font-size:28px;font-weight:900;line-height:1;margin:2px 10px 2px 0;padding:0}
 #rot .wt.on{background:#2e7d32;border-color:#2e7d32;color:#ffffff}
 
+/* ===== WORD NOTES (tap a dotted word in a fun name to read what it means) ===== */
+.wn{border-bottom:3px dotted #ff5a36;cursor:pointer;padding-bottom:1px}
+#wn{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);z-index:8;padding:24px;text-align:center}
+#wn .wnbox{display:inline-block;background:#ffffff;border-radius:22px;padding:28px 32px;width:100%;max-width:760px;margin-top:18vh;text-align:left}
+#wn h2{font-size:56px;margin:0 0 12px;line-height:1.1}
+#wnm{font-size:30px;font-weight:700;margin:0 0 16px;line-height:1.35}
+#wnf{font-size:22px;color:#3a4654;margin:0 0 20px;line-height:1.4}
+#wn .btn{min-height:64px;font-size:24px;padding:6px 28px}
+#wordsec select{min-height:48px;font-size:18px;font-weight:700;border:2px solid #d4dae2;border-radius:10px;padding:6px 10px;background:#ffffff;margin:4px 8px 8px 0}
+#wordsec input{min-height:48px;border:2px solid #d4dae2;border-radius:10px;padding:6px 10px}
+#wordsec textarea{width:100%;min-height:110px;border:2px solid #d4dae2;font-size:17px}
+
 /* ===== FOOTER ===== */
 #bar{color:#5b6673;font-size:15px;padding-bottom:20px;overflow:hidden}
 #bar span{display:inline-block;margin-right:24px}
@@ -247,6 +259,15 @@ html.fit #bar{padding-bottom:10px}
       </div>
       <p class="hint" id="funtoday"></p>
     </div>
+    <!-- ===== WORD NOTES: what the fun-name words mean ===== -->
+    <div id="wordsec"><h2>Word notes</h2>
+      <p class="hint">A word with a note gets a dotted line under it in the fun names, and a tap shows the note. Keep notes short and in plain words.</p>
+      <div class="small"><select id="wnpick" aria-label="Word"></select><input id="wnnew" maxlength="30" placeholder="Or type a new word" aria-label="New word"></div>
+      <div class="cols">
+        <div><b>What it means</b><textarea id="wnmean" aria-label="What it means"></textarea></div>
+        <div><b>Where it comes from</b><textarea id="wnfrom" aria-label="Where it comes from"></textarea></div>
+      </div>
+    </div>
     <!-- ===== BACKGROUND (picture stays on this screen) ===== -->
     <div id="bgsec"><h2>Background picture</h2>
       <p class="hint">Pick a photo from this screen. It stays on this screen only and is never put on the website.</p>
@@ -286,6 +307,11 @@ html.fit #bar{padding-bottom:10px}
   <button class="btn" id="lockx">Cancel</button>
 </div></div>
 
+<!-- ===== WORD NOTES: the note that opens when a dotted word is tapped ===== -->
+<div id="wn" hidden role="dialog" aria-modal="true" aria-labelledby="wnword"><div class="wnbox">
+  <h2 id="wnword"></h2><p id="wnm"></p><p id="wnf"><b>Where it comes from: </b><span id="wnft"></span></p>
+  <button class="btn" data-wnx="1">Got it</button>
+</div></div>
 <script>
 (function(){
 /* =====================================================================
@@ -438,7 +464,7 @@ App.add({
     for(i=0;i<7;i++){dt=addDays(App.week,i);h+='<th'+(i===ti?' class="t"':'')+'>'+DAYS[i]+'<small>'+dt.getDate()+'</small></th>'}
     h+='</tr></thead><tbody>';
     for(i=0;i<ch.length;i++){
-      c=ch[i];h+='<tr><td class="cn">'+esc((App.funName&&App.isNow()&&!App.edit)?App.funName(c.id,new Date(),c.name):c.name)+'</td>';
+      c=ch[i];h+='<tr><td class="cn">'+((App.funName&&App.isNow()&&!App.edit)?(App.wordLink?App.wordLink(App.funName(c.id,new Date(),c.name)):esc(App.funName(c.id,new Date(),c.name))):esc(c.name))+'</td>';
       for(d=0;d<7;d++){
         p=App.person((c.days||[])[d]);done=!!App.S.ticks[w+'_'+c.id+'_'+d];
         h+='<td'+(d===ti?' class="t"':'')+'><button class="chip'+(p?(done?' done':''):' none')+'" data-c="'+esc(c.id)+'" data-d="'+d+'"'+(p?' style="background:'+colorOf(p)+'"':'')+((!p&&!App.edit)?' disabled':'')+'>'+(p?esc(p.name)+'<span class="k">&#10003;</span>':(App.edit?'+':'&#8211;'))+'</button></td>';
@@ -496,7 +522,7 @@ App.add({
     h+=this.tag(t.holder)+'<span class="rs">&#8217;s day</span>';
     for(i=0;i<t.duties.length;i++){
       du=t.duties[i];
-      h+='<div class="rs">'+((du.tick&&App.dutyTick)?App.dutyTick(du.id,n):'')+esc(du.name)+': '+this.tag(du.who)+(du.cover?'<span class="cov">for '+esc(this.nm(du.cover))+' (poo week)</span>':'')+'</div>';
+      h+='<div class="rs">'+((du.tick&&App.dutyTick)?App.dutyTick(du.id,n):'')+(App.wordLink?App.wordLink(du.name):esc(du.name))+': '+this.tag(du.who)+(du.cover?'<span class="cov">for '+esc(this.nm(du.cover))+' (poo week)</span>':'')+'</div>';
     }
     h+='</div><div class="rc"><div class="rl">Dishwasher week</div>'+this.tag(t.dish)+'<div class="rs">Sun '+wk0.getDate()+' '+MONTHS[wk0.getMonth()]+' &#8211; Sat '+wk1.getDate()+' '+MONTHS[wk1.getMonth()]+'</div></div>';
     h+='<div class="rc"><div class="rl">Ted&#8217;s poo week</div>'+this.tag(t.poo)+'<div class="rs">Also walks Ted on '+esc(this.nm('p5'))+'&#8217;s days</div></div></div>';
@@ -847,6 +873,95 @@ App.add({
       var b=up(e.target,'data-duty',$('rot'));if(!b)return;
       var id=me.tickId(b.getAttribute('data-duty'),new Date());if(App.S.ticks[id])delete App.S.ticks[id];else App.S.ticks[id]=1;App.changed();
     });
+  }
+});
+
+/* =====================================================================
+   MODULE: word notes (tap a dotted word in a fun name to read a short note)
+   Each note has what the word means, in plain words, and where it comes from.
+   Only words with a note get the dotted line. Notes are edited under Edit and
+   saved with the roster (and in backups) as words: {word: {m:meaning, f:from}}.
+   Other blocks call App.wordLink(text) if it is there, and plain text if not.
+   To remove: delete this module, the WORD NOTES CSS, and the #wordsec and #wn HTML.
+   ===================================================================== */
+var WORD_START={
+  walk:{m:'To move along on your feet, one step after another.',f:'A very old English word. Long ago it meant to roll or toss about!'},
+  ambulate:{m:'A fancy way of saying walk.',f:'Latin ambulare, to walk. An ambulance was first a “walking hospital” that went out to the soldiers.'},
+  stroll:{m:'A slow, easy walk, just for fun.',f:'Nobody’s quite sure. About 400 years ago it meant to roam about with no home.'},
+  amble:{m:'To walk slowly and easily, in no hurry.',f:'An old French word for a horse walking at a gentle pace. It comes from the same Latin word as ambulate.'},
+  saunter:{m:'To walk slowly, in no hurry, just enjoying it.',f:'Nobody’s quite sure where it comes from.'},
+  promenade:{m:'A slow walk where you can see and be seen, like along the beach.',f:'French, for a walk. Long before that, the Latin word meant driving animals along, which suits a dog!'},
+  perambulate:{m:'To walk all around or through a place.',f:'Latin: per means through and ambulare means walk. A pram was first called a perambulator.'},
+  mosey:{m:'To wander along slowly, like a cowboy with nowhere to be.',f:'American, from the 1800s. Nobody’s quite sure where it comes from. Maybe the Spanish vamos, “let’s go”.'},
+  escort:{m:'To go along with someone to look after them on the way.',f:'From an Italian word, scorta, meaning a guide.'},
+  wander:{m:'To walk around without a plan for where you’ll end up.',f:'A very old English word, wandrian. It comes from an even older word meaning to turn or wind.'}
+};
+var WN_IDLE=45;   /* seconds before an open note closes by itself */
+App.add({
+  sel:'walk',timer:null,
+  all:function(){return App.S.words||WORD_START},
+  trim:function(t){return String(t==null?'':t).replace(/^\s+|\s+$/g,'')},
+  note:function(w){var n=this.all()[String(w).toLowerCase()];return (n&&(n.m||n.f))?n:null},
+  link:function(text){
+    var s=String(text==null?'':text),re=/[A-Za-zÀ-ɏ]+/g,h='',last=0,m,k;
+    while((m=re.exec(s))!==null){
+      h+=esc(s.slice(last,m.index));k=m[0].toLowerCase();
+      h+=this.note(k)?'<span class="wn" data-word="'+esc(k)+'">'+esc(m[0])+'</span>':esc(m[0]);
+      last=re.lastIndex;
+    }
+    return h+esc(s.slice(last));
+  },
+  show:function(w){
+    var n=this.note(w),me=this;if(!n)return;
+    $('wnword').innerHTML=esc(w.charAt(0).toUpperCase()+w.slice(1));
+    $('wnm').innerHTML=esc(n.m||'');$('wnm').hidden=!n.m;
+    $('wnft').innerHTML=esc(n.f||'');$('wnf').hidden=!n.f;
+    $('wn').hidden=false;
+    clearTimeout(me.timer);me.timer=setTimeout(function(){me.hide()},WN_IDLE*1000);
+  },
+  hide:function(){$('wn').hidden=true;clearTimeout(this.timer)},
+  init:function(){
+    var me=this;
+    App.wordLink=function(t){return me.link(t)};
+    on(document,'click',function(e){var b=up(e.target,'data-word',document.documentElement);if(b&&!App.edit)me.show(b.getAttribute('data-word'))});
+    on($('wn'),'click',function(e){if(e.target===$('wn')||up(e.target,'data-wnx',$('wn')))me.hide()});
+    on(document,'keydown',function(e){if(!$('wn').hidden&&keyOf(e)==='Escape')me.hide()});
+    on($('wnpick'),'change',function(){me.sel=this.value;me.fill(true)});
+    on($('wnnew'),'change',function(){
+      var w=me.trim(this.value).toLowerCase().replace(/[^a-zÀ-ɏ]/g,'');this.value='';
+      if(w){me.sel=w;me.render();me.fill(true);try{$('wnmean').focus()}catch(x){}}
+    });
+    function save(k,el){
+      if(!App.S.words)App.S.words=clone(WORD_START);
+      var n=App.S.words[me.sel]||(App.S.words[me.sel]={m:'',f:''});
+      n[k]=me.trim(el.value).slice(0,300);
+      if(!n.m&&!n.f)delete App.S.words[me.sel];
+      App.changed();
+    }
+    on($('wnmean'),'change',function(){save('m',this)});
+    on($('wnfrom'),'change',function(){save('f',this)});
+  },
+  /* every word in the fun-name lists, plus every word that has a note */
+  words:function(){
+    var seen={},out=[],k,f,lists,i,j,t,re=/[A-Za-zÀ-ɏ]{3,}/g,m,all=this.all();
+    function add(w){w=w.toLowerCase();if(!seen[w]){seen[w]=1;out.push(w)}}
+    for(k in all){if(all.hasOwnProperty(k))add(k)}
+    f=App.S.fun||(typeof FUN_START!=='undefined'?FUN_START:{});
+    for(k in f){if(f.hasOwnProperty(k)){lists=[f[k].words||[],f[k].things||[]];for(i=0;i<2;i++){for(j=0;j<lists[i].length;j++){t=String(lists[i][j]);re.lastIndex=0;while((m=re.exec(t))!==null)add(m[0])}}}}
+    if(this.sel)add(this.sel);
+    out.sort();return out;
+  },
+  fill:function(force){
+    var n=this.all()[this.sel]||{},a=document.activeElement;
+    if(force||a!==$('wnmean'))$('wnmean').value=n.m||'';
+    if(force||a!==$('wnfrom'))$('wnfrom').value=n.f||'';
+  },
+  render:function(){
+    if(!App.edit)return;
+    var ws=this.words(),h='',i;
+    for(i=0;i<ws.length;i++)h+='<option value="'+esc(ws[i])+'">'+esc(ws[i].charAt(0).toUpperCase()+ws[i].slice(1))+(this.note(ws[i])?'':' (no note yet)')+'</option>';
+    if(document.activeElement!==$('wnpick')){$('wnpick').innerHTML=h;$('wnpick').value=this.sel}
+    this.fill(false);
   }
 });
 
