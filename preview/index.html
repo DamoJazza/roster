@@ -2019,7 +2019,7 @@ App.add({
     x=0;
     for(i=0;i<jobs.length;i++){if(dn[jobs[i].t]||!jobs[i].m)continue;
       bl+='<span class="mb'+(x+jobs[i].m>left?' over':'')+'" style="left:'+(x/sc*100)+'%;width:'+(jobs[i].m/sc*100)+'%"></span>';x+=jobs[i].m}
-    h='<div class="mmh"><span class="mmw" style="background:'+col+'">'+esc(nm)+'</span> it&#8217;s a school morning</div>'
+    h='<div class="mmh"><span class="mmw" style="background:'+col+'">'+esc(nm)+'</span>, it&#8217;s a school morning!</div>'
       +'<div class="mmbig"><b>'+(left?left:'&lt;1')+'</b>'+(left===1?' minute':' minutes')+' until you leave at '+this.clock(c.leave,lv)+'</div>'
       +'<div class="mmbar"><span class="mz" style="width:'+(left/sc*100)+'%"></span>'+bl+'<span class="mdoor" style="left:'+(left/sc*100)+'%"><i>Out the door</i></span></div>'
       +'<div class="mmmsg '+cls+'">'+msg+'</div><div class="mmlist">';

@@ -1383,7 +1383,7 @@ G.add({
   function day(n){var c=cfg();return c&&c.sim&&n.getTime()<c.sim.until?'sim'+c.sim.start:dkey(n)}
   function used(n){try{var g=JSON.parse(localStorage.getItem(PKEY)||'null');return g&&g.d===day(n)?(g.ms||0):0}catch(e){return 0}}
   function add(n,ms){try{localStorage.setItem(PKEY,JSON.stringify({d:day(n),ms:used(n)+ms}))}catch(e){}}
-  function who(){try{var o=JSON.parse(localStorage.getItem('family-roster-v2')||'null'),c=o.morning,p,i;for(i=0;i<o.people.length;i++)if(o.people[i].id===c.who)p=o.people[i];return p?p.name:''}catch(e){return ''}}
+  function who(){try{var o=JSON.parse(localStorage.getItem('family-roster-v2')||'null'),c=o.morning,p=o.people&&o.people[c.who];return p&&p.name?p.name:''}catch(e){return ''}}
   function paint(){
     var n=new Date(),a=allowed(n),u=used(n),left=a-u,b=$('mbadge'),l=$('mlock'),m;
     if(a<0){b.hidden=true;l.hidden=true;return}
