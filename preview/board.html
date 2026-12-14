@@ -82,7 +82,7 @@ function sizeText(){
    so the drawing fits any screen and the saved copy stays small.
    To remove saving: delete save() and load() calls.
    ===================================================================== */
-var KEY='family-board',cv=$('cv'),cx=cv.getContext('2d'),W=0,H=0,lines=[],live={},pen={c:'#1d2633',s:2,rub:false};
+var KEY='family-board',cv=$('cv'),cx=cv.getContext('2d'),W=0,H=0,lines=[],live={},pen={c:'#1d2633',s:1,rub:false};
 var SIZES=[4,10,22];
 function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.lines)lines=o.lines}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({v:1,lines:lines}))}catch(e){toolsNote('The board is full. Clear it to keep saving.')}}
