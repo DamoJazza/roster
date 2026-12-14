@@ -1217,9 +1217,9 @@ App.add({
     d.addEventListener('blur',out,true);d.addEventListener('focusout',out,false);
     function typed(e){if(e.target===me.el)me.draw()}
     on(d,'input',typed);on(d,'keyup',typed);
-    /* the Done button keeps the box in use until it is tapped, then closes the keyboard */
-    on($('tpdone'),'mousedown',function(e){e.preventDefault()});
-    on($('tpdone'),'click',function(){var t=me.el;me.hide();if(t&&t.blur)t.blur()});
+    /* tapping Done, or anywhere on the preview, finishes typing and closes the keyboard */
+    on($('tp'),'mousedown',function(e){e.preventDefault()});
+    on($('tp'),'click',function(){var t=me.el;me.hide();if(t&&t.blur)t.blur()});
   }
 });
 
