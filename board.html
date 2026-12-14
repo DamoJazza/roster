@@ -53,6 +53,7 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer;-webki
 .tb.on{background:#1d2633;color:#ffffff;border-color:#1d2633}
 .tb.warn{background:#c62828;color:#ffffff;border-color:#c62828}
 .gap{width:.6em}
+#colourlink{margin-left:.4em;background:#ad1457;border-color:#f48fb1}
 </style>
 </head>
 <body>
@@ -61,6 +62,8 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer;-webki
     <a class="hb" href="./"><svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Home</a>
     <h1>Whiteboard</h1>
     <button type="button" class="hb" id="idea">Give me an idea</button>
+    <!-- COLOUR LINK: to the tap-only colouring page (colour.html); remove this line and its CSS line to take it away -->
+    <a class="hb" id="colourlink" href="colour.html">Colour in and more</a>
   </div>
   <div id="pad"><canvas id="cv"></canvas><div id="prompt" hidden></div><div id="empty">Draw here with your finger</div></div>
   <div id="tools"></div>
