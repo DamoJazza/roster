@@ -237,6 +237,14 @@ G.add({
     $('geo').innerHTML=h;
   },
   title:function(n){return n.replace(/^the /,'The ')},
+  /* the dashed line from the guess to the answer; it wraps round the map's edges when the short way crosses the Pacific */
+  line:function(a,b){
+    function ln(x1,y1,x2,y2){return '<line class="dl" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'"/>';}
+    var d=b.o-a.o;
+    if(Math.abs(d)<=180)return ln(a.x,a.y,b.x,b.y);
+    var ym=Math.round((a.y+b.y)/2);
+    return d<0?ln(a.x,a.y,400,ym)+ln(0,ym,b.x,b.y):ln(a.x,a.y,0,ym)+ln(400,ym,b.x,b.y);
+  },
   /* after a wrong guess: how far, and which way, from the guess to the answer (like Worldle) */
   hint:function(a,b){
     var R=6371,r=Math.PI/180,la1=a.a*r,la2=b.a*r,dl=(b.o-a.o)*r,
@@ -255,7 +263,7 @@ G.add({
     $('georev').innerHTML='<div class="card reveal"'+(ok?'':' style="border-left-color:#ff5a36"')+'>'
       +'<p>'+(ok?'Yes! ':'Not this time. ')+'That&#8217;s '+esc(c.n)+'. Its capital city is '+esc(c.c)+', and it&#8217;s in '+esc(c.k)+'.</p>'
       +(ok?'':'<p class="hint">'+esc(me.hint(COUNTRIES[got],c))+'</p>')
-      +'<svg class="world" viewBox="0 0 400 174" role="img" aria-label="'+esc(cap)+' on the world map"><path class="l" d="'+LAND+'"/>'+(ok||!COUNTRIES[got].q?'':'<path class="g" d="'+COUNTRIES[got].q+'"/><line class="dl" x1="'+COUNTRIES[got].x+'" y1="'+COUNTRIES[got].y+'" x2="'+c.x+'" y2="'+c.y+'"/>')+(c.q?'<path class="c" d="'+c.q+'"/>':'')+'<circle class="ring" cx="'+c.x+'" cy="'+c.y+'" r="11"/></svg>'
+      +'<svg class="world" viewBox="0 0 400 174" role="img" aria-label="'+esc(cap)+' on the world map"><path class="l" d="'+LAND+'"/>'+(ok||!COUNTRIES[got].q?'':'<path class="g" d="'+COUNTRIES[got].q+'"/>'+me.line(COUNTRIES[got],c))+(c.q?'<path class="c" d="'+c.q+'"/>':'')+'<circle class="ring" cx="'+c.x+'" cy="'+c.y+'" r="11"/></svg>'
       +'<button class="big" data-next="1">Next country</button></div>';
     setTimeout(function(){var r=$('georev');if(r&&r.scrollIntoView)r.scrollIntoView(false)},250);
   },
@@ -416,7 +424,7 @@ function dogSVG(o){
   else if(o.tail==='tucked')tp='M'+(tx+4)+','+(by+8)+' Q78,'+(by+40)+' 102,'+(by+36);
   else if(o.tail==='low')tp='M'+tx+','+ty+' Q44,'+(by+10)+' 40,'+(by+38);
   else tp='M'+tx+','+ty+' Q36,'+(ty-4)+' 26,'+(ty-22);
-  if(pose==='play')tp='M66,64 Q50,36 64,14';
+  if(pose==='play')tp='M68,86 Q48,44 64,18';
   var tail='<path d="'+tp+'" fill="none" stroke="'+D+'" stroke-width="13" stroke-linecap="round"/><path d="'+tp+'" fill="none" stroke="'+C+'" stroke-width="8" stroke-linecap="round"/>';
   if(o.tail==='wag'||o.tail==='high'){var wy=pose==='play'?18:ty-48;tail+='<path class="wg" d="M'+(pose==='play'?40:24)+','+(wy+4)+' q-8,10 0,20 M'+(pose==='play'?30:14)+','+wy+' q-10,14 0,28" fill="none" stroke="'+D+'" stroke-width="3" stroke-linecap="round"/>'}
   s+=tail;
@@ -499,7 +507,7 @@ G.add({
 });
 
 /* =====================================================================
-   GAME: Which one doesn't belong?
+   GAME: Odd one out
    Four numbers. Every one of them can be the odd one out, for a different
    reason. Pick one, say why, then see the reasons. The reasons are worked
    out by the page itself, so they are always right. To add a set, add four
@@ -535,7 +543,7 @@ function oddReasons(set){
   return out;
 }
 G.add({
-  id:'odd',name:'Which one doesn&#8217;t belong?',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#e65100" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><circle cx="17.5" cy="17.5" r="3.5"/></svg>',color:'#e65100',
+  id:'odd',name:'Odd one out',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#e65100" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><circle cx="17.5" cy="17.5" r="3.5"/></svg>',color:'#e65100',
   blurb:'Four numbers. Any of them can be the odd one out. Can you say why?',
   i:0,done:false,
   start:function(){this.i=dayNo()%ODDSETS.length;this.show()},
