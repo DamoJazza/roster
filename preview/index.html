@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Our Family Roster</title>
+<!--
+  Our Family Roster: one self-contained page (no fonts, libraries or build step).
+  Written for old browsers: ES5 JavaScript, plain CSS with hard-coded colours.
+  Data is saved in this screen's own browser storage only. There is no sync between screens.
+
+  Layout of this file (each feature is its own block, so blocks can be added or removed):
+    CSS   : BASE, HEADER, PEOPLE, LAYOUT, ROSTER, ROTATION, ME, FUN NAMES, WALK TICK, WORD NOTES, PROGRESS, AGENDA, NOTES, EDIT PANEL, BACKGROUND, DIALOGS, HOME, RESTING SCREEN, FRIDGE FIT
+    HTML  : header, people, me, rotation, edit panel, roster, agenda + notes, footer, dialogs
+    JS    : CORE (helpers, state, storage, module list), then one MODULE per feature.
+  To add a feature (for example weather or games): add its HTML block, its CSS block,
+  and one App.add({...}) module. Nothing else needs to change.
+-->
+<style>
+/* ===== BASE ===== */
+[hidden]{display:none!important}
+*{-webkit-box-sizing:border-box;box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#ffffff;color:#17202b;font-family:"SamsungOne","Samsung Sans",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:18px;font-weight:500;line-height:1.45;overflow-x:hidden}
+button,input,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer}
+button:focus,input:focus,textarea:focus{outline:3px solid #ff5a36;outline-offset:1px}
+.wrap{max-width:1880px;margin:0 auto;padding:0 20px}
+.hint{color:#5b6673;font-size:15px;margin:6px 6px 0}
+h2{font-size:24px;font-weight:900;margin:8px 0 10px}
+
+/* ===== HEADER ===== */
+header{background:#233142;color:#ffffff}
+header .wrap{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between;padding-top:14px;padding-bottom:14px}
+h1{margin:0 24px 0 0;font-weight:900;font-size:44px;line-height:1.05}
+#today{font-size:20px;color:#c9d2dc}
+.nav{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+.nav b,.nav button{margin:4px}
+.nav b{font-size:22px;min-width:9em;text-align:center}
+.hb{background:#3a4859;border:2px solid #56657a;color:#ffffff;border-radius:12px;min-height:48px;min-width:48px;padding:6px 16px;font-weight:800;font-size:18px}
+.hb.on{background:#ff5a36;border-color:#ff5a36}
+
+/* ===== PEOPLE (legend with each person's colour and ticks this week) ===== */
+#people{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;padding:12px 0 4px;margin:0 -5px}
+.pp{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;color:#ffffff;background:#455a64;border-radius:999px;padding:6px 16px 6px 8px;margin:5px;font-weight:800;font-size:19px}
+.pp i{font-style:normal;background:rgba(0,0,0,.22);border-radius:999px;padding:2px 10px;margin-right:10px;font-size:16px}
+
+/* ===== LAYOUT ===== */
+main.wrap{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;padding-top:8px;padding-bottom:20px}
+#panel,#rsec,aside{width:100%}
+@media (min-width:1001px){#rsec{width:68%;margin-right:2%}aside{width:30%}}
+
+/* ===== ROSTER (chores by day, tap to tick) ===== */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:separate;border-spacing:6px;min-width:760px}
+th{font-weight:800;font-size:18px;color:#5b6673;padding:6px 4px;text-align:center;border-radius:12px}
+th small{display:block;font-size:14px;font-weight:700}
+th.t{background:#ff5a36;color:#ffffff}
+th.cn{text-align:left}
+td{padding:3px}
+td.cn{font-weight:800;font-size:19px;padding-right:8px;width:15%;text-align:left}
+td.t{background:#ffe6df;border-radius:14px}
+.chip{width:100%;min-height:60px;border:0;border-radius:12px;background:#455a64;color:#ffffff;font-weight:800;font-size:18px;padding:6px 8px;line-height:1.15;text-align:center;word-wrap:break-word}
+.chip.done{opacity:.4;text-decoration:line-through}
+.chip .k{display:none;font-size:24px;margin-left:6px}
+.chip.done .k{display:inline}
+.chip.none{background:transparent;border:2px dashed #d4dae2;color:#5b6673;font-weight:700}
+.edit .chip{box-shadow:inset 0 0 0 3px rgba(255,255,255,.55)}
+.empty{padding:24px;background:#f3f5f8;border-radius:16px;font-size:20px}
+
+/* ===== AGENDA (one card per day of the shown week) ===== */
+.day{display:-webkit-flex;display:flex;-webkit-align-items:flex-start;align-items:flex-start;background:#f3f5f8;border-radius:14px;padding:8px 10px;margin-bottom:6px}
+.day.t{border-left:6px solid #ff5a36}
+.day b{-webkit-flex:none;flex:none;width:4.2em;margin-right:10px;font-weight:900;font-size:18px;padding-top:6px}
+.day b small{display:block;font-weight:700;color:#5b6673;font-size:14px}
+textarea{-webkit-flex:1;flex:1;width:100%;border:2px solid #ffffff;border-radius:10px;background:#ffffff;padding:6px 10px;font-size:17px;min-height:44px;resize:vertical}
+textarea:focus{border-color:#ff5a36;outline:0}
+
+/* ===== NOTES ===== */
+#notes{min-height:110px}
+
+/* ===== EDIT PANEL (PIN only: people, colours, chores, PIN, backup) ===== */
+#panel{background:#f3f5f8;border-radius:18px;padding:14px 18px 18px;margin-bottom:12px}
+.cols{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -12px}
+.cols>div{-webkit-flex:1 1 420px;flex:1 1 420px;margin:0 12px;max-width:100%}
+.row{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-align-items:center;align-items:center;padding:6px 0;border-bottom:1px solid #d4dae2}
+.row>*{margin:3px 8px 3px 0}
+.row input{-webkit-flex:1 1 180px;flex:1 1 180px;min-height:48px;font-size:18px;font-weight:700;border:2px solid #d4dae2;border-radius:10px;padding:6px 10px;background:#ffffff}
+.sw button{width:36px;height:36px;border-radius:50%;border:3px solid transparent;margin:2px;vertical-align:middle}
+.sw button.on{border-color:#17202b}
+.btn{min-height:48px;border-radius:10px;border:2px solid #d4dae2;background:#ffffff;padding:6px 14px;font-weight:800}
+.btn.add{border-style:dashed;margin-top:10px}
+.btn.rm{color:#c62828}
+.btn.rm.sure{background:#c62828;color:#ffffff;border-color:#c62828}
+.small input{min-height:48px;font-size:18px;border:2px solid #d4dae2;border-radius:10px;padding:6px 10px;background:#ffffff;width:9em;margin:4px 8px 4px 0}
+.small .btn{margin:4px 8px 4px 0}
+#bk{width:100%;min-height:80px;font-size:14px;margin-top:8px;border:2px solid #d4dae2}
+
+/* ===== BACKGROUND (a picture kept on this screen only, never on the website) ===== */
+body.bgpic{background:transparent}
+/* the photo is a real picture element sized by the page, not a CSS background, because the 2016 fridge browser tiled it */
+#bgl{position:fixed;top:0;left:0;right:0;bottom:0;z-index:-1;overflow:hidden;background:#ffffff}
+#bgl img{position:absolute;left:50%;top:50%;max-width:none;max-height:none}
+#bgl i{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(255,255,255,0.35)}
+.bgtry{display:inline-block;vertical-align:top;margin:6px 10px 0 0;font-size:13px;text-align:center}
+.bgtry img{display:block;width:120px;height:120px;object-fit:cover;border:1px solid #ccc;border-radius:8px;background:#eee}
+#bgfile{max-width:100%;margin:4px 8px 4px 0}
+
+/* ===== DIALOGS (who-does-it picker and PIN pad) ===== */
+.ov{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);z-index:5;padding:16px;text-align:center}
+.ov .box{display:inline-block;background:#ffffff;border-radius:20px;padding:20px;width:100%;max-width:560px;margin-top:12vh;text-align:left}
+#lock .box{max-width:380px;text-align:center}
+.opts{margin:12px -5px}
+.opts .chip{width:46%;margin:5px 2%;min-height:64px;font-size:20px}
+#pin{font-size:34px;letter-spacing:.4em;text-align:center;width:100%;border:2px solid #d4dae2;border-radius:12px;padding:8px;background:#f3f5f8}
+.keys{margin:12px -4px}
+.keys button{width:30%;margin:4px 1.5%;min-height:60px;font-size:26px;font-weight:800;border-radius:12px;border:2px solid #d4dae2;background:#f3f5f8}
+#pinmsg{min-height:1.4em;color:#c62828;font-weight:800}
+
+/* ===== ROTATION (kids' daily turn, dishwasher week, Ted's poo week; worked out from the date) ===== */
+#rotwrap{padding-top:6px;padding-bottom:2px}
+#rot .rr{display:-webkit-flex;display:flex;margin:0 -5px}
+#rot .rc{-webkit-flex:1 1 0;flex:1 1 0;background:#f3f5f8;border-radius:16px;padding:10px 14px;margin:0 5px;min-width:0}
+#rot .rc.big{-webkit-flex:1.5 1 0;flex:1.5 1 0;border-left:6px solid #ff5a36}
+#rot .rl{font-size:15px;font-weight:800;color:#5b6673;text-transform:uppercase;letter-spacing:.04em}
+#rot .who{display:inline-block;color:#ffffff;border-radius:999px;padding:3px 16px;font-weight:900;font-size:24px;margin:4px 0;background:#455a64}
+#rot .rs{font-size:17px;font-weight:700}
+#rot .rs .who{font-size:17px;padding:1px 10px;margin:2px 4px 2px 0}
+#rot .cov{color:#c62828;font-weight:900}
+#rot .ahead{display:-webkit-flex;display:flex;margin:8px -4px 0}
+#rot .ad{-webkit-flex:1 1 0;flex:1 1 0;min-width:0;text-align:center;background:#f3f5f8;border-radius:12px;padding:5px 4px;margin:0 4px;font-size:15px;font-weight:800;line-height:1.25}
+#rot .ad .who{font-size:16px;padding:1px 8px;margin:3px 0 1px}
+#rot .ad small{display:block;font-size:13px;font-weight:700;color:#5b6673}
+#rot .ad .cov{font-size:13px}
+
+/* ===== ME (tap your name: your day, then your week; goes back to the family view when idle) ===== */
+#mebar{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;padding:4px 0 2px;margin:0 -5px}
+#mebar b{font-size:18px;font-weight:900;margin:0 6px 0 5px;white-space:nowrap}
+#mebar button{-webkit-flex:1 1 0;flex:1 1 0;min-height:56px;margin:0 5px;border:0;border-radius:14px;color:#ffffff;font-weight:900;font-size:22px;background:#455a64}
+#me{position:fixed;top:0;left:0;right:0;bottom:0;background:#ffffff;z-index:6;overflow:hidden;padding:0}
+#me .mh{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between;color:#ffffff;padding:16px 24px;background:#455a64}
+#me .mh h2{margin:0;font-size:40px}
+#me .mh small{display:block;font-size:18px;font-weight:700;opacity:.85}
+#me .mx{background:#ffffff;color:#17202b;border:0;border-radius:14px;min-height:60px;padding:6px 22px;font-weight:900;font-size:22px}
+#me .mb{padding:14px 24px}
+#me h3{font-size:24px;font-weight:900;margin:6px 0 8px}
+#me .it{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;background:#f3f5f8;border-radius:14px;padding:10px 16px;margin-bottom:8px;font-size:24px;font-weight:800;width:100%;border:0;text-align:left}
+#me .it i{font-style:normal;font-size:15px;font-weight:800;color:#ffffff;background:#5b6673;border-radius:999px;padding:3px 12px;margin-right:14px;white-space:nowrap}
+#me .it .cov{color:#c62828;font-weight:900;margin-left:8px;font-size:18px}
+#me .it.chore i{background:#1e6fd9}
+#me .it.done{opacity:.45;text-decoration:line-through}
+#me .it .k{margin-left:auto;font-size:30px;padding-left:12px}
+#me .none{color:#5b6673;font-size:20px;padding:8px 4px}
+#me .wd{display:-webkit-flex;display:flex;-webkit-align-items:flex-start;align-items:flex-start;border-top:1px solid #d4dae2;padding:8px 0}
+#me .wd b{-webkit-flex:none;flex:none;width:5.6em;font-size:19px;font-weight:900}
+#me .wd b small{display:block;font-size:14px;color:#5b6673}
+#me .wd.t b{color:#ff5a36}
+#me .wd span{display:inline-block;background:#f3f5f8;border-radius:999px;padding:3px 12px;margin:2px 6px 2px 0;font-size:17px;font-weight:800}
+#me .wd span.r{background:#fff1d6}
+#me .wd span.dn{opacity:.45;text-decoration:line-through}
+#me .wd em{font-style:normal;color:#5b6673;font-size:17px}
+#me .mf{color:#5b6673;font-size:16px;padding:0 24px}
+
+/* ===== FUN NAMES (any chore can get a new name each day; edited under Edit) ===== */
+#funsec select{min-height:48px;font-size:18px;font-weight:700;border:2px solid #d4dae2;border-radius:10px;padding:6px 10px;background:#ffffff;margin:4px 0 8px}
+#funsec textarea{width:100%;min-height:140px;border:2px solid #d4dae2;font-size:17px}
+#funtoday{font-weight:800;color:#17202b}
+
+/* ===== WALK TICK (tick box for rotation duties such as Ted's walk) ===== */
+#rot .wt{display:inline-block;vertical-align:middle;min-width:46px;min-height:46px;border:3px solid #17202b;border-radius:10px;background:#ffffff;font-size:28px;font-weight:900;line-height:1;margin:2px 10px 2px 0;padding:0}
+#rot .wt.on{background:#2e7d32;border-color:#2e7d32;color:#ffffff}
+
+/* ===== WORD NOTES (tap a dotted word in a fun name to read what it means) ===== */
+.wn{display:inline-block;vertical-align:baseline;background:#fff1d6;color:inherit;font:inherit;line-height:1.2;border:0;border-bottom:3px dotted #ff5a36;border-radius:8px 8px 0 0;padding:5px 6px 3px;margin:0 2px;cursor:pointer;min-height:0}
+.wn .wq{display:inline-block;font-style:normal;font-size:14px;font-weight:900;line-height:18px;width:18px;height:18px;border-radius:9px;background:#ff5a36;color:#ffffff;text-align:center;margin-left:4px;vertical-align:2px}
+#wn{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);z-index:8;padding:24px;text-align:center}
+#wn .wnbox{display:inline-block;background:#ffffff;border-radius:22px;padding:28px 32px;width:100%;max-width:760px;margin-top:18vh;text-align:left}
+#wn h2{font-size:56px;margin:0 0 12px;line-height:1.1}
+#wnm{font-size:30px;font-weight:700;margin:0 0 16px;line-height:1.35}
+#wnf{font-size:22px;color:#3a4654;margin:0 0 20px;line-height:1.4}
+#wn .btn{min-height:64px;font-size:24px;padding:6px 28px}
+#wordsec select{min-height:48px;font-size:18px;font-weight:700;border:2px solid #d4dae2;border-radius:10px;padding:6px 10px;background:#ffffff;margin:4px 8px 8px 0}
+#wordsec input{min-height:48px;border:2px solid #d4dae2;border-radius:10px;padding:6px 10px}
+#wordsec label{display:block;font-size:17px;margin:4px 6px 8px}
+#wordsec input[type=checkbox]{min-height:0;width:26px;height:26px;vertical-align:middle;margin-right:8px}
+#wordsec textarea{width:100%;min-height:110px;border:2px solid #d4dae2;font-size:17px}
+
+/* ===== PROGRESS (a Done row under the duties: each day's bar, and the week's bar on the left) ===== */
+#rost tfoot td{vertical-align:middle;padding:2px 0;height:1%}
+.pgb{height:16px;background:#e3e8ee;border-radius:999px;overflow:hidden}
+.pgb i{display:block;height:100%;background:#1e6fd9;border-radius:999px}
+.pgb.full i{background:#2e7d32}
+.pgt{display:block;text-align:center;font-size:15px;font-weight:800;color:#5b6673;margin-top:3px;white-space:nowrap}
+.pgt.full{color:#2e7d32}
+td.cn .pgt{text-align:left}
+/* columns keep the same width however many are ticked: widths come from the header row only */
+#rost table{table-layout:fixed}
+#rost .gh table{margin-bottom:-6px}
+#rost .gf table{margin-top:-6px}
+#rost th.cn{width:15%}
+html.fit #rost th.cn{width:19%}
+.pgt{white-space:normal;overflow:hidden;font-size:14px;line-height:1.2}
+.chip{overflow:hidden}
+
+/* ===== TYPING PREVIEW (a big copy of what you type, pinned to the top, above the on-screen keyboard) ===== */
+#tp{position:fixed;top:0;left:0;right:0;z-index:7;background:#1f2a3a;color:#ffffff;padding:12px 16px 14px;box-shadow:0 6px 18px rgba(0,0,0,.4);border-bottom:4px solid #ff5a36}
+#tp .tph{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:8px}
+#tpl{-webkit-flex:1;flex:1;font-size:18px;font-weight:800;color:#ffd7cc;text-transform:uppercase;letter-spacing:.04em}
+#tpdone{background:#ff5a36;color:#ffffff;border:0;border-radius:10px;font-size:20px;font-weight:800;padding:8px 22px;min-height:48px}
+#tpt{position:relative;background:#ffffff;color:#1f2a3a;border-radius:12px;padding:10px 14px;font-size:30px;line-height:1.3;min-height:56px;max-height:300px;overflow:hidden;white-space:pre-wrap;word-wrap:break-word}
+#tpt i{display:inline-block;width:3px;height:1.1em;vertical-align:-.15em;background:#ff5a36;margin-left:2px}
+#tpt.empty{color:#8a94a3}
+
+/* ===== FULL SCREEN (a button that asks the browser to hide its address bar; hidden where it can't) ===== */
+#fsbtn{font-size:16px}
+
+/* ===== FOOTER ===== */
+#bar{color:#5b6673;font-size:15px;padding-bottom:20px;overflow:hidden}
+#bar span{display:inline-block;margin-right:24px}
+#st.warn{color:#c62828;font-weight:800}
+
+/* ===== HOME (the front page: clock, today, and a tile for each part of the fridge) =====
+   Theme: "paper and magnets". Warm paper, white cards with a coloured top edge, soft shadows.
+   Only opacity and transform move, so the 2016 fridge can keep up. */
+body.homing{overflow:hidden}
+body.homing>*{visibility:hidden}
+body.homing>#home,body.homing>#bgl{visibility:visible}
+#home{position:fixed;top:0;left:0;right:0;bottom:0;z-index:4;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fbf6ee;background:-webkit-linear-gradient(160deg,#fff7ec 0%,#fde9de 48%,#e6eefb 100%);background:linear-gradient(160deg,#fff7ec 0%,#fde9de 48%,#e6eefb 100%);color:#1d2633}
+body.bgpic #home{background:transparent}
+#home .hm{max-width:1400px;margin:0 auto;padding:18px 16px 16px}
+#home .htop{position:relative;background:rgba(255,255,255,.82);border:2px solid #ffffff;border-radius:28px;padding:16px 22px 18px;box-shadow:0 10px 28px rgba(60,40,20,.12);overflow:hidden}
+#home .htop:before{content:"";position:absolute;left:0;top:0;bottom:0;width:10px;background:#ff5a36}
+#home .hgreet{font-size:22px;font-weight:800;color:#8a5a44;letter-spacing:.02em}
+#home .hclock{font-size:72px;font-weight:900;line-height:1;margin:4px 0 2px;letter-spacing:-.02em}
+#home .hclock small{font-size:.32em;font-weight:800;margin-left:.25em;color:#5b6673;letter-spacing:0}
+#home .hc{-webkit-animation:hblink 2s steps(1) infinite;animation:hblink 2s steps(1) infinite}
+#home .hdate{font-size:22px;font-weight:700;color:#3a4654}
+#home .htoday{margin-top:12px;padding-top:12px;border-top:2px dashed #eadfce;font-size:20px;font-weight:700;line-height:1.5}
+#home .htoday div{margin:2px 0}
+#home .hp{display:inline-block;color:#ffffff;border-radius:999px;padding:1px 14px;font-weight:900;margin-right:2px;border:3px solid rgba(255,255,255,.9);box-shadow:0 2px 6px rgba(0,0,0,.18);background:#455a64}
+#home .hl{color:#5b6673;font-weight:800}
+#home .tiles{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:10px -7px 0}
+#home .tile{position:relative;display:block;width:46%;width:calc(50% - 14px);min-height:190px;margin:7px;padding:18px 18px 16px;text-align:left;background:rgba(255,255,255,.94);border:2px solid #eadfce;border-top:12px solid #ff5a36;border-radius:24px;box-shadow:0 8px 22px rgba(60,40,20,.13);color:#1d2633;-webkit-transition:-webkit-transform .15s ease-out,box-shadow .15s ease-out;transition:transform .15s ease-out,box-shadow .15s ease-out;-webkit-tap-highlight-color:transparent}
+#home .tile:active{-webkit-transform:scale(.97);transform:scale(.97);box-shadow:0 3px 10px rgba(60,40,20,.15)}
+#home .ti{display:inline-block;width:64px;height:64px;border-radius:50%;padding:13px;background:#ff5a36;box-shadow:0 4px 10px rgba(0,0,0,.16)}
+#home .ti svg{display:block;width:100%;height:100%}
+#home .tile b{display:block;font-size:30px;font-weight:900;margin:10px 0 2px;line-height:1.1}
+#home .ts{display:block;font-size:18px;font-weight:700;color:#4b5664;line-height:1.3}
+#home .tgo{position:absolute;right:18px;top:14px;font-size:44px;font-weight:900;line-height:1;color:#c9bba5}
+#home .tile.soon{background:rgba(255,255,255,.72);border-style:dashed;border-top-style:solid;box-shadow:0 4px 12px rgba(60,40,20,.08)}
+#home .tile.soon .ti{opacity:.7}
+#home .tile.soon b{color:#3a4654}
+#home .tsoon{display:inline-block;font-size:15px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:3px 12px;margin-top:6px;background:#f1ebe2;color:#6b5a48}
+#home .hfoot{text-align:center;color:#5b6673;font-size:16px;font-weight:700;margin:10px 0 4px}
+#home .htoast{position:fixed;left:50%;bottom:28px;width:560px;max-width:90%;margin-left:-280px;background:#1d2633;color:#ffffff;border-radius:999px;padding:14px 22px;text-align:center;font-size:20px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.3);-webkit-animation:hfade 2.6s ease-out both;animation:hfade 2.6s ease-out both}
+@media (max-width:620px){#home .htoast{margin-left:-45%}}
+/* entrance: the top card drops in, then the tiles rise one after another */
+#home.anim .htop{-webkit-animation:hdrop .5s ease-out both;animation:hdrop .5s ease-out both}
+#home.anim .tile{-webkit-animation:hrise .5s ease-out both;animation:hrise .5s ease-out both}
+#home.anim .tile:nth-child(2){-webkit-animation-delay:.06s;animation-delay:.06s}
+#home.anim .tile:nth-child(3){-webkit-animation-delay:.12s;animation-delay:.12s}
+#home.anim .tile:nth-child(4){-webkit-animation-delay:.18s;animation-delay:.18s}
+#home.anim .tile:nth-child(5){-webkit-animation-delay:.24s;animation-delay:.24s}
+#home.anim .tile:nth-child(6){-webkit-animation-delay:.3s;animation-delay:.3s}
+#home.anim .tile:nth-child(7){-webkit-animation-delay:.36s;animation-delay:.36s}
+#home .tile.wig{-webkit-animation:hwig .5s ease-in-out;animation:hwig .5s ease-in-out}
+@-webkit-keyframes hdrop{from{opacity:0;-webkit-transform:translateY(-18px)}to{opacity:1;-webkit-transform:none}}
+@keyframes hdrop{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:none}}
+@-webkit-keyframes hrise{from{opacity:0;-webkit-transform:translateY(26px)}to{opacity:1;-webkit-transform:none}}
+@keyframes hrise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@-webkit-keyframes hwig{0%,100%{-webkit-transform:none}25%{-webkit-transform:rotate(-1.5deg)}75%{-webkit-transform:rotate(1.5deg)}}
+@keyframes hwig{0%,100%{transform:none}25%{transform:rotate(-1.5deg)}75%{transform:rotate(1.5deg)}}
+@-webkit-keyframes hblink{0%{opacity:1}50%{opacity:.3}}
+@keyframes hblink{0%{opacity:1}50%{opacity:.3}}
+@-webkit-keyframes hfade{0%{opacity:0;-webkit-transform:translateY(12px)}12%{opacity:1;-webkit-transform:none}80%{opacity:1}100%{opacity:0}}
+@keyframes hfade{0%{opacity:0;transform:translateY(12px)}12%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
+@media (max-width:640px){#home .tile{width:100%;width:calc(100% - 14px);min-height:150px}#home .hclock{font-size:60px}}
+@media (min-width:1001px){html:not(.fit) #home .tile{width:31%;width:calc(33.333% - 14px)}}
+#hbtn svg{width:22px;height:22px;vertical-align:-4px;margin-right:6px}
+/* on the fridge the home page fills the screen: tiles share the space left under the clock */
+html.fit #home{overflow:hidden}
+html.fit #home .hm{height:100%;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;padding:26px 24px 18px}
+html.fit #home .htop{-webkit-flex:none;flex:none;padding:22px 30px 24px}
+html.fit #home .hgreet{font-size:30px}
+html.fit #home .hclock{font-size:150px}
+html.fit #home .hdate{font-size:32px}
+html.fit #home .htoday{font-size:28px;margin-top:16px;padding-top:16px}
+html.fit #home .tiles{-webkit-flex:1 1 0;flex:1 1 0;min-height:0;margin-top:14px;-webkit-align-content:stretch;align-content:stretch}
+html.fit #home .tile{min-height:0;padding:26px 26px 22px;border-top-width:16px;border-radius:30px}
+html.fit #home .ti{width:96px;height:96px;padding:20px}
+html.fit #home .tile b{font-size:46px;margin-top:16px}
+html.fit #home .ts{font-size:24px}
+html.fit #home .tsoon{font-size:18px;padding:4px 14px}
+html.fit #home .tgo{font-size:64px;right:26px;top:18px}
+html.fit #home .hfoot{-webkit-flex:none;flex:none;font-size:20px}
+
+/* ===== RESTING SCREEN (after a few quiet minutes: big clock, whose day, who walks Ted) =====
+   The words drift slowly so nothing sits still on the screen. Tap anywhere to wake. */
+body.resting{overflow:hidden}
+body.resting>*{visibility:hidden}
+body.resting>#rest,body.resting>#bgl{visibility:visible}
+body.resting #bgl i{background:rgba(10,18,30,.12)}
+#rest{position:fixed;top:0;left:0;right:0;bottom:0;z-index:20;overflow:hidden;color:#ffffff;cursor:pointer;-webkit-animation:rin 1.2s ease-out both;animation:rin 1.2s ease-out both;-webkit-tap-highlight-color:transparent}
+#rest.nophoto{background:#1d2b44;background:-webkit-linear-gradient(170deg,#16233a 0%,#2b4766 55%,#c9765a 100%);background:linear-gradient(170deg,#16233a 0%,#2b4766 55%,#c9765a 100%)}
+#rest .rg{position:absolute;left:0;right:0;bottom:0;height:70%;background:-webkit-linear-gradient(top,rgba(0,0,0,0),rgba(0,0,0,.6));background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.6))}
+#rest.night .rg{height:100%;background:rgba(0,0,0,.5)}
+#rest .rcard{position:absolute;left:7%;right:7%;bottom:12%;-webkit-animation:rdrift 120s ease-in-out infinite;animation:rdrift 120s ease-in-out infinite;text-shadow:0 2px 14px rgba(0,0,0,.5)}
+#rest .rclock{font-size:120px;font-weight:900;line-height:.95;letter-spacing:-.03em}
+#rest .rclock small{font-size:.3em;font-weight:800;margin-left:.2em;letter-spacing:0}
+#rest .rdate{font-size:26px;font-weight:700;margin:6px 0 18px;opacity:.92}
+#rest .rline{font-size:28px;font-weight:800;margin:8px 0;line-height:1.35}
+#rest .rp{display:inline-block;border-radius:999px;padding:2px 18px;font-weight:900;border:3px solid rgba(255,255,255,.9);text-shadow:none;background:#455a64;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#rest .rhint{position:absolute;left:0;right:0;bottom:3%;text-align:center;font-size:18px;font-weight:700;opacity:.65;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+#rest.night .rcard{opacity:.85}
+@media (min-width:700px){#rest .rclock{font-size:200px}#rest .rdate{font-size:34px}#rest .rline{font-size:36px}}
+html.fit #rest .rclock{font-size:280px}
+html.fit #rest .rdate{font-size:44px}
+html.fit #rest .rline{font-size:46px}
+html.fit #rest .rhint{font-size:24px}
+@-webkit-keyframes rin{from{opacity:0}to{opacity:1}}
+@keyframes rin{from{opacity:0}to{opacity:1}}
+@-webkit-keyframes rdrift{0%,100%{-webkit-transform:translate(0,0)}25%{-webkit-transform:translate(24px,-70px)}50%{-webkit-transform:translate(-18px,-140px)}75%{-webkit-transform:translate(20px,-40px)}}
+@keyframes rdrift{0%,100%{transform:translate(0,0)}25%{transform:translate(24px,-70px)}50%{transform:translate(-18px,-140px)}75%{transform:translate(20px,-40px)}}
+
+/* ===== FRIDGE FIT (tall screens: whole board on one screen, no scrolling) ===== */
+html.fit body{display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;overflow:hidden}
+html.fit body.editing{display:block;overflow:visible}
+html.fit header,html.fit #pwrap,html.fit #mewrap,html.fit #rotwrap,html.fit #bar{-webkit-flex:none;flex:none}
+html.fit main.wrap{-webkit-flex:1 1 0;flex:1 1 0;min-height:0;width:100%;-webkit-flex-direction:column;flex-direction:column;-webkit-flex-wrap:nowrap;flex-wrap:nowrap;padding-bottom:6px}
+html.fit body.editing main.wrap{display:block}
+html.fit #rsec{-webkit-flex:1.75 1 0;flex:1.75 1 0;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;min-height:0;width:100%;margin:0 0 10px}
+html.fit aside{-webkit-flex:1 1 0;flex:1 1 0;min-height:0;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;width:100%}
+html.fit body.editing #rsec,html.fit body.editing aside{display:block}
+html.fit h1{font-size:40px}
+html.fit h2{margin:4px 0 6px}
+html.fit #rost{-webkit-flex:1 1 0;flex:1 1 0;min-height:0;overflow:hidden;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
+html.fit #rost .gh,html.fit #rost .gf{-webkit-flex:none;flex:none}
+html.fit #rost .gb{-webkit-flex:1 1 0;flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+html.fit #rost table{min-width:0}
+html.fit #rost .gb table{height:100%}
+/* while editing the page scrolls as normal, so the rows must not shrink to nothing */
+html.fit body.editing #rost{-webkit-flex:none;flex:none;overflow:visible}
+html.fit body.editing #rost .gb{-webkit-flex:none;flex:none;overflow:visible}
+html.fit body.editing #rost .gb table{height:auto}
+html.fit td.cn{width:19%}
+html.fit .chip{height:100%;min-height:44px}
+html.fit #cal{-webkit-flex:1 1 0;flex:1 1 0;min-height:0;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-align-content:stretch;align-content:stretch;margin:0 -5px}
+html.fit #cal .day{width:23%;width:calc(25% - 10px);margin:5px;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:stretch;align-items:stretch;min-height:0}
+html.fit #cal .day b{width:auto;margin:0 0 4px;padding:0}
+html.fit #cal textarea{-webkit-flex:1 1 0;flex:1 1 0;min-height:0;resize:none}
+html.fit #notes{min-height:0}
+html.fit .hint{margin-top:4px}
+html.fit #bar{padding-bottom:10px}
+</style>
+</head>
+<body>
+<div id="bgl" hidden aria-hidden="true"><img id="bgimg" alt=""><i></i></div>
+
+<!-- ===== HEADER: title, today's date, week arrows, Edit ===== -->
+<header><div class="wrap">
+  <div><h1>Our Family Roster</h1><div id="today"></div></div>
+  <div class="nav">
+    <button type="button" class="hb" id="hbtn" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6h-6v6H4z"/></svg>Home</button>
+    <button class="hb" id="prev" aria-label="Previous week">&#8249;</button>
+    <b id="wk"></b>
+    <button class="hb" id="next" aria-label="Next week">&#8250;</button>
+    <button class="hb" id="now" hidden>This week</button>
+    <button type="button" class="hb" id="fsbtn" hidden>Full screen</button>
+    <button class="hb" id="ed">Edit</button>
+  </div>
+</div></header>
+
+<!-- ===== PEOPLE legend ===== -->
+<div class="wrap" id="pwrap"><div id="people"></div></div>
+
+<!-- ===== ME: name buttons, and the personal view they open ===== -->
+<div class="wrap" id="mewrap"><div id="mebar"></div></div>
+<div id="me" hidden role="dialog" aria-modal="true"></div>
+
+<!-- ===== ROTATION: whose day, dishwasher week, Ted's poo week ===== -->
+<div class="wrap" id="rotwrap"><div id="rot"></div></div>
+
+<main class="wrap">
+  <!-- ===== EDIT PANEL (shown after the PIN) ===== -->
+  <section id="panel" hidden>
+    <div class="cols">
+      <div><h2>People and colours</h2><div id="plist"></div><button class="btn add" id="addp">+ Add person</button></div>
+      <div><h2>Chores</h2><div id="clist"></div><button class="btn add" id="addc">+ Add chore</button></div>
+    </div>
+    <p class="hint">While editing, tap a box in the roster to choose who does it. Tap Done editing at the top when you're finished.</p>
+    <div class="cols">
+      <div><h2>Edit PIN</h2>
+        <div class="small"><input id="newpin" maxlength="8" placeholder="New PIN" aria-label="New PIN"><button class="btn" id="savepin">Change PIN</button><span id="pinok" class="hint"></span></div>
+      </div>
+      <div><h2>Backup</h2>
+        <p class="hint">Copy the roster to keep a backup or move it to another screen, then paste it here and tap Restore.</p>
+        <div class="small"><button class="btn" id="copybk">Copy backup</button><button class="btn" id="restore">Restore from pasted text</button><span id="bkmsg" class="hint"></span></div>
+        <textarea id="bk" placeholder="Paste a backup here"></textarea>
+      </div>
+    </div>
+    <!-- ===== FUN NAMES: daily names for any chore ===== -->
+    <div id="funsec"><h2>Fun names</h2>
+      <p class="hint">Pick a chore, then add doing words and names, one per line. Each day that chore shows one of each, like &#8220;Escort Ted&#8221;, and keeps it until midnight. If a word needs a joining word to read properly, put it on the same line, like &#8220;Amble with&#8221;, so it reads &#8220;Amble with Ted&#8221;. Leave both lists empty for its plain name.</p>
+      <select id="funpick" aria-label="Chore"></select>
+      <div class="cols">
+        <div><b>Doing words</b><textarea id="funwords" aria-label="Doing words"></textarea></div>
+        <div><b>Names or things</b><textarea id="funthings" aria-label="Names or things"></textarea></div>
+      </div>
+      <p class="hint" id="funtoday"></p>
+    </div>
+    <!-- ===== WORD NOTES: what the fun-name words mean ===== -->
+    <div id="wordsec"><h2>Word notes</h2>
+      <p class="hint">A word with a note gets a dotted line under it in the fun names, and a tap shows the note. Keep notes short and in plain words.</p>
+      <div class="small"><select id="wnpick" aria-label="Word"></select><input id="wnnew" maxlength="30" placeholder="Or type a new word" aria-label="New word"></div>
+      <div class="cols">
+        <div><b>What it means</b><textarea id="wnmean" aria-label="What it means"></textarea></div>
+        <div><b>Where it comes from</b><textarea id="wnfrom" aria-label="Where it comes from"></textarea></div>
+      </div>
+      <label class="hint"><input type="checkbox" id="wnfam"> Family word: one we made up ourselves. The note then says &#8220;Family word&#8221; instead of &#8220;Where it comes from&#8221;.</label>
+    </div>
+    <!-- ===== BACKGROUND (picture stays on this screen) ===== -->
+    <div id="bgsec"><h2>Background picture</h2>
+      <p class="hint">Pick a photo from this screen. It stays on this screen only and is never put on the website.</p>
+      <div class="small"><input type="file" id="bgfile" accept="image/*" aria-label="Choose a background picture"><button class="btn" id="bgclear">Remove picture</button><span id="bgmsg" class="hint"></span></div>
+      <div id="bgtries" hidden><span class="bgtry"><img id="bgraw" alt="">1. From the file</span><span class="bgtry"><img id="bgcan" alt="">2. Resized copy</span><span class="bgtry"><img id="bgprev" alt="">3. Saved picture</span></div>
+    </div>
+  </section>
+
+  <!-- ===== ROSTER ===== -->
+  <section id="rsec">
+    <h2>Duties this week</h2>
+    <div class="scroll" id="rost"></div>
+    <p class="hint" id="hint">Tap your name when the job's done to tick it off. Tap Edit and enter the PIN to change people, colours and chores.</p>
+  </section>
+
+  <!-- ===== AGENDA + NOTES ===== -->
+  <aside>
+    <h2>Agenda and notes</h2>
+    <div id="cal"><div class="day nt" id="ntc"><b>Notes</b><textarea id="notes" placeholder="Shopping, reminders, messages for everyone"></textarea></div></div>
+  </aside>
+</main>
+
+<!-- ===== FOOTER ===== -->
+<div class="wrap" id="bar"><span id="st">Saved on this screen.</span><span>Ticks start fresh each Monday.</span></div>
+
+<!-- ===== DIALOGS ===== -->
+<div id="pick" class="ov" hidden role="dialog" aria-modal="true" aria-labelledby="pickt"><div class="box">
+  <h2 id="pickt">Who does this?</h2>
+  <div class="opts" id="opts"></div>
+  <button class="btn" id="pickx">Cancel</button>
+</div></div>
+<div id="lock" class="ov" hidden role="dialog" aria-modal="true" aria-labelledby="lockt"><div class="box">
+  <h2 id="lockt">Enter the PIN to edit</h2>
+  <input id="pin" maxlength="8" autocomplete="off" aria-label="PIN">
+  <div id="pinmsg"></div>
+  <div class="keys" id="keys"></div>
+  <button class="btn" id="lockx">Cancel</button>
+</div></div>
+
+<!-- ===== WORD NOTES: the note that opens when a dotted word is tapped ===== -->
+<!-- ===== TYPING PREVIEW (shows what you type, above the keyboard) ===== -->
+<div id="tp" hidden aria-hidden="true"><div class="tph"><span id="tpl"></span><button type="button" id="tpdone">Done</button></div><div id="tpt"></div></div>
+
+<div id="wn" hidden role="dialog" aria-modal="true" aria-labelledby="wnword"><div class="wnbox">
+  <h2 id="wnword"></h2><p id="wnm"></p><p id="wnf"><b id="wnfl">Where it comes from: </b><span id="wnft"></span></p>
+  <button class="btn" data-wnx="1">Got it</button>
+</div></div>
+<!-- ===== HOME: the front page (clock, today, a tile for each part of the fridge) ===== -->
+<div id="home" hidden><div class="hm">
+  <div class="htop">
+    <div class="hgreet" id="hgreet"></div>
+    <div class="hclock" id="hclock"></div>
+    <div class="hdate" id="hdate"></div>
+    <div class="htoday" id="htoday"></div>
+  </div>
+  <div class="tiles" id="tiles"></div>
+  <div class="hfoot" id="hfoot"></div>
+  <div class="htoast" id="htoast" hidden></div>
+</div></div>
+
+<!-- ===== RESTING SCREEN: shown after a few quiet minutes; a tap wakes it ===== -->
+<div id="rest" hidden aria-label="Tap to wake"><div class="rg"></div><div class="rcard" id="rcard"></div><div class="rhint">Tap anywhere to wake</div></div>
+
+<script>
+(function(){
+/* =====================================================================
+   CORE: helpers, state, storage and the module list
+   ===================================================================== */
+var DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+var LONGD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+var MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var PAL=['#1e6fd9','#d81b60','#2e7d32','#e65100','#6a1b9a','#00838f','#6d4c41','#c62828','#455a64','#7c4dff'];
+var KEY='family-roster-v2';
+var START={pin:'0000',notes:'',ticks:{},agenda:{},
+  people:{p1:{name:'Dad',color:'#2e7d32',order:1},p2:{name:'Mum',color:'#d81b60',order:2},p3:{name:'Zez',color:'#7c4dff',order:3},p4:{name:'Eggy',color:'#e65100',order:4},p5:{name:'Emi',color:'#00838f',order:5}},
+  chores:{
+    c1:{name:'Take out the trash!',order:1,days:['p4','p4','p4','p4','p4','p4','p4']},
+    c2:{name:'Reslyking',order:2,days:['p4','p5','p3','p4','p5','p3','p4']},
+    c3:{name:'Wipe the benches',order:3,days:['p5','p3','p4','p5','p3','p4','p5']},
+    c4:{name:'Put away your own mess',order:4,days:['p3','p4','p5','p3','p4','p5','p3']},
+    c7:{name:'Take a chill pill',order:7,days:['','','p3','','','','']}}};
+
+function $(id){return document.getElementById(id)}
+function pad(n){return (n<10?'0':'')+n}
+function key(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function mondayOf(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-(x.getDay()+6)%7);return x}
+function addDays(d,n){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function list(m){var a=[],k;for(k in m){if(m.hasOwnProperty(k)){m[k].id=k;a.push(m[k])}}a.sort(function(x,y){return (x.order||0)-(y.order||0)||(x.id<y.id?-1:1)});return a}
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function newId(p){return p+new Date().getTime().toString(36)+Math.floor(Math.random()*1296).toString(36)}
+function colorOf(p){return /^#[0-9a-fA-F]{6}$/.test(p.color||'')?p.color:'#455a64'}
+function hasClass(el,c){return (' '+el.className+' ').indexOf(' '+c+' ')>-1}
+function setClass(el,c,on){var has=hasClass(el,c);if(on&&!has)el.className=(el.className+' '+c).replace(/^\s+/,'');if(!on&&has)el.className=(' '+el.className+' ').replace(' '+c+' ',' ').replace(/^\s+|\s+$/g,'')}
+/* find the nearest ancestor (or the element itself) that has an attribute */
+function up(el,attr,stop){while(el&&el!==stop&&el.nodeType===1){if(el.getAttribute(attr)!==null)return el;el=el.parentNode}return null}
+function on(el,ev,fn){el.addEventListener(ev,fn,false)}
+function keyOf(e){return e.key||({13:'Enter',27:'Escape',37:'ArrowLeft',39:'ArrowRight'})[e.keyCode]||''}
+
+var App={
+  S:null,canSave:true,edit:false,week:mondayOf(new Date()),
+  modules:[],
+  add:function(m){this.modules.push(m)},
+  render:function(){for(var i=0;i<this.modules.length;i++){if(this.modules[i].render)this.modules[i].render()}},
+  init:function(){for(var i=0;i<this.modules.length;i++){if(this.modules[i].init)this.modules[i].init()}},
+  wk:function(){return key(this.week)},
+  isNow:function(){return this.wk()===key(mondayOf(new Date()))},
+  todayIdx:function(){return this.isNow()?(new Date().getDay()+6)%7:-1},
+  person:function(id){return id&&this.S.people[id]?this.S.people[id]:null},
+  changed:function(){this.save();this.render()},
+  setWeek:function(n){App.flush();this.week=n===0?mondayOf(new Date()):addDays(this.week,7*n);this.render()},
+  flush:function(){for(var i=0;i<this.modules.length;i++){if(this.modules[i].flush)this.modules[i].flush()}}
+};
+
+/* ---- storage: this screen's browser only ---- */
+function valid(o){return o&&typeof o==='object'&&o.people&&typeof o.people==='object'&&o.chores&&typeof o.chores==='object'}
+function tidy(o){
+  if(!o.ticks||typeof o.ticks!=='object')o.ticks={};
+  if(!o.agenda||typeof o.agenda!=='object')o.agenda={};
+  if(typeof o.notes!=='string')o.notes='';
+  if(typeof o.pin!=='string'||!/^\d{4,8}$/.test(o.pin))o.pin='0000';
+  var cut=key(addDays(mondayOf(new Date()),-7*12)),k,id;
+  for(k in {ticks:1,agenda:1}){for(id in o[k]){if(o[k].hasOwnProperty(id)&&id.slice(0,10)<cut)delete o[k][id]}}
+  return o;
+}
+App.load=function(){
+  var raw=null;
+  try{raw=window.localStorage.getItem(KEY)}catch(e){App.canSave=false}
+  if(raw){try{var o=JSON.parse(raw);if(valid(o))return tidy(o)}catch(e2){}}
+  return tidy(clone(START));
+};
+App.save=function(){
+  if(App.canSave){try{window.localStorage.setItem(KEY,JSON.stringify(App.S))}catch(e){App.canSave=false}}
+  status();
+};
+function status(){
+  var el=$('st');
+  if(App.canSave){el.innerHTML='Saved on this screen.';el.className=''}
+  else{el.innerHTML='This screen can&#8217;t save, so changes will be lost when the page reloads.';el.className='warn'}
+}
+
+/* =====================================================================
+   MODULE: header (date, clock, week arrows)
+   ===================================================================== */
+App.add({
+  init:function(){
+    on($('prev'),'click',function(){App.setWeek(-1)});
+    on($('next'),'click',function(){App.setWeek(1)});
+    on($('now'),'click',function(){App.setWeek(0)});
+    var me=this;setInterval(function(){me.render()},30000);
+  },
+  render:function(){
+    var a=App.week,b=addDays(a,6),n=new Date();
+    $('wk').innerHTML=a.getDate()+(a.getMonth()!==b.getMonth()?' '+MONTHS[a.getMonth()]:'')+' &#8211; '+b.getDate()+' '+MONTHS[b.getMonth()];
+    $('now').hidden=App.isNow();
+    $('today').innerHTML=LONGD[n.getDay()]+' '+n.getDate()+' '+MONTHS[n.getMonth()]+' &#183; '+(n.getHours()%12||12)+':'+pad(n.getMinutes())+(n.getHours()<12?' am':' pm');
+  }
+});
+
+/* =====================================================================
+   MODULE: people legend (colour + jobs ticked this week)
+   ===================================================================== */
+App.add({
+  render:function(){
+    var w=App.wk(),ch=list(App.S.chores).concat(App.extraRows?App.extraRows():[]),ps=list(App.S.people),h='',i,j,d,tot,done,p,days;
+    for(i=0;i<ps.length;i++){
+      p=ps[i];tot=0;done=0;
+      for(j=0;j<ch.length;j++){days=ch[j].days||[];for(d=0;d<7;d++){if(days[d]===p.id){tot++;if(App.S.ticks[w+'_'+ch[j].id+'_'+d])done++}}}
+      h+='<span class="pp" style="background:'+colorOf(p)+'"><i>'+done+'/'+tot+'</i>'+esc(p.name)+'</span>';
+    }
+    $('people').innerHTML=h;
+  }
+});
+
+/* =====================================================================
+   MODULE: roster grid + ticks (anyone can tick; PIN mode assigns people)
+   ===================================================================== */
+App.add({
+  pickAt:null,
+  init:function(){
+    var me=this;
+    on($('rost'),'click',function(e){
+      var b=up(e.target,'data-c',$('rost'));if(!b||b.disabled)return;
+      var c=b.getAttribute('data-c'),d=+b.getAttribute('data-d');
+      if(App.edit)me.openPick(c,d);else me.tick(c,d);
+    });
+    on($('opts'),'click',function(e){var b=up(e.target,'data-who',$('opts'));if(b)me.assign(b.getAttribute('data-who'))});
+    on($('pickx'),'click',function(){me.closePick()});
+    on($('pick'),'click',function(e){if(e.target===$('pick'))me.closePick()});
+    App.closePick=function(){me.closePick()};
+    /* if the duty rows show a scroll bar, pad the heading and progress tables by the same width so the columns line up */
+    App.gridAlign=function(){
+      var b=$('gb'),r=$('rost'),sb,k,x;if(!b)return;
+      sb=Math.max(0,b.offsetWidth-b.clientWidth);
+      x=r.childNodes;for(k=0;k<x.length;k++){if(x[k].className==='gh'||x[k].className==='gf')x[k].style.paddingRight=sb+'px'}
+    };
+    on(window,'resize',function(){setTimeout(App.gridAlign,50)});
+  },
+  tick:function(c,d){var id=App.wk()+'_'+c+'_'+d;if(App.S.ticks[id])delete App.S.ticks[id];else App.S.ticks[id]=1;App.changed()},
+  openPick:function(c,d){
+    var ch=App.S.chores[c],ps=list(App.S.people),h='',i;if(!ch)return;
+    this.pickAt={c:c,d:d};
+    $('pickt').innerHTML=esc(ch.name)+' on '+LONGD[(d+1)%7];
+    for(i=0;i<ps.length;i++)h+='<button class="chip" style="background:'+colorOf(ps[i])+'" data-who="'+esc(ps[i].id)+'">'+esc(ps[i].name)+'</button>';
+    $('opts').innerHTML=h+'<button class="chip none" data-who="">Nobody</button>';
+    $('pick').hidden=false;
+  },
+  closePick:function(){$('pick').hidden=true;this.pickAt=null},
+  assign:function(who){
+    if(!this.pickAt)return;var c=App.S.chores[this.pickAt.c],days;
+    if(c){days=(c.days||[]).slice();while(days.length<7)days.push('');days[this.pickAt.d]=who;c.days=days;App.changed()}
+    this.closePick();
+  },
+  render:function(){
+    var ch=list(App.S.chores).concat(App.extraRows?App.extraRows():[]),w=App.wk(),ti=App.todayIdx(),el=$('rost'),h,i,d,c,p,done,dt;
+    el.className='scroll'+(App.edit?' edit':'');
+    if(!ch.length){el.innerHTML='<div class="empty">No chores yet. Tap Edit to add your family and chores.</div>';return}
+    /* three tables with the same fixed columns: the day headings and the progress row stay put,
+       and only the duty rows scroll when there are more than fit on the screen */
+    h='<div class="gh"><table><thead><tr><th class="cn">Chore</th>';
+    for(i=0;i<7;i++){dt=addDays(App.week,i);h+='<th'+(i===ti?' class="t"':'')+'>'+DAYS[i]+'<small>'+dt.getDate()+'</small></th>'}
+    h+='</tr></thead></table></div><div class="gb" id="gb"><table><tbody>';
+    for(i=0;i<ch.length;i++){
+      c=ch[i];h+='<tr><td class="cn">'+((App.funName&&App.isNow()&&!App.edit)?(App.wordLink?App.wordLink(App.funName(c.id,new Date(),c.name)):esc(App.funName(c.id,new Date(),c.name))):esc(c.name))+'</td>';
+      for(d=0;d<7;d++){
+        p=App.person((c.days||[])[d]);done=!!App.S.ticks[w+'_'+c.id+'_'+d];
+        h+='<td'+(d===ti?' class="t"':'')+'><button class="chip'+(p?(done?' done':''):' none')+'" data-c="'+esc(c.id)+'" data-d="'+d+'"'+(p?' style="background:'+colorOf(p)+'"':'')+(((!p&&!App.edit)||(c.extra&&App.edit))?' disabled':'')+'>'+(p?esc(p.name)+'<span class="k">&#10003;</span>':(App.edit?'+':'&#8211;'))+'</button></td>';
+      }
+      h+='</tr>';
+    }
+    h+='</tbody></table></div>';
+    if(App.gridFoot&&!App.edit)h+='<div class="gf"><table>'+App.gridFoot(ch,w,ti)+'</table></div>';
+    el.innerHTML=h;
+    App.gridAlign();
+  }
+});
+
+/* =====================================================================
+   MODULE: rotation (kids' turns, worked out from today's date on this screen)
+   Rules, from the family calendar:
+     - Daily turn, 3-day cycle: 13 Dec 2026 = Emi, then Zez, then Eggy, repeating.
+       The person whose day it is does the DAY_DUTIES below.
+     - Dishwasher week, 3-week cycle, weeks start Sunday: Eggy, Zez, Emi.
+     - Ted's poo week, 2-week cycle, weeks start Sunday: Zez, Eggy (never Emi).
+     - On Emi's day, that week's poo person does any duty marked cover:true (walking Ted).
+   To change the rules, edit ROT below. To remove this feature, delete this module,
+   the ROTATION CSS block, the #rotwrap HTML block and "#rotwrap" in FRIDGE FIT.
+   ===================================================================== */
+var ROT={
+  anchor:[2026,11,13],            /* Sunday 13 Dec 2026 (months count from 0) */
+  daily:['p5','p3','p4'],         /* Emi, Zez, Eggy */
+  dishwasher:['p4','p3','p5'],    /* Eggy, Zez, Emi */
+  poo:['p3','p4'],                /* Zez, Eggy */
+  coveredBy:{p5:'poo'},           /* on Emi's day the poo person covers */
+  names:{p3:'Zez',p4:'Eggy',p5:'Emi'},  /* used if a person is renamed or removed in Edit */
+  DAY_DUTIES:[                    /* add more daily jobs here, e.g. {name:'Feed Ted'} */
+    {id:'walk',name:'Walk Ted',cover:true,tick:true}   /* id: used by FUN NAMES; tick: WALK TICK adds a tick box */
+  ],
+  ahead:6                         /* how many days to show after today */
+};
+App.add({
+  idx:function(d){
+    var a=ROT.anchor,n=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(a[0],a[1],a[2]);
+    return Math.round(n/86400000);
+  },
+  pick:function(arr,n){return arr[((n%arr.length)+arr.length)%arr.length]},
+  day:function(d){
+    var i=this.idx(d),w=Math.floor(i/7),r={holder:this.pick(ROT.daily,i),dish:this.pick(ROT.dishwasher,w),poo:this.pick(ROT.poo,w),duties:[]},j,du,who,cov;
+    for(j=0;j<ROT.DAY_DUTIES.length;j++){
+      du=ROT.DAY_DUTIES[j];who=r.holder;cov=null;
+      if(du.cover&&ROT.coveredBy[r.holder]==='poo'){cov=r.holder;who=r.poo}
+      r.duties.push({id:du.id,name:(du.id&&App.funName)?App.funName(du.id,d,du.name):du.name,plain:du.name,who:who,cover:cov,tick:!!du.tick});
+    }
+    return r;
+  },
+  init:function(){var me=this;App.rotDay=function(d){return me.day(d)};App.rotName=function(id){return me.nm(id)};App.rotCover=ROT.coveredBy},
+  nm:function(id){var p=App.person(id);return p?p.name:(ROT.names[id]||'?')},
+  tag:function(id){var p=App.person(id);return '<span class="who" style="background:'+(p?colorOf(p):'#455a64')+'">'+esc(this.nm(id))+'</span>'},
+  render:function(){
+    var n=new Date(),t=this.day(n),h='',i,d,x,wk0=addDays(n,-n.getDay()),wk1=addDays(wk0,6),du;
+    h+='<div class="rr"><div class="rc big"><div class="rl">Today &#183; '+DAYS[(n.getDay()+6)%7]+' '+n.getDate()+' '+MONTHS[n.getMonth()]+'</div>';
+    h+=this.tag(t.holder)+'<span class="rs">&#8217;s day</span>';
+    for(i=0;i<t.duties.length;i++){
+      du=t.duties[i];
+      h+='<div class="rs">'+((du.tick&&App.dutyTick)?App.dutyTick(du.id,n):'')+(App.wordLink?App.wordLink(du.name):esc(du.name))+': '+this.tag(du.who)+(du.cover?'<span class="cov">for '+esc(this.nm(du.cover))+' (poo week)</span>':'')+'</div>';
+    }
+    h+='</div><div class="rc"><div class="rl">Dishwasher week</div>'+this.tag(t.dish)+'<div class="rs">Sun '+wk0.getDate()+' '+MONTHS[wk0.getMonth()]+' &#8211; Sat '+wk1.getDate()+' '+MONTHS[wk1.getMonth()]+'</div></div>';
+    h+='<div class="rc"><div class="rl">Ted&#8217;s poo week</div>'+this.tag(t.poo)+'<div class="rs">Also walks Ted on '+esc(this.nm('p5'))+'&#8217;s days</div></div></div>';
+    h+='<div class="ahead">';
+    for(i=1;i<=ROT.ahead;i++){
+      d=addDays(n,i);x=this.day(d);du=x.duties[0];
+      h+='<div class="ad">'+DAYS[(d.getDay()+6)%7]+' '+d.getDate()+'<br>'+this.tag(x.holder);
+      if(du)h+='<small>'+esc(du.name)+': '+esc(this.nm(du.who))+'</small>'+(du.cover?'<small class="cov">covering '+esc(this.nm(du.cover))+'</small>':'');
+      if(d.getDay()===0)h+='<small>New week: dishes '+esc(this.nm(x.dish))+', poo '+esc(this.nm(x.poo))+'</small>';
+      h+='</div>';
+    }
+    $('rot').innerHTML=h+'</div>';
+  }
+});
+
+/* =====================================================================
+   MODULE: chore fixes (one-off changes to chores already saved on a screen)
+   Each fix runs once per screen and only touches the chore it names.
+   14 Dec 2026: "Walk the Piggle" removed, as the walk tick in the banner covers it.
+   To remove: delete this module (fixes already done stay done).
+   ===================================================================== */
+var CHORE_FIX={v:2};
+App.add({
+  init:function(){
+    var S=App.S,c;if((S.chorev||0)>=CHORE_FIX.v)return;
+    c=S.chores.c6;
+    if(c&&c.name==='Walk the Piggle'){delete S.chores.c6;if(S.fun)delete S.fun.c6}
+    S.chorev=CHORE_FIX.v;App.save();
+  }
+});
+
+/* =====================================================================
+   MODULE: me (tap your name for your own day, then the next 7 days)
+   Shows that person's chores from the roster, plus their rotation jobs if the
+   rotation module is on this page. Today's chores can be ticked here too.
+   Goes back to the family view after ME_IDLE seconds with no taps.
+   To remove this feature, delete this module, the ME CSS block,
+   the #mewrap/#me HTML block and "#mewrap" in FRIDGE FIT.
+   ===================================================================== */
+var ME_IDLE=60;
+App.add({
+  who:null,timer:null,
+  init:function(){
+    var me=this;
+    on($('mebar'),'click',function(e){var b=up(e.target,'data-me',$('mebar'));if(b)me.open(b.getAttribute('data-me'))});
+    on($('me'),'click',function(e){
+      me.poke();
+      if(up(e.target,'data-x',$('me'))){me.close();return}
+      var b=up(e.target,'data-c',$('me'));if(!b)return;
+      var id=b.getAttribute('data-wk')+'_'+b.getAttribute('data-c')+'_'+b.getAttribute('data-d');
+      if(App.S.ticks[id])delete App.S.ticks[id];else App.S.ticks[id]=1;App.changed();
+    });
+    on($('me'),'touchstart',function(){me.poke()});
+    on(document,'keydown',function(e){if(me.who&&keyOf(e)==='Escape')me.close()});
+  },
+  open:function(id){if(!App.person(id))return;this.who=id;$('me').hidden=false;this.poke();this.draw()},
+  close:function(){this.who=null;$('me').hidden=true;clearTimeout(this.timer)},
+  poke:function(){var me=this;clearTimeout(me.timer);me.timer=setTimeout(function(){me.close()},ME_IDLE*1000)},
+  /* everything one person does on one date */
+  jobs:function(id,dt){
+    var out=[],ch=list(App.S.chores),d=(dt.getDay()+6)%7,wk=key(mondayOf(dt)),i,r,j,du;
+    if(App.rotDay){
+      r=App.rotDay(dt);
+      if(r.holder===id)out.push({rot:1,text:'Your day'});
+      for(j=0;j<r.duties.length;j++){du=r.duties[j];if(du.who===id){if(du.tick&&App.dutyTick)out.push({c:du.id,text:du.name,d:d,wk:wk,cover:du.cover,done:!!App.S.ticks[wk+'_'+du.id+'_'+d]});else out.push({rot:1,text:du.name,cover:du.cover})}else if(du.cover===id)out.push({rot:1,text:du.name+': '+(App.rotName?App.rotName(du.who):'')+' covers you'})}
+      if(r.dish===id)out.push({rot:1,text:'Dishwasher week'});
+      if(r.poo===id)out.push({rot:1,text:'Ted’s poo week'});
+    }
+    for(i=0;i<ch.length;i++){if((ch[i].days||[])[d]===id)out.push({c:ch[i].id,text:App.funName?App.funName(ch[i].id,dt,ch[i].name):ch[i].name,d:d,wk:wk,done:!!App.S.ticks[wk+'_'+ch[i].id+'_'+d]})}
+    return out;
+  },
+  draw:function(){
+    if(!this.who)return;
+    var p=App.person(this.who);if(!p){this.close();return}
+    var n=new Date(),t=this.jobs(this.who,n),h='',i,j,dt,js,x,nm=App.rotName||function(){return ''};
+    h+='<div class="mh" style="background:'+colorOf(p)+'"><h2>'+esc(p.name)+'<small>'+LONGD[n.getDay()]+' '+n.getDate()+' '+MONTHS[n.getMonth()]+'</small></h2><button class="mx" data-x="1">Back to family</button></div><div class="mb"><h3>Today</h3>';
+    for(i=0;i<t.length;i++){
+      x=t[i];
+      if(x.rot)h+='<div class="it"><i>Rotation</i>'+esc(x.text)+(x.cover?'<span class="cov">for '+esc(nm(x.cover))+'</span>':'')+'</div>';
+      else h+='<button class="it chore'+(x.done?' done':'')+'" data-c="'+esc(x.c)+'" data-d="'+x.d+'" data-wk="'+x.wk+'"><i>Chore</i>'+esc(x.text)+(x.cover?'<span class="cov">for '+esc(nm(x.cover))+'</span>':'')+'<span class="k">'+(x.done?'&#10003;':'&#9633;')+'</span></button>';
+    }
+    if(!t.length)h+='<div class="none">Nothing on today.</div>';
+    h+='<h3>Next 7 days</h3>';
+    for(i=1;i<=7;i++){
+      dt=addDays(n,i);js=this.jobs(this.who,dt);
+      h+='<div class="wd"><b>'+DAYS[(dt.getDay()+6)%7]+'<small>'+dt.getDate()+' '+MONTHS[dt.getMonth()]+'</small></b><div>';
+      for(j=0;j<js.length;j++){x=js[j];h+='<span class="'+(x.rot?'r':'')+(x.done?' dn':'')+'">'+esc(x.text)+(x.cover?' for '+esc(nm(x.cover)):'')+'</span>'}
+      if(!js.length)h+='<em>Nothing on</em>';
+      h+='</div></div>';
+    }
+    h+='</div><p class="mf">Tap a chore to tick it. This goes back to the family view after '+ME_IDLE+' seconds.</p>';
+    $('me').innerHTML=h;
+  },
+  render:function(){
+    var ps=list(App.S.people),h='<b>Tap your name</b>',i;
+    for(i=0;i<ps.length;i++)h+='<button data-me="'+esc(ps[i].id)+'" style="background:'+colorOf(ps[i])+'">'+esc(ps[i].name)+'</button>';
+    $('mebar').innerHTML=h;
+    if(this.who)this.draw();
+  }
+});
+
+/* ---- shared helper for text boxes that save as you type (agenda and notes) ---- */
+var Typing={deb:{},dirty:{},
+  queue:function(el,save){var me=this;me.dirty[el.id]=true;clearTimeout(me.deb[el.id]);me.deb[el.id]=setTimeout(function(){me.dirty[el.id]=false;save(el)},700)},
+  done:function(el,save){clearTimeout(this.deb[el.id]);if(this.dirty[el.id]){this.dirty[el.id]=false;save(el)}},
+  busy:function(el){return document.activeElement===el||!!this.dirty[el.id]}
+};
+
+/* =====================================================================
+   MODULE: agenda (a box per day; anyone can write)
+   ===================================================================== */
+App.add({
+  shown:'',
+  init:function(){
+    var me=this;
+    on($('cal'),'input',function(e){if(e.target.getAttribute('data-d')!==null)Typing.queue(e.target,me.save)});
+    on($('cal'),'blur',function(e){if(e.target.getAttribute('data-d')!==null)Typing.done(e.target,me.save)},true);
+  },
+  save:function(el){
+    var id=App.wk()+'_'+el.getAttribute('data-d'),v=el.value;
+    if(v===(App.S.agenda[id]||''))return;
+    if(v.replace(/\s/g,''))App.S.agenda[id]=v;else delete App.S.agenda[id];App.save();
+  },
+  flush:function(){for(var i=0;i<7;i++){var t=$('ag'+i);if(t)Typing.done(t,this.save)}},
+  build:function(){
+    var cal=$('cal'),old=cal.getElementsByClassName?cal.getElementsByClassName('ag'):cal.querySelectorAll('.ag'),i,h='',dt,ti=App.todayIdx();
+    for(i=old.length-1;i>=0;i--)cal.removeChild(old[i]);
+    for(i=0;i<7;i++){dt=addDays(App.week,i);h+='<div class="day ag'+(i===ti?' t':'')+'"><b>'+DAYS[i]+'<small>'+dt.getDate()+' '+MONTHS[dt.getMonth()]+'</small></b><textarea id="ag'+i+'" data-d="'+i+'" rows="1" placeholder="Plans, pickups, appointments"></textarea></div>'}
+    $('ntc').insertAdjacentHTML('beforebegin',h);
+    this.shown=App.wk()+'/'+ti;
+  },
+  render:function(){
+    if(this.shown!==App.wk()+'/'+App.todayIdx())this.build();
+    var w=App.wk(),i,t;
+    for(i=0;i<7;i++){t=$('ag'+i);if(t&&!Typing.busy(t))t.value=App.S.agenda[w+'_'+i]||''}
+  }
+});
+
+/* =====================================================================
+   MODULE: notes (one shared box; anyone can write)
+   ===================================================================== */
+App.add({
+  init:function(){
+    var me=this,t=$('notes');
+    on(t,'input',function(){Typing.queue(t,me.save)});
+    on(t,'blur',function(){Typing.done(t,me.save)});
+  },
+  save:function(el){if(el.value!==App.S.notes){App.S.notes=el.value;App.save()}},
+  flush:function(){Typing.done($('notes'),this.save)},
+  render:function(){var t=$('notes');if(!Typing.busy(t))t.value=App.S.notes||''}
+});
+
+/* =====================================================================
+   MODULE: PIN lock + edit mode (people, colours, chores, assignments)
+   ===================================================================== */
+App.add({
+  init:function(){
+    var me=this,keys=['1','2','3','4','5','6','7','8','9','Clear','0','OK'],h='',i;
+    for(i=0;i<keys.length;i++)h+='<button data-k="'+keys[i]+'"'+(keys[i].length>1?' style="font-size:18px"':'')+'>'+keys[i]+'</button>';
+    $('keys').innerHTML=h;
+    on($('keys'),'click',function(e){
+      var b=up(e.target,'data-k',$('keys'));if(!b)return;var k=b.getAttribute('data-k'),p=$('pin');
+      if(k==='Clear'){p.value='';$('pinmsg').innerHTML=''}
+      else if(k==='OK'){me.check(true)}
+      else if(p.value.length<8){p.value+=k;$('pinmsg').innerHTML='';me.check(false)}
+    });
+    on($('pin'),'keydown',function(e){if(keyOf(e)==='Enter'){e.preventDefault();me.check(true)}});
+    on($('pin'),'input',function(){$('pinmsg').innerHTML='';me.check(false)});
+    on($('lockx'),'click',function(){me.closeLock()});
+    on($('lock'),'click',function(e){if(e.target===$('lock'))me.closeLock()});
+    on($('ed'),'click',function(){if(App.edit)me.setEdit(false);else me.openLock()});
+    on($('addp'),'click',function(){me.addPerson()});
+    on($('addc'),'click',function(){me.addChore()});
+    on($('savepin'),'click',function(){
+      var v=$('newpin').value.replace(/\s/g,'');
+      if(!/^\d{4,8}$/.test(v)){$('pinok').innerHTML='Use 4 to 8 numbers.';return}
+      App.S.pin=v;App.save();$('newpin').value='';$('pinok').innerHTML='PIN changed.';
+    });
+    on($('panel'),'change',function(e){
+      var t=e.target,v=(t.value||'').replace(/^\s+|\s+$/g,''),p,c;
+      if(t.getAttribute('data-p')!==null){p=App.S.people[t.getAttribute('data-p')];if(p&&v&&v!==p.name){p.name=v.slice(0,40);App.changed()}}
+      if(t.getAttribute('data-cn')!==null){c=App.S.chores[t.getAttribute('data-cn')];if(c&&v&&v!==c.name){c.name=v.slice(0,60);App.changed()}}
+    });
+    on($('panel'),'keydown',function(e){var t=e.target;if(keyOf(e)==='Enter'&&t.tagName==='INPUT'&&t.id!=='newpin')t.blur()});
+    on($('panel'),'click',function(e){
+      var b=up(e.target,'data-act',$('panel'));if(!b)return;
+      var act=b.getAttribute('data-act'),id=b.getAttribute('data-id'),p;
+      if(act==='col'){p=App.S.people[id];if(p){p.color=b.getAttribute('data-col');App.changed()}return}
+      if(!hasClass(b,'sure')){setClass(b,'sure',true);b.innerHTML='Tap again to remove';setTimeout(function(){if(b.parentNode){setClass(b,'sure',false);b.innerHTML='Remove'}},4000);return}
+      if(act==='rp')delete App.S.people[id];else if(act==='rc')delete App.S.chores[id];
+      App.changed();
+    });
+    App.setEdit=function(v){me.setEdit(v)};
+    App.closeLock=function(){me.closeLock()};
+  },
+  check:function(final){
+    if($('pin').value===App.S.pin){this.closeLock();this.setEdit(true)}
+    else if(final){$('pinmsg').innerHTML='That PIN isn&#8217;t right.';$('pin').value=''}
+  },
+  openLock:function(){$('pin').value='';$('pinmsg').innerHTML='';$('lock').hidden=false},
+  closeLock:function(){$('lock').hidden=true},
+  setEdit:function(v){
+    App.edit=v;setClass(document.body,'editing',v);
+    $('ed').innerHTML=v?'Done editing':'Edit';$('ed').className='hb'+(v?' on':'');
+    $('panel').hidden=!v;$('hint').hidden=v;$('pinok').innerHTML='';$('bkmsg').innerHTML='';$('bk').value='';
+    if(App.fit)App.fit();
+    App.render();
+  },
+  addPerson:function(){
+    var used={},ps=list(App.S.people),i,col=PAL[0];
+    for(i=0;i<ps.length;i++)used[colorOf(ps[i]).toLowerCase()]=1;
+    for(i=0;i<PAL.length;i++){if(!used[PAL[i]]){col=PAL[i];break}}
+    App.S.people[newId('p')]={name:'New person',color:col,order:maxOrder(App.S.people)+1};App.changed();
+  },
+  addChore:function(){App.S.chores[newId('c')]={name:'New chore',order:maxOrder(App.S.chores)+1,days:['','','','','','','']};App.changed()},
+  render:function(){
+    if(!App.edit)return;
+    var a=document.activeElement;
+    if(a&&a.tagName==='INPUT'&&($('plist').contains(a)||$('clist').contains(a)))return;
+    var ps=list(App.S.people),cs=list(App.S.chores),h='',i,j,cur;
+    for(i=0;i<ps.length;i++){
+      cur=colorOf(ps[i]).toLowerCase();
+      h+='<div class="row"><input data-p="'+esc(ps[i].id)+'" value="'+esc(ps[i].name)+'" maxlength="40" aria-label="Name"><span class="sw">';
+      for(j=0;j<PAL.length;j++)h+='<button style="background:'+PAL[j]+'" data-act="col" data-id="'+esc(ps[i].id)+'" data-col="'+PAL[j]+'" class="'+(PAL[j]===cur?'on':'')+'" aria-label="Colour"></button>';
+      h+='</span><button class="btn rm" data-act="rp" data-id="'+esc(ps[i].id)+'">Remove</button></div>';
+    }
+    $('plist').innerHTML=h||'<p class="hint">No one yet.</p>';
+    h='';
+    for(i=0;i<cs.length;i++)h+='<div class="row"><input data-cn="'+esc(cs[i].id)+'" value="'+esc(cs[i].name)+'" maxlength="60" aria-label="Chore name"><button class="btn rm" data-act="rc" data-id="'+esc(cs[i].id)+'">Remove</button></div>';
+    $('clist').innerHTML=h||'<p class="hint">No chores yet.</p>';
+  }
+});
+function maxOrder(m){var a=list(m),x=0,i;for(i=0;i<a.length;i++)x=Math.max(x,a[i].order||0);return x}
+
+/* =====================================================================
+   MODULE: backup (copy the roster, paste it back on this or another screen)
+   ===================================================================== */
+App.add({
+  init:function(){
+    on($('copybk'),'click',function(){
+      var bk=$('bk');bk.value=JSON.stringify(App.S);bk.focus();bk.select();
+      var ok=false;try{ok=document.execCommand('copy')}catch(e){}
+      $('bkmsg').innerHTML=ok?'Copied.':'Select the text below and copy it.';
+    });
+    on($('restore'),'click',function(){
+      var b=$('restore'),o=null;try{o=JSON.parse($('bk').value)}catch(e){}
+      if(!valid(o)){$('bkmsg').innerHTML='That doesn&#8217;t look like a roster backup.';return}
+      if(!hasClass(b,'sure')){setClass(b,'sure',true);b.innerHTML='Tap again to replace this screen&#8217;s roster';return}
+      setClass(b,'sure',false);b.innerHTML='Restore from pasted text';
+      var pin=App.S.pin;App.S=tidy(o);App.S.pin=pin;$('bk').value='';$('bkmsg').innerHTML='Restored.';App.changed();
+    });
+  }
+});
+
+/* =====================================================================
+   MODULE: fridge fit (tall screens show the whole board with no scrolling,
+   scaled to the screen width; 1080 x 1920 is the fridge's own size)
+   ===================================================================== */
+App.add({
+  init:function(){
+    App.fit=function(){
+      var w=window.innerWidth,h=window.innerHeight,fit=h>w*1.2&&w>=700,z=fit?Math.max(0.8,Math.min(2.4,w/1080)):1,b=document.body;
+      setClass(document.documentElement,'fit',fit);
+      b.style.zoom=fit?String(z):'';
+      b.style.height=(fit&&!App.edit)?Math.floor(h/z)+'px':'';
+    };
+    App.fit();on(window,'resize',App.fit);
+  }
+});
+
+/* =====================================================================
+   MODULE: keyboard, other tabs, and moving to the new week at midnight
+   ===================================================================== */
+App.add({
+  init:function(){
+    on(document,'keydown',function(e){
+      var k=keyOf(e),a=document.activeElement,tag=a&&a.tagName;
+      if(k==='Escape'){App.closePick();App.closeLock()}
+      if(tag==='INPUT'||tag==='TEXTAREA'||!$('pick').hidden||!$('lock').hidden)return;
+      if(k==='ArrowLeft')App.setWeek(-1);if(k==='ArrowRight')App.setWeek(1);
+    });
+    on(window,'storage',function(e){if(e.key===KEY){App.S=App.load();App.render()}});
+    on(window,'pagehide',function(){App.flush()});
+    var lastDay=new Date().getDate(),lastWk=key(mondayOf(new Date()));
+    setInterval(function(){
+      var n=new Date(),nowWk;if(n.getDate()===lastDay)return;lastDay=n.getDate();nowWk=key(mondayOf(n));
+      if(lastWk!==nowWk&&App.wk()===lastWk){lastWk=nowWk;App.setWeek(0)}else{lastWk=nowWk;App.render()}
+    },60000);
+  }
+});
+
+/* =====================================================================
+   MODULE: fun names (any chore, or Ted's walk, can get a new name each day)
+   Each chore can have two lists: doing words and names/things. Each day it shows
+   one of each ("Ambulate Ted"), the same all day on every screen. With only one
+   list filled, that list's lines are used whole. With none, the plain name shows.
+   Saved with the roster (and in backups) as fun: {choreId: {words:[], things:[]}}.
+   'walk' is Ted's walk in the rotation banner.
+   To remove: delete this module, the FUN NAMES CSS and the #funsec HTML.
+   ===================================================================== */
+var FUN_START={
+  /* a word that needs a joining word keeps it on the same line ("Amble with"), so it reads "Amble with Ted" */
+  walk:{words:['Walk','Escort','Exercise','Lead','Parade',
+    'Amble with','Stroll with','Saunter with','Mosey with','Wander with','Ramble with','Meander with','Promenade with',
+    'Perambulate with','Ambulate with','Traipse with','Trek with','Hike with','Trudge with','Toddle with'],things:['Ted','the Piggle','Teddle','Teddle Doggle Woggle','Woggly Boy','Wogs','Woggle']},
+  /* the Reslyking chore: only one list, so each line is used whole */
+  c2:{words:['Reslyking','Do the reslyking','Do the recycling','Sort the recycling'],things:[]}
+};
+/* screens saved before 14 Dec 2026 have the old walking words without "with": fixed once on load */
+var FUN_FIX={v:4,newThings:['Teddle','Teddle Doggle Woggle','Woggly Boy','Wogs','Woggle'],needWith:['Ambulate','Stroll','Amble','Saunter','Promenade','Perambulate','Mosey','Wander']};
+var FUN_EXTRA={walk:'Ted’s walk (rotation)'};
+App.add({
+  sel:'walk',
+  all:function(){return App.S.fun||FUN_START},
+  lines:function(a){var o=[],i,t;for(i=0;i<(a||[]).length;i++){t=String(a[i]).replace(/^\s+|\s+$/g,'');if(t)o.push(t.slice(0,40))}return o},
+  hash:function(id){var h=0,i;for(i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))%9973;return h},
+  /* steady pseudo-random number for a day + chore + list, the same on every screen */
+  rnd:function(n,h,salt){var x=(n*7919+h*104729+salt*15485863)|0,i;for(i=0;i<3;i++){x^=x<<13;x^=x>>>17;x^=x<<5}return x>>>0},
+  pick:function(a,r){return a[r%a.length]},
+  name:function(id,d,plain){
+    var f=this.all()[id],w,t,n,h;if(!f)return plain;
+    w=this.lines(f.words);t=this.lines(f.things);if(!w.length&&!t.length)return plain;
+    n=Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);h=this.hash(id);
+    if(!t.length)return this.pick(w,this.rnd(n,h,1));
+    if(!w.length)return this.pick(t,this.rnd(n,h,1));
+    return this.pick(w,this.rnd(n,h,1))+' '+this.pick(t,this.rnd(n,h,2));
+  },
+  init:function(){
+    var me=this;
+    App.funName=function(id,d,plain){return me.name(id,d,plain)};
+    me.upgrade();
+    on($('funpick'),'change',function(){me.sel=this.value;me.fill(true)});
+    function save(k,el){
+      if(!App.S.fun)App.S.fun=clone(FUN_START);
+      var f=App.S.fun[me.sel]||(App.S.fun[me.sel]={words:[],things:[]});
+      f[k]=me.lines(el.value.split('\n'));
+      if(!f.words.length&&!f.things.length)delete App.S.fun[me.sel];
+      App.changed();
+    }
+    on($('funwords'),'change',function(){save('words',this)});
+    on($('funthings'),'change',function(){save('things',this)});
+  },
+  plainOf:function(id){var c=App.S.chores[id];return c?c.name:'Walk Ted'},
+  /* once per screen: add "with" to the old walking words, and add the new starter words */
+  upgrade:function(){
+    var f=App.S.fun,w,i,j,have={},sw=FUN_START.walk.words,first,v=App.S.funv||0;
+    if(!f||v>=FUN_FIX.v)return;
+    /* v4: Ted's family names (14 Dec 2026) join any saved walk list that lacks them */
+    if(v<4&&f.walk){
+      if(!f.walk.things)f.walk.things=[];
+      for(i=0;i<f.walk.things.length;i++)have['t:'+String(f.walk.things[i]).replace(/^\s+|\s+$/g,'').toLowerCase()]=1;
+      for(i=0;i<FUN_FIX.newThings.length;i++){if(!have['t:'+FUN_FIX.newThings[i].toLowerCase()])f.walk.things.push(FUN_FIX.newThings[i])}
+    }
+    /* v3: the Reslyking chore gets its fun names */
+    if(v<3&&!f.c2&&App.S.chores.c2&&App.S.chores.c2.name==='Reslyking')f.c2=clone(FUN_START.c2);
+    if(v<2&&f.walk&&f.walk.words){
+      w=f.walk.words;
+      for(i=0;i<w.length;i++){for(j=0;j<FUN_FIX.needWith.length;j++){if(String(w[i]).replace(/^\s+|\s+$/g,'')===FUN_FIX.needWith[j])w[i]=FUN_FIX.needWith[j]+' with'}}
+      for(i=0;i<w.length;i++){first=String(w[i]).replace(/^\s+/,'').split(/\s+/)[0].toLowerCase();have[first]=1}
+      for(i=0;i<sw.length;i++){first=sw[i].split(' ')[0].toLowerCase();if(!have[first])w.push(sw[i])}
+    }
+    App.S.funv=FUN_FIX.v;App.save();
+  },
+  fill:function(force){
+    var f=this.all()[this.sel]||{},a=document.activeElement;
+    if(force||a!==$('funwords'))$('funwords').value=this.lines(f.words).join('\n');
+    if(force||a!==$('funthings'))$('funthings').value=this.lines(f.things).join('\n');
+    $('funtoday').innerHTML='Today it reads: '+esc(this.name(this.sel,new Date(),this.plainOf(this.sel)));
+  },
+  render:function(){
+    if(!App.edit)return;
+    var ch=list(App.S.chores),h='',i,k,ok=false;
+    for(k in FUN_EXTRA){if(FUN_EXTRA.hasOwnProperty(k)){h+='<option value="'+k+'">'+esc(FUN_EXTRA[k])+'</option>';if(k===this.sel)ok=true}}
+    for(i=0;i<ch.length;i++){h+='<option value="'+esc(ch[i].id)+'">'+esc(ch[i].name)+'</option>';if(ch[i].id===this.sel)ok=true}
+    if(!ok)this.sel='walk';
+    if(document.activeElement!==$('funpick')){$('funpick').innerHTML=h;$('funpick').value=this.sel}
+    this.fill(false);
+  }
+});
+
+/* =====================================================================
+   MODULE: duty rows (rotation duties with a tick, such as Ted's walk, as rows in the duties grid)
+   The row shows who does it each day from the rotation. It shares its tick with the banner,
+   so ticking either one ticks both. It is set by the rotation, so Edit doesn't change it.
+   Needs the rotation module. To remove: delete this module.
+   ===================================================================== */
+App.add({
+  init:function(){
+    App.extraRows=function(){
+      if(!App.rotDay)return [];
+      var out=[],i,j,r,du,row,first=App.rotDay(App.week).duties;
+      for(j=0;j<first.length;j++){
+        if(!first[j].tick||!first[j].id)continue;
+        row={id:first[j].id,name:first[j].plain||first[j].name,days:[],extra:true,order:999};
+        for(i=0;i<7;i++){r=App.rotDay(addDays(App.week,i));du=r.duties[j];row.days.push(du?du.who:'')}
+        out.push(row);
+      }
+      return out;
+    };
+  }
+});
+
+/* =====================================================================
+   MODULE: progress (a Done row at the bottom of the duties grid)
+   Under each day: a bar and "3 of 6". Under the chore names, on the left:
+   the whole week's bar. A bar turns green when everything is done.
+   Counts every job that has someone on it, Ted's walk included.
+   To remove: delete this module and the PROGRESS CSS.
+   ===================================================================== */
+App.add({
+  bar:function(done,tot,wide){
+    var pc=tot?Math.round(done*100/tot):0,full=tot>0&&done>=tot;
+    return '<div class="pgb'+(full?' full':'')+'"><i style="width:'+pc+'%"></i></div><span class="pgt'+(full?' full':'')+'">'+(tot?(full?'All done &#10003;':done+' of '+tot+(wide?' this week':'')):(wide?'Nothing on':'&#8211;'))+'</span>';
+  },
+  init:function(){
+    var me=this;
+    App.gridFoot=function(rows,w,ti){
+      var dt=[],dd=[],T=0,D=0,i,d,on;
+      for(d=0;d<7;d++){dt[d]=0;dd[d]=0}
+      for(i=0;i<rows.length;i++){for(d=0;d<7;d++){if(App.person((rows[i].days||[])[d])){dt[d]++;on=!!App.S.ticks[w+'_'+rows[i].id+'_'+d];if(on)dd[d]++}}}
+      for(d=0;d<7;d++){T+=dt[d];D+=dd[d]}
+      var h='<tfoot><tr><td class="cn">'+me.bar(D,T,true)+'</td>';
+      for(d=0;d<7;d++)h+='<td'+(d===ti?' class="t"':'')+'>'+me.bar(dd[d],dt[d],false)+'</td>';
+      return h+'</tr></tfoot>';
+    };
+  }
+});
+
+/* =====================================================================
+   MODULE: walk tick (a tick box for rotation duties marked tick:true)
+   Uses the chore ticks (key week_dutyId_day), so it resets each Monday.
+   To remove: delete this module and the WALK TICK CSS.
+   ===================================================================== */
+App.add({
+  tickId:function(id,d){return key(mondayOf(d))+'_'+id+'_'+((d.getDay()+6)%7)},
+  init:function(){
+    var me=this;
+    App.dutyTick=function(id,d){var on=!!App.S.ticks[me.tickId(id,d)];return '<button class="wt'+(on?' on':'')+'" data-duty="'+esc(id)+'" aria-label="Tick it off">'+(on?'&#10003;':'')+'</button>'};
+    on($('rot'),'click',function(e){
+      var b=up(e.target,'data-duty',$('rot'));if(!b)return;
+      var id=me.tickId(b.getAttribute('data-duty'),new Date());if(App.S.ticks[id])delete App.S.ticks[id];else App.S.ticks[id]=1;App.changed();
+    });
+  }
+});
+
+/* =====================================================================
+   MODULE: word notes (tap a dotted word in a fun name to read a short note)
+   Each note has what the word means, in plain words, and where it comes from.
+   Only words with a note get the dotted line. Notes are edited under Edit and
+   saved with the roster (and in backups) as words: {word: {m:meaning, f:from}}.
+   Other blocks call App.wordLink(text) if it is there, and plain text if not.
+   To remove: delete this module, the WORD NOTES CSS, and the #wordsec and #wn HTML.
+   ===================================================================== */
+var WORD_START={
+  walk:{m:'To move along on your feet, one step after another.',f:'A very old English word. Long ago it meant to roll or toss about!'},
+  ambulate:{m:'A fancy way of saying walk.',f:'Latin ambulare, to walk. An ambulance was first a “walking hospital” that went out to the soldiers.'},
+  stroll:{m:'A slow, easy walk, just for fun.',f:'Nobody’s quite sure. About 400 years ago it meant to roam about with no home.'},
+  amble:{m:'To walk slowly and easily, in no hurry.',f:'An old French word for a horse walking at a gentle pace. It comes from the same Latin word as ambulate.'},
+  saunter:{m:'To walk slowly, in no hurry, just enjoying it.',f:'Nobody’s quite sure where it comes from.'},
+  promenade:{m:'A slow walk where you can see and be seen, like along the beach.',f:'French, for a walk. Long before that, the Latin word meant driving animals along, which suits a dog!'},
+  perambulate:{m:'To walk all around or through a place.',f:'Latin: per means through and ambulare means walk. A pram was first called a perambulator.'},
+  mosey:{m:'To wander along slowly, like a cowboy with nowhere to be.',f:'American, from the 1800s. Nobody’s quite sure where it comes from. Maybe the Spanish vamos, “let’s go”.'},
+  escort:{m:'To go along with someone to look after them on the way.',f:'From an Italian word, scorta, meaning a guide.'},
+  wander:{m:'To walk around without a plan for where you\u2019ll end up.',f:'A very old English word, wandrian. It comes from an even older word meaning to turn or wind.'},
+  exercise:{m:'To get moving so your body stays fit and strong.',f:'Latin exercere. Its parts mean roughly \u201coff\u201d and \u201ckeep away\u201d, but nobody\u2019s quite sure how they first fitted together.'},
+  lead:{m:'To go in front and show someone the way.',f:'Old English l\u00e6dan, which meant to make someone go along with you. It comes from an old word for travel.'},
+  parade:{m:'To march or walk along so everyone can see you.',f:'French, from Latin parare, to get ready or dress up.'},
+  ramble:{m:'A long, easy walk, wherever your feet take you.',f:'Nobody\u2019s quite sure. It may come from roam, or from an old Dutch word.'},
+  meander:{m:'To wander along slowly, twisting and turning.',f:'From the Maiandros, a very bendy river the ancient Greeks knew, in what is now Turkey.'},
+  traipse:{m:'To walk around a lot, often when you\u2019re tired or fed up.',f:'About 400 years old. Nobody\u2019s quite sure where it comes from.'},
+  trek:{m:'A long, hard journey on foot.',f:'Afrikaans, from Dutch trekken, to pull. It first meant a trip by ox wagon in South Africa.'},
+  hike:{m:'A long walk in the countryside or the hills.',f:'An English country word from the early 1800s. Nobody\u2019s quite sure where it comes from.'},
+  trudge:{m:'To walk slowly with heavy, tired steps.',f:'Nearly 500 years old, and nobody knows where it comes from.'},
+  toddle:{m:'To walk with short, wobbly steps, like a little kid.',f:'Nobody\u2019s quite sure, maybe a cousin of totter. It gave us the word toddler.'}
+};
+/* fam:1 marks a family word, one the family made up */
+WORD_START.reslyking={m:'Recycling! Sorting the bottles, cans and paper into the right bins.',f:'Eggy made this word up when he was little, and it stuck.',fam:1};
+/* notes added after 14 Dec 2026: put on screens that already saved their own notes, once */
+var WORD_ADDED={v:2,keys:['exercise','lead','parade','ramble','meander','traipse','trek','hike','trudge','toddle','reslyking']};
+var WN_SKIP={'with':1,'the':1,'and':1,'for':1,'your':1,'own':1};   /* small joining words left out of the Edit list */
+var WN_IDLE=45;   /* seconds before an open note closes by itself */
+App.add({
+  sel:'walk',timer:null,
+  all:function(){return App.S.words||WORD_START},
+  trim:function(t){return String(t==null?'':t).replace(/^\s+|\s+$/g,'')},
+  note:function(w){var n=this.all()[String(w).toLowerCase()];return (n&&(n.m||n.f))?n:null},
+  link:function(text){
+    var s=String(text==null?'':text),re=/[A-Za-zÀ-ɏ]+/g,h='',last=0,m,k;
+    while((m=re.exec(s))!==null){
+      h+=esc(s.slice(last,m.index));k=m[0].toLowerCase();
+      h+=this.note(k)?'<button type="button" class="wn" data-word="'+esc(k)+'" aria-label="What does '+esc(m[0])+' mean?">'+esc(m[0])+'<i class="wq">?</i></button>':esc(m[0]);
+      last=re.lastIndex;
+    }
+    return h+esc(s.slice(last));
+  },
+  show:function(w){
+    var n=this.note(w),me=this;if(!n)return;
+    $('wnword').innerHTML=esc(w.charAt(0).toUpperCase()+w.slice(1));
+    $('wnm').innerHTML=esc(n.m||'');$('wnm').hidden=!n.m;
+    $('wnfl').innerHTML=n.fam?'Family word: ':'Where it comes from: ';
+    $('wnft').innerHTML=esc(n.f||'');$('wnf').hidden=!(n.f||n.fam);
+    $('wn').hidden=false;
+    clearTimeout(me.timer);me.timer=setTimeout(function(){me.hide()},WN_IDLE*1000);
+  },
+  hide:function(){$('wn').hidden=true;clearTimeout(this.timer)},
+  init:function(){
+    var me=this;
+    App.wordLink=function(t){return me.link(t)};
+    if(App.S.words&&(App.S.wordsv||0)<WORD_ADDED.v){
+      for(var i=0;i<WORD_ADDED.keys.length;i++){if(!App.S.words[WORD_ADDED.keys[i]])App.S.words[WORD_ADDED.keys[i]]=clone(WORD_START[WORD_ADDED.keys[i]])}
+      App.S.wordsv=WORD_ADDED.v;App.save();
+    }
+    on(document,'click',function(e){var b=up(e.target,'data-word',document.documentElement);if(b&&!App.edit)me.show(b.getAttribute('data-word'))});
+    on($('wn'),'click',function(e){if(e.target===$('wn')||up(e.target,'data-wnx',$('wn')))me.hide()});
+    on(document,'keydown',function(e){if(!$('wn').hidden&&keyOf(e)==='Escape')me.hide()});
+    on($('wnpick'),'change',function(){me.sel=this.value;me.fill(true)});
+    on($('wnnew'),'change',function(){
+      var w=me.trim(this.value).toLowerCase().replace(/[^a-zÀ-ɏ]/g,'');this.value='';
+      if(w){me.sel=w;me.render();me.fill(true);try{$('wnmean').focus()}catch(x){}}
+    });
+    function save(k,el){
+      if(!App.S.words)App.S.words=clone(WORD_START);
+      var n=App.S.words[me.sel]||(App.S.words[me.sel]={m:'',f:''});
+      n[k]=me.trim(el.value).slice(0,300);
+      if(!n.m&&!n.f&&!n.fam)delete App.S.words[me.sel];
+      App.changed();
+    }
+    on($('wnmean'),'change',function(){save('m',this)});
+    on($('wnfam'),'change',function(){
+      if(!App.S.words)App.S.words=clone(WORD_START);
+      var n=App.S.words[me.sel]||(App.S.words[me.sel]={m:'',f:''});
+      if(this.checked)n.fam=1;else delete n.fam;
+      if(!n.m&&!n.f&&!n.fam)delete App.S.words[me.sel];
+      App.changed();
+    });
+    on($('wnfrom'),'change',function(){save('f',this)});
+  },
+  /* every word in the fun-name lists, plus every word that has a note */
+  words:function(){
+    var seen={},out=[],k,f,lists,i,j,t,re=/[A-Za-zÀ-ɏ]{3,}/g,m,all=this.all();
+    function add(w){w=w.toLowerCase();if(!seen[w]&&!WN_SKIP[w]){seen[w]=1;out.push(w)}}
+    for(k in all){if(all.hasOwnProperty(k))add(k)}
+    f=App.S.fun||(typeof FUN_START!=='undefined'?FUN_START:{});
+    for(k in f){if(f.hasOwnProperty(k)){lists=[f[k].words||[],f[k].things||[]];for(i=0;i<2;i++){for(j=0;j<lists[i].length;j++){t=String(lists[i][j]);re.lastIndex=0;while((m=re.exec(t))!==null)add(m[0])}}}}
+    if(this.sel)add(this.sel);
+    out.sort();return out;
+  },
+  fill:function(force){
+    var n=this.all()[this.sel]||{},a=document.activeElement;
+    if(force||a!==$('wnmean'))$('wnmean').value=n.m||'';
+    if(force||a!==$('wnfrom'))$('wnfrom').value=n.f||'';
+    $('wnfam').checked=!!n.fam;
+  },
+  render:function(){
+    if(!App.edit)return;
+    var ws=this.words(),h='',i;
+    for(i=0;i<ws.length;i++)h+='<option value="'+esc(ws[i])+'">'+esc(ws[i].charAt(0).toUpperCase()+ws[i].slice(1))+(this.note(ws[i])?'':' (no note yet)')+'</option>';
+    if(document.activeElement!==$('wnpick')){$('wnpick').innerHTML=h;$('wnpick').value=this.sel}
+    this.fill(false);
+  }
+});
+
+/* =====================================================================
+   MODULE: background picture (kept in this screen's storage, not in the backup)
+   ===================================================================== */
+App.add({
+  BGKEY:'family-roster-bg',
+  blank:function(cx,w,h){
+    try{
+      var pts=[[.2,.2],[.5,.5],[.8,.8],[.2,.8],[.8,.2],[.35,.65],[.65,.35]],a=null,i,d;
+      for(i=0;i<pts.length;i++){d=cx.getImageData(Math.floor(w*pts[i][0]),Math.floor(h*pts[i][1]),1,1).data;d=d[0]+','+d[1]+','+d[2];if(a===null)a=d;else if(d!==a)return false}
+      return true;
+    }catch(e){return false}
+  },
+  /* size the photo so it covers the whole screen once, centred */
+  size:function(){
+    var L=$('bgl'),im=$('bgimg'),W,H,w,h,k;
+    if(L.hidden)return;
+    W=L.clientWidth||window.innerWidth;H=L.clientHeight||window.innerHeight;
+    w=im.naturalWidth||im.width;h=im.naturalHeight||im.height;if(!w||!h)return;
+    k=Math.max(W/w,H/h);w=Math.ceil(w*k);h=Math.ceil(h*k);
+    im.style.width=w+'px';im.style.height=h+'px';
+    im.style.marginLeft=(-Math.floor(w/2))+'px';im.style.marginTop=(-Math.floor(h/2))+'px';
+    im.style.visibility='visible';
+  },
+  apply:function(url){
+    var me=this,b=document.body,L=$('bgl'),im=$('bgimg'),pv=$('bgprev');
+    b.style.backgroundImage='';
+    if(url){
+      im.style.visibility='hidden';
+      im.onload=function(){me.size()};
+      im.src=url;L.hidden=false;setClass(b,'bgpic',true);pv.src=url;
+      setTimeout(function(){me.size()},300);
+    }else{L.hidden=true;im.removeAttribute('src');setClass(b,'bgpic',false);pv.removeAttribute('src')}
+  },
+  save:function(out,img,path,alt,altPath){
+    var me=this,msg=$('bgmsg');
+    try{window.localStorage.setItem(me.BGKEY,out);msg.innerHTML='Background saved on this screen. Photo '+img.width+' x '+img.height+', kept the '+path+', '+Math.round(out.length/1024)+' KB.';me.apply(out)}
+    catch(e){
+      if(alt){me.save(alt,img,altPath);return}
+      msg.innerHTML='Shown for now, but this screen couldn&#8217;t save it (photo '+img.width+' x '+img.height+', '+Math.round(out.length/1024)+' KB).';me.apply(out);
+    }
+  },
+  init:function(){
+    var me=this,url=null;
+    try{url=window.localStorage.getItem(me.BGKEY)}catch(e){}
+    me.apply(url);
+    on(window,'resize',function(){setTimeout(function(){me.size()},60)});
+    on($('bgfile'),'change',function(){
+      var f=this.files&&this.files[0],msg=$('bgmsg'),src=null,img=new Image(),rd=null;if(!f)return;
+      msg.innerHTML='Loading...';$('bgtries').hidden=false;
+      $('bgcan').removeAttribute('src');$('bgprev').removeAttribute('src');
+      /* 1. straight from the file, the way the fridge's own preview worked */
+      try{if(window.URL&&URL.createObjectURL){src=URL.createObjectURL(f);$('bgraw').src=src}}catch(e1){src=null}
+      /* the original file is kept as it is whenever it fits: the fridge's resize step
+         grabbed only a small corner of the photo. The resized copy is only a fallback
+         for very big photos, and is shown as picture 2 so we can see if it works. */
+      rd=new FileReader();
+      rd.onload=function(){
+        var data=rd.result;
+        img.onload=function(){
+          var max=1600,w=img.naturalWidth||img.width,h=img.naturalHeight||img.height,r=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas'),cx,out=null;
+          c.width=Math.max(1,Math.round(w*r));c.height=Math.max(1,Math.round(h*r));
+          try{cx=c.getContext('2d');cx.fillStyle='#ffffff';cx.fillRect(0,0,c.width,c.height);cx.drawImage(img,0,0,c.width,c.height);
+            if(!me.blank(cx,c.width,c.height))out=c.toDataURL('image/jpeg',0.82)}catch(e2){out=null}
+          if(out&&out.length>2000)$('bgcan').src=out;
+          if(String(data).length<3500000)me.save(data,img,'original photo',(out&&out.length>2000)?out:null,'resized copy (the original was too big to keep)');
+          else if(out&&out.length>2000)me.save(out,img,'resized copy (the original was too big to keep)');
+          else msg.innerHTML='That photo is too big for this screen to keep. Try a smaller one.';
+        };
+        img.onerror=function(){msg.innerHTML='That file isn&#8217;t a picture this screen can read.'};
+        img.src=data;
+      };
+      rd.readAsDataURL(f);
+    });
+    on($('bgclear'),'click',function(){
+      try{window.localStorage.removeItem(me.BGKEY)}catch(e){}
+      $('bgfile').value='';$('bgmsg').innerHTML='Picture removed.';$('bgtries').hidden=true;me.apply(null);
+    });
+  }
+});
+
+/* =====================================================================
+   MODULE: typing preview (when a text box is in use, a big copy of what you
+   type sits at the top of the screen, so the fridge keyboard can't hide it).
+   Plain focus/blur/input/keyup events plus a light check while typing, for the
+   2016 fridge browser. PIN boxes are never shown.
+   To remove: delete this module, the TYPING PREVIEW CSS and the #tp HTML.
+   ===================================================================== */
+App.add({
+  el:null,timer:null,
+  skip:{pin:1,newpin:1},
+  wants:function(t){
+    if(!t||!t.tagName)return false;
+    var g=t.tagName,ty=(t.getAttribute('type')||'text').toLowerCase();
+    if(this.skip[t.id])return false;
+    if(g==='TEXTAREA')return true;
+    return g==='INPUT'&&(ty==='text'||ty==='search'||ty==='');
+  },
+  label:function(t){
+    var d=t.getAttribute('data-d'),b,dt;
+    if(d!==null){dt=addDays(App.week,+d);return 'Plans for '+DAYS[+d]+' '+dt.getDate()+' '+MONTHS[dt.getMonth()]}
+    if(t.id==='notes')return 'Notes';
+    return t.getAttribute('aria-label')||t.getAttribute('placeholder')||'Typing';
+  },
+  draw:function(){
+    var t=this.el,box=$('tpt'),v,at,c=document.createElement('i');if(!t)return;
+    v=t.value||'';
+    at=typeof t.selectionStart==='number'?t.selectionStart:v.length;
+    if(at>v.length)at=v.length;
+    box.innerHTML='';
+    if(v){box.appendChild(document.createTextNode(v.slice(0,at)));box.appendChild(c);box.appendChild(document.createTextNode(v.slice(at)));setClass(box,'empty',false)}
+    else{box.appendChild(c);box.appendChild(document.createTextNode(t.getAttribute('placeholder')||'Start typing'));setClass(box,'empty',true)}
+    /* keep the cursor line in view when the text is longer than the box */
+    box.scrollTop=Math.max(0,c.offsetTop-Math.floor(box.clientHeight/2));
+  },
+  show:function(t){
+    var me=this;me.el=t;
+    $('tpl').innerHTML=esc(me.label(t));
+    me.draw();$('tp').hidden=false;
+    clearInterval(me.timer);me.timer=setInterval(function(){if(document.activeElement!==me.el)me.hide();else me.draw()},400);
+  },
+  hide:function(){clearInterval(this.timer);this.timer=null;this.el=null;$('tp').hidden=true},
+  init:function(){
+    var me=this,d=document;
+    function inn(e){var t=e.target;if(me.wants(t)&&me.el!==t)me.show(t)}
+    function out(e){if(e.target===me.el)setTimeout(function(){if(document.activeElement!==me.el)me.hide()},50)}
+    d.addEventListener('focus',inn,true);d.addEventListener('focusin',inn,false);
+    d.addEventListener('blur',out,true);d.addEventListener('focusout',out,false);
+    function typed(e){if(e.target===me.el)me.draw()}
+    on(d,'input',typed);on(d,'keyup',typed);
+    /* tapping Done, or anywhere on the preview, finishes typing and closes the keyboard */
+    on($('tp'),'mousedown',function(e){e.preventDefault()});
+    on($('tp'),'click',function(){var t=me.el;me.hide();if(t&&t.blur)t.blur()});
+  }
+});
+
+/* =====================================================================
+   MODULE: full screen (asks the browser to hide its address bar and tabs).
+   Only works from a tap, and most browsers end it when the page reloads.
+   The button hides itself where the browser has no full screen.
+   To remove: delete this module, the FULL SCREEN CSS and the #fsbtn button.
+   ===================================================================== */
+App.add({
+  init:function(){
+    var d=document,e=d.documentElement,b=$('fsbtn');
+    var req=e.requestFullscreen||e.webkitRequestFullscreen||e.webkitRequestFullScreen||e.msRequestFullscreen;
+    if(!req||!b)return;
+    function isOn(){return !!(d.fullscreenElement||d.webkitFullscreenElement||d.webkitCurrentFullScreenElement||d.webkitIsFullScreen||d.msFullscreenElement)}
+    function label(){b.innerHTML=isOn()?'Exit full screen':'Full screen';setTimeout(function(){if(App.fit)App.fit();if(App.gridAlign)App.gridAlign()},300)}
+    b.hidden=false;
+    on(b,'click',function(){
+      if(isOn()){var x=d.exitFullscreen||d.webkitExitFullscreen||d.webkitCancelFullScreen||d.msExitFullscreen;if(x)x.call(d)}
+      else{try{req.call(e)}catch(err){}}
+    });
+    on(d,'fullscreenchange',label);on(d,'webkitfullscreenchange',label);on(d,'MSFullscreenChange',label);
+  }
+});
+
+/* =====================================================================
+   MODULE: home (the front page)
+   Shows a greeting, a big clock, today's turns, and a tile for each part of
+   the fridge. The roster is one tile; the others say "Coming soon" until
+   they're built. To make a tile live, give it go:'#something' (or a page
+   address) in TILES. The address /roster/ opens home; /roster/#roster opens
+   the roster. To remove: delete this module, the HOME CSS, the #home HTML
+   and the Home button in the header.
+   ===================================================================== */
+var ICON={
+  roster:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9z"/><path d="M8.5 13l2.5 2.5 4.5-5"/>',
+  calendar:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',
+  weather:'<circle cx="9" cy="8" r="3"/><path d="M9 2.5v1M3.5 8h1M5 4l.8.8M13 4l-.8.8"/><path d="M8 20h9a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6 1.5A3 3 0 0 0 8 20z"/>',
+  whiteboard:'<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16l-3 5M12 16l3 5M7 10c2-2.5 3 2.5 5 0s3-2.5 5 0"/>',
+  todo:'<path d="M11 7h9M11 12h9M11 17h9M4 7l1.5 1.5L8 6M4 12l1.5 1.5L8 11"/><rect x="4" y="15.5" width="3.5" height="3.5" rx=".8"/>',
+  games:'<rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.2" fill="#fff"/><circle cx="15" cy="15" r="1.2" fill="#fff"/><circle cx="12" cy="12" r="1.2" fill="#fff"/><circle cx="15" cy="9" r="1.2" fill="#fff"/><circle cx="9" cy="15" r="1.2" fill="#fff"/>'
+};
+var TILES=[
+  {id:'roster',name:'Roster',color:'#ff5a36',go:'#roster'},
+  {id:'calendar',name:'Calendar',color:'#1e6fd9',soon:'What&#8217;s on this week'},
+  {id:'weather',name:'Weather',color:'#f29d12',soon:'Today and tomorrow'},
+  {id:'whiteboard',name:'Whiteboard',color:'#00838f',soon:'Draw and leave notes'},
+  {id:'todo',name:'To-do',color:'#2e7d32',soon:'Lists to tick off'},
+  {id:'games',name:'Games',color:'#7c4dff',soon:'Words and maps'}
+];
+App.add({
+  open:false,
+  svg:function(id){return '<svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(ICON[id]||'')+'</svg>'},
+  init:function(){
+    var me=this,h='',i,t;
+    for(i=0;i<TILES.length;i++){
+      t=TILES[i];
+      h+='<button type="button" class="tile'+(t.go?'':' soon')+'" data-tile="'+i+'" style="border-top-color:'+t.color+'">'
+        +'<span class="ti" style="background:'+t.color+'">'+me.svg(t.id)+'</span>'
+        +(t.go?'<span class="tgo">&#8250;</span>':'')
+        +'<b>'+t.name+'</b>'
+        +(t.go?'<span class="ts" id="tsub_'+t.id+'"></span>':'<span class="ts">'+t.soon+'</span><span class="tsoon">Coming soon</span>')
+        +'</button>';
+    }
+    $('tiles').innerHTML=h;
+    on($('tiles'),'click',function(e){
+      if(App.wokeAt&&new Date().getTime()-App.wokeAt<600)return;
+      var b=up(e.target,'data-tile',$('tiles'));if(!b)return;
+      t=TILES[+b.getAttribute('data-tile')];if(!t)return;
+      if(t.go){if(t.go.charAt(0)==='#')location.hash=t.go.slice(1);else location.href=t.go;return}
+      setClass(b,'wig',false);void b.offsetWidth;setClass(b,'wig',true);
+      me.toast(t.name+' is coming soon. It&#8217;s on the plan.');
+    });
+    on($('hbtn'),'click',function(){location.hash='home'});
+    on(window,'hashchange',function(){me.route()});
+    App.goHome=function(){if(location.hash==='#roster')location.hash='home';else me.show()};
+    setInterval(function(){if(me.open)me.render()},15000);
+    me.route();
+  },
+  route:function(){if(location.hash==='#roster')this.hide();else this.show()},
+  show:function(){
+    var el=$('home');App.flush();
+    if(!this.open){this.open=true;el.hidden=false;setClass(document.body,'homing',true);setClass(el,'anim',false);void el.offsetWidth;setClass(el,'anim',true);el.scrollTop=0}
+    this.render();
+  },
+  hide:function(){
+    if(!this.open)return;this.open=false;$('home').hidden=true;setClass(document.body,'homing',false);
+    if(App.fit)App.fit();if(App.gridAlign)setTimeout(App.gridAlign,30);App.render();
+  },
+  toast:function(msg){
+    var el=$('htoast');clearTimeout(this.tt);el.hidden=true;void el.offsetWidth;el.innerHTML=msg;el.hidden=false;
+    this.tt=setTimeout(function(){el.hidden=true},2600);
+  },
+  pill:function(id){var p=App.person(id),n=App.rotName?App.rotName(id):(p?p.name:'');return '<span class="hp" style="background:'+(p?colorOf(p):'#455a64')+'">'+esc(n)+'</span>'},
+  render:function(){
+    if(!this.open)return;
+    var n=new Date(),hr=n.getHours(),g,h='',r,j,du,ch,i,d=(n.getDay()+6)%7,wk=key(mondayOf(n)),tot=0,done=0;
+    g=hr<5?'Good evening':hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
+    $('hgreet').innerHTML=g;
+    $('hclock').innerHTML=(hr%12||12)+'<span class="hc">:</span>'+pad(n.getMinutes())+'<small>'+(hr<12?'am':'pm')+'</small>';
+    $('hdate').innerHTML=LONGD[n.getDay()]+' '+n.getDate()+' '+['January','February','March','April','May','June','July','August','September','October','November','December'][n.getMonth()];
+    if(App.rotDay){
+      r=App.rotDay(n);
+      h+='<div>'+this.pill(r.holder)+'&#8217;s day</div>';
+      for(j=0;j<r.duties.length;j++){du=r.duties[j];h+='<div><span class="hl">'+esc(du.name)+':</span> '+this.pill(du.who)+(du.cover?' covering for '+esc(App.rotName(du.cover)):'')+'</div>'}
+      h+='<div><span class="hl">Dishwasher week:</span> '+this.pill(r.dish)+'</div>';
+      for(j=0;j<r.duties.length;j++){du=r.duties[j];if(du.tick&&App.person(du.who)){tot++;if(App.S.ticks[wk+'_'+du.id+'_'+d])done++}}
+    }
+    $('htoday').innerHTML=h;
+    ch=list(App.S.chores);
+    for(i=0;i<ch.length;i++){if(App.person((ch[i].days||[])[d])){tot++;if(App.S.ticks[wk+'_'+ch[i].id+'_'+d])done++}}
+    var s=$('tsub_roster');
+    if(s)s.innerHTML=!tot?'No jobs on today':done>=tot?'All of today&#8217;s jobs are done &#10003;':done+' of '+tot+' jobs done today';
+  }
+});
+
+/* =====================================================================
+   MODULE: resting screen
+   After REST_MIN quiet minutes (no taps, no typing, not editing), the screen
+   shows a big clock, whose day it is and who walks Ted, over the background
+   photo if there is one. The words drift slowly so nothing sits still on the
+   screen. From 9 pm to 6 am it is dimmer. A tap wakes it to the home page.
+   To remove: delete this module, the RESTING SCREEN CSS and the #rest HTML.
+   ===================================================================== */
+var REST_MIN=3;
+App.add({
+  last:0,on:false,painted:'',
+  init:function(){
+    var me=this,ev=['touchstart','mousedown','keydown','input','wheel'],i;
+    me.last=new Date().getTime();
+    function poke(){me.last=new Date().getTime()}
+    for(i=0;i<ev.length;i++)document.addEventListener(ev[i],poke,true);
+    on($('rest'),'click',function(e){e.preventDefault();e.stopPropagation();me.wake()});
+    setInterval(function(){me.tick()},10000);
+    if($('hfoot'))$('hfoot').innerHTML='The screen rests after '+REST_MIN+' quiet minutes. Tap it to wake.';
+    App.restNow=function(){me.sleep()};
+  },
+  busy:function(){
+    var a=document.activeElement,t=a&&a.tagName;
+    return App.edit||t==='INPUT'||t==='TEXTAREA'||t==='SELECT'||!$('pick').hidden||!$('lock').hidden;
+  },
+  tick:function(){
+    if(this.on){this.paint();return}
+    if(new Date().getTime()-this.last>=REST_MIN*60000&&!this.busy())this.sleep();
+  },
+  sleep:function(){
+    if(this.on)return;
+    if(App.flush)App.flush();
+    this.on=true;this.painted='';this.paint();$('rest').hidden=false;setClass(document.body,'resting',true);
+  },
+  wake:function(){
+    if(!this.on)return;
+    this.on=false;$('rest').hidden=true;setClass(document.body,'resting',false);
+    this.last=App.wokeAt=new Date().getTime();
+    if(App.goHome)App.goHome();
+  },
+  paint:function(){
+    var n=new Date(),hr=n.getHours(),stamp=key(n)+' '+hr+':'+n.getMinutes(),h,r,j,du,el=$('rest'),p;
+    if(stamp===this.painted)return;this.painted=stamp;
+    setClass(el,'nophoto',!hasClass(document.body,'bgpic'));
+    setClass(el,'night',hr>=21||hr<6);
+    h='<div class="rclock">'+(hr%12||12)+':'+pad(n.getMinutes())+'<small>'+(hr<12?'am':'pm')+'</small></div>';
+    h+='<div class="rdate">'+LONGD[n.getDay()]+' '+n.getDate()+' '+['January','February','March','April','May','June','July','August','September','October','November','December'][n.getMonth()]+'</div>';
+    if(App.rotDay){
+      r=App.rotDay(n);
+      p=App.person(r.holder);
+      h+='<div class="rline"><span class="rp" style="background:'+(p?colorOf(p):'#455a64')+'">'+esc(App.rotName(r.holder))+'</span>&#8217;s day</div>';
+      for(j=0;j<r.duties.length;j++){
+        du=r.duties[j];p=App.person(du.who);
+        h+='<div class="rline">'+esc(du.name)+': <span class="rp" style="background:'+(p?colorOf(p):'#455a64')+'">'+esc(App.rotName(du.who))+'</span>'+(du.cover?' for '+esc(App.rotName(du.cover)):'')+'</div>';
+      }
+    }
+    $('rcard').innerHTML=h;
+  }
+});
+
+/* =====================================================================
+   START
+   ===================================================================== */
+App.S=App.load();
+App.init();
+App.render();
+status();
+})();
+</script>
+</body>
+</html>
