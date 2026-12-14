@@ -36,6 +36,12 @@ td:first-child{width:42%;font-weight:800}
 @-webkit-keyframes sp{to{-webkit-transform:rotate(360deg)}}
 @keyframes sp{to{transform:rotate(360deg)}}
 #arena{position:relative;height:160px;overflow:hidden;border-radius:14px;background:#e3eefb;margin-top:8px}
+#cv{display:block;width:100%;height:160px;border-radius:14px;background:#fdf1e6;margin-top:8px}
+#pad{margin:10px 0;height:150px;border-radius:14px;border:3px dashed #c3b496;background:#fff;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;text-align:center;font-weight:800;color:#6b5a48;padding:10px}
+.ver input{width:100%;min-height:60px;font-size:24px;border:2px solid #eadfce;border-radius:14px;padding:8px 12px;margin-top:6px;font-family:inherit}
+/* typing preview: a big copy of what is typed, pinned above the on-screen keyboard (house rule for every text box) */
+#tprev{position:fixed;left:0;right:0;top:0;z-index:50;background:#1d2633;color:#fff;font-size:34px;font-weight:800;padding:14px 20px;min-height:70px;box-shadow:0 6px 18px rgba(0,0,0,.35);word-wrap:break-word}
+#tprev small{display:block;font-size:16px;font-weight:700;opacity:.7}
 #arena i{position:absolute;left:0;top:0;width:14px;height:14px;border-radius:50%;background:#7c4dff}
 </style>
 </head>
@@ -55,8 +61,12 @@ td:first-child{width:42%;font-weight:800}
       <button id="tMic">Ask for the microphone</button>
       <button id="tStore">Measure storage</button>
       <button id="tFull">Try full screen</button>
+      <button id="tNet">Test the internet</button>
     </div>
     <div id="arena" hidden></div>
+    <canvas id="cv" width="600" height="160" hidden></canvas>
+    <div id="pad">Touch pad: drag a finger here, then try two fingers, then tap it</div>
+    <p class="ver"><label for="ver">Family Hub version (from Settings, then About Family Hub):</label><br><input id="ver" type="text" autocomplete="off" placeholder="Type it here"></p>
     <table id="tests"></table>
   </div>
 
@@ -70,6 +80,7 @@ td:first-child{width:42%;font-weight:800}
     <p>Letters check: Rākaunui, whānau, Ōamaru, café</p>
   </div>
 </div>
+<div id="tprev" hidden><small>You are typing</small><span id="tptext"></span></div>
 <script>
 (function(){
 function $(id){return document.getElementById(id)}
@@ -85,11 +96,13 @@ function js(code){try{new Function(code);return true}catch(e){return false}}
 add('Page size',window.innerWidth+' x '+window.innerHeight);
 add('Screen size',screen.width+' x '+screen.height);
 add('Pixel ratio',window.devicePixelRatio||1);
+add('Zoom estimate',screen.width&&window.innerWidth?Math.round(screen.width/window.innerWidth*100)+'% if the browser fills the screen (200% means the page acts half as wide)':'not reported');
 add('Touch','ontouchstart' in window?'yes'+(navigator.maxTouchPoints?' ('+navigator.maxTouchPoints+' points)':''):'no');
 add('Browser',navigator.userAgent);
 add('Language',navigator.language||'?');
 try{add('Time zone',Intl.DateTimeFormat().resolvedOptions().timeZone||'?')}catch(e){add('Time zone','not reported')}
 add('Time shown as',new Date().toLocaleTimeString());
+(function(){var o=-new Date().getTimezoneOffset(),a=Math.abs(o);add('Clock offset from UTC',(o>=0?'+':'-')+(a<600?'0':'')+Math.floor(a/60)+':'+(a%60<10?'0':'')+(a%60)+(o===780||o===720?' (matches New Zealand)':' (New Zealand is +13:00 in summer, +12:00 in winter)'))})();
 add('Processor cores',navigator.hardwareConcurrency||'not reported');
 add('Memory (GB)',navigator.deviceMemory||'not reported');
 add('Online',yn(navigator.onLine));
@@ -135,6 +148,8 @@ add('Modern JavaScript (ES6)',yn(js('let a=()=>1;class B{}')));
 add('Async JavaScript',yn(js('async function f(){await 1}')));
 add('Promises',yn(!!window.Promise));
 add('fetch',yn(!!window.fetch));
+add('Older web requests (XMLHttpRequest)',yn(!!window.XMLHttpRequest));
+add('Arrow functions',yn(js('var f=()=>1')));
 add('Notifications',yn(!!window.Notification));
 add('Location',yn(!!navigator.geolocation)+' (not asked)');
 add('Vibration',yn(!!navigator.vibrate));
@@ -158,9 +173,9 @@ var raf=window.requestAnimationFrame||window.webkitRequestAnimationFrame||functi
 
 /* speed test: moving dots, counting frames a second at 25, 100 and 300 dots */
 on('tSpeed',function(){
-  var a=$('arena'),steps=[25,100,300],res=[],si=0;a.hidden=false;test('Speed','running…');
+  var a=$('arena'),steps=[25,100,300],res=[],si=0;a.hidden=false;test('Speed (moving boxes)','running…');
   function run(){
-    if(si>=steps.length){a.hidden=true;a.innerHTML='';test('Speed',res.join(', '));return}
+    if(si>=steps.length){a.hidden=true;a.innerHTML='';test('Speed (moving boxes)',res.join(', '));test('Speed (canvas)','running…');canvasSpeed(function(r){test('Speed (canvas)',r)});return}
     var n=steps[si],dots=[],k,el,frames=0,t0=new Date().getTime(),w=a.offsetWidth-14;a.innerHTML='';
     for(k=0;k<n;k++){el=document.createElement('i');a.appendChild(el);dots.push({e:el,x:Math.random()*w,y:Math.random()*146,dx:Math.random()*6-3,dy:Math.random()*6-3})}
     function f(){
@@ -173,14 +188,16 @@ on('tSpeed',function(){
   run();
 });
 on('tBeep',function(){
-  if(!AC){test('Beep','no sound support');return}
-  try{var ac=new AC(),o=ac.createOscillator(),g=ac.createGain();o.frequency.value=660;g.gain.value=0.15;o.connect(g);g.connect(ac.destination);o.start(0);o.stop(ac.currentTime+0.4);test('Beep','played (did you hear it?)')}catch(e){test('Beep','failed: '+e.message)}
+  if(!AC){test('Beep (Web Audio)','no Web Audio')}else
+  try{var ac=new AC(),o=ac.createOscillator(),g=ac.createGain();o.frequency.value=660;g.gain.value=0.15;o.connect(g);g.connect(ac.destination);o.start(0);o.stop(ac.currentTime+0.4);test('Beep (Web Audio)','played (did you hear it?)')}catch(e){test('Beep (Web Audio)','failed: '+e.message)}
+  setTimeout(function(){try{var au=new Audio(wavBeep());var pr=au.play();test('Beep (audio player)','played (did you hear a second beep?)');if(pr&&pr.then)pr.then(null,function(e){test('Beep (audio player)','blocked: '+(e.name||e))})}catch(e){test('Beep (audio player)','failed: '+e.message)}},700);
 });
 on('tSay',function(){
   var s=window.speechSynthesis;if(!s){test('Say hello','no voice support');return}
   try{var u=new SpeechSynthesisUtterance('Hello from the fridge');u.onend=function(){test('Say hello','played (did you hear it?) '+(s.getVoices?s.getVoices().length:0)+' voices')};u.onerror=function(e){test('Say hello','failed: '+(e.error||'error'))};s.speak(u);test('Say hello','speaking…')}catch(e){test('Say hello','failed: '+e.message)}
 });
 on('tMic',function(){
+  if(!window.confirm('This asks the fridge for the microphone, then switches it off straight away. Nothing is recorded or sent. Go ahead?'))return;
   function ok(st){var tr=st.getTracks?st.getTracks():[],i;for(i=0;i<tr.length;i++)tr[i].stop();test('Microphone','allowed (it was switched off straight away)')}
   function no(e){test('Microphone','blocked or not there: '+((e&&(e.name||e.message))||'unknown'))}
   try{
@@ -206,6 +223,58 @@ on('copy',function(){
   try{ok=document.execCommand('copy')}catch(e){}
   if(!ok&&navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t.value).then(function(){$('copied').innerHTML='Copied'},function(){$('copied').innerHTML='Copying is blocked here. A photo works.'});return}
   $('copied').innerHTML=ok?'Copied':'Copying is blocked here. A photo works.';
+});
+
+/* canvas speed: the same dots drawn on a canvas, after the moving-element test */
+function canvasSpeed(done){
+  var c=$('cv'),x=c.getContext&&c.getContext('2d');if(!x){done('no canvas');return}
+  c.hidden=false;var n=300,d=[],k,frames=0,t0=new Date().getTime();
+  for(k=0;k<n;k++)d.push({x:Math.random()*590,y:Math.random()*150,dx:Math.random()*6-3,dy:Math.random()*6-3});
+  function f(){var now=new Date().getTime(),j,p;frames++;x.clearRect(0,0,600,160);x.fillStyle='#ff5a36';
+    for(j=0;j<n;j++){p=d[j];p.x+=p.dx;p.y+=p.dy;if(p.x<0||p.x>590)p.dx=-p.dx;if(p.y<0||p.y>150)p.dy=-p.dy;x.beginPath();x.arc(p.x,p.y,6,0,6.283);x.fill()}
+    if(now-t0<2000)raf(f);else{c.hidden=true;done('300 dots '+Math.round(frames*1000/(now-t0))+' fps')}}
+  raf(f);
+}
+/* touch pad: drag, fingers at once, and tap speed */
+(function(){
+  var p=$('pad'),moves=0,most=0,downAt=0,lag=[];
+  function t(){test('Touch pad','drag moves '+moves+', most fingers at once '+most+(lag.length?', tap reacts in about '+Math.round(lag.reduce(function(a,b){return a+b},0)/lag.length)+' ms':''))}
+  p.addEventListener('touchstart',function(e){downAt=new Date().getTime();if(e.touches.length>most)most=e.touches.length;t()},false);
+  p.addEventListener('touchmove',function(e){e.preventDefault();moves++;if(e.touches.length>most)most=e.touches.length;if(moves%10===0)t()},false);
+  p.addEventListener('mousemove',function(e){if(e.buttons||e.which===1){moves++;if(moves%10===0)t()}},false);
+  p.addEventListener('mousedown',function(){if(!downAt)downAt=new Date().getTime()},false);
+  p.addEventListener('click',function(){if(downAt){lag.push(new Date().getTime()-downAt);if(lag.length>5)lag.shift()}downAt=0;if(most<1)most=1;t()},false);
+})();
+/* the version box, with the typing preview */
+(function(){
+  var v=$('ver'),pv=$('tprev');
+  function show(){$('tptext').textContent=v.value||' ';pv.hidden=false}
+  v.addEventListener('focus',show,false);v.addEventListener('input',function(){show();test('Family Hub version',v.value||'not typed')},false);
+  v.addEventListener('blur',function(){pv.hidden=true},false);
+})();
+/* plain audio player: a short tone made in the page, no download */
+function wavBeep(){
+  var rate=8000,n=rate*0.4,i,b='RIFF',h=[];
+  function u32(x){return String.fromCharCode(x&255,(x>>8)&255,(x>>16)&255,(x>>24)&255)}
+  function u16(x){return String.fromCharCode(x&255,(x>>8)&255)}
+  var data='';for(i=0;i<n;i++)data+=String.fromCharCode(128+Math.round(40*Math.sin(i*2*Math.PI*660/rate)));
+  b+=u32(36+n)+'WAVEfmt '+u32(16)+u16(1)+u16(1)+u32(rate)+u32(rate)+u16(1)+u16(8)+'data'+u32(n)+data;
+  return 'data:audio/wav;base64,'+btoa(b);
+}
+/* internet: weather for Wellington city from Open-Meteo, and one artwork from the Art Institute of Chicago.
+   Nothing about this home is sent: the place is a fixed city centre. */
+function get(url,ok,bad){try{var x=new XMLHttpRequest();x.open('GET',url,true);x.timeout=12000;x.onload=function(){if(x.status>=200&&x.status<300){try{ok(JSON.parse(x.responseText))}catch(e){bad('odd reply')}}else bad('status '+x.status)};x.onerror=function(){bad('blocked or offline')};x.ontimeout=function(){bad('timed out')};x.send()}catch(e){bad(e.message)}}
+
+on('tNet',function(){
+  test('Weather (Open-Meteo)','asking…');test('Artwork (Art Institute of Chicago)','asking…');
+  get('https://api.open-meteo.com/v1/forecast?latitude=-41.29&longitude=174.78&current=temperature_2m&timezone=GMT',function(d){
+    var t=d&&d.current,msg='yes, '+(t?Math.round(t.temperature_2m)+'°C in Wellington':'reply came');
+    if(t&&t.time){var m=t.time.match(/(\d+)-(\d+)-(\d+)T(\d+):(\d+)/),diff=m?Math.round((new Date().getTime()-Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5]))/60000):0;msg+='. Fridge clock vs New Zealand time: '+(Math.abs(diff)<=20?'matches (within 15 minutes)':'off by about '+diff+' minutes')}
+    test('Weather (Open-Meteo)',msg)},function(e){test('Weather (Open-Meteo)','failed: '+e)});
+  get('https://api.artic.edu/api/v1/artworks?limit=1&fields=id,title,image_id',function(d){
+    var a=d&&d.data&&d.data[0];if(!a||!a.image_id){test('Artwork (Art Institute of Chicago)','reply came, no picture');return}
+    var im=new Image();im.onload=function(){test('Artwork (Art Institute of Chicago)','yes, picture loaded: '+a.title)};im.onerror=function(){test('Artwork (Art Institute of Chicago)','list came but the picture did not load')};
+    im.src='https://www.artic.edu/iiif/2/'+a.image_id+'/full/200,/0/default.jpg'},function(e){test('Artwork (Art Institute of Chicago)','failed: '+e)});
 });
 paint();
 })();

@@ -96,7 +96,7 @@ function js(code){try{new Function(code);return true}catch(e){return false}}
 add('Page size',window.innerWidth+' x '+window.innerHeight);
 add('Screen size',screen.width+' x '+screen.height);
 add('Pixel ratio',window.devicePixelRatio||1);
-add('Zoom estimate',screen.width&&window.innerWidth?Math.round(screen.width/window.innerWidth*100)+'% (200% would mean the page acts half as wide)':'not reported');
+add('Zoom estimate',screen.width&&window.innerWidth?Math.round(screen.width/window.innerWidth*100)+'% if the browser fills the screen (200% means the page acts half as wide)':'not reported');
 add('Touch','ontouchstart' in window?'yes'+(navigator.maxTouchPoints?' ('+navigator.maxTouchPoints+' points)':''):'no');
 add('Browser',navigator.userAgent);
 add('Language',navigator.language||'?');
@@ -267,9 +267,9 @@ function get(url,ok,bad){try{var x=new XMLHttpRequest();x.open('GET',url,true);x
 
 on('tNet',function(){
   test('Weather (Open-Meteo)','asking…');test('Artwork (Art Institute of Chicago)','asking…');
-  get('https://api.open-meteo.com/v1/forecast?latitude=-41.29&longitude=174.78&current=temperature_2m&timezone=Pacific%2FAuckland',function(d){
+  get('https://api.open-meteo.com/v1/forecast?latitude=-41.29&longitude=174.78&current=temperature_2m&timezone=GMT',function(d){
     var t=d&&d.current,msg='yes, '+(t?Math.round(t.temperature_2m)+'°C in Wellington':'reply came');
-    if(t&&t.time){var nz=new Date(t.time.replace('T',' ').replace(/-/g,'/')),here=new Date(),diff=Math.round((here-nz)/60000);msg+='. Fridge clock vs New Zealand time: '+(Math.abs(diff)<=20?'matches (within 15 minutes)':'off by about '+diff+' minutes')}
+    if(t&&t.time){var m=t.time.match(/(\d+)-(\d+)-(\d+)T(\d+):(\d+)/),diff=m?Math.round((new Date().getTime()-Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5]))/60000):0;msg+='. Fridge clock vs New Zealand time: '+(Math.abs(diff)<=20?'matches (within 15 minutes)':'off by about '+diff+' minutes')}
     test('Weather (Open-Meteo)',msg)},function(e){test('Weather (Open-Meteo)','failed: '+e)});
   get('https://api.artic.edu/api/v1/artworks?limit=1&fields=id,title,image_id',function(d){
     var a=d&&d.data&&d.data[0];if(!a||!a.image_id){test('Artwork (Art Institute of Chicago)','reply came, no picture');return}
