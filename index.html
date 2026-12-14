@@ -176,6 +176,8 @@ body.bgpic{background-color:#ffffff;background-size:cover;background-position:ce
 #wn .btn{min-height:64px;font-size:24px;padding:6px 28px}
 #wordsec select{min-height:48px;font-size:18px;font-weight:700;border:2px solid #d4dae2;border-radius:10px;padding:6px 10px;background:#ffffff;margin:4px 8px 8px 0}
 #wordsec input{min-height:48px;border:2px solid #d4dae2;border-radius:10px;padding:6px 10px}
+#wordsec label{display:block;font-size:17px;margin:4px 6px 8px}
+#wordsec input[type=checkbox]{min-height:0;width:26px;height:26px;vertical-align:middle;margin-right:8px}
 #wordsec textarea{width:100%;min-height:110px;border:2px solid #d4dae2;font-size:17px}
 
 /* ===== FOOTER ===== */
@@ -267,6 +269,7 @@ html.fit #bar{padding-bottom:10px}
         <div><b>What it means</b><textarea id="wnmean" aria-label="What it means"></textarea></div>
         <div><b>Where it comes from</b><textarea id="wnfrom" aria-label="Where it comes from"></textarea></div>
       </div>
+      <label class="hint"><input type="checkbox" id="wnfam"> Family word: one we made up ourselves. The note then says &#8220;Family word&#8221; instead of &#8220;Where it comes from&#8221;.</label>
     </div>
     <!-- ===== BACKGROUND (picture stays on this screen) ===== -->
     <div id="bgsec"><h2>Background picture</h2>
@@ -309,7 +312,7 @@ html.fit #bar{padding-bottom:10px}
 
 <!-- ===== WORD NOTES: the note that opens when a dotted word is tapped ===== -->
 <div id="wn" hidden role="dialog" aria-modal="true" aria-labelledby="wnword"><div class="wnbox">
-  <h2 id="wnword"></h2><p id="wnm"></p><p id="wnf"><b>Where it comes from: </b><span id="wnft"></span></p>
+  <h2 id="wnword"></h2><p id="wnm"></p><p id="wnf"><b id="wnfl">Where it comes from: </b><span id="wnft"></span></p>
   <button class="btn" data-wnx="1">Got it</button>
 </div></div>
 <script>
@@ -811,10 +814,12 @@ var FUN_START={
   /* a word that needs a joining word keeps it on the same line ("Amble with"), so it reads "Amble with Ted" */
   walk:{words:['Walk','Escort','Exercise','Lead','Parade',
     'Amble with','Stroll with','Saunter with','Mosey with','Wander with','Ramble with','Meander with','Promenade with',
-    'Perambulate with','Ambulate with','Traipse with','Trek with','Hike with','Trudge with','Toddle with'],things:['Ted','the Piggle']}
+    'Perambulate with','Ambulate with','Traipse with','Trek with','Hike with','Trudge with','Toddle with'],things:['Ted','the Piggle']},
+  /* the Reslyking chore: only one list, so each line is used whole */
+  c2:{words:['Reslyking','Do the reslyking','Do the recycling','Sort the recycling'],things:[]}
 };
 /* screens saved before 14 Dec 2026 have the old walking words without "with": fixed once on load */
-var FUN_FIX={v:2,needWith:['Ambulate','Stroll','Amble','Saunter','Promenade','Perambulate','Mosey','Wander']};
+var FUN_FIX={v:3,needWith:['Ambulate','Stroll','Amble','Saunter','Promenade','Perambulate','Mosey','Wander']};
 var FUN_EXTRA={walk:'Ted’s walk (rotation)'};
 App.add({
   sel:'walk',
@@ -850,9 +855,11 @@ App.add({
   plainOf:function(id){var c=App.S.chores[id];return c?c.name:'Walk Ted'},
   /* once per screen: add "with" to the old walking words, and add the new starter words */
   upgrade:function(){
-    var f=App.S.fun,w,i,j,have={},sw=FUN_START.walk.words,first;
-    if(!f||(App.S.funv||0)>=FUN_FIX.v)return;
-    if(f.walk&&f.walk.words){
+    var f=App.S.fun,w,i,j,have={},sw=FUN_START.walk.words,first,v=App.S.funv||0;
+    if(!f||v>=FUN_FIX.v)return;
+    /* v3: the Reslyking chore gets its fun names */
+    if(v<3&&!f.c2&&App.S.chores.c2&&App.S.chores.c2.name==='Reslyking')f.c2=clone(FUN_START.c2);
+    if(v<2&&f.walk&&f.walk.words){
       w=f.walk.words;
       for(i=0;i<w.length;i++){for(j=0;j<FUN_FIX.needWith.length;j++){if(String(w[i]).replace(/^\s+|\s+$/g,'')===FUN_FIX.needWith[j])w[i]=FUN_FIX.needWith[j]+' with'}}
       for(i=0;i<w.length;i++){first=String(w[i]).replace(/^\s+/,'').split(/\s+/)[0].toLowerCase();have[first]=1}
@@ -924,6 +931,10 @@ var WORD_START={
   trudge:{m:'To walk slowly with heavy, tired steps.',f:'Nearly 500 years old, and nobody knows where it comes from.'},
   toddle:{m:'To walk with short, wobbly steps, like a little kid.',f:'Nobody\u2019s quite sure, maybe a cousin of totter. It gave us the word toddler.'}
 };
+/* fam:1 marks a family word, one the family made up */
+WORD_START.reslyking={m:'Recycling! Sorting the bottles, cans and paper into the right bins.',f:'Eggy made this word up when he was little, and it stuck.',fam:1};
+/* notes added after 14 Dec 2026: put on screens that already saved their own notes, once */
+var WORD_ADDED={v:2,keys:['exercise','lead','parade','ramble','meander','traipse','trek','hike','trudge','toddle','reslyking']};
 var WN_SKIP={'with':1,'the':1,'and':1,'for':1,'your':1,'own':1};   /* small joining words left out of the Edit list */
 var WN_IDLE=45;   /* seconds before an open note closes by itself */
 App.add({
@@ -944,7 +955,8 @@ App.add({
     var n=this.note(w),me=this;if(!n)return;
     $('wnword').innerHTML=esc(w.charAt(0).toUpperCase()+w.slice(1));
     $('wnm').innerHTML=esc(n.m||'');$('wnm').hidden=!n.m;
-    $('wnft').innerHTML=esc(n.f||'');$('wnf').hidden=!n.f;
+    $('wnfl').innerHTML=n.fam?'Family word: ':'Where it comes from: ';
+    $('wnft').innerHTML=esc(n.f||'');$('wnf').hidden=!(n.f||n.fam);
     $('wn').hidden=false;
     clearTimeout(me.timer);me.timer=setTimeout(function(){me.hide()},WN_IDLE*1000);
   },
@@ -952,6 +964,10 @@ App.add({
   init:function(){
     var me=this;
     App.wordLink=function(t){return me.link(t)};
+    if(App.S.words&&(App.S.wordsv||0)<WORD_ADDED.v){
+      for(var i=0;i<WORD_ADDED.keys.length;i++){if(!App.S.words[WORD_ADDED.keys[i]])App.S.words[WORD_ADDED.keys[i]]=clone(WORD_START[WORD_ADDED.keys[i]])}
+      App.S.wordsv=WORD_ADDED.v;App.save();
+    }
     on(document,'click',function(e){var b=up(e.target,'data-word',document.documentElement);if(b&&!App.edit)me.show(b.getAttribute('data-word'))});
     on($('wn'),'click',function(e){if(e.target===$('wn')||up(e.target,'data-wnx',$('wn')))me.hide()});
     on(document,'keydown',function(e){if(!$('wn').hidden&&keyOf(e)==='Escape')me.hide()});
@@ -964,10 +980,17 @@ App.add({
       if(!App.S.words)App.S.words=clone(WORD_START);
       var n=App.S.words[me.sel]||(App.S.words[me.sel]={m:'',f:''});
       n[k]=me.trim(el.value).slice(0,300);
-      if(!n.m&&!n.f)delete App.S.words[me.sel];
+      if(!n.m&&!n.f&&!n.fam)delete App.S.words[me.sel];
       App.changed();
     }
     on($('wnmean'),'change',function(){save('m',this)});
+    on($('wnfam'),'change',function(){
+      if(!App.S.words)App.S.words=clone(WORD_START);
+      var n=App.S.words[me.sel]||(App.S.words[me.sel]={m:'',f:''});
+      if(this.checked)n.fam=1;else delete n.fam;
+      if(!n.m&&!n.f&&!n.fam)delete App.S.words[me.sel];
+      App.changed();
+    });
     on($('wnfrom'),'change',function(){save('f',this)});
   },
   /* every word in the fun-name lists, plus every word that has a note */
@@ -984,6 +1007,7 @@ App.add({
     var n=this.all()[this.sel]||{},a=document.activeElement;
     if(force||a!==$('wnmean'))$('wnmean').value=n.m||'';
     if(force||a!==$('wnfrom'))$('wnfrom').value=n.f||'';
+    $('wnfam').checked=!!n.fam;
   },
   render:function(){
     if(!App.edit)return;
