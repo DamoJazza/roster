@@ -253,6 +253,7 @@ body.bgpic #home{background:transparent}
 #home .tile.soon b{color:#3a4654}
 #home .tsoon{display:inline-block;font-size:15px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:3px 12px;margin-top:6px;background:#f1ebe2;color:#6b5a48}
 #home .hfoot{text-align:center;color:#5b6673;font-size:16px;font-weight:700;margin:10px 0 4px}
+#home .hchk{display:inline-block;margin-left:14px;padding:6px 14px;border-radius:999px;border:2px solid #d8ccb9;background:rgba(255,255,255,.8);color:#4b5664;text-decoration:none;font-weight:800}
 #home .htoast{position:fixed;left:50%;bottom:28px;width:560px;max-width:90%;margin-left:-280px;background:#1d2633;color:#ffffff;border-radius:999px;padding:14px 22px;text-align:center;font-size:20px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.3);-webkit-animation:hfade 2.6s ease-out both;animation:hfade 2.6s ease-out both}
 @media (max-width:620px){#home .htoast{margin-left:-45%}}
 /* entrance: the top card drops in, then the tiles rise one after another */
@@ -1532,7 +1533,7 @@ App.add({
     for(i=0;i<ev.length;i++)document.addEventListener(ev[i],poke,true);
     on($('rest'),'click',function(e){e.preventDefault();e.stopPropagation();me.wake()});
     setInterval(function(){me.tick()},10000);
-    if($('hfoot'))$('hfoot').innerHTML='The screen rests after '+REST_MIN+' quiet minutes. Tap it to wake.';
+    if($('hfoot'))$('hfoot').innerHTML='The screen rests after '+REST_MIN+' quiet minutes. Tap it to wake.<a class="hchk" href="check.html">Fridge check</a>';
     App.restNow=function(){me.sleep()};
   },
   busy:function(){

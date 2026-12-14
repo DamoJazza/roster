@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Fridge check</title>
+<!--
+  Fridge check: lists what this screen's browser can do, so we know which ideas will work.
+  Self-contained, ES5 only. It sends nothing anywhere and keeps nothing.
+  The microphone, sound, voice, storage and speed tests run only when their button is pressed.
+-->
+<style>
+[hidden]{display:none!important}
+*{-webkit-box-sizing:border-box;box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#fbf6ee;background:-webkit-linear-gradient(160deg,#fff7ec 0%,#fde9de 48%,#e6eefb 100%);background:linear-gradient(160deg,#fff7ec 0%,#fde9de 48%,#e6eefb 100%);color:#1d2633;font-family:"SamsungOne","Samsung Sans",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:20px;font-weight:500;line-height:1.4}
+button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+#top{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:12px}
+#top h1{margin:0 0 0 14px;font-size:40px;font-weight:900}
+.hb{display:inline-block;background:#233142;border:2px solid #56657a;color:#fff;border-radius:14px;min-height:56px;padding:10px 18px;font-weight:800;font-size:20px;text-decoration:none}
+.card{background:rgba(255,255,255,.94);border:2px solid #eadfce;border-radius:24px;box-shadow:0 8px 22px rgba(60,40,20,.12);padding:16px 20px;margin:0 0 14px}
+.card h2{margin:0 0 8px;font-size:26px;font-weight:900}
+.intro{font-size:22px;font-weight:700;color:#4b5664}
+table{width:100%;border-collapse:collapse}
+td{padding:7px 6px;border-top:1px solid #efe6d8;vertical-align:top}
+td:first-child{width:42%;font-weight:800}
+.y{color:#2e7d32;font-weight:900}.n{color:#c62828;font-weight:900}.m{color:#8a5a00;font-weight:900}
+.btns button{min-height:64px;margin:6px 8px 6px 0;padding:8px 18px;border-radius:16px;border:3px solid #eadfce;background:#fff;font-weight:900;font-size:22px}
+.btns button:active{-webkit-transform:scale(.96);transform:scale(.96)}
+#out{width:100%;height:220px;font-family:monospace;font-size:15px;border:2px solid #eadfce;border-radius:14px;padding:10px}
+#copy{min-height:70px;padding:10px 28px;border-radius:18px;border:0;background:#1d2633;color:#fff;font-size:26px;font-weight:900}
+#copied{font-weight:900;margin-left:12px}
+#spin{display:inline-block;width:34px;height:34px;border-radius:8px;background:#ff5a36;vertical-align:middle;-webkit-animation:sp 1.2s linear infinite;animation:sp 1.2s linear infinite}
+@-webkit-keyframes sp{to{-webkit-transform:rotate(360deg)}}
+@keyframes sp{to{transform:rotate(360deg)}}
+#arena{position:relative;height:160px;overflow:hidden;border-radius:14px;background:#e3eefb;margin-top:8px}
+#arena i{position:absolute;left:0;top:0;width:14px;height:14px;border-radius:50%;background:#7c4dff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="top">
+    <a class="hb" href="./">Home</a>
+    <h1>Fridge check</h1>
+  </div>
+  <div class="card intro">This page lists what this screen&#8217;s browser can do. It sends nothing anywhere and keeps nothing. The buttons run the tests that need you, one at a time.</div>
+
+  <div class="card"><h2>Tests you start</h2>
+    <div class="btns">
+      <button id="tSpeed">Speed test</button>
+      <button id="tBeep">Play a beep</button>
+      <button id="tSay">Say hello</button>
+      <button id="tMic">Ask for the microphone</button>
+      <button id="tStore">Measure storage</button>
+      <button id="tFull">Try full screen</button>
+    </div>
+    <div id="arena" hidden></div>
+    <table id="tests"></table>
+  </div>
+
+  <div class="card"><h2>What this browser has</h2><table id="list"></table></div>
+
+  <div class="card"><h2>Copy the results</h2>
+    <p style="margin:0 0 10px">Copy, then paste them to Claude. If copying doesn&#8217;t work here, a photo of this box is fine too.</p>
+    <textarea id="out" readonly></textarea>
+    <p><button id="copy">Copy results</button><span id="copied"></span></p>
+    <p>Animation check: <span id="spin"></span> (it should spin smoothly)</p>
+    <p>Letters check: Rākaunui, whānau, Ōamaru, café</p>
+  </div>
+</div>
+<script>
+(function(){
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+var rows=[],extra=[];
+function yn(b){return b?'yes':'no'}
+function add(name,val){rows.push([name,String(val)])}
+function css(p){var s=document.createElement('div').style,pre=['','webkit','Webkit'],i,k;for(i=0;i<pre.length;i++){k=pre[i]?pre[i]+p.charAt(0).toUpperCase()+p.slice(1):p;if(k in s)return true}return false}
+function cssVal(p,v){var d=document.createElement('div');try{d.style.cssText=p+':'+v}catch(e){}return d.style.length>0}
+function js(code){try{new Function(code);return true}catch(e){return false}}
+
+/* screen and input */
+add('Page size',window.innerWidth+' x '+window.innerHeight);
+add('Screen size',screen.width+' x '+screen.height);
+add('Pixel ratio',window.devicePixelRatio||1);
+add('Touch','ontouchstart' in window?'yes'+(navigator.maxTouchPoints?' ('+navigator.maxTouchPoints+' points)':''):'no');
+add('Browser',navigator.userAgent);
+add('Language',navigator.language||'?');
+try{add('Time zone',Intl.DateTimeFormat().resolvedOptions().timeZone||'?')}catch(e){add('Time zone','not reported')}
+add('Time shown as',new Date().toLocaleTimeString());
+add('Processor cores',navigator.hardwareConcurrency||'not reported');
+add('Memory (GB)',navigator.deviceMemory||'not reported');
+add('Online',yn(navigator.onLine));
+/* look and motion */
+add('CSS transforms',yn(css('transform')));
+add('CSS transitions',yn(css('transition')));
+add('CSS animations',yn(css('animation')));
+add('Flexbox',yn(cssVal('display','flex')||cssVal('display','-webkit-flex')));
+add('CSS grid',yn(cssVal('display','grid')));
+add('CSS variables',yn(cssVal('--a','1')||(window.CSS&&CSS.supports&&CSS.supports('--a','1'))));
+add('Blur and filters',yn(css('filter')));
+add('Frosted glass (backdrop blur)',yn(css('backdropFilter')));
+add('Sticky headers',yn(cssVal('position','sticky')||cssVal('position','-webkit-sticky')));
+add('Photo cover fit',yn(css('objectFit')));
+add('3D transforms',yn(css('perspective')));
+/* drawing */
+var cv=document.createElement('canvas'),c2=cv.getContext&&cv.getContext('2d');
+add('Canvas drawing',yn(!!c2));
+var gl=null;try{gl=cv.getContext('webgl')||cv.getContext('experimental-webgl')}catch(e){}
+add('WebGL (3D)',yn(!!gl));
+if(gl){try{var dbg=gl.getExtension('WEBGL_debug_renderer_info');add('Graphics chip',dbg?gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER));add('Largest texture',gl.getParameter(gl.MAX_TEXTURE_SIZE))}catch(e){}}
+var emo='not checked';
+if(c2){try{cv.width=cv.height=40;c2.textBaseline='top';c2.font='32px sans-serif';c2.fillText('😀',2,2);var d=c2.getImageData(0,0,40,40).data,i,col=false,ink=false;for(i=0;i<d.length;i+=4){if(d[i+3]>0){ink=true;if(Math.abs(d[i]-d[i+1])>40||Math.abs(d[i+1]-d[i+2])>40)col=true}}emo=col?'yes, in colour':(ink?'black and white only':'no')}catch(e){emo='could not check'}}
+add('Emoji',emo);
+add('SVG pictures',yn(!!(document.createElementNS&&document.createElementNS('http://www.w3.org/2000/svg','svg').createSVGRect)));
+/* sound and voice */
+var AC=window.AudioContext||window.webkitAudioContext;
+add('Sound (Web Audio)',yn(!!AC));
+add('Speaking aloud',yn(!!window.speechSynthesis));
+add('Listening to speech',window.SpeechRecognition?'yes':(window.webkitSpeechRecognition?'yes (webkit)':'no'));
+var gum=navigator.mediaDevices&&navigator.mediaDevices.getUserMedia;
+add('Microphone or camera access',gum?'yes':(navigator.webkitGetUserMedia?'old style only':'no'));
+/* storage and offline */
+var ls=false;try{localStorage.setItem('fridge-check','1');localStorage.removeItem('fridge-check');ls=true}catch(e){}
+add('Saved data (localStorage)',yn(ls));
+add('Database (IndexedDB)',yn(!!window.indexedDB));
+add('Works offline (service worker)',yn('serviceWorker' in navigator));
+add('Offline cache',yn(!!window.caches));
+/* other */
+var de=document.documentElement;
+add('Full screen',yn(!!(de.requestFullscreen||de.webkitRequestFullscreen||de.webkitRequestFullScreen)));
+add('Modern JavaScript (ES6)',yn(js('let a=()=>1;class B{}')));
+add('Async JavaScript',yn(js('async function f(){await 1}')));
+add('Promises',yn(!!window.Promise));
+add('fetch',yn(!!window.fetch));
+add('Notifications',yn(!!window.Notification));
+add('Location',yn(!!navigator.geolocation)+' (not asked)');
+add('Vibration',yn(!!navigator.vibrate));
+add('Wake lock',yn(!!(navigator.wakeLock)));
+add('Copy to clipboard',yn(!!(document.queryCommandSupported&&document.queryCommandSupported('copy'))||!!(navigator.clipboard)));
+
+function paint(){
+  var h='',i,v,cl;
+  for(i=0;i<rows.length;i++){v=rows[i][1];cl=/^yes/.test(v)?'y':(/^no\b/.test(v)?'n':'');h+='<tr><td>'+esc(rows[i][0])+'</td><td class="'+cl+'">'+esc(v)+'</td></tr>'}
+  $('list').innerHTML=h;
+  h='';for(i=0;i<extra.length;i++){v=extra[i][1];cl=/^yes|^allowed|^played/i.test(v)?'y':(/^no|^blocked|^failed/i.test(v)?'n':'m');h+='<tr><td>'+esc(extra[i][0])+'</td><td class="'+cl+'">'+esc(v)+'</td></tr>'}
+  $('tests').innerHTML=h;
+  var t='Fridge check '+new Date().toISOString().slice(0,16)+'\n';
+  for(i=0;i<rows.length;i++)t+=rows[i][0]+': '+rows[i][1]+'\n';
+  for(i=0;i<extra.length;i++)t+='Test, '+extra[i][0]+': '+extra[i][1]+'\n';
+  $('out').value=t;
+}
+function test(name,val){for(var i=0;i<extra.length;i++)if(extra[i][0]===name){extra[i][1]=val;paint();return}extra.push([name,val]);paint()}
+function on(id,fn){$(id).addEventListener('click',fn,false)}
+var raf=window.requestAnimationFrame||window.webkitRequestAnimationFrame||function(f){return setTimeout(function(){f(new Date().getTime())},16)};
+
+/* speed test: moving dots, counting frames a second at 25, 100 and 300 dots */
+on('tSpeed',function(){
+  var a=$('arena'),steps=[25,100,300],res=[],si=0;a.hidden=false;test('Speed','running…');
+  function run(){
+    if(si>=steps.length){a.hidden=true;a.innerHTML='';test('Speed',res.join(', '));return}
+    var n=steps[si],dots=[],k,el,frames=0,t0=new Date().getTime(),w=a.offsetWidth-14;a.innerHTML='';
+    for(k=0;k<n;k++){el=document.createElement('i');a.appendChild(el);dots.push({e:el,x:Math.random()*w,y:Math.random()*146,dx:Math.random()*6-3,dy:Math.random()*6-3})}
+    function f(){
+      var now=new Date().getTime(),j,d;frames++;
+      for(j=0;j<dots.length;j++){d=dots[j];d.x+=d.dx;d.y+=d.dy;if(d.x<0||d.x>w)d.dx=-d.dx;if(d.y<0||d.y>146)d.dy=-d.dy;d.e.style.webkitTransform=d.e.style.transform='translate('+Math.round(d.x)+'px,'+Math.round(d.y)+'px)'}
+      if(now-t0<2000)raf(f);else{res.push(n+' dots '+Math.round(frames*1000/(now-t0))+' fps');si++;run()}
+    }
+    raf(f);
+  }
+  run();
+});
+on('tBeep',function(){
+  if(!AC){test('Beep','no sound support');return}
+  try{var ac=new AC(),o=ac.createOscillator(),g=ac.createGain();o.frequency.value=660;g.gain.value=0.15;o.connect(g);g.connect(ac.destination);o.start(0);o.stop(ac.currentTime+0.4);test('Beep','played (did you hear it?)')}catch(e){test('Beep','failed: '+e.message)}
+});
+on('tSay',function(){
+  var s=window.speechSynthesis;if(!s){test('Say hello','no voice support');return}
+  try{var u=new SpeechSynthesisUtterance('Hello from the fridge');u.onend=function(){test('Say hello','played (did you hear it?) '+(s.getVoices?s.getVoices().length:0)+' voices')};u.onerror=function(e){test('Say hello','failed: '+(e.error||'error'))};s.speak(u);test('Say hello','speaking…')}catch(e){test('Say hello','failed: '+e.message)}
+});
+on('tMic',function(){
+  function ok(st){var tr=st.getTracks?st.getTracks():[],i;for(i=0;i<tr.length;i++)tr[i].stop();test('Microphone','allowed (it was switched off straight away)')}
+  function no(e){test('Microphone','blocked or not there: '+((e&&(e.name||e.message))||'unknown'))}
+  try{
+    if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){test('Microphone','asking…');navigator.mediaDevices.getUserMedia({audio:true}).then(ok,no)}
+    else if(navigator.webkitGetUserMedia){test('Microphone','asking…');navigator.webkitGetUserMedia({audio:true},ok,no)}
+    else test('Microphone','no microphone access in this browser');
+  }catch(e){no(e)}
+});
+on('tStore',function(){
+  /* writes a test value that doubles in size up to 10 MB, then deletes it. Your roster data is not touched. */
+  var K='fridge-check-size',size=64*1024,best=0,chunk='';
+  try{while(size<=10*1024*1024){chunk=new Array(size+1).join('a');localStorage.setItem(K,chunk);best=size;size*=2}}catch(e){}
+  try{localStorage.removeItem(K)}catch(e){}
+  test('Storage space',best?'at least '+(best>=1048576?(best/1048576)+' MB':(best/1024)+' KB')+(best>=8*1024*1024?' (stopped at the 8 MB check)':''):'could not write');
+});
+on('tFull',function(){
+  var f=de.requestFullscreen||de.webkitRequestFullscreen||de.webkitRequestFullScreen;
+  if(!f){test('Full screen','no');return}
+  try{var r=f.call(de);test('Full screen','asked (press Back or Esc to leave)');if(r&&r.then)r.then(null,function(e){test('Full screen','blocked: '+(e.message||e))})}catch(e){test('Full screen','failed: '+e.message)}
+});
+on('copy',function(){
+  var t=$('out'),ok=false;t.focus();t.select();try{t.setSelectionRange(0,t.value.length)}catch(e){}
+  try{ok=document.execCommand('copy')}catch(e){}
+  if(!ok&&navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t.value).then(function(){$('copied').innerHTML='Copied'},function(){$('copied').innerHTML='Copying is blocked here. A photo works.'});return}
+  $('copied').innerHTML=ok?'Copied':'Copying is blocked here. A photo works.';
+});
+paint();
+})();
+</script>
+</body>
+</html>
