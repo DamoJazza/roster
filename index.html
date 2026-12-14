@@ -11,7 +11,7 @@
   Data is saved in this screen's own browser storage only. There is no sync between screens.
 
   Layout of this file (each feature is its own block, so blocks can be added or removed):
-    CSS   : BASE, HEADER, PEOPLE, LAYOUT, ROSTER, ROTATION, ME, AGENDA, NOTES, EDIT PANEL, BACKGROUND, DIALOGS, FRIDGE FIT
+    CSS   : BASE, HEADER, PEOPLE, LAYOUT, ROSTER, ROTATION, ME, FUN NAMES, WALK TICK, AGENDA, NOTES, EDIT PANEL, BACKGROUND, DIALOGS, FRIDGE FIT
     HTML  : header, people, me, rotation, edit panel, roster, agenda + notes, footer, dialogs
     JS    : CORE (helpers, state, storage, module list), then one MODULE per feature.
   To add a feature (for example weather or games): add its HTML block, its CSS block,
@@ -157,6 +157,15 @@ body.bgpic{background-color:#ffffff;background-size:cover;background-position:ce
 #me .wd em{font-style:normal;color:#5b6673;font-size:17px}
 #me .mf{color:#5b6673;font-size:16px;padding:0 24px}
 
+/* ===== FUN NAMES (any chore can get a new name each day; edited under Edit) ===== */
+#funsec select{min-height:48px;font-size:18px;font-weight:700;border:2px solid #d4dae2;border-radius:10px;padding:6px 10px;background:#ffffff;margin:4px 0 8px}
+#funsec textarea{width:100%;min-height:140px;border:2px solid #d4dae2;font-size:17px}
+#funtoday{font-weight:800;color:#17202b}
+
+/* ===== WALK TICK (tick box for rotation duties such as Ted's walk) ===== */
+#rot .wt{display:inline-block;vertical-align:middle;min-width:46px;min-height:46px;border:3px solid #17202b;border-radius:10px;background:#ffffff;font-size:28px;font-weight:900;line-height:1;margin:2px 10px 2px 0;padding:0}
+#rot .wt.on{background:#2e7d32;border-color:#2e7d32;color:#ffffff}
+
 /* ===== FOOTER ===== */
 #bar{color:#5b6673;font-size:15px;padding-bottom:20px;overflow:hidden}
 #bar span{display:inline-block;margin-right:24px}
@@ -227,6 +236,16 @@ html.fit #bar{padding-bottom:10px}
         <div class="small"><button class="btn" id="copybk">Copy backup</button><button class="btn" id="restore">Restore from pasted text</button><span id="bkmsg" class="hint"></span></div>
         <textarea id="bk" placeholder="Paste a backup here"></textarea>
       </div>
+    </div>
+    <!-- ===== FUN NAMES: daily names for any chore ===== -->
+    <div id="funsec"><h2>Fun names</h2>
+      <p class="hint">Pick a chore, then add doing words and names, one per line. Each day that chore shows one of each, like &#8220;Ambulate Ted&#8221;, and keeps it until midnight. Leave both lists empty for its plain name.</p>
+      <select id="funpick" aria-label="Chore"></select>
+      <div class="cols">
+        <div><b>Doing words</b><textarea id="funwords" aria-label="Doing words"></textarea></div>
+        <div><b>Names or things</b><textarea id="funthings" aria-label="Names or things"></textarea></div>
+      </div>
+      <p class="hint" id="funtoday"></p>
     </div>
     <!-- ===== BACKGROUND (picture stays on this screen) ===== -->
     <div id="bgsec"><h2>Background picture</h2>
@@ -419,7 +438,7 @@ App.add({
     for(i=0;i<7;i++){dt=addDays(App.week,i);h+='<th'+(i===ti?' class="t"':'')+'>'+DAYS[i]+'<small>'+dt.getDate()+'</small></th>'}
     h+='</tr></thead><tbody>';
     for(i=0;i<ch.length;i++){
-      c=ch[i];h+='<tr><td class="cn">'+esc(c.name)+'</td>';
+      c=ch[i];h+='<tr><td class="cn">'+esc((App.funName&&App.isNow()&&!App.edit)?App.funName(c.id,new Date(),c.name):c.name)+'</td>';
       for(d=0;d<7;d++){
         p=App.person((c.days||[])[d]);done=!!App.S.ticks[w+'_'+c.id+'_'+d];
         h+='<td'+(d===ti?' class="t"':'')+'><button class="chip'+(p?(done?' done':''):' none')+'" data-c="'+esc(c.id)+'" data-d="'+d+'"'+(p?' style="background:'+colorOf(p)+'"':'')+((!p&&!App.edit)?' disabled':'')+'>'+(p?esc(p.name)+'<span class="k">&#10003;</span>':(App.edit?'+':'&#8211;'))+'</button></td>';
@@ -449,7 +468,7 @@ var ROT={
   coveredBy:{p5:'poo'},           /* on Emi's day the poo person covers */
   names:{p3:'Zez',p4:'Eggy',p5:'Emi'},  /* used if a person is renamed or removed in Edit */
   DAY_DUTIES:[                    /* add more daily jobs here, e.g. {name:'Feed Ted'} */
-    {name:'Walk Ted',cover:true}
+    {id:'walk',name:'Walk Ted',cover:true,tick:true}   /* id: used by FUN NAMES; tick: WALK TICK adds a tick box */
   ],
   ahead:6                         /* how many days to show after today */
 };
@@ -464,7 +483,7 @@ App.add({
     for(j=0;j<ROT.DAY_DUTIES.length;j++){
       du=ROT.DAY_DUTIES[j];who=r.holder;cov=null;
       if(du.cover&&ROT.coveredBy[r.holder]==='poo'){cov=r.holder;who=r.poo}
-      r.duties.push({name:du.name,who:who,cover:cov});
+      r.duties.push({id:du.id,name:(du.id&&App.funName)?App.funName(du.id,d,du.name):du.name,who:who,cover:cov,tick:!!du.tick});
     }
     return r;
   },
@@ -477,7 +496,7 @@ App.add({
     h+=this.tag(t.holder)+'<span class="rs">&#8217;s day</span>';
     for(i=0;i<t.duties.length;i++){
       du=t.duties[i];
-      h+='<div class="rs">'+esc(du.name)+': '+this.tag(du.who)+(du.cover?'<span class="cov">for '+esc(this.nm(du.cover))+' (poo week)</span>':'')+'</div>';
+      h+='<div class="rs">'+((du.tick&&App.dutyTick)?App.dutyTick(du.id,n):'')+esc(du.name)+': '+this.tag(du.who)+(du.cover?'<span class="cov">for '+esc(this.nm(du.cover))+' (poo week)</span>':'')+'</div>';
     }
     h+='</div><div class="rc"><div class="rl">Dishwasher week</div>'+this.tag(t.dish)+'<div class="rs">Sun '+wk0.getDate()+' '+MONTHS[wk0.getMonth()]+' &#8211; Sat '+wk1.getDate()+' '+MONTHS[wk1.getMonth()]+'</div></div>';
     h+='<div class="rc"><div class="rl">Ted&#8217;s poo week</div>'+this.tag(t.poo)+'<div class="rs">Also walks Ted on '+esc(this.nm('p5'))+'&#8217;s days</div></div></div>';
@@ -526,11 +545,11 @@ App.add({
     if(App.rotDay){
       r=App.rotDay(dt);
       if(r.holder===id)out.push({rot:1,text:'Your day'});
-      for(j=0;j<r.duties.length;j++){du=r.duties[j];if(du.who===id)out.push({rot:1,text:du.name,cover:du.cover});else if(du.cover===id)out.push({rot:1,text:du.name+': '+(App.rotName?App.rotName(du.who):'')+' covers you'})}
+      for(j=0;j<r.duties.length;j++){du=r.duties[j];if(du.who===id){if(du.tick&&App.dutyTick)out.push({c:du.id,text:du.name,d:d,wk:wk,cover:du.cover,done:!!App.S.ticks[wk+'_'+du.id+'_'+d]});else out.push({rot:1,text:du.name,cover:du.cover})}else if(du.cover===id)out.push({rot:1,text:du.name+': '+(App.rotName?App.rotName(du.who):'')+' covers you'})}
       if(r.dish===id)out.push({rot:1,text:'Dishwasher week'});
       if(r.poo===id)out.push({rot:1,text:'Ted’s poo week'});
     }
-    for(i=0;i<ch.length;i++){if((ch[i].days||[])[d]===id)out.push({c:ch[i].id,text:ch[i].name,d:d,wk:wk,done:!!App.S.ticks[wk+'_'+ch[i].id+'_'+d]})}
+    for(i=0;i<ch.length;i++){if((ch[i].days||[])[d]===id)out.push({c:ch[i].id,text:App.funName?App.funName(ch[i].id,dt,ch[i].name):ch[i].name,d:d,wk:wk,done:!!App.S.ticks[wk+'_'+ch[i].id+'_'+d]})}
     return out;
   },
   draw:function(){
@@ -541,7 +560,7 @@ App.add({
     for(i=0;i<t.length;i++){
       x=t[i];
       if(x.rot)h+='<div class="it"><i>Rotation</i>'+esc(x.text)+(x.cover?'<span class="cov">for '+esc(nm(x.cover))+'</span>':'')+'</div>';
-      else h+='<button class="it chore'+(x.done?' done':'')+'" data-c="'+esc(x.c)+'" data-d="'+x.d+'" data-wk="'+x.wk+'"><i>Chore</i>'+esc(x.text)+'<span class="k">'+(x.done?'&#10003;':'&#9633;')+'</span></button>';
+      else h+='<button class="it chore'+(x.done?' done':'')+'" data-c="'+esc(x.c)+'" data-d="'+x.d+'" data-wk="'+x.wk+'"><i>Chore</i>'+esc(x.text)+(x.cover?'<span class="cov">for '+esc(nm(x.cover))+'</span>':'')+'<span class="k">'+(x.done?'&#10003;':'&#9633;')+'</span></button>';
     }
     if(!t.length)h+='<div class="none">Nothing on today.</div>';
     h+='<h3>Next 7 days</h3>';
@@ -750,6 +769,84 @@ App.add({
       var n=new Date(),nowWk;if(n.getDate()===lastDay)return;lastDay=n.getDate();nowWk=key(mondayOf(n));
       if(lastWk!==nowWk&&App.wk()===lastWk){lastWk=nowWk;App.setWeek(0)}else{lastWk=nowWk;App.render()}
     },60000);
+  }
+});
+
+/* =====================================================================
+   MODULE: fun names (any chore, or Ted's walk, can get a new name each day)
+   Each chore can have two lists: doing words and names/things. Each day it shows
+   one of each ("Ambulate Ted"), the same all day on every screen. With only one
+   list filled, that list's lines are used whole. With none, the plain name shows.
+   Saved with the roster (and in backups) as fun: {choreId: {words:[], things:[]}}.
+   'walk' is Ted's walk in the rotation banner.
+   To remove: delete this module, the FUN NAMES CSS and the #funsec HTML.
+   ===================================================================== */
+var FUN_START={
+  walk:{words:['Walk','Ambulate','Stroll','Amble','Saunter','Promenade','Perambulate','Mosey','Escort','Wander'],things:['Ted','the Piggle']}
+};
+var FUN_EXTRA={walk:'Ted’s walk (rotation)'};
+App.add({
+  sel:'walk',
+  all:function(){return App.S.fun||FUN_START},
+  lines:function(a){var o=[],i,t;for(i=0;i<(a||[]).length;i++){t=String(a[i]).replace(/^\s+|\s+$/g,'');if(t)o.push(t.slice(0,40))}return o},
+  hash:function(id){var h=0,i;for(i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))%9973;return h},
+  /* steady pseudo-random number for a day + chore + list, the same on every screen */
+  rnd:function(n,h,salt){var x=(n*7919+h*104729+salt*15485863)|0,i;for(i=0;i<3;i++){x^=x<<13;x^=x>>>17;x^=x<<5}return x>>>0},
+  pick:function(a,r){return a[r%a.length]},
+  name:function(id,d,plain){
+    var f=this.all()[id],w,t,n,h;if(!f)return plain;
+    w=this.lines(f.words);t=this.lines(f.things);if(!w.length&&!t.length)return plain;
+    n=Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);h=this.hash(id);
+    if(!t.length)return this.pick(w,this.rnd(n,h,1));
+    if(!w.length)return this.pick(t,this.rnd(n,h,1));
+    return this.pick(w,this.rnd(n,h,1))+' '+this.pick(t,this.rnd(n,h,2));
+  },
+  init:function(){
+    var me=this;
+    App.funName=function(id,d,plain){return me.name(id,d,plain)};
+    on($('funpick'),'change',function(){me.sel=this.value;me.fill(true)});
+    function save(k,el){
+      if(!App.S.fun)App.S.fun=clone(FUN_START);
+      var f=App.S.fun[me.sel]||(App.S.fun[me.sel]={words:[],things:[]});
+      f[k]=me.lines(el.value.split('\n'));
+      if(!f.words.length&&!f.things.length)delete App.S.fun[me.sel];
+      App.changed();
+    }
+    on($('funwords'),'change',function(){save('words',this)});
+    on($('funthings'),'change',function(){save('things',this)});
+  },
+  plainOf:function(id){var c=App.S.chores[id];return c?c.name:'Walk Ted'},
+  fill:function(force){
+    var f=this.all()[this.sel]||{},a=document.activeElement;
+    if(force||a!==$('funwords'))$('funwords').value=this.lines(f.words).join('\n');
+    if(force||a!==$('funthings'))$('funthings').value=this.lines(f.things).join('\n');
+    $('funtoday').innerHTML='Today it reads: '+esc(this.name(this.sel,new Date(),this.plainOf(this.sel)));
+  },
+  render:function(){
+    if(!App.edit)return;
+    var ch=list(App.S.chores),h='',i,k,ok=false;
+    for(k in FUN_EXTRA){if(FUN_EXTRA.hasOwnProperty(k)){h+='<option value="'+k+'">'+esc(FUN_EXTRA[k])+'</option>';if(k===this.sel)ok=true}}
+    for(i=0;i<ch.length;i++){h+='<option value="'+esc(ch[i].id)+'">'+esc(ch[i].name)+'</option>';if(ch[i].id===this.sel)ok=true}
+    if(!ok)this.sel='walk';
+    if(document.activeElement!==$('funpick')){$('funpick').innerHTML=h;$('funpick').value=this.sel}
+    this.fill(false);
+  }
+});
+
+/* =====================================================================
+   MODULE: walk tick (a tick box for rotation duties marked tick:true)
+   Uses the chore ticks (key week_dutyId_day), so it resets each Monday.
+   To remove: delete this module and the WALK TICK CSS.
+   ===================================================================== */
+App.add({
+  tickId:function(id,d){return key(mondayOf(d))+'_'+id+'_'+((d.getDay()+6)%7)},
+  init:function(){
+    var me=this;
+    App.dutyTick=function(id,d){var on=!!App.S.ticks[me.tickId(id,d)];return '<button class="wt'+(on?' on':'')+'" data-duty="'+esc(id)+'" aria-label="Tick it off">'+(on?'&#10003;':'')+'</button>'};
+    on($('rot'),'click',function(e){
+      var b=up(e.target,'data-duty',$('rot'));if(!b)return;
+      var id=me.tickId(b.getAttribute('data-duty'),new Date());if(App.S.ticks[id])delete App.S.ticks[id];else App.S.ticks[id]=1;App.changed();
+    });
   }
 });
 
