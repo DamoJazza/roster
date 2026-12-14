@@ -1162,11 +1162,13 @@ App.add({
     k=Math.max(W/w,H/h);w=Math.ceil(w*k);h=Math.ceil(h*k);
     im.style.width=w+'px';im.style.height=h+'px';
     im.style.marginLeft=(-Math.floor(w/2))+'px';im.style.marginTop=(-Math.floor(h/2))+'px';
+    im.style.visibility='visible';
   },
   apply:function(url){
     var me=this,b=document.body,L=$('bgl'),im=$('bgimg'),pv=$('bgprev');
     b.style.backgroundImage='';
     if(url){
+      im.style.visibility='hidden';
       im.onload=function(){me.size()};
       im.src=url;L.hidden=false;setClass(b,'bgpic',true);pv.src=url;
       setTimeout(function(){me.size()},300);
