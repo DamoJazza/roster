@@ -238,7 +238,7 @@ body.bgpic #home{background:transparent}
 #home .hdate{font-size:22px;font-weight:700;color:#3a4654}
 #home .htoday{margin-top:12px;padding-top:12px;border-top:2px dashed #eadfce;font-size:20px;font-weight:700;line-height:1.5}
 #home .htoday div{margin:2px 0}
-#home .hp{display:inline-block;color:#ffffff;border-radius:999px;padding:1px 14px;font-weight:900;margin-right:2px;border:3px solid rgba(255,255,255,.9);box-shadow:0 2px 6px rgba(0,0,0,.18);background:#455a64}
+#home .hp{display:inline-block;color:#ffffff;border-radius:999px;padding:1px 14px;font-weight:900;border:3px solid rgba(255,255,255,.9);box-shadow:0 2px 6px rgba(0,0,0,.18);background:#455a64}
 #home .hl{color:#5b6673;font-weight:800}
 #home .tiles{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:10px -7px 0}
 #home .tile{position:relative;display:block;width:46%;width:calc(50% - 14px);min-height:190px;margin:7px;padding:18px 18px 16px;text-align:left;background:rgba(255,255,255,.94);border:2px solid #eadfce;border-top:12px solid #ff5a36;border-radius:24px;box-shadow:0 8px 22px rgba(60,40,20,.13);color:#1d2633;-webkit-transition:-webkit-transform .15s ease-out,box-shadow .15s ease-out;transition:transform .15s ease-out,box-shadow .15s ease-out;-webkit-tap-highlight-color:transparent}
@@ -279,14 +279,14 @@ body.bgpic #home{background:transparent}
 @media (min-width:1001px){html:not(.fit) #home .tile{width:31%;width:calc(33.333% - 14px)}}
 #hbtn svg{width:22px;height:22px;vertical-align:-4px;margin-right:6px}
 /* on the fridge the home page fills the screen: tiles share the space left under the clock */
-html.fit #home{overflow:hidden}
-html.fit #home .hm{height:100%;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;padding:26px 24px 18px}
+html.fit #home{overflow-y:auto}
+html.fit #home .hm{min-height:100%;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;padding:26px 24px 18px}
 html.fit #home .htop{-webkit-flex:none;flex:none;padding:22px 30px 24px}
 html.fit #home .hgreet{font-size:30px}
 html.fit #home .hclock{font-size:150px}
 html.fit #home .hdate{font-size:32px}
 html.fit #home .htoday{font-size:28px;margin-top:16px;padding-top:16px}
-html.fit #home .tiles{-webkit-flex:1 1 0;flex:1 1 0;min-height:0;margin-top:14px;-webkit-align-content:stretch;align-content:stretch}
+html.fit #home .tiles{-webkit-flex:1 0 auto;flex:1 0 auto;margin-top:14px;-webkit-align-content:stretch;align-content:stretch}
 html.fit #home .tile{min-height:0;padding:26px 26px 22px;border-top-width:16px;border-radius:30px}
 html.fit #home .ti{width:96px;height:96px;padding:20px}
 html.fit #home .tile b{font-size:46px;margin-top:16px}
