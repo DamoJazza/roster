@@ -1446,7 +1446,7 @@ var TILES=[
   {id:'weather',name:'Weather',color:'#f29d12',soon:'Today and tomorrow'},
   {id:'whiteboard',name:'Whiteboard',color:'#00838f',soon:'Draw and leave notes'},
   {id:'todo',name:'To-do',color:'#2e7d32',soon:'Lists to tick off'},
-  {id:'games',name:'Games',color:'#7c4dff',soon:'Words and maps'}
+  {id:'games',name:'Games',color:'#7c4dff',go:'games.html',sub:'Where in the world? and Root of the day'}
 ];
 App.add({
   open:false,
@@ -1459,7 +1459,7 @@ App.add({
         +'<span class="ti" style="background:'+t.color+'">'+me.svg(t.id)+'</span>'
         +(t.go?'<span class="tgo">&#8250;</span>':'')
         +'<b>'+t.name+'</b>'
-        +(t.go?'<span class="ts" id="tsub_'+t.id+'"></span>':'<span class="ts">'+t.soon+'</span><span class="tsoon">Coming soon</span>')
+        +(t.go?'<span class="ts" id="tsub_'+t.id+'">'+(t.sub||'')+'</span>':'<span class="ts">'+t.soon+'</span><span class="tsoon">Coming soon</span>')
         +'</button>';
     }
     $('tiles').innerHTML=h;
