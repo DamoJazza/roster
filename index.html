@@ -191,6 +191,8 @@ body.bgpic{background-color:#ffffff;background-size:cover;background-position:ce
 td.cn .pgt{text-align:left}
 /* columns keep the same width however many are ticked: widths come from the header row only */
 #rost table{table-layout:fixed}
+#rost .gh table{margin-bottom:-6px}
+#rost .gf table{margin-top:-6px}
 #rost th.cn{width:15%}
 html.fit #rost th.cn{width:19%}
 .pgt{white-space:normal;overflow:hidden;font-size:14px;line-height:1.2}
@@ -204,6 +206,9 @@ html.fit #rost th.cn{width:19%}
 #tpt{position:relative;background:#ffffff;color:#1f2a3a;border-radius:12px;padding:10px 14px;font-size:30px;line-height:1.3;min-height:56px;max-height:300px;overflow:hidden;white-space:pre-wrap;word-wrap:break-word}
 #tpt i{display:inline-block;width:3px;height:1.1em;vertical-align:-.15em;background:#ff5a36;margin-left:2px}
 #tpt.empty{color:#8a94a3}
+
+/* ===== FULL SCREEN (a button that asks the browser to hide its address bar; hidden where it can't) ===== */
+#fsbtn{float:right;background:#1f2a3a;color:#ffffff;border:0;border-radius:10px;font-size:16px;font-weight:800;padding:8px 16px;min-height:44px;margin-top:-6px}
 
 /* ===== FOOTER ===== */
 #bar{color:#5b6673;font-size:15px;padding-bottom:20px;overflow:hidden}
@@ -221,8 +226,11 @@ html.fit aside{-webkit-flex:1 1 0;flex:1 1 0;min-height:0;display:-webkit-flex;d
 html.fit body.editing #rsec,html.fit body.editing aside{display:block}
 html.fit h1{font-size:40px}
 html.fit h2{margin:4px 0 6px}
-html.fit #rost{-webkit-flex:1 1 0;flex:1 1 0;min-height:0;overflow:auto}
-html.fit #rost table{height:100%;min-width:0}
+html.fit #rost{-webkit-flex:1 1 0;flex:1 1 0;min-height:0;overflow:hidden;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
+html.fit #rost .gh,html.fit #rost .gf{-webkit-flex:none;flex:none}
+html.fit #rost .gb{-webkit-flex:1 1 0;flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+html.fit #rost table{min-width:0}
+html.fit #rost .gb table{height:100%}
 html.fit td.cn{width:19%}
 html.fit .chip{height:100%;min-height:44px}
 html.fit #cal{-webkit-flex:1 1 0;flex:1 1 0;min-height:0;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-align-content:stretch;align-content:stretch;margin:0 -5px}
@@ -319,7 +327,7 @@ html.fit #bar{padding-bottom:10px}
 </main>
 
 <!-- ===== FOOTER ===== -->
-<div class="wrap" id="bar"><span id="st">Saved on this screen.</span><span>Ticks start fresh each Monday.</span></div>
+<div class="wrap" id="bar"><button type="button" id="fsbtn" hidden>Full screen</button><span id="st">Saved on this screen.</span><span>Ticks start fresh each Monday.</span></div>
 
 <!-- ===== DIALOGS ===== -->
 <div id="pick" class="ov" hidden role="dialog" aria-modal="true" aria-labelledby="pickt"><div class="box">
@@ -470,6 +478,13 @@ App.add({
     on($('pickx'),'click',function(){me.closePick()});
     on($('pick'),'click',function(e){if(e.target===$('pick'))me.closePick()});
     App.closePick=function(){me.closePick()};
+    /* if the duty rows show a scroll bar, pad the heading and progress tables by the same width so the columns line up */
+    App.gridAlign=function(){
+      var b=$('gb'),r=$('rost'),sb,k,x;if(!b)return;
+      sb=Math.max(0,b.offsetWidth-b.clientWidth);
+      x=r.childNodes;for(k=0;k<x.length;k++){if(x[k].className==='gh'||x[k].className==='gf')x[k].style.paddingRight=sb+'px'}
+    };
+    on(window,'resize',function(){setTimeout(App.gridAlign,50)});
   },
   tick:function(c,d){var id=App.wk()+'_'+c+'_'+d;if(App.S.ticks[id])delete App.S.ticks[id];else App.S.ticks[id]=1;App.changed()},
   openPick:function(c,d){
@@ -490,9 +505,11 @@ App.add({
     var ch=list(App.S.chores).concat(App.extraRows?App.extraRows():[]),w=App.wk(),ti=App.todayIdx(),el=$('rost'),h,i,d,c,p,done,dt;
     el.className='scroll'+(App.edit?' edit':'');
     if(!ch.length){el.innerHTML='<div class="empty">No chores yet. Tap Edit to add your family and chores.</div>';return}
-    h='<table><thead><tr><th class="cn">Chore</th>';
+    /* three tables with the same fixed columns: the day headings and the progress row stay put,
+       and only the duty rows scroll when there are more than fit on the screen */
+    h='<div class="gh"><table><thead><tr><th class="cn">Chore</th>';
     for(i=0;i<7;i++){dt=addDays(App.week,i);h+='<th'+(i===ti?' class="t"':'')+'>'+DAYS[i]+'<small>'+dt.getDate()+'</small></th>'}
-    h+='</tr></thead><tbody>';
+    h+='</tr></thead></table></div><div class="gb" id="gb"><table><tbody>';
     for(i=0;i<ch.length;i++){
       c=ch[i];h+='<tr><td class="cn">'+((App.funName&&App.isNow()&&!App.edit)?(App.wordLink?App.wordLink(App.funName(c.id,new Date(),c.name)):esc(App.funName(c.id,new Date(),c.name))):esc(c.name))+'</td>';
       for(d=0;d<7;d++){
@@ -501,9 +518,10 @@ App.add({
       }
       h+='</tr>';
     }
-    h+='</tbody>';
-    if(App.gridFoot&&!App.edit)h+=App.gridFoot(ch,w,ti);
-    el.innerHTML=h+'</table>';
+    h+='</tbody></table></div>';
+    if(App.gridFoot&&!App.edit)h+='<div class="gf"><table>'+App.gridFoot(ch,w,ti)+'</table></div>';
+    el.innerHTML=h;
+    App.gridAlign();
   }
 });
 
@@ -1228,6 +1246,28 @@ App.add({
     /* tapping Done, or anywhere on the preview, finishes typing and closes the keyboard */
     on($('tp'),'mousedown',function(e){e.preventDefault()});
     on($('tp'),'click',function(){var t=me.el;me.hide();if(t&&t.blur)t.blur()});
+  }
+});
+
+/* =====================================================================
+   MODULE: full screen (asks the browser to hide its address bar and tabs).
+   Only works from a tap, and most browsers end it when the page reloads.
+   The button hides itself where the browser has no full screen.
+   To remove: delete this module, the FULL SCREEN CSS and the #fsbtn button.
+   ===================================================================== */
+App.add({
+  init:function(){
+    var d=document,e=d.documentElement,b=$('fsbtn');
+    var req=e.requestFullscreen||e.webkitRequestFullscreen||e.webkitRequestFullScreen||e.msRequestFullscreen;
+    if(!req||!b)return;
+    function isOn(){return !!(d.fullscreenElement||d.webkitFullscreenElement||d.webkitCurrentFullScreenElement||d.webkitIsFullScreen||d.msFullscreenElement)}
+    function label(){b.innerHTML=isOn()?'Exit full screen':'Full screen';setTimeout(function(){if(App.fit)App.fit();if(App.gridAlign)App.gridAlign()},300)}
+    b.hidden=false;
+    on(b,'click',function(){
+      if(isOn()){var x=d.exitFullscreen||d.webkitExitFullscreen||d.webkitCancelFullScreen||d.msExitFullscreen;if(x)x.call(d)}
+      else{try{req.call(e)}catch(err){}}
+    });
+    on(d,'fullscreenchange',label);on(d,'webkitfullscreenchange',label);on(d,'MSFullscreenChange',label);
   }
 });
 
