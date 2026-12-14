@@ -11,7 +11,7 @@
   Data is saved in this screen's own browser storage only. There is no sync between screens.
 
   Layout of this file (each feature is its own block, so blocks can be added or removed):
-    CSS   : BASE, HEADER, PEOPLE, LAYOUT, ROSTER, ROTATION, ME, FUN NAMES, WALK TICK, WORD NOTES, AGENDA, NOTES, EDIT PANEL, BACKGROUND, DIALOGS, FRIDGE FIT
+    CSS   : BASE, HEADER, PEOPLE, LAYOUT, ROSTER, ROTATION, ME, FUN NAMES, WALK TICK, WORD NOTES, PROGRESS, AGENDA, NOTES, EDIT PANEL, BACKGROUND, DIALOGS, FRIDGE FIT
     HTML  : header, people, me, rotation, edit panel, roster, agenda + notes, footer, dialogs
     JS    : CORE (helpers, state, storage, module list), then one MODULE per feature.
   To add a feature (for example weather or games): add its HTML block, its CSS block,
@@ -167,7 +167,8 @@ body.bgpic{background-color:#ffffff;background-size:cover;background-position:ce
 #rot .wt.on{background:#2e7d32;border-color:#2e7d32;color:#ffffff}
 
 /* ===== WORD NOTES (tap a dotted word in a fun name to read what it means) ===== */
-.wn{border-bottom:3px dotted #ff5a36;cursor:pointer;padding-bottom:1px}
+.wn{display:inline-block;vertical-align:baseline;background:#fff1d6;color:inherit;font:inherit;line-height:1.2;border:0;border-bottom:3px dotted #ff5a36;border-radius:8px 8px 0 0;padding:5px 6px 3px;margin:0 2px;cursor:pointer;min-height:0}
+.wn .wq{display:inline-block;font-style:normal;font-size:14px;font-weight:900;line-height:18px;width:18px;height:18px;border-radius:9px;background:#ff5a36;color:#ffffff;text-align:center;margin-left:4px;vertical-align:2px}
 #wn{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);z-index:8;padding:24px;text-align:center}
 #wn .wnbox{display:inline-block;background:#ffffff;border-radius:22px;padding:28px 32px;width:100%;max-width:760px;margin-top:18vh;text-align:left}
 #wn h2{font-size:56px;margin:0 0 12px;line-height:1.1}
@@ -179,6 +180,15 @@ body.bgpic{background-color:#ffffff;background-size:cover;background-position:ce
 #wordsec label{display:block;font-size:17px;margin:4px 6px 8px}
 #wordsec input[type=checkbox]{min-height:0;width:26px;height:26px;vertical-align:middle;margin-right:8px}
 #wordsec textarea{width:100%;min-height:110px;border:2px solid #d4dae2;font-size:17px}
+
+/* ===== PROGRESS (a Done row under the duties: each day's bar, and the week's bar on the left) ===== */
+#rost tfoot td{vertical-align:middle;padding:2px 0;height:1%}
+.pgb{height:16px;background:#e3e8ee;border-radius:999px;overflow:hidden}
+.pgb i{display:block;height:100%;background:#1e6fd9;border-radius:999px}
+.pgb.full i{background:#2e7d32}
+.pgt{display:block;text-align:center;font-size:15px;font-weight:800;color:#5b6673;margin-top:3px;white-space:nowrap}
+.pgt.full{color:#2e7d32}
+td.cn .pgt{text-align:left}
 
 /* ===== FOOTER ===== */
 #bar{color:#5b6673;font-size:15px;padding-bottom:20px;overflow:hidden}
@@ -416,7 +426,7 @@ App.add({
    ===================================================================== */
 App.add({
   render:function(){
-    var w=App.wk(),ch=list(App.S.chores),ps=list(App.S.people),h='',i,j,d,tot,done,p,days;
+    var w=App.wk(),ch=list(App.S.chores).concat(App.extraRows?App.extraRows():[]),ps=list(App.S.people),h='',i,j,d,tot,done,p,days;
     for(i=0;i<ps.length;i++){
       p=ps[i];tot=0;done=0;
       for(j=0;j<ch.length;j++){days=ch[j].days||[];for(d=0;d<7;d++){if(days[d]===p.id){tot++;if(App.S.ticks[w+'_'+ch[j].id+'_'+d])done++}}}
@@ -459,7 +469,7 @@ App.add({
     this.closePick();
   },
   render:function(){
-    var ch=list(App.S.chores),w=App.wk(),ti=App.todayIdx(),el=$('rost'),h,i,d,c,p,done,dt;
+    var ch=list(App.S.chores).concat(App.extraRows?App.extraRows():[]),w=App.wk(),ti=App.todayIdx(),el=$('rost'),h,i,d,c,p,done,dt;
     el.className='scroll'+(App.edit?' edit':'');
     if(!ch.length){el.innerHTML='<div class="empty">No chores yet. Tap Edit to add your family and chores.</div>';return}
     h='<table><thead><tr><th class="cn">Chore</th>';
@@ -469,11 +479,13 @@ App.add({
       c=ch[i];h+='<tr><td class="cn">'+((App.funName&&App.isNow()&&!App.edit)?(App.wordLink?App.wordLink(App.funName(c.id,new Date(),c.name)):esc(App.funName(c.id,new Date(),c.name))):esc(c.name))+'</td>';
       for(d=0;d<7;d++){
         p=App.person((c.days||[])[d]);done=!!App.S.ticks[w+'_'+c.id+'_'+d];
-        h+='<td'+(d===ti?' class="t"':'')+'><button class="chip'+(p?(done?' done':''):' none')+'" data-c="'+esc(c.id)+'" data-d="'+d+'"'+(p?' style="background:'+colorOf(p)+'"':'')+((!p&&!App.edit)?' disabled':'')+'>'+(p?esc(p.name)+'<span class="k">&#10003;</span>':(App.edit?'+':'&#8211;'))+'</button></td>';
+        h+='<td'+(d===ti?' class="t"':'')+'><button class="chip'+(p?(done?' done':''):' none')+'" data-c="'+esc(c.id)+'" data-d="'+d+'"'+(p?' style="background:'+colorOf(p)+'"':'')+(((!p&&!App.edit)||(c.extra&&App.edit))?' disabled':'')+'>'+(p?esc(p.name)+'<span class="k">&#10003;</span>':(App.edit?'+':'&#8211;'))+'</button></td>';
       }
       h+='</tr>';
     }
-    el.innerHTML=h+'</tbody></table>';
+    h+='</tbody>';
+    if(App.gridFoot&&!App.edit)h+=App.gridFoot(ch,w,ti);
+    el.innerHTML=h+'</table>';
   }
 });
 
@@ -511,7 +523,7 @@ App.add({
     for(j=0;j<ROT.DAY_DUTIES.length;j++){
       du=ROT.DAY_DUTIES[j];who=r.holder;cov=null;
       if(du.cover&&ROT.coveredBy[r.holder]==='poo'){cov=r.holder;who=r.poo}
-      r.duties.push({id:du.id,name:(du.id&&App.funName)?App.funName(du.id,d,du.name):du.name,who:who,cover:cov,tick:!!du.tick});
+      r.duties.push({id:du.id,name:(du.id&&App.funName)?App.funName(du.id,d,du.name):du.name,plain:du.name,who:who,cover:cov,tick:!!du.tick});
     }
     return r;
   },
@@ -829,12 +841,12 @@ var FUN_START={
   /* a word that needs a joining word keeps it on the same line ("Amble with"), so it reads "Amble with Ted" */
   walk:{words:['Walk','Escort','Exercise','Lead','Parade',
     'Amble with','Stroll with','Saunter with','Mosey with','Wander with','Ramble with','Meander with','Promenade with',
-    'Perambulate with','Ambulate with','Traipse with','Trek with','Hike with','Trudge with','Toddle with'],things:['Ted','the Piggle']},
+    'Perambulate with','Ambulate with','Traipse with','Trek with','Hike with','Trudge with','Toddle with'],things:['Ted','the Piggle','Teddle','Teddle Doggle Woggle','Woggly Boy','Wogs','Woggle']},
   /* the Reslyking chore: only one list, so each line is used whole */
   c2:{words:['Reslyking','Do the reslyking','Do the recycling','Sort the recycling'],things:[]}
 };
 /* screens saved before 14 Dec 2026 have the old walking words without "with": fixed once on load */
-var FUN_FIX={v:3,needWith:['Ambulate','Stroll','Amble','Saunter','Promenade','Perambulate','Mosey','Wander']};
+var FUN_FIX={v:4,newThings:['Teddle','Teddle Doggle Woggle','Woggly Boy','Wogs','Woggle'],needWith:['Ambulate','Stroll','Amble','Saunter','Promenade','Perambulate','Mosey','Wander']};
 var FUN_EXTRA={walk:'Ted’s walk (rotation)'};
 App.add({
   sel:'walk',
@@ -872,6 +884,12 @@ App.add({
   upgrade:function(){
     var f=App.S.fun,w,i,j,have={},sw=FUN_START.walk.words,first,v=App.S.funv||0;
     if(!f||v>=FUN_FIX.v)return;
+    /* v4: Ted's family names (14 Dec 2026) join any saved walk list that lacks them */
+    if(v<4&&f.walk){
+      if(!f.walk.things)f.walk.things=[];
+      for(i=0;i<f.walk.things.length;i++)have['t:'+String(f.walk.things[i]).replace(/^\s+|\s+$/g,'').toLowerCase()]=1;
+      for(i=0;i<FUN_FIX.newThings.length;i++){if(!have['t:'+FUN_FIX.newThings[i].toLowerCase()])f.walk.things.push(FUN_FIX.newThings[i])}
+    }
     /* v3: the Reslyking chore gets its fun names */
     if(v<3&&!f.c2&&App.S.chores.c2&&App.S.chores.c2.name==='Reslyking')f.c2=clone(FUN_START.c2);
     if(v<2&&f.walk&&f.walk.words){
@@ -896,6 +914,54 @@ App.add({
     if(!ok)this.sel='walk';
     if(document.activeElement!==$('funpick')){$('funpick').innerHTML=h;$('funpick').value=this.sel}
     this.fill(false);
+  }
+});
+
+/* =====================================================================
+   MODULE: duty rows (rotation duties with a tick, such as Ted's walk, as rows in the duties grid)
+   The row shows who does it each day from the rotation. It shares its tick with the banner,
+   so ticking either one ticks both. It is set by the rotation, so Edit doesn't change it.
+   Needs the rotation module. To remove: delete this module.
+   ===================================================================== */
+App.add({
+  init:function(){
+    App.extraRows=function(){
+      if(!App.rotDay)return [];
+      var out=[],i,j,r,du,row,first=App.rotDay(App.week).duties;
+      for(j=0;j<first.length;j++){
+        if(!first[j].tick||!first[j].id)continue;
+        row={id:first[j].id,name:first[j].plain||first[j].name,days:[],extra:true,order:999};
+        for(i=0;i<7;i++){r=App.rotDay(addDays(App.week,i));du=r.duties[j];row.days.push(du?du.who:'')}
+        out.push(row);
+      }
+      return out;
+    };
+  }
+});
+
+/* =====================================================================
+   MODULE: progress (a Done row at the bottom of the duties grid)
+   Under each day: a bar and "3 of 6". Under the chore names, on the left:
+   the whole week's bar. A bar turns green when everything is done.
+   Counts every job that has someone on it, Ted's walk included.
+   To remove: delete this module and the PROGRESS CSS.
+   ===================================================================== */
+App.add({
+  bar:function(done,tot,wide){
+    var pc=tot?Math.round(done*100/tot):0,full=tot>0&&done>=tot;
+    return '<div class="pgb'+(full?' full':'')+'"><i style="width:'+pc+'%"></i></div><span class="pgt'+(full?' full':'')+'">'+(tot?(full?'All done &#10003;':done+' of '+tot+(wide?' this week':'')):(wide?'Nothing on':'&#8211;'))+'</span>';
+  },
+  init:function(){
+    var me=this;
+    App.gridFoot=function(rows,w,ti){
+      var dt=[],dd=[],T=0,D=0,i,d,on;
+      for(d=0;d<7;d++){dt[d]=0;dd[d]=0}
+      for(i=0;i<rows.length;i++){for(d=0;d<7;d++){if(App.person((rows[i].days||[])[d])){dt[d]++;on=!!App.S.ticks[w+'_'+rows[i].id+'_'+d];if(on)dd[d]++}}}
+      for(d=0;d<7;d++){T+=dt[d];D+=dd[d]}
+      var h='<tfoot><tr><td class="cn">'+me.bar(D,T,true)+'</td>';
+      for(d=0;d<7;d++)h+='<td'+(d===ti?' class="t"':'')+'>'+me.bar(dd[d],dt[d],false)+'</td>';
+      return h+'</tr></tfoot>';
+    };
   }
 });
 
@@ -961,7 +1027,7 @@ App.add({
     var s=String(text==null?'':text),re=/[A-Za-zÀ-ɏ]+/g,h='',last=0,m,k;
     while((m=re.exec(s))!==null){
       h+=esc(s.slice(last,m.index));k=m[0].toLowerCase();
-      h+=this.note(k)?'<span class="wn" data-word="'+esc(k)+'">'+esc(m[0])+'</span>':esc(m[0]);
+      h+=this.note(k)?'<button type="button" class="wn" data-word="'+esc(k)+'" aria-label="What does '+esc(m[0])+' mean?">'+esc(m[0])+'<i class="wq">?</i></button>':esc(m[0]);
       last=re.lastIndex;
     }
     return h+esc(s.slice(last));
