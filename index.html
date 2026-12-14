@@ -1479,7 +1479,7 @@ var ICON={
 var TILES=[
   {id:'roster',name:'Roster',color:'#ff5a36',go:'#roster'},
   {id:'calendar',name:'Calendar',color:'#1e6fd9',soon:'What&#8217;s on this week'},
-  {id:'weather',name:'Weather',color:'#f29d12',soon:'Today and tomorrow'},
+  {id:'weather',name:'Weather',color:'#f29d12',go:'weather.html',sub:'Today, tomorrow and what to wear'},
   {id:'whiteboard',name:'Whiteboard',color:'#00838f',go:'board.html',sub:'Draw and leave notes'},
   {id:'todo',name:'To-do',color:'#2e7d32',soon:'Lists to tick off'},
   {id:'games',name:'Games',color:'#7c4dff',go:'games.html',sub:'Nine games: maps, words, jokes and Ted'}
@@ -1684,6 +1684,35 @@ App.add({
   App.homeBits.push(function(n){var k=today(n);return '<span class="hkupu"><span class="hkl">Word of the day</span><b>'+k[0]+'</b> '+k[1]+'</span>'});
   App.restBits=App.restBits||[];
   App.restBits.push(function(n){var k=today(n);return '<div class="rline rkupu">Word of the day: <b>'+k[0]+'</b>, '+k[1]+'</div>'});
+})();
+
+/* =====================================================================
+   MODULE: weather summary (home tile and resting screen)
+   Reads the last forecast the Weather page saved on this screen (it asks
+   Open-Meteo every 30 minutes while it is open). Shows nothing if the
+   forecast is more than 3 hours old. To remove: delete this module.
+   ===================================================================== */
+(function(){
+  function kind(c){
+    if(c===0||c===1)return 'clear';if(c===2)return 'partly cloudy';if(c===3)return 'cloudy';if(c===45||c===48)return 'foggy';
+    if(c>=51&&c<=67)return 'rainy';if(c>=71&&c<=77)return 'snowy';if(c>=80&&c<=82)return 'showery';if(c>=85&&c<=86)return 'snowy';if(c>=95)return 'stormy';return 'cloudy';
+  }
+  function get(){
+    try{var o=JSON.parse(localStorage.getItem('family-weather')||'null');
+      if(o&&o.data&&o.data.current&&new Date().getTime()-o.at<3*3600000)return o.data}catch(e){}
+    return null;
+  }
+  App.homeBits=App.homeBits||[];
+  App.homeBits.push(function(){
+    var d=get(),el=$('tsub_weather');
+    if(el)el.innerHTML=d?Math.round(d.current.temperature_2m)+'&#176; and '+kind(d.current.weather_code)+', top of '+Math.round(d.daily.temperature_2m_max[0])+'&#176;':'Today, tomorrow and what to wear';
+    return '';
+  });
+  App.restBits=App.restBits||[];
+  App.restBits.push(function(){
+    var d=get();if(!d)return '';
+    return '<div class="rline">Outside: '+Math.round(d.current.temperature_2m)+'&#176; and '+kind(d.current.weather_code)+', top of '+Math.round(d.daily.temperature_2m_max[0])+'&#176;</div>';
+  });
 })();
 
 /* =====================================================================
