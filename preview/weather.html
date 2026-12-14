@@ -180,18 +180,18 @@ function icon(c,day){
 }
 function wear(mx,rain,uv,wind){
   var a=[];
-  if(mx<12)a.push('a warm jacket');else if(mx<17)a.push('a jumper or jacket');else if(mx<22)a.push('a T-shirt, with a jumper for later');else a.push('a T-shirt and shorts');
-  if(rain>=50)a.push('a raincoat');else if(rain>=30)a.push('a raincoat in your bag, just in case');
-  if(uv>=6)a.push('sunscreen and a hat (the UV is high)');else if(uv>=3)a.push('sunscreen and a hat');
-  if(wind>=40)a.push('something that won&#8217;t blow away');
-  return a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a[0];
+  if(mx<12)a.push('Wear a warm jacket.');else if(mx<17)a.push('Wear a jumper or a jacket.');else if(mx<22)a.push('Wear a T-shirt, and take a jumper for later.');else a.push('Wear a T-shirt and shorts.');
+  if(rain>=50)a.push('Take a raincoat.');else if(rain>=30)a.push('Pop a raincoat in your bag, just in case.');
+  if(uv>=6)a.push('Put on sunscreen and a hat, because the sun is strong.');else if(uv>=3)a.push('Put on sunscreen and a hat.');
+  if(wind>=40)a.push('Hold on to your hat: it&#8217;s windy.');
+  return a.join(' ');
 }
 function show(s){
   var d=s.data,t=TOWNS[s.town],c=d.current,dl=d.daily,h='',i,k,now=new Date(),hh=d.hourly,start=-1,n=0,at=new Date(s.at);
   k=kind(c.weather_code);
   h+='<div class="card"><div class="now">'+icon(c.weather_code,c.is_day)+'<div class="nt"><div class="deg">'+Math.round(c.temperature_2m)+'&#176;</div>'
     +'<div class="lab">'+k[0]+' in '+t[0]+'</div><div class="sub">Feels like '+Math.round(c.apparent_temperature)+'&#176;, wind '+Math.round(c.wind_speed_10m)+' km/h</div></div></div></div>';
-  h+='<div class="card wear"><h2>What to wear today</h2><p>'+wear(dl.temperature_2m_max[0],dl.precipitation_probability_max[0]||0,dl.uv_index_max[0]||0,dl.wind_speed_10m_max[0]||0).replace(/^./,function(m){return m.toUpperCase()})+'.</p></div>';
+  h+='<div class="card wear"><h2>What to wear today</h2><p>'+wear(dl.temperature_2m_max[0],dl.precipitation_probability_max[0]||0,dl.uv_index_max[0]||0,dl.wind_speed_10m_max[0]||0)+'</p></div>';
   h+='<div class="days">';
   for(i=0;i<2;i++){
     h+='<div class="card day"><h2>'+(i?'Tomorrow':'Today')+'</h2>'+icon(dl.weather_code[i],1)
