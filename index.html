@@ -1953,7 +1953,7 @@ App.add({
     /* her own list: a button on the home page, and the editor */
     if(!App.homeBits)App.homeBits=[];
     App.homeBits.push(function(n){
-      var c=me.cfg(),p=App.person(c.who);if(!c.on&&!c.sim)return '';if(me.leaveAt(n))return '';
+      var c=me.cfg(),p=App.person(c.who);if(me.leaveAt(n))return '';
       return '<button type="button" class="hmlist" data-mlist="1" style="border-color:'+(p?colorOf(p):'#00838f')+'">&#9998; '+esc(p?p.name:'My')+'&#8217;s get-ready list</button>';
     });
     on(document,'click',function(e){if(up(e.target,'data-mlist',document.body))me.listOpen()});
