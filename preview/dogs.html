@@ -1,0 +1,82 @@
+<!DOCTYPE html><html><body style="background:#fff;margin:0"><div id="d" style="display:flex;flex-wrap:wrap"></div><script>var FEEL=[
+  {k:'Happy and relaxed',d:'Ted is happy and relaxed. A good time for a calm pat, if he comes to you.'},
+  {k:'Wants to play',d:'Ted wants to play! Grab a toy and play gently.'},
+  {k:'Worried',d:'Ted is worried. Give him some space and let him come to you when he&#8217;s ready.'},
+  {k:'Very unhappy',d:'Ted is very unhappy. Move away from him slowly and tell a grown-up.'}
+];
+var TEDS=[
+  {f:0,c:'His body is loose, his mouth is open and relaxed, and his tail is wagging.',o:{pose:'stand',ears:'soft',mouth:'open',tail:'wag',eye:'soft'}},
+  {f:0,c:'He&#8217;s standing easy on all four paws. His ears are in their usual place and his eyes look normal.',o:{pose:'stand',ears:'soft',mouth:'closed',tail:'out',eye:'soft'}},
+  {f:1,c:'His bottom is up in the air, his front is down low, and his tail is high and wagging.',o:{pose:'play',ears:'soft',mouth:'open',tail:'high',eye:'soft'}},
+  {f:1,c:'Bottom up, tail wagging, and a happy bark or two.',o:{pose:'play',ears:'up',mouth:'open',tail:'high',eye:'soft',bark:1}},
+  {f:2,c:'His head is low, his tail is tucked under, and his ears are back.',o:{pose:'low',ears:'back',mouth:'closed',tail:'tucked',eye:'away'}},
+  {f:2,c:'He keeps licking his lips and looking away, with his ears back.',o:{pose:'stand',ears:'back',mouth:'lick',tail:'low',eye:'away'}},
+  {f:2,c:'He&#8217;s yawning, but he isn&#8217;t tired, and one front paw is lifted.',o:{pose:'stand',ears:'back',mouth:'yawn',tail:'low',eye:'soft',paw:1}},
+  {f:3,c:'His body is stiff and leaning forward, the hair on his back is up, and his tail is up and stiff.',o:{pose:'stiff',ears:'up',mouth:'closed',tail:'stiff',eye:'hard',hackles:1}},
+  {f:3,c:'His lips are pulled back, his teeth are showing, his ears are flat and he&#8217;s snarling.',o:{pose:'low',ears:'back',mouth:'teeth',tail:'tucked',eye:'hard'}}
+];
+/* draws the dog: side view facing right. o = {pose, ears, mouth, tail, eye, hackles, paw, bark} */
+function dogSVG(o){
+  var C='#c8925a',D='#7a4a22',L='#e9c9a0',s='',hx,hy,by,bry,front,rear,legTop,body,
+      pose=o.pose;
+  by=pose==='low'?112:(pose==='stiff'?92:100);bry=pose==='low'?25:28;
+  hx=pose==='play'?198:(pose==='stiff'?196:190);hy=pose==='low'?104:(pose==='play'?118:(pose==='stiff'?58:70));
+  legTop=by+12;
+  function leg(x,top,len,dark,ang){return '<g transform="rotate('+(ang||0)+' '+x+' '+top+')"><rect x="'+(x-7)+'" y="'+top+'" width="14" height="'+len+'" rx="7" fill="'+(dark?D:C)+'" stroke="'+D+'" stroke-width="2.5"/><ellipse cx="'+(x+4)+'" cy="'+(top+len-2)+'" rx="10" ry="5" fill="'+(dark?D:C)+'" stroke="'+D+'" stroke-width="2.5"/></g>'}
+  /* tail */
+  var tx=64,ty=by-12,tp;
+  if(o.tail==='wag')tp='M'+tx+','+ty+' Q40,'+(ty-30)+' 46,'+(ty-52);
+  else if(o.tail==='high')tp='M'+tx+','+ty+' Q44,'+(ty-40)+' 58,'+(ty-62);
+  else if(o.tail==='stiff')tp='M'+tx+','+ty+' L58,'+(ty-58);
+  else if(o.tail==='tucked')tp='M'+(tx+4)+','+(by+8)+' Q78,'+(by+40)+' 102,'+(by+36);
+  else if(o.tail==='low')tp='M'+tx+','+ty+' Q44,'+(by+10)+' 40,'+(by+38);
+  else tp='M'+tx+','+ty+' Q36,'+(ty-4)+' 26,'+(ty-22);
+  if(pose==='play')tp='M'+tx+','+(ty-30)+' Q44,'+(ty-80)+' 60,'+(ty-100);
+  var tail='<path d="'+tp+'" fill="none" stroke="'+D+'" stroke-width="13" stroke-linecap="round"/><path d="'+tp+'" fill="none" stroke="'+C+'" stroke-width="8" stroke-linecap="round"/>';
+  if(o.tail==='wag'||o.tail==='high'){var wy=pose==='play'?ty-96:ty-48;tail+='<path class="wg" d="M24,'+(wy+4)+' q-8,10 0,20 M14,'+wy+' q-10,14 0,28" fill="none" stroke="'+D+'" stroke-width="3" stroke-linecap="round"/>'}
+  s+=tail;
+  /* legs and body */
+  if(pose==='play'){
+    s+=leg(82,72,90,1)+leg(98,72,90,0);
+    s+='<g transform="rotate(-24 120 100)"><ellipse cx="120" cy="100" rx="60" ry="27" fill="'+C+'" stroke="'+D+'" stroke-width="3"/></g>';
+    s+=leg(150,136,58,1,-78)+leg(162,142,58,0,-78);
+  }else{
+    var len=165-legTop,lean=pose==='stiff'?-6:0;
+    s+=leg(82,legTop,len,1)+leg(150,legTop,len,1,lean);
+    s+='<ellipse cx="120" cy="'+by+'" rx="58" ry="'+bry+'" fill="'+C+'" stroke="'+D+'" stroke-width="3"/>';
+    s+='<ellipse cx="128" cy="'+(by+12)+'" rx="34" ry="'+(bry-14)+'" fill="'+L+'"/>';
+    s+=leg(98,legTop,len,0);
+    if(o.paw)s+=leg(164,legTop,len-26,0,-40);else s+=leg(164,legTop,len,0,lean);
+  }
+  if(o.hackles){var hk='M84,'+(by-26),xx;for(xx=90;xx<=150;xx+=8)hk+=' L'+(xx-4)+','+(by-38)+' L'+xx+','+(by-27);s+='<path d="'+hk+'" fill="'+D+'" stroke="'+D+'" stroke-width="2" stroke-linejoin="round"/>'}
+  /* neck and head */
+  var nx=pose==='play'?166:160,ny=pose==='play'?118:by-8;
+  s+='<line x1="'+nx+'" y1="'+ny+'" x2="'+(hx-6)+'" y2="'+(hy+8)+'" stroke="'+D+'" stroke-width="34" stroke-linecap="round"/><line x1="'+nx+'" y1="'+ny+'" x2="'+(hx-6)+'" y2="'+(hy+8)+'" stroke="'+C+'" stroke-width="28" stroke-linecap="round"/>';
+  /* ear behind the head when back or flat */
+  var ear='';
+  if(o.ears==='up')ear='<path d="M'+(hx-12)+','+(hy-14)+' L'+(hx-4)+','+(hy-48)+' L'+(hx+8)+','+(hy-16)+' Z" fill="'+D+'" stroke="'+D+'" stroke-width="3" stroke-linejoin="round"/>';
+  else if(o.ears==='back')ear='<ellipse cx="'+(hx-24)+'" cy="'+(hy-6)+'" rx="20" ry="8" transform="rotate(12 '+(hx-24)+' '+(hy-6)+')" fill="'+D+'"/>';
+  if(o.ears==='back')s+=ear;
+  s+='<circle cx="'+hx+'" cy="'+hy+'" r="24" fill="'+C+'" stroke="'+D+'" stroke-width="3"/>';
+  /* snout, mouth */
+  var sx=hx+24,sy=hy+8;
+  if(o.mouth==='yawn'){s+='<ellipse cx="'+(sx+2)+'" cy="'+(sy+8)+'" rx="14" ry="14" fill="#5a1f1f" stroke="'+D+'" stroke-width="3"/><ellipse cx="'+(sx+2)+'" cy="'+(sy+14)+'" rx="8" ry="5" fill="#ef7f8f"/>'}
+  if(o.mouth==='open')s+='<path d="M'+(sx-6)+','+(sy+8)+' Q'+(sx+8)+','+(sy+22)+' '+(sx+16)+','+(sy+8)+' Z" fill="#5a1f1f"/><ellipse cx="'+(sx+4)+'" cy="'+(sy+20)+'" rx="6" ry="9" fill="#ef7f8f" stroke="#c4596b" stroke-width="1.5"/>';
+  if(o.mouth==='teeth')s+='<path d="M'+(sx-8)+','+(sy+4)+' L'+(sx+18)+','+(sy+4)+' L'+(sx+18)+','+(sy+16)+' L'+(sx-8)+','+(sy+16)+' Z" fill="#5a1f1f"/><path d="M'+(sx-6)+','+(sy+5)+' l3,6 l3,-6 l3,6 l3,-6 l3,6 l3,-6 l3,6 l3,-6 M'+(sx-6)+','+(sy+15)+' l3,-5 l3,5 l3,-5 l3,5 l3,-5 l3,5 l3,-5 l3,5" fill="#fff" stroke="#fff" stroke-width="2"/>';
+  s+='<ellipse cx="'+sx+'" cy="'+(o.mouth==='yawn'?sy-6:sy)+'" rx="17" ry="'+(o.mouth==='teeth'?9:11)+'" fill="'+L+'" stroke="'+D+'" stroke-width="3"/>';
+  if(o.mouth==='closed'||o.mouth==='lick')s+='<path d="M'+(sx-4)+','+(sy+7)+' q8,5 16,0" fill="none" stroke="'+D+'" stroke-width="2.5" stroke-linecap="round"/>';
+  if(o.mouth==='teeth')s+='<path d="M'+(sx-6)+','+(sy-8)+' q4,-4 8,0 M'+(sx+2)+','+(sy-9)+' q4,-4 8,0" fill="none" stroke="'+D+'" stroke-width="2.5" stroke-linecap="round"/>';
+  if(o.mouth==='lick')s+='<ellipse cx="'+(sx+16)+'" cy="'+(sy+2)+'" rx="5" ry="7" transform="rotate(-30 '+(sx+16)+' '+(sy+2)+')" fill="#ef7f8f" stroke="#c4596b" stroke-width="1.5"/>';
+  s+='<ellipse cx="'+(sx+15)+'" cy="'+((o.mouth==='yawn'?sy-6:sy)-5)+'" rx="6" ry="5" fill="#2a1a10"/>';
+  /* eye and brow */
+  var ex=hx+6,ey=hy-6;
+  if(o.eye==='away')s+='<ellipse cx="'+ex+'" cy="'+ey+'" rx="6" ry="5" fill="#fff" stroke="'+D+'" stroke-width="1.5"/><circle cx="'+(ex-3)+'" cy="'+ey+'" r="3" fill="#2a1a10"/>';
+  else if(o.eye==='hard')s+='<circle cx="'+ex+'" cy="'+ey+'" r="5.5" fill="#2a1a10"/><path d="M'+(ex-8)+','+(ey-11)+' L'+(ex+8)+','+(ey-6)+'" stroke="'+D+'" stroke-width="3" stroke-linecap="round"/>';
+  else s+='<circle cx="'+ex+'" cy="'+ey+'" r="4" fill="#2a1a10"/><circle cx="'+(ex+1.5)+'" cy="'+(ey-1.5)+'" r="1.3" fill="#fff"/>';
+  /* ear in front: soft (floppy) or up */
+  if(o.ears==='soft')s+='<path d="M'+(hx-12)+','+(hy-18)+' Q'+(hx-30)+','+(hy-8)+' '+(hx-22)+','+(hy+18)+' Q'+(hx-10)+','+(hy+12)+' '+(hx-4)+','+(hy-14)+' Z" fill="'+D+'"/>';
+  if(o.ears==='up')s+=ear;
+  if(o.bark)s+='<text x="'+(hx+34)+'" y="'+(hy-22)+'" font-size="20" font-weight="900" fill="#ff5a36">Woof!</text>';
+  return '<svg class="dog" viewBox="0 0 270 180" role="img" aria-label="A drawing of a dog"><ellipse cx="135" cy="168" rx="110" ry="7" fill="rgba(60,40,20,.12)"/>'+s+'</svg>';
+}
+var h="";for(var i=0;i<TEDS.length;i++)h+="<div style=\"width:33%\">"+i+dogSVG(TEDS[i].o)+"</div>";document.getElementById("d").innerHTML=h;</script></body></html>
