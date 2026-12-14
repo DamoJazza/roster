@@ -303,42 +303,108 @@ G.add({
    GAME: Root of the day
    One word a day (tap Another word for more). Guess where it comes from,
    then read the story. Every story is checked against the Online Etymology
-   Dictionary. To add a word, add it to ROOTS with a short guess (r) and
-   the story (s). To remove the game, delete this module, its CSS and #root.
+   Dictionary. To add a word, add it to ROOTS with its first meaning (r),
+   the story (s) and two or three tempting wrong meanings of its own (f).
+   Wrong choices: one of the word's own (f) plus one from ROOTFAKE, picked
+   to be about the same length as the answer. The screen remembers recent
+   words and wrong choices ('family-root-recent'), so they don't repeat.
+   Nothing in f or ROOTFAKE may be a word's real first meaning.
+   To remove the game, delete this module, ROOTS, ROOTFAKE, its CSS and #root.
    ===================================================================== */
 var ROOTS=[
-  {w:'dinosaur',r:'terrible lizard',s:'It comes from Greek: <i>deinos</i> means terrible and <i>sauros</i> means lizard. Sir Richard Owen made up the word in 1841.'},
-  {w:'hippopotamus',r:'river horse',s:'It comes from Greek <i>hippopotamos</i>: <i>hippos</i> means horse and <i>potamos</i> means river.'},
-  {w:'helicopter',r:'spiral wing',s:'It comes from French <i>h&#233;licopt&#232;re</i>, made from Greek <i>helix</i>, a spiral, and <i>pteron</i>, a wing.'},
-  {w:'astronaut',r:'star sailor',s:'It&#8217;s made from Greek parts: <i>astro-</i> means star and <i>naut&#275;s</i> means sailor.'},
-  {w:'muscle',r:'little mouse',s:'It comes from Latin <i>musculus</i>, a little mouse. People thought the shape and movement of some muscles, like the biceps, looked like mice.'},
-  {w:'daisy',r:'day&#8217;s eye',s:'It comes from Old English <i>d&#230;ges eage</i>, the day&#8217;s eye, because its petals open at dawn and close at dusk.'},
-  {w:'umbrella',r:'little shade',s:'It comes from Italian <i>ombrello</i>, from Latin <i>umbella</i>, a sunshade. That word means a little <i>umbra</i>, which is shade or shadow.'},
-  {w:'window',r:'wind eye',s:'It comes from Old Norse <i>vindauga</i>: <i>vindr</i> means wind and <i>auga</i> means eye.'},
-  {w:'disaster',r:'a bad star',s:'It comes from Italian <i>disastro</i>, ill-starred. People once blamed bad luck on a star or planet being in the wrong place.'},
-  {w:'pineapple',r:'pine cone',s:'In the 1300s a pineapple was a pine cone. By the 1660s the name had moved to the tropical fruit, because it looks like one.'},
-  {w:'nightmare',r:'night goblin',s:'The <i>mare</i> here isn&#8217;t a horse. It&#8217;s an old word for a goblin that people blamed for bad dreams.'},
-  {w:'octopus',r:'eight foot',s:'It comes from Greek <i>okt&#333;pous</i>: <i>okt&#333;</i> means eight and <i>pous</i> means foot. More than one is octopuses.'},
-  {w:'breakfast',r:'break the fast',s:'You break your fast: the long time without food while you sleep. The word has been around since the 1400s.'}
+  {w:'dinosaur',r:'terrible lizard',f:['ancient giant','dragon bone','thunder beast'],s:'It comes from Greek: <i>deinos</i> means terrible and <i>sauros</i> means lizard. Sir Richard Owen made up the word in 1841.'},
+  {w:'hippopotamus',r:'river horse',f:['water pig','mud giant','fat swimmer'],s:'It comes from Greek <i>hippopotamos</i>: <i>hippos</i> means horse and <i>potamos</i> means river.'},
+  {w:'helicopter',r:'spiral wing',f:['sky spinner','whirling bird','flying fan'],s:'It comes from French <i>h&#233;licopt&#232;re</i>, made from Greek <i>helix</i>, a spiral, and <i>pteron</i>, a wing.'},
+  {w:'astronaut',r:'star sailor',f:['moon walker','sky traveller','rocket rider'],s:'It&#8217;s made from Greek parts: <i>astro-</i> means star and <i>naut&#275;s</i> means sailor.'},
+  {w:'muscle',r:'little mouse',f:['strong rope','little lion','body knot'],s:'It comes from Latin <i>musculus</i>, a little mouse. People thought the shape and movement of some muscles, like the biceps, looked like mice.'},
+  {w:'daisy',r:'day&#8217;s eye',f:['white sun','little moon','field star'],s:'It comes from Old English <i>d&#230;ges eage</i>, the day&#8217;s eye, because its petals open at dawn and close at dusk.'},
+  {w:'umbrella',r:'little shade',f:['rain hat','little roof','sky shield'],s:'It comes from Italian <i>ombrello</i>, from Latin <i>umbella</i>, a sunshade. That word means a little <i>umbra</i>, which is shade or shadow.'},
+  {w:'window',r:'wind eye',f:['wall hole','light door','sun door'],s:'It comes from Old Norse <i>vindauga</i>: <i>vindr</i> means wind and <i>auga</i> means eye.'},
+  {w:'disaster',r:'a bad star',f:['falling sky','big storm','broken wheel'],s:'It comes from Italian <i>disastro</i>, ill-starred. People once blamed bad luck on a star or planet being in the wrong place.'},
+  {w:'pineapple',r:'pine cone',f:['sweet apple','spiky fruit','island apple'],s:'In the 1300s a pineapple was a pine cone. By the 1660s the name had moved to the tropical fruit, because it looks like one.'},
+  {w:'nightmare',r:'night goblin',f:['dark horse','night storm','sleep monster'],s:'The <i>mare</i> here isn&#8217;t a horse. It&#8217;s an old word for a goblin that people blamed for bad dreams.'},
+  {w:'octopus',r:'eight foot',f:['sea spider','many arms','ink fish'],s:'It comes from Greek <i>okt&#333;pous</i>: <i>okt&#333;</i> means eight and <i>pous</i> means foot. More than one is octopuses.'},
+  {w:'breakfast',r:'break the fast',f:['quick bread','early feast','first food'],s:'You break your fast: the long time without food while you sleep. The word has been around since the 1400s.'},
+  {w:'clue',r:'ball of thread',f:['secret sign','hidden key','small light'],s:'It comes from <i>clew</i>, a ball of thread or yarn. In an old Greek story, a hero unwound a ball of thread to find his way out of a maze, so a clue became something that helps you find the answer.'},
+  {w:'pencil',r:'little tail',f:['lead stick','little sword','writing stone'],s:'It comes from Latin <i>penicillus</i>, a painter&#8217;s brush. The word means a little tail, because fine brushes were made from tail hair.'},
+  {w:'escape',r:'out of your cape',f:['open door','fast feet','quiet steps'],s:'It probably comes from an old Latin word for getting out of your cape: you slip away and leave the person chasing you holding only your cape.'},
+  {w:'nice',r:'not knowing',f:['very kind','sweet','gentle'],s:'Long ago, nice meant foolish. It comes from Latin <i>nescius</i>, not knowing. Over hundreds of years it slowly turned into the kind word it is today.'},
+  {w:'silly',r:'happy',f:['very funny','clumsy','giggly'],s:'In Old English it was <i>ges&#230;lig</i>, which meant happy or blessed. Over hundreds of years its meaning drifted to innocent, then to foolish.'},
+  {w:'caterpillar',r:'shaggy cat',f:['leaf eater','crawling worm','hungry grub'],s:'It probably comes from old French <i>chatepelose</i>, a hairy or shaggy cat. Nobody&#8217;s quite sure, but a fuzzy caterpillar does look a bit like a tiny cat.'},
+  {w:'porcupine',r:'spiny pig',f:['prickly fox','needle back','sharp bush'],s:'It comes from old French <i>porc-espin</i>: <i>porc</i> means pig and <i>espin</i> means spine.'},
+  {w:'school',r:'free time',f:['hard work','learning house','book room'],s:'It comes from Greek <i>skhol&#275;</i>, which came to mean free time. People spent their free time talking and learning, so the word moved to a place for learning.'},
+  {w:'dandelion',r:'lion&#8217;s tooth',f:['yellow sun','lion&#8217;s mane','dancing lion'],s:'It comes from French <i>dent de lion</i>, the lion&#8217;s tooth, because its jagged leaves look like sharp teeth.'},
+  {w:'companion',r:'bread friend',f:['walking friend','shared road','fellow soldier'],s:'It comes from Latin <i>com</i>, with, and <i>panis</i>, bread. A companion was someone you shared your bread with.'},
+  {w:'vaccine',r:'from a cow',f:['small needle','strong medicine','sick shield'],s:'It comes from Latin <i>vacca</i>, a cow. Around 1800, Edward Jenner used cowpox, a mild cow illness, to protect people from smallpox.'},
+  {w:'rhinoceros',r:'nose horn',f:['armoured beast','rock skin','big horn'],s:'It comes from Greek: <i>rhis</i> means nose and <i>keras</i> means horn.'},
+  {w:'planet',r:'wanderer',f:['round world','bright stone','sky ball'],s:'It comes from Greek, meaning the wandering stars. Long ago, sky-watchers saw a few &#8220;stars&#8221; wander across the sky while all the others stayed in place.'},
+  {w:'quarantine',r:'forty days',f:['locked door','sick room','closed harbour'],s:'It comes from Italian <i>quaranta giorni</i>, forty days. In Venice in 1377, ships from places with the plague had to wait forty days before anyone came ashore.'},
+  {w:'robot',r:'forced work',f:['metal man','thinking machine','iron helper'],s:'It comes from Czech <i>robota</i>, forced work. Karel &#268;apek used it for the machine workers in his 1920 play <i>R.U.R.</i>'},
+  {w:'kindergarten',r:'children&#8217;s garden',f:['little school','play house','children&#8217;s room'],s:'It&#8217;s German: <i>Kinder</i> are children and <i>Garten</i> is a garden. Friedrich Fr&#246;bel made up the name around 1840.'},
+  {w:'bonfire',r:'bone fire',f:['good fire','fire party','big fire'],s:'It was a fire for burning bones. Some people think <i>bon</i> is French for good, but that&#8217;s not where it comes from.'},
+  {w:'alligator',r:'the lizard',f:['river dragon','snapping jaws','long mouth'],s:'It comes from Spanish <i>el lagarto</i>, the lizard. English speakers ran the two words together.'},
+  {w:'galaxy',r:'milky',f:['star cloud','great circle','sky river'],s:'It comes from Greek <i>galaxias</i>, milky, from <i>gala</i>, milk. That&#8217;s why our galaxy is called the Milky Way.'},
+  {w:'spider',r:'spinner',f:['eight legs','creeper','hairy hunter'],s:'It comes from Old English <i>spi&#240;ra</i>, the spinner, from the word for spinning thread.'},
+  {w:'tulip',r:'turban',f:['cup flower','red bell','spring lamp'],s:'It comes from Turkish <i>t&#252;lbent</i>, a turban, because the flower looks like one.'},
+  {w:'volcano',r:'fire god',f:['fire mountain','smoking hill','burning rock'],s:'It comes from Vulcan, the Roman god of fire. The Romans thought Mount Etna was where he worked at his forge.'}
 ];
+var ROOTFAKE=['sea monster','small boat','bright light','tall tower','green leaf','little bell','cold wind','sleepy bear',
+'big feet','golden egg','moon dancer','old castle','sky fish','swift arrow','iron hand','sweet water','long road','red berry',
+'quiet song','singing stone','fast runner','little drum','snow hat','brave heart','king&#8217;s crown','sea foam','dark cave',
+'little boot','tree climber','frog leg','sun bread','salt wind','storm bird','hill top','bee sting','glass bead','smoke ring',
+'river stone','silver bell','grey goose','soft cloud','wolf howl','little cart','hot stone','cloud chaser','seven doors',
+'sleeper','singer','builder','gift giver','shiny','sticky','grumpy','brave','sleepy','noisy','thunder drum','spoon maker',
+'honey cake','sharp beak','twisted rope','tiny hat','rain catcher','flower crown','mud foot','wise owl','dragon egg',
+'queen&#8217;s garden','sky road','hollow log','paper boat','pebble','little fox','north wind','frozen lake','bubbling pot',
+'golden sand','ten fingers','lazy cat','striped tail','whale song','stone giant','bent nail','sky lantern','little candle',
+'singing bird','moon flower','tall grass','wet sock','loud thunder','deep well','buttered toast','shy turtle','silver fish',
+'happy hen','old boot','twinkle','windy hill','sand castle','sleepy owl','tiny crab'];
+var RKEY='family-root-recent';
+function rootLen(s){return s.replace(/&#\d+;/g,'x').length}
 G.add({
   id:'root',name:'Root of the day',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#ff5a36" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V11M12 11c0-4 3-6 7-6 0 4-3 6-7 6zM12 14c0-3-2-5-6-5 0 3 2 5 6 5z"/><path d="M8 21h8"/></svg>',color:'#ff5a36',
   blurb:'One word a day. Guess where it comes from, then read its story.',
-  i:0,done:false,
+  i:0,done:false,ans:'',
+  load:function(){var o;try{o=JSON.parse(localStorage.getItem(RKEY)||'null')}catch(e){}if(!o||!o.w||!o.d)o={w:[],d:[]};return o},
+  save:function(o){
+    var mw=Math.max(1,ROOTS.length-5),md=Math.min(70,ROOTFAKE.length-10);
+    if(o.w.length>mw)o.w=o.w.slice(o.w.length-mw);if(o.d.length>md)o.d=o.d.slice(o.d.length-md);
+    try{localStorage.setItem(RKEY,JSON.stringify(o))}catch(e){}
+  },
   start:function(){this.i=dayNo()%ROOTS.length;this.show()},
+  pickFrom:function(list,avoid,len,near){
+    /* a random item not in avoid, preferring ones about as long as the answer */
+    var ok=[],close=[],k,d;
+    for(k=0;k<list.length;k++){if(avoid.indexOf(list[k])>=0)continue;ok.push(list[k]);d=Math.abs(rootLen(list[k])-len);if(d<=near)close.push(list[k])}
+    if(close.length)return close[Math.floor(Math.random()*close.length)];
+    if(ok.length)return ok[Math.floor(Math.random()*ok.length)];
+    return list[Math.floor(Math.random()*list.length)];
+  },
   show:function(){
-    var me=this,w=ROOTS[me.i],opts=[me.i],k,h;me.done=false;
-    while(opts.length<3){k=Math.floor(Math.random()*ROOTS.length);if(opts.indexOf(k)<0)opts.push(k)}
-    shuffle(opts);
+    var me=this,w=ROOTS[me.i],o=me.load(),len=rootLen(w.r),avoid,a,b,opts,k,h;me.done=false;
+    avoid=o.d.concat([w.r]);
+    a=me.pickFrom(w.f,avoid,len,6);
+    avoid.push(a);for(k=0;k<ROOTS.length;k++)avoid.push(ROOTS[k].r);
+    b=me.pickFrom(ROOTFAKE,avoid,len,3);
+    o.d.push(a);o.d.push(b);
+    if(o.w.indexOf(w.w)<0)o.w.push(w.w);
+    me.save(o);
+    opts=shuffle([w.r,a,b]);me.ans=w.r;me.opts=opts;
     h='<div class="card stage"><span class="tag">'+(me.i===dayNo()%ROOTS.length?'Today&#8217;s word':'Another word')+'</span>'
       +'<div class="word">'+esc(w.w)+'</div><div class="q">What did it first mean?</div><div class="opts">';
-    for(k=0;k<opts.length;k++)h+='<button class="opt" data-r="'+opts[k]+'">'+ROOTS[opts[k]].r+'</button>';
+    for(k=0;k<opts.length;k++)h+='<button class="opt" data-r="'+k+'">'+opts[k]+'</button>';
     $('root').innerHTML=h+'</div></div><div id="rootrev"></div>';
+  },
+  next:function(){
+    var o=this.load(),free=[],k;
+    for(k=0;k<ROOTS.length;k++)if(k!==this.i&&o.w.indexOf(ROOTS[k].w)<0)free.push(k);
+    if(!free.length){o.w=[ROOTS[this.i].w];this.save(o);for(k=0;k<ROOTS.length;k++)if(k!==this.i)free.push(k)}
+    this.i=free[Math.floor(Math.random()*free.length)];this.show();
   },
   pick:function(b){
     if(this.done)return;this.done=true;
-    var me=this,got=+b.getAttribute('data-r'),ok=got===me.i,all=$('root').getElementsByTagName('button'),i,w=ROOTS[me.i];
-    for(i=0;i<all.length;i++){if(+all[i].getAttribute('data-r')===me.i)all[i].className='opt right';else if(all[i]!==b)all[i].className='opt dim'}
+    var me=this,got=me.opts[+b.getAttribute('data-r')],ok=got===me.ans,all=$('root').getElementsByTagName('button'),i,w=ROOTS[me.i];
+    for(i=0;i<all.length;i++){if(me.opts[+all[i].getAttribute('data-r')]===me.ans)all[i].className='opt right';else if(all[i]!==b)all[i].className='opt dim'}
     if(ok)G.burst(b);else b.className='opt wrong';
     $('rootrev').innerHTML='<div class="card reveal"><p><b>'+(ok?'Yes! ':'Close, but no. ')+'&#8220;'+esc(w.w.charAt(0).toUpperCase()+w.w.slice(1))+'&#8221; first meant '+w.r+'.</b></p><p>'+w.s+'</p><button class="big" data-more="1">Another word</button></div>';
     setTimeout(function(){var r=$('rootrev');if(r&&r.scrollIntoView)r.scrollIntoView(false)},250);
@@ -346,7 +412,7 @@ G.add({
   init:function(){
     var me=this;
     on($('root'),'click',function(e){
-      if(up(e.target,'data-more',$('root'))){var n;do{n=Math.floor(Math.random()*ROOTS.length)}while(n===me.i);me.i=n;me.show();window.scrollTo(0,0);return}
+      if(up(e.target,'data-more',$('root'))){me.next();window.scrollTo(0,0);return}
       var b=up(e.target,'data-r',$('root'));if(b)me.pick(b);
     });
   }
