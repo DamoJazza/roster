@@ -332,7 +332,6 @@ var START={pin:'0000',notes:'',ticks:{},agenda:{},
     c2:{name:'Reslyking',order:2,days:['p4','p5','p3','p4','p5','p3','p4']},
     c3:{name:'Wipe the benches',order:3,days:['p5','p3','p4','p5','p3','p4','p5']},
     c4:{name:'Put away your own mess',order:4,days:['p3','p4','p5','p3','p4','p5','p3']},
-    c6:{name:'Walk the Piggle',order:6,days:['','p2','','p4','','p1','']},
     c7:{name:'Take a chill pill',order:7,days:['','','p3','','','','']}}};
 
 function $(id){return document.getElementById(id)}
@@ -538,6 +537,22 @@ App.add({
       h+='</div>';
     }
     $('rot').innerHTML=h+'</div>';
+  }
+});
+
+/* =====================================================================
+   MODULE: chore fixes (one-off changes to chores already saved on a screen)
+   Each fix runs once per screen and only touches the chore it names.
+   14 Dec 2026: "Walk the Piggle" removed, as the walk tick in the banner covers it.
+   To remove: delete this module (fixes already done stay done).
+   ===================================================================== */
+var CHORE_FIX={v:2};
+App.add({
+  init:function(){
+    var S=App.S,c;if((S.chorev||0)>=CHORE_FIX.v)return;
+    c=S.chores.c6;
+    if(c&&c.name==='Walk the Piggle'){delete S.chores.c6;if(S.fun)delete S.fun.c6}
+    S.chorev=CHORE_FIX.v;App.save();
   }
 });
 
