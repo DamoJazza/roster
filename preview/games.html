@@ -706,11 +706,15 @@ G.add({
     g.style.webkitTransition='-webkit-transform 4s cubic-bezier(.15,.7,.2,1)';g.style.transition='transform 4s cubic-bezier(.15,.7,.2,1)';
     void g.getBoundingClientRect();
     g.style.webkitTransform=g.style.transform='rotate('+me.rot+'deg)';
-    setTimeout(function(){
-      me.busy=false;
+    /* show the name when the wheel stops (or after 5 seconds, if the browser never says it stopped) */
+    function done(){
+      if(!me.busy)return;me.busy=false;clearTimeout(tm);
+      g.removeEventListener('webkitTransitionEnd',done,false);g.removeEventListener('transitionend',done,false);
       var r=$('spinres');if(!r)return;
       r.innerHTML='<span style="background:'+ps[w].c+'">'+esc(ps[w].n)+'</span> goes first!';G.burst(r);
-    },4200);
+    }
+    var tm=setTimeout(done,5000);
+    g.addEventListener('webkitTransitionEnd',done,false);g.addEventListener('transitionend',done,false);
   },
   init:function(){
     var me=this;
