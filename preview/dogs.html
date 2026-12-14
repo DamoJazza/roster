@@ -31,9 +31,9 @@ function dogSVG(o){
   else if(o.tail==='tucked')tp='M'+(tx+4)+','+(by+8)+' Q78,'+(by+40)+' 102,'+(by+36);
   else if(o.tail==='low')tp='M'+tx+','+ty+' Q44,'+(by+10)+' 40,'+(by+38);
   else tp='M'+tx+','+ty+' Q36,'+(ty-4)+' 26,'+(ty-22);
-  if(pose==='play')tp='M'+tx+','+(ty-30)+' Q44,'+(ty-80)+' 60,'+(ty-100);
+  if(pose==='play')tp='M66,64 Q50,36 64,14';
   var tail='<path d="'+tp+'" fill="none" stroke="'+D+'" stroke-width="13" stroke-linecap="round"/><path d="'+tp+'" fill="none" stroke="'+C+'" stroke-width="8" stroke-linecap="round"/>';
-  if(o.tail==='wag'||o.tail==='high'){var wy=pose==='play'?ty-96:ty-48;tail+='<path class="wg" d="M24,'+(wy+4)+' q-8,10 0,20 M14,'+wy+' q-10,14 0,28" fill="none" stroke="'+D+'" stroke-width="3" stroke-linecap="round"/>'}
+  if(o.tail==='wag'||o.tail==='high'){var wy=pose==='play'?18:ty-48;tail+='<path class="wg" d="M'+(pose==='play'?40:24)+','+(wy+4)+' q-8,10 0,20 M'+(pose==='play'?30:14)+','+wy+' q-10,14 0,28" fill="none" stroke="'+D+'" stroke-width="3" stroke-linecap="round"/>'}
   s+=tail;
   /* legs and body */
   if(pose==='play'){
@@ -62,9 +62,10 @@ function dogSVG(o){
   var sx=hx+24,sy=hy+8;
   if(o.mouth==='yawn'){s+='<ellipse cx="'+(sx+2)+'" cy="'+(sy+8)+'" rx="14" ry="14" fill="#5a1f1f" stroke="'+D+'" stroke-width="3"/><ellipse cx="'+(sx+2)+'" cy="'+(sy+14)+'" rx="8" ry="5" fill="#ef7f8f"/>'}
   if(o.mouth==='open')s+='<path d="M'+(sx-6)+','+(sy+8)+' Q'+(sx+8)+','+(sy+22)+' '+(sx+16)+','+(sy+8)+' Z" fill="#5a1f1f"/><ellipse cx="'+(sx+4)+'" cy="'+(sy+20)+'" rx="6" ry="9" fill="#ef7f8f" stroke="#c4596b" stroke-width="1.5"/>';
-  if(o.mouth==='teeth')s+='<path d="M'+(sx-8)+','+(sy+4)+' L'+(sx+18)+','+(sy+4)+' L'+(sx+18)+','+(sy+16)+' L'+(sx-8)+','+(sy+16)+' Z" fill="#5a1f1f"/><path d="M'+(sx-6)+','+(sy+5)+' l3,6 l3,-6 l3,6 l3,-6 l3,6 l3,-6 l3,6 l3,-6 M'+(sx-6)+','+(sy+15)+' l3,-5 l3,5 l3,-5 l3,5 l3,-5 l3,5 l3,-5 l3,5" fill="#fff" stroke="#fff" stroke-width="2"/>';
   s+='<ellipse cx="'+sx+'" cy="'+(o.mouth==='yawn'?sy-6:sy)+'" rx="17" ry="'+(o.mouth==='teeth'?9:11)+'" fill="'+L+'" stroke="'+D+'" stroke-width="3"/>';
   if(o.mouth==='closed'||o.mouth==='lick')s+='<path d="M'+(sx-4)+','+(sy+7)+' q8,5 16,0" fill="none" stroke="'+D+'" stroke-width="2.5" stroke-linecap="round"/>';
+  if(o.mouth==='teeth'){var tm='<path d="M'+(sx-16)+','+(sy+4)+' L'+(sx+16)+','+(sy+4)+' Q'+(sx+12)+','+(sy+22)+' '+(sx-12)+','+(sy+16)+' Z" fill="#5a1f1f" stroke="'+D+'" stroke-width="2"/>',q;
+    for(q=0;q<5;q++){tm+='<path d="M'+(sx-12+q*6)+','+(sy+4)+' l3,7 l3,-7 Z" fill="#fff"/><path d="M'+(sx-10+q*5)+','+(sy+18-q)+' l2.5,-6 l2.5,6 Z" fill="#fff"/>'}s+=tm}
   if(o.mouth==='teeth')s+='<path d="M'+(sx-6)+','+(sy-8)+' q4,-4 8,0 M'+(sx+2)+','+(sy-9)+' q4,-4 8,0" fill="none" stroke="'+D+'" stroke-width="2.5" stroke-linecap="round"/>';
   if(o.mouth==='lick')s+='<ellipse cx="'+(sx+16)+'" cy="'+(sy+2)+'" rx="5" ry="7" transform="rotate(-30 '+(sx+16)+' '+(sy+2)+')" fill="#ef7f8f" stroke="#c4596b" stroke-width="1.5"/>';
   s+='<ellipse cx="'+(sx+15)+'" cy="'+((o.mouth==='yawn'?sy-6:sy)-5)+'" rx="6" ry="5" fill="#2a1a10"/>';
@@ -76,7 +77,7 @@ function dogSVG(o){
   /* ear in front: soft (floppy) or up */
   if(o.ears==='soft')s+='<path d="M'+(hx-12)+','+(hy-18)+' Q'+(hx-30)+','+(hy-8)+' '+(hx-22)+','+(hy+18)+' Q'+(hx-10)+','+(hy+12)+' '+(hx-4)+','+(hy-14)+' Z" fill="'+D+'"/>';
   if(o.ears==='up')s+=ear;
-  if(o.bark)s+='<text x="'+(hx+34)+'" y="'+(hy-22)+'" font-size="20" font-weight="900" fill="#ff5a36">Woof!</text>';
+  if(o.bark)s+='<text x="196" y="'+(hy-42)+'" font-size="20" font-weight="900" fill="#ff5a36">Woof!</text>';
   return '<svg class="dog" viewBox="0 0 270 180" role="img" aria-label="A drawing of a dog"><ellipse cx="135" cy="168" rx="110" ry="7" fill="rgba(60,40,20,.12)"/>'+s+'</svg>';
 }
 var h="";for(var i=0;i<TEDS.length;i++)h+="<div style=\"width:33%\">"+i+dogSVG(TEDS[i].o)+"</div>";document.getElementById("d").innerHTML=h;</script></body></html>
