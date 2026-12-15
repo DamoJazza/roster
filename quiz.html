@@ -212,6 +212,7 @@ var FamSound={
   micOn:function(){try{return localStorage.getItem(this.KM)==='on'}catch(e){return false}},
   setMic:function(v){try{localStorage.setItem(this.KM,v?'on':'off')}catch(e){}}
 };</script>
+<script src="family.js?v=3"></script>
 <script src="quiz-data.js" charset="utf-8"></script>
 <script>
 (function(){
@@ -264,7 +265,7 @@ function sets(){
   for(i=0;i<NOPT.length;i++)h+='<button type="button" class="btn'+(S.n===NOPT[i]?' sel':'')+'" data-set="n" data-v="'+NOPT[i]+'">'+NOPT[i]+'</button>';
   h+='</div></div>';
   h+=onoff('why','After a wrong answer, show why','Show why','Just the answer');
-  h+=onoff('net','Extra questions from the internet','On','Off')+'<p class="hint">Easy questions from the Open Trivia Database, for topics it has. They are checked for words that aren&#8217;t kid-friendly first. Needs the internet; if it isn&#8217;t there, the built-in questions are used.</p>';
+  h+=onoff('net','Extra questions from the internet','On','Off')+'<p class="hint">Questions from the Open Trivia Database, for topics it has: easy, medium or hard to match the player&#8217;s skill age. They are checked for words that aren&#8217;t kid-friendly first. Needs the internet; if it isn&#8217;t there, the built-in questions are used.</p>';
   h+=onoff('keypad','Maths answers','Type on a keypad','Tap a choice',1);
   h+=onoff('snd','Sounds','On','Off')+'<p class="hint">The volume is the main volume on the Home page.</p>';
   $('sets').innerHTML=h;
@@ -473,7 +474,7 @@ var BADW=/\b(beer|wine|alcohol\w*|vodka|whisk\w*|rum|drunk\w*|drug\w*|cocaine|ca
 function otdb(cat,n,cb,amt,tries){
   amt=amt||Math.max(3,Math.min(50,n));tries=tries||1;
   var x,done=false;function fin(a){if(done)return;done=true;cb(a)}
-  try{x=new XMLHttpRequest();x.open('GET','https://opentdb.com/api.php?amount='+amt+'&category='+cat+'&difficulty=easy&type=multiple&encode=url3986',true);
+  try{x=new XMLHttpRequest();x.open('GET','https://opentdb.com/api.php?amount='+amt+'&category='+cat+'&difficulty='+otdbDiff()+'&type=multiple&encode=url3986',true);
     x.onreadystatechange=function(){if(x.readyState!==4)return;var o=null,out=[],i,r,a;try{o=JSON.parse(x.responseText)}catch(e){}
       if(o&&(o.response_code===1||o.response_code===5)&&tries<3&&!done){done=true;setTimeout(function(){otdb(cat,n,cb,o.response_code===1?Math.max(3,Math.floor(amt/2)):amt,tries+1)},5300);return}
       if(!o||o.response_code!==0||!o.results){fin([]);return}
@@ -489,7 +490,15 @@ function otdb(cat,n,cb,amt,tries){
    PICKING: trivia topics (with search and wishes), school subjects,
    school topics, levels and times tables
    ===================================================================== */
-var MODE='trivia',CUR=null; /* CUR: {name, make(n, cb)} */
+var MODE='trivia',CUR=null; /* CUR: {name, make(n, cb), key: skill game, gen: {f, L, arg, n, auto}} */
+/* SKILL AGE (family.js): school subjects and trivia each keep a "playing like
+   a 9-year-old" level for whoever is signed in. It picks the starting level,
+   and a run of right answers moves the rest of the round up a level. A level
+   tapped by hand wins for that visit. Without family.js nothing changes. */
+var SK=window.Skill||null,LVMAN={};
+(function(){if(!SK)return;SK.name('trivia','Trivia');for(var i=0;i<SCHOOL.length;i++)SK.name('school-'+SCHOOL[i].id,SCHOOL[i].t)})();
+function lvFor(s,t){var k=s.id+'.'+t.id;if(LVMAN[k])return LVMAN[k];if(SK&&t.lv)return SK.band('school-'+s.id,t.lv);return S.lv[k]||1}
+function otdbDiff(){if(!SK)return 'easy';var a=SK.level('trivia');return a<11?'easy':a<15?'medium':'hard'}
 function tbtn(attr,v,t,c,sub,net){return '<button type="button" class="tb'+(net?' net':'')+'" '+attr+'="'+v+'" style="border-left-color:'+(c||'#8e24aa')+'">'+t+(sub?'<small>'+sub+'</small>':'')+'</button>'}
 function triviaPick(found,word){
   MODE='trivia';$('ttl').innerHTML='Topic trivia';
@@ -528,7 +537,8 @@ function topicPick(si){
   h+='</div><button type="button" class="big alt" data-back="school">Back to subjects</button>';$('pick').innerHTML=h;show('pick');
 }
 function levelPick(si,ti){
-  var s=SCHOOL[si],t=s.top[ti],key=s.id+'.'+t.id,L=S.lv[key]||1,h='<div class="card"><h2>'+t.t+'</h2>',i;
+  var s=SCHOOL[si],t=s.top[ti],key=s.id+'.'+t.id,L=lvFor(s,t),h='<div class="card"><h2>'+t.t+'</h2>',i;
+  if(t.lv&&SK&&!LVMAN[key]&&SK.shown())h+='<p class="hint">Level '+L+' suits you: '+SK.badge('school-'+s.id)+'. It moves up as you get them right.</p>';
   if(t.lv){h+='<p class="hint">Pick a level. Level 1 is the easiest.</p><div class="prow lv">';for(i=1;i<=t.lv;i++)h+='<button type="button" class="btn'+(i===L?' sel':'')+'" data-lv="'+i+'">Level '+i+'</button>';h+='</div><p class="hint" id="lvhint">'+lvHint(s.id,t.id,L)+'</p>'}
   if(t.tables){h+='<p class="hint" style="margin-top:14px">Or practise one table:</p><div class="prow">';for(i=2;i<=12;i++)h+='<button type="button" class="btn" data-tab="'+i+'">'+i+'s</button>';h+='</div>'}
   h+='<button type="button" class="big" id="sgo2" data-si="'+si+'" data-ti="'+ti+'">Start</button></div><button type="button" class="big alt" data-sub="'+si+'">Back to topics</button>';
@@ -560,7 +570,7 @@ function loading(){$('turn').innerHTML='';$('stage').innerHTML='<div class="load
    ===================================================================== */
 var NAMES=[],players=[];
 function setup(){
-  if(!NAMES.length)NAMES=[''];while(NAMES.length<S.players)NAMES.push('');NAMES=NAMES.slice(0,S.players);
+  if(!NAMES.length)NAMES=[SK&&!SK.who().everyone?SK.who().name:''];while(NAMES.length<S.players)NAMES.push('');NAMES=NAMES.slice(0,S.players);
   var h='<h2>'+esc(CUR.name)+': who&#8217;s playing?</h2><p class="hint">How many players?</p><div class="prow">',i;
   for(i=1;i<=6;i++)h+='<button type="button" class="btn'+(S.players===i?' sel':'')+'" data-np="'+i+'">'+i+'</button>';
   h+='</div><p class="hint">Type a name, or tap Fun name. Names are only for this game.</p>';
@@ -587,7 +597,9 @@ function start(qs){
 function go(qs){R={qs:qs,i:0,done:false,miss:[],right:0,pi:0,kv:''};if(MODE==='school'||!players.length)players=[{name:'You',color:PCOL[1],s:0}];for(var i=0;i<players.length;i++)players[i].s=0;paintQ();show('play')}
 function paintTurn(){
   var p=players[R.pi],h=players.length>1?'<span class="who" style="background:'+p.color+'">'+esc(p.name)+'&#8217;s go</span>':'<span>'+esc(CUR.name)+'</span>';
-  h+='<span>Question '+(R.i+1)+' of '+R.qs.length+'</span><span>Score '+(players.length>1?p.s:R.right)+'</span>';$('turn').innerHTML=h;
+  h+='<span>Question '+(R.i+1)+' of '+R.qs.length+'</span><span>Score '+(players.length>1?p.s:R.right)+'</span>';
+  if(SK&&CUR.key&&players.length<2)h+=SK.badge(CUR.key);
+  $('turn').innerHTML=h;
 }
 function paintQ(){
   var q=R.qs[R.i],h='',i;R.done=false;R.kv='';R.pi=players.length?R.i%players.length:0;paintTurn();
@@ -602,10 +614,14 @@ function answer(given,btn){
   if(R.done)return;R.done=true;var q=R.qs[R.i],ok=norm(given)===norm(q.a),bs=$('stage').getElementsByTagName('button'),i,p=players[R.pi];
   for(i=0;i<bs.length;i++){var o=bs[i].getAttribute('data-o');if(o===null)continue;var v=q.opts[+o];if(v===q.a)bs[i].className+=' right';else if(bs[i]===btn)bs[i].className+=' wrong';else bs[i].className+=' dim'}
   if(ok){R.right++;p.s++}else R.miss.push(q);
+  var lvmsg='';
+  if(SK&&CUR.key&&players.length<2&&!R.practice){var rs=SK.result(CUR.key,ok),g=CUR.gen,nl,j;
+    if(g&&g.auto&&(rs.up||rs.down)){nl=SK.band(CUR.key,g.n);
+      if(nl!==g.L){g.L=nl;for(j=R.i+1;j<R.qs.length;j++)R.qs[j]=g.f(nl,g.arg);CUR.name=g.base+' (level '+nl+')';if(rs.up)lvmsg='<span class="why">Level '+nl+' from the next question. Here we go!</span>'}}}
   var h='<div class="res'+(ok?'':' no')+'"><b>'+(ok?pickOne(['Right!','Yes!','Nailed it!','Correct!','Spot on!']):'Not quite.')+'</b>';
   if(!ok)h+='The answer is <b style="display:inline">'+disp(q.a)+'</b>.';
   if(!ok&&S.why&&q.why)h+='<span class="why">'+q.why+'</span>';else if(ok&&q.why&&MODE==='school'&&S.why&&Math.random()<.3)h+='<span class="why">'+q.why+'</span>';
-  h+='</div><button type="button" class="big" id="nx">'+(R.i+1<R.qs.length?'Next question':(players.length>1?'See the scores':'See how you did'))+'</button>';
+  h+=lvmsg+'</div><button type="button" class="big" id="nx">'+(R.i+1<R.qs.length?'Next question':(players.length>1?'See the scores':'See how you did'))+'</button>';
   $('res').innerHTML=h;paintTurn();SND.play(ok?TUNE.yes:TUNE.no);
   setTimeout(function(){var n=$('nx');if(n&&n.scrollIntoView)try{n.scrollIntoView(false)}catch(e){}},50);
 }
@@ -631,7 +647,7 @@ function end(){
   $('endc').innerHTML=h;show('end');SND.play(TUNE.end);
 }
 on($('endc'),'click',function(e){
-  if(e.target.id==='again2'){var m=shuffle(R.miss.slice());for(var i=0;i<m.length;i++)shuffle(m[i].opts);start(m);return}
+  if(e.target.id==='again2'){var m=shuffle(R.miss.slice());for(var i=0;i<m.length;i++)shuffle(m[i].opts);start(m);R.practice=1;return}
   if(e.target.id==='again'){start();return}
   var b=up(e.target,'data-back',this);if(b)back(b.getAttribute('data-back'));
 });
@@ -642,7 +658,7 @@ on($('endc'),'click',function(e){
 function back(to){if(to==='menu'){$('ttl').innerHTML='Quiz time';paintWishes();show('menu')}else if(to==='school')schoolPick();else triviaPick()}
 on($('menu'),'click',function(e){var b=up(e.target,'data-go',this);if(!b)return;if(b.getAttribute('data-go')==='school')schoolPick();else triviaPick()});
 var PICKED=null;
-function chooseTrivia(name,make){CUR={name:name,make:make};setup()}
+function chooseTrivia(name,make,key){CUR={name:name,make:make,key:key||'trivia'};setup()}
 on($('pick'),'click',function(e){
   var t=e.target,b;
   if(t.id==='fgo'){var w=$('fq').value.replace(/^\s+|\s+$/g,'');if(w)triviaPick(find(w),w);return}
@@ -653,24 +669,24 @@ on($('pick'),'click',function(e){
   b=up(t,'data-x',this);if(b){var x=b.getAttribute('data-x');
     if(x==='mix')chooseTrivia('Mixed bag',mixed);
     else if(x==='reo')chooseTrivia('Te reo Māori',reoMix);
-    else if(x==='tt')chooseTrivia('Times tables',fromGen(GEN.times,4));
-    else if(x==='caps'){needGeo(function(ok){if(ok)chooseTrivia('Capital cities',fromGen(GG.caps,3));else $('pick').insertAdjacentHTML('afterbegin','<div class="note">The country list didn&#8217;t load. Check the internet.</div>')})}
+    else if(x==='tt')chooseTrivia('Times tables',fromGen(GEN.times,SK?SK.band('school-maths',5):4),'school-maths');
+    else if(x==='caps'){needGeo(function(ok){if(ok)chooseTrivia('Capital cities',fromGen(GG.caps,SK?SK.band('school-geo',5):3),'school-geo');else $('pick').insertAdjacentHTML('afterbegin','<div class="note">The country list didn&#8217;t load. Check the internet.</div>')})}
     return}
   b=up(t,'data-sub',this);if(b){var si=+b.getAttribute('data-sub');if(SCHOOL[si].top.length===1&&!SCHOOL[si].top[0].lv)schoolGo(si,0);else topicPick(si);return}
   b=up(t,'data-top',this);if(b){var p2=b.getAttribute('data-top').split(':'),s=SCHOOL[+p2[0]],tp=s.top[+p2[1]];if(tp.lv||tp.tables)levelPick(+p2[0],+p2[1]);else schoolGo(+p2[0],+p2[1]);return}
-  b=up(t,'data-lv',this);if(b){var g=$('sgo2'),s2=SCHOOL[+g.getAttribute('data-si')],t2=s2.top[+g.getAttribute('data-ti')];S.lv[s2.id+'.'+t2.id]=+b.getAttribute('data-lv');saveS();levelPick(+g.getAttribute('data-si'),+g.getAttribute('data-ti'));return}
+  b=up(t,'data-lv',this);if(b){var g=$('sgo2'),s2=SCHOOL[+g.getAttribute('data-si')],t2=s2.top[+g.getAttribute('data-ti')];S.lv[s2.id+'.'+t2.id]=LVMAN[s2.id+'.'+t2.id]=+b.getAttribute('data-lv');saveS();levelPick(+g.getAttribute('data-si'),+g.getAttribute('data-ti'));return}
   b=up(t,'data-tab',this);if(b){var g2=$('sgo2');schoolGo(+g2.getAttribute('data-si'),+g2.getAttribute('data-ti'),+b.getAttribute('data-tab'));return}
   if(t.id==='sgo2'){schoolGo(+t.getAttribute('data-si'),+t.getAttribute('data-ti'));return}
   b=up(t,'data-back',this);if(b)back(b.getAttribute('data-back'));
 });
 on($('pick'),'keydown',function(e){if((e.keyCode||e.which)!==13)return;if(e.target.id==='fq')$('fgo').click();else if(e.target.id==='sq')$('sgo').click()});
 function schoolGo(si,ti,table){
-  var s=SCHOOL[si],t=s.top[ti],L=S.lv[s.id+'.'+t.id]||1,name=s.t+': '+t.t+(table?' ('+table+'s)':t.lv?' (level '+L+')':'');
+  var s=SCHOOL[si],t=s.top[ti],L=lvFor(s,t),name=s.t+': '+t.t+(table?' ('+table+'s)':t.lv?' (level '+L+')':''),key='school-'+s.id;
   players=[];
-  if(t.rd!==undefined){var P=D.reading[t.rd],a=[],i;for(i=0;i<P.q.length;i++){var q=fromRow(P.q[i]);q.passage=P;a.push(q)}CUR={name:name,make:function(n,cb){cb(a)}};start();return}
-  if(t.pk){CUR={name:name,make:fromPack(packById(t.pk),0)};start();return}
-  if(t.geo){needGeo(function(ok){if(!ok){$('pick').insertAdjacentHTML('afterbegin','<div class="note">The country list didn&#8217;t load. Check the internet.</div>');return}CUR={name:name,make:fromGen(t.f,L)};start()});return}
-  CUR={name:name,make:fromGen(t.f,L,table)};start();
+  if(t.rd!==undefined){var P=D.reading[t.rd],a=[],i;for(i=0;i<P.q.length;i++){var q=fromRow(P.q[i]);q.passage=P;a.push(q)}CUR={name:name,key:key,make:function(n,cb){cb(a)}};start();return}
+  if(t.pk){CUR={name:name,key:key,make:fromPack(packById(t.pk),0)};start();return}
+  if(t.geo){needGeo(function(ok){if(!ok){$('pick').insertAdjacentHTML('afterbegin','<div class="note">The country list didn&#8217;t load. Check the internet.</div>');return}CUR={name:name,key:key,make:fromGen(t.f,L),gen:{f:t.f,L:L,n:t.lv,auto:!LVMAN[s.id+'.'+t.id],base:s.t+': '+t.t}};start()});return}
+  CUR={name:name,key:key,make:fromGen(t.f,L,table),gen:table||!t.lv?null:{f:t.f,L:L,n:t.lv,auto:!LVMAN[s.id+'.'+t.id],base:s.t+': '+t.t}};start();
 }
 
 /* =====================================================================

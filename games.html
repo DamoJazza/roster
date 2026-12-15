@@ -467,6 +467,7 @@ html.fit .mwidt p{font-size:28px}
   <!-- the other games make their own boxes in here -->
   <div id="games"></div>
 </div>
+<script src="family.js?v=3"></script>
 <script>
 /* =====================================================================
    MAIN VOLUME AND MICROPHONE (the same block on every fridge page)
@@ -533,6 +534,12 @@ function whoNow(){try{var o=JSON.parse(localStorage.getItem(WHOKEY)||'null');if(
 function whoKey(k){var w=whoNow();return w?k+'@'+w.id:k}
 function whoKeep(){var n=new Date().getTime(),o;if(n-whoT<20000)return;whoT=n;o=whoNow();if(o){o.until=n+WHO_MIN*60000;try{localStorage.setItem(WHOKEY,JSON.stringify(o))}catch(e){}}}
 var SKEY=whoKey('family-games');
+/* SKILL AGE (family.js): answers in the quiz games count toward each
+   player's "playing like a 9-year-old" level, and Pet pairs deals more
+   cards as it goes up. Without family.js nothing changes. */
+var SKG=window.Skill||null;
+function skill(k,ok){if(SKG)SKG.result(k,ok)}
+if(SKG){SKG.name('where','Where in the world');SKG.name('place','Place names');SKG.name('ted','How is Ted feeling');SKG.name('catdog','Cat or dog');SKG.name('woof','World woofs');SKG.name('pairs','Pet pairs')}
 var G={games:[],cur:null,
   add:function(g){this.games.push(g)},
   best:function(id){try{var o=JSON.parse(localStorage.getItem(SKEY)||'{}');return o[id]||0}catch(e){return 0}},
@@ -613,7 +620,7 @@ G.add({
     if(this.done)return;this.done=true;
     var me=this,got=+b.getAttribute('data-c'),c=COUNTRIES[me.ans],all=$('geo').getElementsByTagName('button'),i,ok=got===me.ans;
     for(i=0;i<all.length;i++){if(+all[i].getAttribute('data-c')===me.ans)all[i].className='opt right';else if(all[i]!==b)all[i].className='opt dim'}
-    if(ok){me.streak++;G.setBest('geo',me.streak);G.burst(b)}else{b.className='opt wrong';me.streak=0}
+    if(ok){me.streak++;G.setBest('geo',me.streak);skill('where',true);G.burst(b)}else{b.className='opt wrong';me.streak=0;skill('where',false)}
     var cap=c.n.charAt(0).toUpperCase()+c.n.slice(1);
     $('georev').innerHTML='<div class="card reveal"'+(ok?'':' style="border-left-color:#ff5a36"')+'>'
       +'<p>'+(ok?'Yes! ':'Not this time. ')+'That&#8217;s '+esc(c.n)+'. Its capital city is '+esc(c.c)+', and it&#8217;s in '+esc(c.k)+'.</p>'
@@ -794,7 +801,7 @@ G.add({
     if(this.done)return;this.done=true;
     var me=this,got=+b.getAttribute('data-p'),ok=got===me.i,all=$('place').getElementsByTagName('button'),i,p=PLACES[me.i];
     for(i=0;i<all.length;i++){if(+all[i].getAttribute('data-p')===me.i)all[i].className='opt right';else if(all[i]!==b)all[i].className='opt dim'}
-    if(ok){me.streak++;G.setBest('place',me.streak);G.burst(b)}else{b.className='opt wrong';me.streak=0}
+    if(ok){me.streak++;G.setBest('place',me.streak);skill('place',true);G.burst(b)}else{b.className='opt wrong';me.streak=0;skill('place',false)}
     $('placerev').innerHTML='<div class="card reveal"><p><b>'+(ok?'Yes! ':'Not this time. ')+esc(p[0])+' means &#8220;'+esc(p[1])+'&#8221;.</b></p>'
       +'<p class="src">Meanings from NZHistory&#8217;s list of 1000 Māori place names (Manatū Taonga).</p><button class="big" data-more="1">Another place</button></div>';
     setTimeout(function(){var r=$('placerev');if(r&&r.scrollIntoView)r.scrollIntoView(false)},250);
@@ -917,7 +924,7 @@ G.add({
     if(this.done)return;this.done=true;
     var me=this,f=TEDS[me.i].f,got=+b.getAttribute('data-f'),ok=got===f,all=$('ted').getElementsByTagName('button'),i;
     for(i=0;i<all.length;i++){if(+all[i].getAttribute('data-f')===f)all[i].className='opt right';else if(all[i]!==b)all[i].className='opt dim'}
-    if(ok){me.streak++;G.setBest('ted',me.streak);G.burst(b)}else{b.className='opt wrong';me.streak=0}
+    if(ok){me.streak++;G.setBest('ted',me.streak);skill('ted',true);G.burst(b)}else{b.className='opt wrong';me.streak=0;skill('ted',false)}
     $('tedrev').innerHTML='<div class="card reveal"'+(f>1?' style="border-left-color:#ff5a36"':'')+'><p><b>'+(ok?'Yes! ':'Not quite. ')+FEEL[f].d+'</b></p>'
       +'<p class="src">Any dog can feel like this, not just Ted. From the RSPCA guide to dog body language.</p><button class="big" data-next="1">Another dog</button></div>';
     setTimeout(function(){var r=$('tedrev');if(r&&r.scrollIntoView)r.scrollIntoView(false)},250);
@@ -1392,7 +1399,7 @@ G.add({
     if(this.done)return;this.done=true;
     var me=this,c=CATDOG[me.i],a=b.getAttribute('data-a'),ok=a===c[1],all=$('catdog').getElementsByTagName('button'),k;
     for(k=0;k<all.length;k++){if(all[k].getAttribute('data-a')===c[1])all[k].className='opt cdo right';else if(all[k]!==b)all[k].className='opt cdo dim'}
-    if(ok){G.burst(b);me.streak++;G.setBest('catdog',me.streak)}else{b.className='opt cdo wrong';me.streak=0}
+    if(ok){G.burst(b);me.streak++;G.setBest('catdog',me.streak);skill('catdog',true)}else{b.className='opt cdo wrong';me.streak=0;skill('catdog',false)}
     $('cdrev').innerHTML='<div class="card reveal"><p><b>'+(ok?'Yes! ':'Not this time. ')+'It&#8217;s '+(c[1]==='c'?'a cat':c[1]==='d'?'a dog':'both')+'.</b></p><p>'+c[2]+'</p><button class="big" data-next="1">Next clue</button></div>';
     setTimeout(function(){var r=$('cdrev');if(r&&r.scrollIntoView)r.scrollIntoView(false)},250);
   },
@@ -1428,7 +1435,8 @@ G.add({
   cards:[],open:[],got:0,turns:0,busy:false,
   low:function(n){try{var o=JSON.parse(localStorage.getItem(SKEY)||'{}');if(n&&(!o.pairsLow||n<o.pairsLow)){o.pairsLow=n;localStorage.setItem(SKEY,JSON.stringify(o))}return o.pairsLow||0}catch(e){return 0}},
   start:function(){
-    var me=this,k,h='';me.cards=[];for(k=0;k<PAIRPETS.length;k++){me.cards.push(k);me.cards.push(k)}
+    var me=this,k,h='',a=SKG?SKG.level('pairs'):10,pk=[];me.n=a<=6?4:a<=8?6:PAIRPETS.length;
+    for(k=0;k<PAIRPETS.length;k++)pk.push(k);shuffle(pk);me.cards=[];for(k=0;k<me.n;k++){me.cards.push(pk[k]);me.cards.push(pk[k])}
     shuffle(me.cards);me.open=[];me.got=0;me.turns=0;me.busy=false;
     for(k=0;k<me.cards.length;k++)h+='<button class="pc" data-c="'+k+'" style="-webkit-animation-delay:'+(k*0.03)+'s;animation-delay:'+(k*0.03)+'s"><span class="pb">'+PAWBACK+'</span><span class="pf">'+petSVG(PAIRPETS[me.cards[k]])+'</span></button>';
     $('pairs').innerHTML='<div class="card stage"><div class="q">Find the pairs</div><div class="pgrid">'+h+'</div><div class="score"><span>Turns: <b id="pturns">0</b></span><span>Fewest turns on this screen: <b>'+(me.low(0)||'none yet')+'</b></span></div></div><div id="pairsrev"></div>';
@@ -1442,8 +1450,8 @@ G.add({
     a=me.open[0];c=me.open[1];me.open=[];
     if(me.cards[+a.getAttribute('data-c')]===me.cards[i]){
       a.className=c.className='pc up got';me.got++;G.burst(c);
-      if(me.got===PAIRPETS.length){var best=me.low(me.turns);
-        $('pairsrev').innerHTML='<div class="card reveal"><p><b>All the pairs in '+me.turns+' turns!</b></p><p>'+(best===me.turns?'That&#8217;s the fewest turns on this screen.':'The fewest on this screen is '+best+'.')+'</p><button class="big" data-again="1">Play again</button></div>';
+      if(me.got===me.n){var best=me.n===PAIRPETS.length?me.low(me.turns):0;skill('pairs',me.turns<=me.n*2);
+        $('pairsrev').innerHTML='<div class="card reveal"><p><b>All the pairs in '+me.turns+' turns!</b></p><p>'+(me.n<PAIRPETS.length?'That was '+me.n+' pairs. More cards come as you get better.':best===me.turns?'That&#8217;s the fewest turns on this screen.':'The fewest on this screen is '+best+'.')+'</p><button class="big" data-again="1">Play again</button></div>';
         setTimeout(function(){var r=$('pairsrev');if(r&&r.scrollIntoView)r.scrollIntoView(false)},300);}
     }else{
       me.busy=true;setTimeout(function(){a.className='pc';c.className='pc';me.busy=false},1000);
@@ -2283,7 +2291,7 @@ G.add({
     if(this.done)return;this.done=true;
     var me=this,got=me.opts[+b.getAttribute('data-o')],ok=got===me.ans,all=$('woof').getElementsByTagName('button'),k,w=WOOF[me.q[0]],say;
     for(k=0;k<all.length;k++){if(me.opts[+all[k].getAttribute('data-o')]===me.ans)all[k].className='opt right';else if(all[k]!==b)all[k].className='opt dim'}
-    if(ok){G.burst(b);me.streak++;G.setBest('woof',me.streak)}else{b.className='opt wrong';me.streak=0}
+    if(ok){G.burst(b);me.streak++;G.setBest('woof',me.streak);skill('woof',true)}else{b.className='opt wrong';me.streak=0;skill('woof',false)}
     $('woof').querySelector('.wsay').innerHTML=me.ans+'!';
     say='In '+w[0]+', dogs say <b>'+w[1]+'</b>'+(w[2]?' and cats say <b>'+w[2]+'</b>':'')+'. Try saying it out loud!';
     $('woofrev').innerHTML='<div class="card reveal"><p><b>'+(ok?'Yes! ':'Not this time. ')+'</b>'+say+'</p><p class="src">Sounds from Wikipedia&#8217;s list of animal sounds in different languages.</p><button class="big" data-next="1">Next one</button></div>';
@@ -2380,7 +2388,7 @@ G.add({
 })();
 
 /* WHO'S HERE chip: shows who is signed in, in their colour */
-(function(){var w=whoNow(),c=$('whochip');if(w&&c){c.innerHTML=esc(w.name)+' is playing';c.style.background=w.color||'#455a64';c.hidden=false}})();
+(function(){var w=whoNow(),c=$('whochip');if(w&&c&&!window.FamBar){c.innerHTML=esc(w.name)+' is playing';c.style.background=w.color||'#455a64';c.hidden=false}})();
 
 /* =====================================================================
    START
