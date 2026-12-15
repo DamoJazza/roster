@@ -71,6 +71,8 @@ button,a{font-family:inherit;color:inherit;cursor:pointer}
 #gaprow b{display:inline-block;min-width:6.5em;text-align:center}
 #gaprow .btn,#eset .btn{min-width:64px}
 #start .more{margin-top:12px;background:#455a64;color:#ffffff}
+/* while the settings are open, they take the place of the minutes, so all of it fits without scrolling */
+#start.setting p,#start.setting .mins,#start.setting #gaprow,#start.setting .home{display:none}
 #eset{background:rgba(255,255,255,.96);border-radius:26px;padding:14px 20px;margin:12px 0 0;max-width:860px;text-align:left}
 #eset .r{margin:6px 0;font-size:22px;font-weight:800}
 #eset .r b{display:inline-block;min-width:5.5em;text-align:center}
@@ -93,8 +95,8 @@ html.fit #eset .hint{font-size:26px}
 #nbadge{position:fixed;left:12px;top:12px;z-index:45;background:rgba(6,30,52,.8);color:#ffffff;border-radius:999px;padding:6px 16px 6px 12px;font-size:18px;font-weight:800;pointer-events:none}
 #nbadge i{display:inline-block;width:12px;height:12px;border-radius:50%;background:#ef5350;margin-right:8px;vertical-align:0}
 html.fit #nbadge{font-size:26px}
-#ears{position:fixed;left:0;top:0;right:0;bottom:0;z-index:38;background:rgba(0,0,0,.88);color:#ffffff;text-align:center;pointer-events:none;opacity:0;-webkit-transition:opacity 1.2s;transition:opacity 1.2s;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center}
-#ears.on{opacity:1}
+#ears{position:fixed;left:0;top:0;right:0;bottom:0;z-index:38;background:rgba(0,0,0,.88);color:#ffffff;text-align:center;pointer-events:none;opacity:0;visibility:hidden;-webkit-transition:opacity 1.2s,visibility 0s 1.2s;transition:opacity 1.2s,visibility 0s 1.2s;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center}
+#ears.on{opacity:1;visibility:visible;-webkit-transition:opacity 1.2s;transition:opacity 1.2s}
 #ears h2{font-size:90px;font-weight:900;margin:10px 0}
 #ears p{font-size:30px;opacity:.85;margin:0}
 #ears svg{width:220px;height:220px}
@@ -157,8 +159,8 @@ html.fit #start .mins .btn small{font-size:30px}
   </div>
   <!-- DINNER SETTINGS: the time between cards, and the rest under Settings -->
   <div id="gaprow"></div>
-  <button type="button" class="btn more" id="esetb">Settings</button>
   <div id="eset" hidden></div>
+  <button type="button" class="btn more" id="esetb">Settings</button>
   <a class="btn home" href="./">Home</a>
 </div>
 <!-- NOISE METER: badge while listening, and the "My ears!" screen -->
@@ -458,7 +460,7 @@ function paintES(){
   }
   $('eset').innerHTML=h;
 }
-on($('esetb'),'click',function(){$('eset').hidden=!$('eset').hidden;$('esetb').innerHTML=$('eset').hidden?'Settings':'Hide settings';paintES()});
+on($('esetb'),'click',function(){var o=$('eset').hidden;$('eset').hidden=!o;$('start').className=o?'setting':'';$('esetb').innerHTML=o?'Done':'Settings';if(!o&&NZ.testing)NZ.close();paintES()});
 on($('start'),'click',function(e){
   var b=e.target,k,d,i;while(b&&b!==this&&b.nodeType===1&&!b.getAttribute('data-e')&&!b.getAttribute('data-t')&&b.id!=='ntb')b=b.parentNode;
   if(!b||b===this||b.nodeType!==1)return;
