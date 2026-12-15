@@ -1639,7 +1639,7 @@ var TILES=[
   {id:'weather',name:'Weather',color:'#f29d12',go:'weather.html',sub:'Today, tomorrow and what to wear'},
   {id:'whiteboard',name:'Whiteboard',color:'#00838f',go:'board.html',sub:'Draw, colour in, dot to dot and pixel art'},
   {id:'todo',name:'To-do',color:'#2e7d32',soon:'Lists to tick off'},
-  {id:'games',name:'Games',color:'#7c4dff',go:'games.html',sub:'13 games: pets, words, maps and more'}
+  {id:'games',name:'Games',color:'#7c4dff',go:'games.html',sub:'13 games and a pet pen'}
 ];
 App.add({
   open:false,
@@ -1779,10 +1779,9 @@ App.add({
   open:function(mode,id){this.mode=mode;this.id=id;this.pinIn='';this.first='';this.msg='';
     if(mode==='pin'&&!this.pinOf(id))this.mode='new';
     $('whod').hidden=false;this.draw()},
+  dots:function(){var h='',i,n=Math.max(4,this.pinIn.length);for(i=0;i<n;i++)h+='<i'+(i<this.pinIn.length?' class="on"':'')+'></i>';return h},
   pad:function(){
-    var ks=['1','2','3','4','5','6','7','8','9','Clear','0','OK'],h='<div class="wdots">',i,n=Math.max(4,this.pinIn.length);
-    for(i=0;i<n;i++)h+='<i'+(i<this.pinIn.length?' class="on"':'')+'></i>';
-    h+='</div><div class="wmsg">'+(this.msg||'')+'</div><div class="wkeys">';
+    var ks=['1','2','3','4','5','6','7','8','9','Clear','0','OK'],h='<div class="wdots" id="wdots">'+this.dots()+'</div><div class="wmsg" id="wmsg">'+(this.msg||'')+'</div><div class="wkeys">',i;
     for(i=0;i<ks.length;i++)h+='<button type="button" data-wk="'+ks[i]+'"'+(ks[i].length>1?' class="wk2"':'')+'>'+ks[i]+'</button>';
     return h+'</div>';
   },
@@ -1790,17 +1789,20 @@ App.add({
     var me=this,p=App.S.people[me.id],h='',nm=p?esc(p.name):'';
     if(!p){me.close();return}
     if(me.mode==='pin')h='<h2>Hi, '+nm+'!</h2><p>Tap your PIN.</p>'+me.pad();
-    else if(me.mode==='new')h='<h2>Hi, '+nm+'!</h2><p>'+(me.first?'Tap the same four numbers again to check.':'Choose your own secret PIN: four numbers.')+'</p>'+me.pad()
-      +(me.first?'':'<p class="wwarn">Remember it! You&#8217;ll need it every time. If you forget, Dad or Mum can reset it.</p>');
+    else if(me.mode==='new')h='<h2>Hi, '+nm+'!</h2><p id="wask">'+me.ask()+'</p>'+me.pad()
+      +'<p class="wwarn">Remember it! You&#8217;ll need it every time. If you forget, Dad or Mum can reset it.</p>';
     else if(me.mode==='me')h=me.stuff(p);
     h+='<div class="wfoot"><button type="button" class="wb wo" data-wa="x">'+(me.mode==='me'?'Close':'Cancel')+'</button></div>';
     $('whobox').innerHTML=h;
   },
+  ask:function(){return this.first?'Tap the same four numbers again to check.':'Choose your own secret PIN: four numbers.'},
+  /* while typing a PIN only the dots and the message change, so the keys stay put */
+  draw2:function(){var d=$('wdots');if(!d){this.draw();return}d.innerHTML=this.dots();$('wmsg').innerHTML=this.msg||'';var a=$('wask');if(a)a.innerHTML=this.ask()},
   key:function(k){
     var me=this,want;
-    if(k==='Clear'){me.pinIn='';me.msg='';me.draw();return}
+    if(k==='Clear'){me.pinIn='';me.msg='';me.draw2();return}
     if(me.mode==='pin'){
-      if(me.now()<me.waitTill){me.msg='Too many tries. Wait a moment.';me.draw();return}
+      if(me.now()<me.waitTill){me.msg='Too many tries. Wait a moment.';me.draw2();return}
       want=me.pinOf(me.id);
       if(k!=='OK'&&me.pinIn.length<8)me.pinIn+=k;
       if(me.pinIn===want){me.tries=0;me.signIn(me.id);return}
@@ -1809,12 +1811,12 @@ App.add({
         else me.msg='That&#8217;s not it. Try again.';
         var w=$('whobox');setClass(w,'shake',false);void w.offsetWidth;setClass(w,'shake',true)}
       else me.msg='';
-      me.draw();return}
+      me.draw2();return}
     if(me.mode==='new'){
-      if(k==='OK'||me.pinIn.length>=4){if(me.pinIn.length<4){me.msg='Four numbers, please.';me.draw();return}}
-      else{me.pinIn+=k;me.msg='';if(me.pinIn.length<4){me.draw();return}}
-      if(!me.first){me.first=me.pinIn;me.pinIn='';me.msg='';me.draw();return}
-      if(me.pinIn!==me.first){me.first='';me.pinIn='';me.msg='Those didn&#8217;t match. Start again.';me.draw();return}
+      if(k==='OK'||me.pinIn.length>=4){if(me.pinIn.length<4){me.msg='Four numbers, please.';me.draw2();return}}
+      else{me.pinIn+=k;me.msg='';if(me.pinIn.length<4){me.draw2();return}}
+      if(!me.first){me.first=me.pinIn;me.pinIn='';me.msg='';me.draw2();return}
+      if(me.pinIn!==me.first){me.first='';me.pinIn='';me.msg='Those didn&#8217;t match. Start again.';me.draw2();return}
       me.setPin(me.id,me.first);me.signIn(me.id);
       if(App.homeToast)App.homeToast('PIN saved. Remember it!');
     }
@@ -2288,7 +2290,7 @@ App.add({
   paint:function(tapped){
     var el=$('hmorn'),n=new Date(),lv=this.leaveAt(n),c=this.cfg(),p,col,nm,jobs,dn,need=0,left,i,h,sc,cls,msg,x,bl='',all=true,tot=0;
     var gs=$('tsub_games');
-    if(gs)gs.innerHTML=(lv&&this.gameLeft(n)<=0)?'Game time is over until after school':'13 games: pets, words, maps and more';
+    if(gs)gs.innerHTML=(lv&&this.gameLeft(n)<=0)?'Game time is over until after school':'13 games and a pet pen';
     if(!lv){if(!el.hidden){el.hidden=true}$('mpop').hidden=true;this.popping=false;return}
     p=App.person(c.who);col=p?colorOf(p):'#00838f';nm=p?(App.rotName?App.rotName(c.who):p.name):'You';
     jobs=this.jobs();dn=this.done(n);
