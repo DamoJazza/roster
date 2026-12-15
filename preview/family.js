@@ -105,6 +105,8 @@ var css='#fbar{position:relative;z-index:60;display:-webkit-box;display:-webkit-
 +'.fbrow button{min-width:44px;height:40px;margin-left:6px;border:2px solid #d9e2ec;background:#f5f7fa;border-radius:12px;font:900 18px/1 inherit;font-family:inherit;cursor:pointer}.fbrow em{font-style:normal;font-weight:900;min-width:64px;text-align:center}'
 +'.fbsk{margin:6px 0;padding:8px 10px;border-radius:12px;background:#f5f7fa;font-size:14px}.fbsk b{display:block;font-size:15px}'
 +'#fbov{position:fixed;left:0;top:0;right:0;bottom:0;z-index:8900;background:rgba(0,0,0,.45);display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center}#fbov #fbp{position:relative;right:auto;top:auto;margin:0;max-height:90vh;overflow:auto}'
+/* the home page hides everything but its own screen; these stay visible */
++'body.homing>#fbov,body.homing>#fpin,body.homing>#fskt{visibility:visible}'
 +'#fpin{position:fixed;left:0;top:0;right:0;bottom:0;z-index:9000;background:rgba(0,0,0,.55);display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center}'
 +'#fpin .fpb{background:#ffffff;border-radius:22px;padding:18px;width:320px;max-width:92vw;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.4)}'
 +'#fpin .fpd{margin:6px 0;font-size:0}#fpin .fpd i{display:inline-block;width:16px;height:16px;margin:0 6px;border-radius:50%;border:3px solid #9aa5b1}#fpin .fpd i.on{background:#1f2933;border-color:#1f2933}'
