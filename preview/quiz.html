@@ -212,7 +212,7 @@ var FamSound={
   micOn:function(){try{return localStorage.getItem(this.KM)==='on'}catch(e){return false}},
   setMic:function(v){try{localStorage.setItem(this.KM,v?'on':'off')}catch(e){}}
 };</script>
-<script src="family.js?v=2"></script>
+<script src="family.js?v=3"></script>
 <script src="quiz-data.js" charset="utf-8"></script>
 <script>
 (function(){
@@ -265,7 +265,7 @@ function sets(){
   for(i=0;i<NOPT.length;i++)h+='<button type="button" class="btn'+(S.n===NOPT[i]?' sel':'')+'" data-set="n" data-v="'+NOPT[i]+'">'+NOPT[i]+'</button>';
   h+='</div></div>';
   h+=onoff('why','After a wrong answer, show why','Show why','Just the answer');
-  h+=onoff('net','Extra questions from the internet','On','Off')+'<p class="hint">Easy questions from the Open Trivia Database, for topics it has. They are checked for words that aren&#8217;t kid-friendly first. Needs the internet; if it isn&#8217;t there, the built-in questions are used.</p>';
+  h+=onoff('net','Extra questions from the internet','On','Off')+'<p class="hint">Questions from the Open Trivia Database, for topics it has: easy, medium or hard to match the player&#8217;s skill age. They are checked for words that aren&#8217;t kid-friendly first. Needs the internet; if it isn&#8217;t there, the built-in questions are used.</p>';
   h+=onoff('keypad','Maths answers','Type on a keypad','Tap a choice',1);
   h+=onoff('snd','Sounds','On','Off')+'<p class="hint">The volume is the main volume on the Home page.</p>';
   $('sets').innerHTML=h;

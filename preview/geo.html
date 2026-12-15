@@ -213,7 +213,7 @@ var FamSound={
   setMic:function(v){try{localStorage.setItem(this.KM,v?'on':'off')}catch(e){}}
 };
 </script>
-<script src="family.js?v=2"></script>
+<script src="family.js?v=3"></script>
 <script src="geo-data.js"></script>
 <script>
 (function(){
@@ -351,7 +351,7 @@ function paintSets(){
     +row('Harder by','grow',set.grow+' a country')
     +row('Extra question from','extraFrom','country '+set.extraFrom)
     +row('Pinning','pin',PINS[set.pin][0])
-    +'<p class="hint">Countries are ranked from best known (1) to least known ('+C.length+'). The first country comes from the best-known '+set.start+', and each country after that reaches '+set.grow+' further down the list.</p>';
+    +'<p class="hint">Countries are ranked from best known (1) to least known ('+C.length+'). The first country comes from the best-known '+set.start+', and each country after that reaches '+set.grow+' further down the list.'+(window.Skill?' In a solo quest with someone signed in, the start comes from their skill age instead.':'')+'</p>';
 }
 on($('qsets'),'click',function(e){
   var b=up(e.target,'data-s',$('qsets'));if(!b)return;var a=b.getAttribute('data-s'),l=function(v,lo,hi){return Math.max(lo,Math.min(hi,v))};

@@ -161,7 +161,7 @@ var Bar={
   },
   guestPick:function(){
     var h='<h3>Hi, Guest!</h3><p>How hard should things be? You can play like:</p>',A=[6,8,10,12,14,18],i;
-    for(i=0;i<A.length;i++)h+='<button type="button" class="fbn gst" data-fg="'+A[i]+'">'+(A[i]>=HI?'A grown-up':'A '+A[i]+'-year-old')+'</button>';
+    for(i=0;i<A.length;i++)h+='<button type="button" class="fbn gst" data-fg="'+A[i]+'">'+(A[i]>=HI?'A grown-up':(A[i]===8||A[i]===11?'An ':'A ')+A[i]+'-year-old')+'</button>';
     return h+'<p>Guests don&#8217;t keep anything after signing out.</p><button type="button" class="fbw" data-fb="list">Back</button>';
   },
   board:function(){
