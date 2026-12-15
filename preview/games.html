@@ -2516,6 +2516,19 @@ G.add({
 </script>
 <script>
 /* =====================================================================
+   LINK: Hold that note. A card for note.html (sing a note back and hold
+   it). Remove this block to take the card away.
+   ===================================================================== */
+(function(){
+  var pk=document.getElementById('picker'),a;if(!pk)return;
+  a=document.createElement('a');a.className='card pick';a.href='note.html';
+  a.style.borderTopColor='#00897b';a.style.textDecoration='none';a.style.color='inherit';
+  a.innerHTML='<i><svg viewBox="0 0 24 24" fill="none" stroke="#00897b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></i><b>Hold that note</b><span>The fridge plays a note. Sing it back and hold it.</span>';
+  pk.appendChild(a);
+})();
+</script>
+<script>
+/* =====================================================================
    TAP SCROLL: the fridge doesn't pass on swipes, so anything that scrolls
    gets arrow buttons. A strip (left/right or up/down) goes under a box that
    scrolls, and two round buttons at the bottom right move the whole page
