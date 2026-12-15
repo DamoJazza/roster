@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Chaos games</title>
+<!--
+  CHAOS GAMES: games for when everyone descends on the fridge at once,
+  made to be kind to the glass. Nothing rewards speed: taps are counted at
+  most a few times a second (a setting), and a burst of fast taps pauses
+  the game with "Gentle fingers!". In Take turns, one player's hand is up
+  at a time and the screen says whose go it is.
+  Games: PAT THE WOGGLE (gentle pats make Ted happy; slapping sends him
+  under his blanket) and TAP THE FISH (fish drift slowly; aim, don't rush).
+  Each game is its own block (CSS, HTML, JS) and can be removed alone.
+  Nothing about players is saved; only the settings, on this screen.
+  Taps only. Self-contained ES5. Animations use opacity and transform.
+  Blocks: MAIN VOLUME, HELPERS, SETTINGS, GENTLE FINGERS, PLAYERS AND
+  TURNS, PAT THE WOGGLE, TAP THE FISH, TYPING PREVIEW.
+-->
+<style>
+[hidden]{display:none!important}
+*{-webkit-box-sizing:border-box;box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#3d1f6e;background:-webkit-linear-gradient(160deg,#3d1f6e 0%,#7b1fa2 55%,#d81b60 100%);background:linear-gradient(160deg,#3d1f6e 0%,#7b1fa2 55%,#d81b60 100%);color:#1d2633;font-family:"SamsungOne","Samsung Sans","Helvetica Neue",Arial,sans-serif;font-size:20px;min-height:100vh;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:rgba(0,0,0,0)}
+button,a{font-family:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+#top{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:12px}
+#top h1{margin:0 0 0 14px;font-size:40px;font-weight:900;color:#ffffff;-webkit-flex:1;flex:1}
+.hb{display:inline-block;background:#ffffff;border:0;color:#4a148c;border-radius:16px;min-height:60px;padding:14px 20px;font-weight:900;font-size:22px;text-decoration:none;margin-right:8px}
+.card{background:#ffffff;border-radius:28px;box-shadow:0 10px 28px rgba(0,0,0,.3);padding:20px 22px;margin:0 0 16px}
+.card h2{margin:0 0 8px;font-size:32px;font-weight:900}
+.card p{margin:6px 0;line-height:1.35}
+.hint{font-size:18px;color:#5b6673}
+.btn{display:inline-block;border:3px solid #e1d5f0;border-radius:18px;min-height:64px;padding:10px 20px;margin:6px 8px 6px 0;font-size:24px;font-weight:900;background:#f6f0fc;color:#4a148c}
+.btn.sel{background:#4a148c;border-color:#4a148c;color:#ffffff}
+.big{display:block;width:100%;min-height:90px;margin:12px 0 0;border:0;border-radius:24px;background:#7b1fa2;color:#ffffff;font-size:34px;font-weight:900;box-shadow:0 6px 16px rgba(74,20,140,.4)}
+.mode{display:block;width:100%;text-align:left;border:0;border-top:12px solid #ff8f00;border-radius:28px;background:#ffffff;padding:22px;margin:0 0 16px;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+.mode b{display:block;font-size:36px;font-weight:900;color:#4a148c}
+.mode span{display:block;font-size:20px;color:#4b5664;margin-top:4px}
+.mode.w2{border-top-color:#0288d1}
+.srow{margin:8px 0;font-weight:800}
+.srow b{display:inline-block;min-width:7em;text-align:center}
+.nrow{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin:8px 0}
+.ndot{width:22px;height:22px;border-radius:50%;margin-right:10px;-webkit-flex:0 0 22px;flex:0 0 22px}
+.nin{-webkit-flex:1;flex:1;min-width:0;font-family:inherit;font-size:26px;font-weight:800;border:3px solid #e1d5f0;border-radius:16px;padding:10px 14px;background:#faf6fd;color:#1d2633;-webkit-appearance:none}
+.nin:focus{outline:0;border-color:#7b1fa2;background:#ffffff}
+.nrow .btn{margin:0 0 0 8px;min-height:58px;font-size:20px;padding:6px 14px}
+/* the bar over each game: whose hand is up, the clock, the score */
+.hand{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between;color:#ffffff;font-weight:900;font-size:26px;margin:0 0 10px}
+.who{display:inline-block;padding:6px 18px;border-radius:16px;color:#ffffff;border:3px solid rgba(255,255,255,.85)}
+.clock{position:relative;height:16px;border-radius:999px;background:rgba(255,255,255,.3);overflow:hidden;margin:0 0 12px}
+.clock i{position:absolute;left:0;top:0;bottom:0;width:100%;background:#ffd54f;border-radius:999px;-webkit-transform-origin:0 50%;transform-origin:0 50%}
+.pass{text-align:center}
+.pass .up{font-size:90px;line-height:1;margin:10px 0}
+.pass h2{font-size:44px}
+.board{width:100%;border-collapse:collapse;font-size:26px}
+.board td,.board th{padding:8px 6px;border-top:2px solid #f1eaf8;text-align:left}
+.board th{font-size:18px;color:#5b6673}
+.board .n{text-align:right}
+.medal{font-size:30px}
+@-webkit-keyframes pop{from{opacity:0;-webkit-transform:scale(.9)}to{opacity:1;-webkit-transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+@-webkit-keyframes floatup{from{opacity:1;-webkit-transform:translateY(0) scale(1)}to{opacity:0;-webkit-transform:translateY(-120px) scale(1.4)}}
+@keyframes floatup{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(-120px) scale(1.4)}}
+.pop{-webkit-animation:pop .4s ease-out both;animation:pop .4s ease-out both}
+/* gentle fingers */
+#calm{position:fixed;left:0;right:0;top:0;bottom:0;z-index:60;background:rgba(61,31,110,.85);display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center}
+#calm div{background:#ffffff;border-radius:30px;padding:30px 36px;text-align:center;max-width:80%;-webkit-animation:pop .4s ease-out both;animation:pop .4s ease-out both}
+#calm b{display:block;font-size:46px;font-weight:900;color:#4a148c}
+#calm span{display:block;font-size:26px;margin-top:8px}
+/* fridge fit */
+html.fit body{font-size:28px}
+html.fit #top h1{font-size:56px}
+html.fit .card h2{font-size:42px}
+html.fit .btn{font-size:30px;min-height:84px}
+html.fit .big{min-height:120px;font-size:44px}
+html.fit .mode b{font-size:48px}
+html.fit .mode span{font-size:26px}
+html.fit .nin{font-size:34px}
+html.fit .hand{font-size:34px}
+html.fit .board{font-size:34px}
+
+/* ===== PAT THE WOGGLE ===== */
+.ted{position:relative;text-align:center}
+.ted svg{display:block;width:100%;max-width:560px;height:auto;margin:0 auto}
+.ted .zone{cursor:pointer}
+.ted .tail{-webkit-transform-origin:250px 330px;transform-origin:250px 330px}
+.ted.w1 .tail{-webkit-animation:wag 1s ease-in-out infinite alternate;animation:wag 1s ease-in-out infinite alternate}
+.ted.w2 .tail{-webkit-animation:wag .45s ease-in-out infinite alternate;animation:wag .45s ease-in-out infinite alternate}
+.ted.w3 .tail{-webkit-animation:wag .2s ease-in-out infinite alternate;animation:wag .2s ease-in-out infinite alternate}
+@-webkit-keyframes wag{from{-webkit-transform:rotate(-14deg)}to{-webkit-transform:rotate(14deg)}}
+@keyframes wag{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+.ted .earl{-webkit-transform-origin:170px 120px;transform-origin:170px 120px;-webkit-transition:-webkit-transform .25s;transition:transform .25s}
+.ted .earr{-webkit-transform-origin:330px 120px;transform-origin:330px 120px;-webkit-transition:-webkit-transform .25s;transition:transform .25s}
+.ted.ears .earl{-webkit-transform:rotate(-16deg);transform:rotate(-16deg)}
+.ted.ears .earr{-webkit-transform:rotate(16deg);transform:rotate(16deg)}
+.ted .whole{-webkit-transform-origin:250px 300px;transform-origin:250px 300px;-webkit-transition:-webkit-transform .5s;transition:transform .5s}
+.ted.wiggle .whole{-webkit-animation:wig .5s ease-in-out 2;animation:wig .5s ease-in-out 2}
+@-webkit-keyframes wig{0%,100%{-webkit-transform:none}30%{-webkit-transform:rotate(-4deg)}70%{-webkit-transform:rotate(4deg)}}
+@keyframes wig{0%,100%{transform:none}30%{transform:rotate(-4deg)}70%{transform:rotate(4deg)}}
+.ted.dance .whole{-webkit-animation:dance 1.6s ease-in-out 1;animation:dance 1.6s ease-in-out 1}
+@-webkit-keyframes dance{0%,100%{-webkit-transform:none}20%{-webkit-transform:translateY(-40px) rotate(-8deg)}40%{-webkit-transform:none}60%{-webkit-transform:translateY(-40px) rotate(8deg)}80%{-webkit-transform:none}}
+@keyframes dance{0%,100%{transform:none}20%{transform:translateY(-40px) rotate(-8deg)}40%{transform:none}60%{transform:translateY(-40px) rotate(8deg)}80%{transform:none}}
+.ted .blanket{opacity:0;-webkit-transform:translateY(-260px);transform:translateY(-260px);-webkit-transition:opacity .4s,-webkit-transform .5s;transition:opacity .4s,transform .5s;pointer-events:none}
+.ted.hide .blanket{opacity:1;-webkit-transform:none;transform:none}
+.ted .tongue{opacity:0;-webkit-transition:opacity .3s;transition:opacity .3s}
+.ted.happy .tongue{opacity:1}
+.bub{position:absolute;left:50%;top:6%;-webkit-transform:translateX(-50%);transform:translateX(-50%);background:#ffffff;border:4px solid #8d5a2b;border-radius:24px;padding:10px 20px;font-size:28px;font-weight:900;color:#5d3a1a;white-space:nowrap;z-index:3}
+.heart{position:absolute;font-size:56px;color:#e91e63;z-index:4;pointer-events:none;-webkit-animation:floatup 1.2s ease-out both;animation:floatup 1.2s ease-out both}
+.meter{position:relative;height:40px;border-radius:999px;background:#f3e5d8;border:3px solid #e0c3a3;overflow:hidden;margin:10px 0 4px}
+.meter i{position:absolute;left:0;top:0;bottom:0;width:100%;background:#ec407a;-webkit-transform-origin:0 50%;transform-origin:0 50%;-webkit-transition:-webkit-transform .4s;transition:transform .4s}
+.meter span{position:absolute;left:0;right:0;top:0;bottom:0;text-align:center;font-weight:900;font-size:22px;line-height:34px;color:#5d3a1a}
+.tedmsg{min-height:2.6em;text-align:center;font-size:24px;font-weight:800;margin:6px 0}
+html.fit .bub{font-size:38px}
+html.fit .tedmsg{font-size:32px}
+html.fit .ted svg{max-width:none}
+
+/* ===== TAP THE FISH ===== */
+.tank{position:relative;height:620px;border-radius:26px;overflow:hidden;background:#4fc3f7;background:-webkit-linear-gradient(top,#81d4fa 0%,#0288d1 100%);background:linear-gradient(180deg,#81d4fa 0%,#0288d1 100%);border:6px solid #ffffff;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+.tank .sand{position:absolute;left:0;right:0;bottom:0;height:60px;background:#f4d58d;border-top:4px solid #e6c06a}
+.tank .weed{position:absolute;bottom:40px;width:30px;height:150px;border-radius:30px 30px 0 0;background:#2e7d32;opacity:.85}
+.fish{position:absolute;left:0;top:0;width:150px;height:96px;cursor:pointer;z-index:2}
+.fish svg{display:block;width:100%;height:100%;pointer-events:none}
+.fish.got{-webkit-transition:opacity .5s,-webkit-transform .5s;transition:opacity .5s,transform .5s;opacity:0}
+.fish.puff svg{-webkit-transform:scale(1.35);transform:scale(1.35);-webkit-transition:-webkit-transform .2s;transition:transform .2s}
+.splash{position:absolute;z-index:3;font-size:40px;font-weight:900;color:#ffffff;text-shadow:0 2px 6px rgba(0,0,0,.4);pointer-events:none;-webkit-animation:floatup 1s ease-out both;animation:floatup 1s ease-out both}
+.fishscore{text-align:center;font-size:24px;font-weight:800;margin:8px 0}
+html.fit .tank{height:1000px}
+html.fit .fish{width:200px;height:128px}
+html.fit .splash{font-size:56px}
+html.fit .fishscore{font-size:32px}
+
+/* ===== TAP SCROLL: arrow buttons for anything that scrolls (the fridge doesn't pass on swipes). Remove with its script block. ===== */
+.tsbar{display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center;margin:.3em 0}
+.tsbar button{min-width:3.4em;min-height:2.6em;margin:0 .3em;border-radius:.7em;background:#233142;color:#ffffff;font-weight:900;font-size:1.05em;border:0;cursor:pointer}
+#tspage{position:fixed;right:.4em;bottom:.6em;z-index:15;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
+#tspage button{width:2.9em;height:2.9em;margin-top:.35em;border-radius:50%;background:#233142;background:rgba(35,49,66,.82);color:#ffffff;font-size:1.15em;border:2px solid #ffffff;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#tspage button[disabled]{opacity:.3}
+/* ===== TYPING PREVIEW (a big copy of what you type, pinned to the top, above the on-screen keyboard) ===== */
+#tp{position:fixed;top:0;left:0;right:0;z-index:50;background:#1f2a3a;color:#ffffff;padding:12px 16px 14px;box-shadow:0 6px 18px rgba(0,0,0,.4);border-bottom:4px solid #ff5a36}
+#tp .tph{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:8px}
+#tpl{-webkit-flex:1;flex:1;font-size:18px;font-weight:800;color:#ffd7cc;text-transform:uppercase;letter-spacing:.04em}
+#tpdone{background:#ff5a36;color:#ffffff;border:0;border-radius:10px;font-size:20px;font-weight:800;padding:8px 22px;min-height:48px}
+#tpt{position:relative;background:#ffffff;color:#1f2a3a;border-radius:12px;padding:10px 14px;font-size:30px;line-height:1.3;min-height:56px;max-height:300px;overflow:hidden;white-space:pre-wrap;word-wrap:break-word}
+#tpt i{display:inline-block;width:3px;height:1.1em;vertical-align:-.15em;background:#ff5a36;margin-left:2px}
+#tpt.empty{color:#8a94a3}
+</style>
+</head>
+<body>
+<!-- ===== TYPING PREVIEW (shows what you type, above the keyboard) ===== -->
+<div id="tp" hidden aria-hidden="true"><div class="tph"><span id="tpl"></span><button type="button" id="tpdone">Done</button></div><div id="tpt"></div></div>
+<!-- ===== GENTLE FINGERS: covers the screen for a moment after a burst of fast taps ===== -->
+<div id="calm" hidden role="alert"><div><b>Gentle fingers!</b><span id="calmw">One tap at a time. The game waits for you.</span></div></div>
+<div class="wrap">
+  <div id="top"><a class="hb" href="./">Home</a><a class="hb" href="games.html">Games</a><h1>Chaos games</h1></div>
+
+  <!-- ===== MENU ===== -->
+  <div id="menu">
+    <button type="button" class="mode" data-game="pat"><b>Pat the Woggle</b><span>Gentle pats make Ted happy and his tail goes faster. Fast slapping and he hides under his blanket!</span></button>
+    <button type="button" class="mode w2" data-game="fish"><b>Tap the fish</b><span>Fish drift across the tank. Aim carefully: a golden fish is worth 3, and don&#8217;t tap the prickly puffer!</span></button>
+    <div class="card"><h2>Settings</h2><div id="sets"></div><p class="hint">Saved on this screen.</p></div>
+  </div>
+
+  <!-- ===== SETUP: how many players, and names (never saved) ===== -->
+  <div id="setup" hidden>
+    <div class="card">
+      <h2 id="seth"></h2>
+      <p class="hint">How many players? With 2 or more, everyone takes turns and the screen shows whose hand is up.</p>
+      <div id="cnt"></div>
+      <div id="names"></div>
+      <button type="button" class="big" id="go">Start</button>
+    </div>
+  </div>
+
+  <!-- ===== PASS: whose hand is up next ===== -->
+  <div id="pass" hidden><div class="card pass" id="passc"></div></div>
+
+  <!-- ===== PLAY: the bar, then the game's own box ===== -->
+  <div id="play" hidden>
+    <div class="hand" id="hand"></div>
+    <div class="clock" id="clock"><i id="clocki"></i></div>
+    <div id="pat" hidden></div>
+    <div id="fish" hidden></div>
+  </div>
+
+  <!-- ===== END ===== -->
+  <div id="end" hidden><div class="card" id="endc"></div></div>
+</div>
+<script>
+/* =====================================================================
+   MAIN VOLUME AND MICROPHONE (the same block on every fridge page)
+   One volume for every sound the pages make: games, Backwards talk,
+   Read aloud and the sound checks. It is kept on this screen in
+   'family-volume' (0 to 100 in steps of 10; 0 means sound off), and the
+   loudness is squared, so each step is easy to hear. Ted's walk alarm keeps
+   its own volume, so turning the games down doesn't quiet it.
+   'family-mic' is the microphone switch: 'on' lets Backwards talk ask for
+   the microphone; anything else (including never set) keeps it off.
+   Both are changed under Edit on the roster page; volume also on Home.
+   To remove: delete this block. Pages then play at full volume and treat
+   the microphone as switched off.
+   ===================================================================== */
+var FamSound={
+  KV:'family-volume',KM:'family-mic',DEF:70,
+  vol:function(){var v=this.DEF,s;try{s=localStorage.getItem(this.KV);if(s!==null&&s!==''&&!isNaN(+s))v=Math.max(0,Math.min(100,Math.round(+s/10)*10))}catch(e){}return v},
+  setVol:function(v){v=Math.max(0,Math.min(100,Math.round(v/10)*10));try{localStorage.setItem(this.KV,String(v))}catch(e){}return v},
+  step:function(d){return this.setVol(this.vol()+d*10)},
+  level:function(){var v=this.vol()/100;return v*v},
+  label:function(){var v=this.vol();return v?v+'%':'Sound off'},
+  micOn:function(){try{return localStorage.getItem(this.KM)==='on'}catch(e){return false}},
+  setMic:function(v){try{localStorage.setItem(this.KM,v?'on':'off')}catch(e){}}
+};
+</script>
+<script>
+(function(){
+'use strict';
+/* =====================================================================
+   HELPERS
+   ===================================================================== */
+function $(id){return document.getElementById(id)}
+function on(el,ev,fn){el.addEventListener(ev,fn,false)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function up(el,attr,stop){while(el&&el!==stop&&el.nodeType===1){if(el.getAttribute(attr)!==null)return el;el=el.parentNode}return null}
+function pickOne(a){return a[Math.floor(Math.random()*a.length)]}
+function now(){return new Date().getTime()}
+function load(k,d){try{var o=JSON.parse(localStorage.getItem(k)||'null');return o===null?d:o}catch(e){return d}}
+function keep(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function fit(){
+  var w=window.innerWidth,h=window.innerHeight,f=h>w*1.2&&w>=700,z=f?Math.max(0.8,Math.min(2.4,w/1080)):1;
+  document.documentElement.className=f?'fit':'';document.body.style.zoom=f?String(z):'';
+}
+fit();on(window,'resize',fit);
+/* after IDLE_MIN quiet minutes, go back to the home page, which then rests */
+var IDLE_MIN=5,last=now();
+function poke(){last=now()}
+(function(){var ev=['touchstart','mousedown','keydown'],i;for(i=0;i<ev.length;i++)document.addEventListener(ev[i],poke,true)})();
+setInterval(function(){if(now()-last>=IDLE_MIN*60000)location.href='./'},15000);
+var raf=window.requestAnimationFrame||window.webkitRequestAnimationFrame||function(f){return setTimeout(function(){f(now())},33)};
+var caf=window.cancelAnimationFrame||window.webkitCancelAnimationFrame||clearTimeout;
+function tf(el,x,y,extra){var v='translate('+Math.round(x)+'px,'+Math.round(y)+'px)'+(extra||'');el.style.webkitTransform=v;el.style.transform=v}
+
+/* soft sounds, at the family volume */
+var SND={ac:null,
+  ctx:function(){if(this.ac)return this.ac;var A=window.AudioContext||window.webkitAudioContext;if(!A)return null;try{this.ac=new A()}catch(e){this.ac=null}return this.ac},
+  tone:function(f,t,len,v){var ac=this.ctx(),o,g;if(!ac)return;try{o=ac.createOscillator();g=ac.createGain?ac.createGain():ac.createGainNode();o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v,t+0.02);g.gain.linearRampToValueAtTime(0.0001,t+len);o.connect(g);g.connect(ac.destination);if(o.start){o.start(t);o.stop(t+len+0.02)}else{o.noteOn(t);o.noteOff(t+len+0.02)}}catch(e){}},
+  play:function(notes){var ac=this.ctx(),v=0.22*(window.FamSound?FamSound.level():1),t,i;if(!ac||!v)return;if(ac.resume&&ac.state==='suspended')try{ac.resume()}catch(e){}t=ac.currentTime+0.03;
+    for(i=0;i<notes.length;i++)this.tone(notes[i][0],t+notes[i][1],notes[i][2],v*(notes[i][3]||1))}
+};
+var TUNE={
+  pat:[[880,0,0.09,0.5]],
+  slow:[[330,0,0.12,0.4]],
+  hide:[[440,0,0.2],[330,0.18,0.2],[220,0.36,0.35]],
+  dance:[[523,0,0.12],[659,0.12,0.12],[784,0.24,0.12],[1047,0.36,0.3]],
+  fish:[[660,0,0.1],[990,0.1,0.16]],
+  gold:[[784,0,0.1],[988,0.1,0.1],[1175,0.2,0.1],[1568,0.3,0.25]],
+  puff:[[260,0,0.12],[180,0.12,0.25]],
+  turn:[[523,0,0.15],[784,0.16,0.25]],
+  end:[[392,0,0.15],[523,0.16,0.15],[659,0.32,0.15],[784,0.48,0.35]]
+};
+
+/* family names live here, so a shared version can swap them out */
+var TEDNAMES=['Ted','Teddle','Teddle Doggle Woggle','Woggly Boy','Wogs','Woggle'];
+var FUN=['Captain Noodle','Professor Pickle','Sir Sprinkles','Admiral Jellybean','Doctor Wiggles','Princess Pancake','Baron Biscuit','Major Muffin','Count Crumpet','Queen Kumara','Chief Pavlova','Duke Doughnut','General Jandal','Agent Avocado','Captain Kiwi','Lord Lamington','Madam Marshmallow','Detective Dumpling','Wizard Waffle','Pirate Pikelet','Ranger Rainbow','Mister Moonbeam','Lady Lollipop','Sergeant Sausage Roll'];
+var PCOL=['#e53935','#1e88e5','#43a047','#8e24aa','#ef6c00','#00897b'];
+function funName(not){var l=[],i;for(i=0;i<FUN.length;i++)if(!not||not.indexOf(FUN[i])<0)l.push(FUN[i]);return pickOne(l.length?l:FUN)}
+function tedName(){return pickOne(TEDNAMES)}
+
+/* =====================================================================
+   SETTINGS (saved on this screen as 'chaos-settings')
+   round: seconds per turn. speed: how fast the fish drift.
+   cap: the most taps a second the fish tank counts.
+   gentle: the "Gentle fingers!" pause after a burst of fast taps.
+   pat: how slow a pat has to be for Ted to enjoy it.
+   ===================================================================== */
+var SK='chaos-settings',DEF={round:20,speed:1,cap:2,gentle:1,pat:1};
+var ROUNDS=[10,15,20,30,45,60],SPEEDN=['Very slow','Slow','Medium','Quick'],SPEEDV=[35,60,95,140];
+var PATN=['Quick pats are fine','Gentle','Extra gentle'],PATMS=[350,600,850];
+var set=load(SK,{}),k;for(k in DEF)if(DEF.hasOwnProperty(k)&&typeof set[k]!=='number')set[k]=DEF[k];
+function paintSets(){
+  function row(key,label,val){return '<div class="srow">'+label+': <button type="button" class="btn" data-s="'+key+'" data-d="-1" aria-label="Less">&#8722;</button><b>'+val+'</b><button type="button" class="btn" data-s="'+key+'" data-d="1" aria-label="More">+</button></div>'}
+  $('sets').innerHTML=row('round','Turn length',set.round+' seconds')+row('speed','Fish speed',SPEEDN[set.speed])+row('cap','Taps counted',set.cap===1?'1 a second':set.cap+' a second')+row('pat','Pats Ted likes',PATN[set.pat])+
+    '<div class="srow">Gentle fingers pause: <button type="button" class="btn'+(set.gentle?' sel':'')+'" data-g="1">On</button><button type="button" class="btn'+(set.gentle?'':' sel')+'" data-g="0">Off</button></div>';
+}
+on($('sets'),'click',function(e){
+  var b=up(e.target,'data-g',$('sets')),d,i;if(b){set.gentle=+b.getAttribute('data-g');keep(SK,set);paintSets();return}
+  b=up(e.target,'data-s',$('sets'));if(!b)return;d=+b.getAttribute('data-d');k=b.getAttribute('data-s');
+  if(k==='round'){i=ROUNDS.indexOf(set.round);if(i<0)i=2;i=Math.max(0,Math.min(ROUNDS.length-1,i+d));set.round=ROUNDS[i]}
+  else if(k==='speed')set.speed=Math.max(0,Math.min(SPEEDV.length-1,set.speed+d));
+  else if(k==='cap')set.cap=Math.max(1,Math.min(4,set.cap+d));
+  else if(k==='pat')set.pat=Math.max(0,Math.min(PATN.length-1,set.pat+d));
+  keep(SK,set);paintSets();
+});
+paintSets();
+
+/* =====================================================================
+   GENTLE FINGERS: six taps inside 1.5 seconds pauses everything for a
+   moment. The game's clock stops while the message shows.
+   ===================================================================== */
+var taps=[],calmUntil=0,paused=false;
+var CALM=['One tap at a time. The game waits for you.','Soft fingers on the glass, please.','Slow and gentle wins here.','Deep breath. Then one careful tap.'];
+document.addEventListener('click',function(e){
+  var t=now(),i;
+  if(t<calmUntil){e.stopPropagation();e.preventDefault();return}
+  if(!set.gentle||$('play').hidden)return;
+  taps.push(t);while(taps.length&&t-taps[0]>1500)taps.shift();
+  if(taps.length>=6){taps=[];calmUntil=t+2500;e.stopPropagation();e.preventDefault();
+    $('calmw').innerHTML=esc(pickOne(CALM));$('calm').hidden=false;pause(true);
+    setTimeout(function(){$('calm').hidden=true;pause(false)},2500);}
+},true);
+
+/* =====================================================================
+   PLAYERS AND TURNS: 1 player plays alone; 2 to 6 take turns, and a
+   "hand is up" screen comes between turns. Names are never saved.
+   A game block registers itself in GAMES with:
+   title, start(box,player,score) and stop(), plus pause(b) if it moves.
+   ===================================================================== */
+var GAMES={},GAME=null,NAMES=[],players=[],pi=0,clockT=0,clockLeft=0,clockLast=0;
+function show(id){var l=['menu','setup','pass','play','end'],i;for(i=0;i<l.length;i++)$(l[i]).hidden=l[i]!==id;window.scrollTo(0,0)}
+function readNames(){var l=$('names').querySelectorAll('.nin'),i;for(i=0;i<l.length;i++)NAMES[i]=l[i].value.replace(/^\s+|\s+$/g,'').slice(0,24)}
+function paintSetup(){
+  var h='',i;$('seth').innerHTML=esc(GAMES[GAME].title);
+  for(i=1;i<=6;i++)h+='<button type="button" class="btn'+(NAMES.length===i?' sel':'')+'" data-n="'+i+'">'+i+'</button>';$('cnt').innerHTML=h;h='';
+  for(i=0;i<NAMES.length;i++)h+='<div class="nrow"><span class="ndot" style="background:'+PCOL[i]+'"></span><input type="text" class="nin" maxlength="24" autocomplete="off" value="'+esc(NAMES[i])+'" aria-label="Player '+(i+1)+'&#8217;s name" placeholder="Player '+(i+1)+'"><button type="button" class="btn" data-fun="'+i+'">Fun name</button></div>';
+  $('names').innerHTML=h;
+}
+function setCount(n){readNames();while(NAMES.length<n)NAMES.push(funName(NAMES));NAMES.length=n;paintSetup()}
+on($('menu'),'click',function(e){var b=up(e.target,'data-game',$('menu'));if(!b)return;GAME=b.getAttribute('data-game');NAMES=[];setCount(1);show('setup')});
+on($('setup'),'click',function(e){
+  var b=up(e.target,'data-n',$('setup'));if(b){setCount(+b.getAttribute('data-n'));return}
+  b=up(e.target,'data-fun',$('setup'));if(b){readNames();NAMES[+b.getAttribute('data-fun')]=funName(NAMES);paintSetup()}
+});
+on($('names'),'keydown',function(e){if((e.keyCode||e.which)===13){e.preventDefault();e.target.blur()}});
+on($('go'),'click',function(){
+  readNames();players=[];for(var i=0;i<NAMES.length;i++)players.push({name:NAMES[i]||funName(NAMES),color:PCOL[i],s:0});
+  pi=0;next();
+});
+function next(){if(players.length>1)passScreen();else begin()}
+function passScreen(){
+  var p=players[pi];
+  $('passc').innerHTML='<div class="up" style="color:'+p.color+'">&#9995;</div><h2>'+esc(p.name)+'&#8217;s hand is up!</h2><p>Everyone else, hands down for this turn.</p><p class="hint">'+(pi?'Next up after this: '+esc(players[(pi+1)%players.length].name)+'.':'You have '+set.round+' seconds.')+'</p><button type="button" class="big" id="ready">Ready</button>';
+  show('pass');SND.play(TUNE.turn);
+}
+on($('pass'),'click',function(e){if(e.target&&e.target.id==='ready')begin()});
+function paintHand(){var p=players[pi];$('hand').innerHTML='<span class="who" style="background:'+p.color+'">'+esc(p.name)+(players.length>1?'&#8217;s go':'')+'</span><span id="sc">Score: '+p.s+'</span><button type="button" class="hb" id="stopg">Stop</button>'}
+function addScore(d){var p=players[pi];p.s=Math.max(0,p.s+d);var el=$('sc');if(el)el.innerHTML='Score: '+p.s}
+function begin(){
+  var box,g=GAMES[GAME];
+  show('play');paintHand();
+  box=$(GAME);box.hidden=false;$(GAME==='pat'?'fish':'pat').hidden=true;
+  clockLeft=set.round*1000;clockLast=now();paused=false;drawClock();
+  clearInterval(clockT);clockT=setInterval(tickClock,200);
+  g.start(box,players[pi],addScore);
+}
+function drawClock(){var f=Math.max(0,clockLeft/(set.round*1000)),i=$('clocki'),v='scaleX('+f.toFixed(3)+')';i.style.webkitTransform=v;i.style.transform=v}
+function tickClock(){var t=now();if(!paused)clockLeft-=t-clockLast;clockLast=t;drawClock();if(clockLeft<=0)endTurn()}
+function pause(b){paused=b;clockLast=now();var g=GAMES[GAME];if(g&&g.pause&&!$('play').hidden)g.pause(b)}
+function endTurn(){
+  clearInterval(clockT);clockT=0;GAMES[GAME].stop();
+  pi++;if(pi<players.length)next();else board();
+}
+on($('hand'),'click',function(e){if(e.target&&e.target.id==='stopg'){clearInterval(clockT);clockT=0;GAMES[GAME].stop();board(true)}});
+function board(stopped){
+  var l=players.slice(0),h='',i,place=['1st','2nd','3rd'];
+  l.sort(function(a,b){return b.s-a.s});
+  if(players.length===1)h='<h2>'+(stopped?'Stopped':'Time&#8217;s up!')+'</h2><p style="font-size:1.4em">'+esc(l[0].name)+' scored <b>'+l[0].s+'</b>.</p>';
+  else{
+    h='<h2>'+(stopped?'Stopped early':esc(l[0].s===l[1].s?'A tie at the top!':l[0].name+' wins!'))+'</h2><table class="board"><tr><th></th><th>Player</th><th class="n">Score</th></tr>';
+    for(i=0;i<l.length;i++)h+='<tr><td class="medal">'+(i&&l[i].s===l[i-1].s?'':(place[i]||''))+'</td><td><span class="ndot" style="display:inline-block;vertical-align:middle;background:'+l[i].color+'"></span>'+esc(l[i].name)+'</td><td class="n">'+l[i].s+'</td></tr>';
+    h+='</table>';
+  }
+  h+='<p class="hint">'+esc(GAMES[GAME].tip())+'</p><button type="button" class="big" id="again">Play again</button><button type="button" class="big" id="tomenu" style="background:#ffffff;color:#4a148c;border:3px solid #e1d5f0;box-shadow:none">Choose a game</button>';
+  $('endc').innerHTML=h;show('end');SND.play(TUNE.end);
+}
+on($('end'),'click',function(e){
+  var id=e.target&&e.target.id;
+  if(id==='again'){for(var i=0;i<players.length;i++)players[i].s=0;pi=0;next()}
+  else if(id==='tomenu')show('menu');
+});
+
+/* =====================================================================
+   PAT THE WOGGLE: Ted (a drawing) gets happier from slow, gentle pats.
+   Pats closer together than the setting asks get "Slower pats" and no
+   points. Four taps inside a second and he hides under his blanket for
+   3 seconds and loses some happiness. A full heart meter means a happy
+   dance, a point bonus and the next level, where he wants even slower pats.
+   To remove: delete this block, its CSS block, the menu button and
+   the #pat box.
+   ===================================================================== */
+(function(){
+  var C='#c8925a',D='#7a4a22',L='#e9c9a0';
+  var SVG='<svg viewBox="0 0 500 470" aria-label="Ted the dog">'+
+    '<g class="whole">'+
+    '<g class="tail zone" data-z="tail" role="button" aria-label="Pat his tail"><path d="M380 300 Q470 250 450 160" fill="none" stroke="'+C+'" stroke-width="34" stroke-linecap="round"/><path d="M380 300 Q470 250 450 160" fill="none" stroke="'+L+'" stroke-width="10" stroke-linecap="round" opacity=".5"/></g>'+
+    '<g class="zone" data-z="body" role="button" aria-label="Pat his back"><ellipse cx="250" cy="330" rx="165" ry="105" fill="'+C+'"/><ellipse cx="250" cy="355" rx="95" ry="65" fill="'+L+'"/>'+
+    '<rect x="135" y="380" width="50" height="75" rx="24" fill="'+C+'"/><rect x="315" y="380" width="50" height="75" rx="24" fill="'+C+'"/>'+
+    '<ellipse cx="160" cy="452" rx="34" ry="16" fill="'+L+'"/><ellipse cx="340" cy="452" rx="34" ry="16" fill="'+L+'"/></g>'+
+    '<g class="zone" data-z="head" role="button" aria-label="Pat his head"><circle cx="250" cy="175" r="110" fill="'+C+'"/><ellipse cx="250" cy="225" rx="62" ry="48" fill="'+L+'"/>'+
+    '<circle cx="208" cy="160" r="13" fill="#2b1a0e"/><circle cx="292" cy="160" r="13" fill="#2b1a0e"/><circle cx="212" cy="155" r="4" fill="#ffffff"/><circle cx="296" cy="155" r="4" fill="#ffffff"/>'+
+    '<ellipse cx="250" cy="205" rx="22" ry="15" fill="#2b1a0e"/><path d="M225 235 Q250 255 275 235" fill="none" stroke="#2b1a0e" stroke-width="6" stroke-linecap="round"/>'+
+    '<path class="tongue" d="M240 242 Q250 285 262 242 Z" fill="#ef5f7a"/>'+
+    '<path d="M150 272 Q250 312 350 272" fill="none" stroke="#e53935" stroke-width="16" stroke-linecap="round"/><circle cx="250" cy="300" r="13" fill="#ffd54f"/></g>'+
+    '<g class="earl zone" data-z="ears" role="button" aria-label="Rub his left ear"><path d="M170 105 Q105 120 120 230 Q160 215 190 120 Z" fill="'+D+'"/></g>'+
+    '<g class="earr zone" data-z="ears" role="button" aria-label="Rub his right ear"><path d="M330 105 Q395 120 380 230 Q340 215 310 120 Z" fill="'+D+'"/></g>'+
+    '</g>'+
+    '<g class="blanket"><path d="M40 470 Q30 160 250 110 Q470 160 460 470 Z" fill="#7e57c2"/><path d="M80 470 Q75 230 250 180 Q425 230 420 470" fill="none" stroke="#b39ddb" stroke-width="14" stroke-dasharray="26 18"/>'+
+    '<circle cx="215" cy="300" r="9" fill="#2b1a0e"/><circle cx="285" cy="300" r="9" fill="#2b1a0e"/><ellipse cx="250" cy="460" rx="160" ry="12" fill="#5e35b1"/></g>'+
+    '</svg>';
+  var SPOT={head:['50%','26%'],ears:['50%','14%'],body:['50%','66%'],tail:['86%','40%']};
+  var GAIN={head:8,ears:7,body:6,tail:4};
+  var LIKE={head:'loves a scratch on the head.',ears:'loves an ear rub.',body:'loves a back pat.',tail:'thinks his tail is very important.'};
+  var box,ted,S=null,decayT=0;
+  function msg(t){var m=box.querySelector('.tedmsg');if(m)m.innerHTML=t}
+  function meter(){var i=box.querySelector('.meter i'),sp=box.querySelector('.meter span'),f=S.h/100,v='scaleX('+f.toFixed(3)+')';i.style.webkitTransform=v;i.style.transform=v;sp.innerHTML='Happy: '+S.h+'%  &#183;  Level '+S.lv}
+  function wagClass(){var c='ted';if(S.h>=1)c+=S.h>=75?' w3':S.h>=40?' w2':' w1';if(S.h>=50)c+=' happy';if(S.hide)c+=' hide';if(S.dance)c+=' dance';if(S.ears)c+=' ears';ted.className=c}
+  function heart(z){var h=document.createElement('div');h.className='heart';h.innerHTML='&#9829;';h.style.left=SPOT[z][0];h.style.top=SPOT[z][1];ted.appendChild(h);setTimeout(function(){if(h.parentNode)h.parentNode.removeChild(h)},1300)}
+  function need(){return Math.min(1300,PATMS[set.pat]+(S.lv-1)*100)}
+  function tap(z){
+    var t=now(),i,n=0;
+    if(S.hide){msg('Shh. Wait for '+esc(S.name)+' to peek out.');return}
+    if(S.dance)return;
+    S.recent.push(t);while(S.recent.length&&t-S.recent[0]>1000)S.recent.shift();n=S.recent.length;
+    if(n>=4){
+      S.recent=[];S.hide=true;S.h=Math.max(0,S.h-10);S.name=tedName();wagClass();meter();SND.play(TUNE.hide);
+      msg('Too fast! '+esc(S.name)+' is hiding under his blanket.');
+      setTimeout(function(){if(!S)return;S.hide=false;wagClass();msg(esc(S.name)+' is peeking out. Gentle this time.')},3000);return;
+    }
+    if(t-S.lastPat<need()){msg('Slower pats&#8230; '+esc(S.name)+' likes it gentle.');SND.play(TUNE.slow);return}
+    S.lastPat=t;S.h=Math.min(100,S.h+GAIN[z]);S.score(GAIN[z]>5?2:1);heart(z);SND.play(TUNE.pat);
+    if(z==='ears'){S.ears=true;setTimeout(function(){if(S){S.ears=false;wagClass()}},600)}
+    if(Math.random()<0.35)S.name=tedName();
+    msg(esc(S.name)+' '+LIKE[z]);
+    if(S.h>=100){
+      S.dance=true;wagClass();meter();S.score(10);SND.play(TUNE.dance);msg('Happy dance! '+esc(S.name)+' is the happiest dog. Bonus 10.');
+      setTimeout(function(){if(!S)return;S.dance=false;S.lv++;S.h=0;wagClass();meter();msg('Level '+S.lv+': '+esc(S.name)+' wants even slower, gentler pats.')},1800);
+    }
+    wagClass();meter();
+  }
+  GAMES.pat={title:'Pat the Woggle',
+    tip:function(){return 'Slow, gentle pats score best. Fast slapping sends him under the blanket.'},
+    start:function(b,p,score){
+      box=b;S={h:0,lv:1,lastPat:0,recent:[],hide:false,dance:false,ears:false,name:tedName(),score:score};
+      box.innerHTML='<div class="card"><div class="ted" id="tedbox">'+SVG+'</div><div class="meter"><i></i><span></span></div><div class="tedmsg"></div></div>';
+      ted=$('tedbox');wagClass();meter();msg(esc(p.name)+', give '+esc(S.name)+' slow, gentle pats. Try his head, ears, back and tail.');
+      clearInterval(decayT);decayT=setInterval(function(){if(S&&!paused&&!S.dance&&now()-S.lastPat>3000&&S.h>0){S.h--;meter();wagClass()}},2000);
+    },
+    stop:function(){clearInterval(decayT);S=null;if(box)box.innerHTML=''},
+    pause:function(){}
+  };
+  document.addEventListener('click',function(e){if(!S||!ted)return;var z=up(e.target,'data-z',ted);if(z)tap(z.getAttribute('data-z'))},false);
+})();
+
+/* =====================================================================
+   TAP THE FISH: five fish drift slowly across the tank, so it's about
+   aiming, not speed. A fish is +1, a golden fish +3, the prickly puffer
+   -1. Taps closer together than "Taps counted" allows are ignored, so
+   frantic tapping gets nothing. Speed and the tap cap are settings.
+   To remove: delete this block, its CSS block, the menu button and
+   the #fish box.
+   ===================================================================== */
+(function(){
+  var COLS=['#ff7043','#ffca28','#ab47bc','#26a69a','#ec407a','#5c6bc0','#9ccc65'];
+  function fishSVG(type,col){
+    if(type==='puff')return '<svg viewBox="0 0 150 96"><path d="M28 48 L4 26 L4 70 Z" fill="#c0ca33"/><circle cx="78" cy="48" r="38" fill="#d4e157"/>'+
+      '<g stroke="#827717" stroke-width="5" stroke-linecap="round"><path d="M78 6 V0"/><path d="M78 90 V96"/><path d="M118 48 H126"/><path d="M106 18 L112 12"/><path d="M106 78 L112 84"/><path d="M50 18 L44 12"/><path d="M50 78 L44 84"/></g>'+
+      '<circle cx="96" cy="40" r="9" fill="#ffffff"/><circle cx="99" cy="40" r="5" fill="#1d2633"/><path d="M104 58 Q110 62 116 58" stroke="#1d2633" stroke-width="4" fill="none" stroke-linecap="round"/></svg>';
+    var c=type==='gold'?'#ffc107':col,f=type==='gold'?'#ff8f00':'rgba(0,0,0,.18)';
+    return '<svg viewBox="0 0 150 96"><path d="M36 48 L4 18 L4 78 Z" fill="'+f+'"/><path d="M36 48 L6 22 L6 74 Z" fill="'+c+'" opacity=".85"/><ellipse cx="84" cy="48" rx="56" ry="34" fill="'+c+'"/>'+
+      '<path d="M70 16 Q86 2 100 18" fill="'+c+'"/><path d="M60 50 Q76 62 90 50" stroke="'+f+'" stroke-width="5" fill="none"/>'+
+      '<circle cx="112" cy="40" r="10" fill="#ffffff"/><circle cx="115" cy="40" r="5" fill="#1d2633"/>'+
+      (type==='gold'?'<path d="M48 22 l4 8 9 1 -7 6 2 9 -8 -5 -8 5 2 -9 -7 -6 9 -1z" fill="#ffffff"/>':'')+'</svg>';
+  }
+  var box,tank,F=[],id=0,frame=0,lastT=0,lastTap=0,score=null,running=false,W=1000,H=600;
+  function size(){W=tank.offsetWidth||1000;H=tank.offsetHeight||600}
+  function kind(){var r=Math.random();return r<0.12?'gold':r<0.3?'puff':'fish'}
+  function spawn(fromSide){
+    var f={id:++id,t:kind(),dir:Math.random()<0.5?1:-1,ph:Math.random()*6.28,w:0.6+Math.random()*0.8,gone:false},el=document.createElement('div'),fw;
+    el.className='fish';el.setAttribute('data-f',f.id);el.setAttribute('role','button');el.setAttribute('aria-label',f.t==='gold'?'Golden fish':f.t==='puff'?'Puffer fish':'Fish');
+    el.innerHTML=fishSVG(f.t,pickOne(COLS));tank.appendChild(el);f.el=el;fw=el.offsetWidth||150;f.fw=fw;f.fh=el.offsetHeight||96;
+    f.sp=SPEEDV[set.speed]*(W/1000)*(f.t==='gold'?1.25:1)*(0.8+Math.random()*0.4);
+    f.x=fromSide?(f.dir>0?-fw:W):Math.random()*(W-fw);f.by=40+Math.random()*Math.max(40,H-f.fh-150);f.amp=10+Math.random()*25;
+    if(f.dir<0)el.firstChild.style.webkitTransform=el.firstChild.style.transform='scaleX(-1)';
+    F.push(f);place(f,0);
+  }
+  function place(f,tt){f.y=f.by+Math.sin(tt*f.w+f.ph)*f.amp;tf(f.el,f.x,f.y)}
+  function loop(ts){
+    if(!running)return;var t=now(),dt=Math.min(0.1,(t-lastT)/1000),i,f,tt=t/1000;lastT=t;
+    if(!paused)for(i=F.length-1;i>=0;i--){f=F[i];if(f.gone)continue;f.x+=f.dir*f.sp*dt;place(f,tt);
+      if((f.dir>0&&f.x>W)||(f.dir<0&&f.x<-f.fw)){tank.removeChild(f.el);F.splice(i,1);spawn(true)}}
+    frame=raf(loop);
+  }
+  function splash(f,txt){var s=document.createElement('div');s.className='splash';s.innerHTML=txt;s.style.left=Math.round(f.x+f.fw*0.3)+'px';s.style.top=Math.round(f.y)+'px';tank.appendChild(s);setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s)},1000)}
+  function catchFish(fid){
+    var t=now(),i,f=null,m=box.querySelector('.fishscore');
+    if(t-lastTap<1000/set.cap){if(m)m.innerHTML='Careful aim, one fish at a time.';return}
+    lastTap=t;
+    for(i=0;i<F.length;i++)if(F[i].id===fid)f=F[i];if(!f||f.gone)return;
+    f.gone=true;
+    if(f.t==='puff'){score(-1);splash(f,'Prickly! &#8722;1');SND.play(TUNE.puff);f.el.className='fish puff';if(m)m.innerHTML='Ouch! Leave the puffer alone.'}
+    else if(f.t==='gold'){score(3);splash(f,'Golden! +3');SND.play(TUNE.gold);if(m)m.innerHTML='A golden fish! Lucky catch.'}
+    else{score(1);splash(f,'+1');SND.play(TUNE.fish);if(m)m.innerHTML=pickOne(['Got one!','Nice aim!','Splash!','Caught it!'])}
+    setTimeout(function(){f.el.className+=' got'},f.t==='puff'?250:0);
+    setTimeout(function(){var j=F.indexOf(f);if(j>=0)F.splice(j,1);if(f.el.parentNode)f.el.parentNode.removeChild(f.el);if(running)spawn(true)},700);
+  }
+  GAMES.fish={title:'Tap the fish',
+    tip:function(){return 'Aim, don\'t rush: only '+(set.cap===1?'one tap':set.cap+' taps')+' a second count. Change the speed under Settings.'},
+    start:function(b,p,sc){
+      box=b;score=sc;F=[];lastTap=0;
+      box.innerHTML='<div class="tank" id="tank"><div class="weed" style="left:8%"></div><div class="weed" style="left:15%;height:110px"></div><div class="weed" style="right:12%;height:180px"></div><div class="sand"></div></div><div class="fishscore" style="color:#ffffff">'+esc(p.name)+', tap the fish. Golden ones are worth 3!</div>';
+      tank=$('tank');size();running=true;for(var i=0;i<5;i++)spawn(false);lastT=now();frame=raf(loop);
+    },
+    stop:function(){running=false;caf(frame);F=[];if(box)box.innerHTML=''},
+    pause:function(b){lastT=now()}
+  };
+  document.addEventListener('click',function(e){if(!running||!tank)return;var f=up(e.target,'data-f',tank);if(f)catchFish(+f.getAttribute('data-f'))},false);
+  on(window,'resize',function(){if(running&&tank)size()});
+})();
+
+})();
+</script>
+<script>
+/* =====================================================================
+   TYPING PREVIEW: when a text box is in use, a big copy of what you type
+   sits at the top of the screen, so the fridge keyboard can't hide it.
+   The same as the other pages'. Remove this block, its CSS and the #tp HTML.
+   ===================================================================== */
+(function(){
+  var el=null,timer=null,d=document;
+  function $(id){return d.getElementById(id)}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+  function wants(t){if(!t||!t.tagName)return false;var g=t.tagName,ty=(t.getAttribute('type')||'text').toLowerCase();if(g==='TEXTAREA')return true;return g==='INPUT'&&(ty==='text'||ty==='search'||ty==='')}
+  function draw(){
+    var box=$('tpt'),v,at,c=d.createElement('i');if(!el)return;v=el.value||'';
+    at=typeof el.selectionStart==='number'?el.selectionStart:v.length;if(at>v.length)at=v.length;
+    box.innerHTML='';
+    if(v){box.appendChild(d.createTextNode(v.slice(0,at)));box.appendChild(c);box.appendChild(d.createTextNode(v.slice(at)));box.className=''}
+    else{box.appendChild(c);box.appendChild(d.createTextNode(el.getAttribute('placeholder')||'Start typing'));box.className='empty'}
+  }
+  function show(t){el=t;$('tpl').innerHTML=esc(t.getAttribute('aria-label')||t.getAttribute('placeholder')||'Typing').replace(/&amp;#8217;/g,'&#8217;');draw();$('tp').hidden=false;
+    clearInterval(timer);timer=setInterval(function(){if(d.activeElement!==el)hide();else draw()},400)}
+  function hide(){clearInterval(timer);timer=null;el=null;$('tp').hidden=true}
+  function inn(e){var t=e.target;if(wants(t)&&el!==t)show(t)}
+  function out(e){if(e.target===el)setTimeout(function(){if(d.activeElement!==el)hide()},50)}
+  d.addEventListener('focus',inn,true);d.addEventListener('focusin',inn,false);
+  d.addEventListener('blur',out,true);d.addEventListener('focusout',out,false);
+  function typed(e){if(e.target===el)draw()}
+  d.addEventListener('input',typed,false);d.addEventListener('keyup',typed,false);
+  $('tp').addEventListener('mousedown',function(e){e.preventDefault()},false);
+  $('tp').addEventListener('click',function(){var t=el;hide();if(t&&t.blur)t.blur()},false);
+})();
+</script>
+<script>
+/* =====================================================================
+   TAP SCROLL: the fridge doesn't pass on swipes, so two round buttons at
+   the bottom right move the page when it is taller than the screen.
+   Remove this script block and the TAP SCROLL CSS block to take it away.
+   ===================================================================== */
+(function(){
+  'use strict';
+  var pb=null;
+  function top(){return window.pageYOffset||document.documentElement.scrollTop||document.body.scrollTop||0}
+  function check(){
+    var h=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight),v=window.innerHeight,t=top(),j;
+    if(!pb){pb=document.createElement('div');pb.id='tspage';pb.innerHTML='<button type="button" data-tp="-1" aria-label="Page up">&#9650;</button><button type="button" data-tp="1" aria-label="Page down">&#9660;</button>';document.body.appendChild(pb)}
+    pb.hidden=!(h>v+8);j=pb.getElementsByTagName('button');j[0].disabled=t<4;j[1].disabled=t+v>=h-4;
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target;while(b&&b.nodeType===1&&!b.getAttribute('data-tp'))b=b.parentNode;
+    if(!b||b.nodeType!==1)return;window.scrollBy(0,Math.round(window.innerHeight*0.7)*(+b.getAttribute('data-tp')));setTimeout(check,350);
+  },false);
+  window.addEventListener('resize',check,false);window.addEventListener('scroll',check,false);
+  setInterval(check,1500);setTimeout(check,300);
+})();
+</script>
+</body>
+</html>
