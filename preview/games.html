@@ -1474,7 +1474,7 @@ function playLoad(){var o;try{o=JSON.parse(localStorage.getItem(PLAYKEY)||'null'
 function playSave(o){try{localStorage.setItem(PLAYKEY,JSON.stringify(o))}catch(e){}}
 G.add({
   id:'makepet',name:'Make a pet',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#43a047" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-9.5A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 7 2.5C19 15.6 12 20 12 20z"/></svg>',color:'#43a047',
-  blurb:'Make your own cat or dog, dress it up and give it a name.',
+  blurb:'Build it, draw it or describe it, then give your pet a name and an ID card.',
   p:null,saved:[],
   newName:function(){return PETN1[Math.floor(Math.random()*PETN1.length)]+' '+PETN2[Math.floor(Math.random()*PETN2.length)]},
   load:function(){var o;try{o=JSON.parse(localStorage.getItem(PETKEY)||'null')}catch(e){}if(!o||!o.cur){o={cur:randPet('cat'),saved:o&&o.saved||[]};o.cur.name=this.newName()}this.p=o.cur;this.saved=o.saved||[]},
@@ -1637,7 +1637,7 @@ G.add({
     for(i=0;i<list.length;i++){q=list[i];pitch=0.85+(me.hash(q.o.name||'')%35)/100;
       h+='<div class="pp" data-pp="'+i+'"><div class="pj"><div class="pt"><div class="pw">'+petSVG(q.o)+'</div></div></div>'
         +'<span class="pn"><b style="border-color:'+q.col+'">'+esc(q.o.name||'')+'</b></span><span class="pb"></span><span class="pz">z Z z</span><span class="ph">&#9829;</span></div>';
-      me.ps.push({o:q.o,who:q.who/* MORE WAYS */,cat:q.o.k==='cat',pitch:pitch,x:0,y:0,next:0,until:0,walk:false,nap:false,after:null})}
+      me.ps.push({o:q.o,who:q.who,play:!!q.play/* MORE WAYS */,cat:q.o.k==='cat',pitch:pitch,x:0,y:0,next:0,until:0,walk:false,nap:false,after:null})}
     if(!list.length)h+='<div class="pempty"><p>No pets in the pen yet.</p><button class="big" data-pd="make">Make a pet</button></div>';
     h+='<div class="pnight"><span class="pmoon"></span><i></i><i></i><i></i><i></i><i></i></div><div class="pfx" id="pfx"></div><div class="ptoast" id="ptoast" hidden></div></div>';
     h+='<div class="pacts">'
@@ -1806,6 +1806,7 @@ var MW=(function(){
   function speak(t){try{var lv=window.FamSound?FamSound.level():1,u;if(!lv||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return false;u=new SpeechSynthesisUtterance(t);u.lang='en-NZ';u.rate=0.9;u.volume=Math.min(1,lv);speechSynthesis.cancel();speechSynthesis.speak(u);return true}catch(e){return false}}
 
   /* ---------- DRAWN PETS AND EXTRAS: how they are drawn ---------- */
+  var PXNAMES=['Black','Orange','Brown','Dark brown','Cream','Grey','White','Pink','Red','Yellow','Green','Blue','Purple','Bright pink','Tan'];
   var PXN=16,PXPAL=['#1d2633','#f4a340','#8d5a2b','#5d4037','#f5efe4','#a9b2bf','#ffffff','#f7a9b8','#e53935','#ffb300','#43a047','#1e88e5','#8e24aa','#ec407a','#e7c29b'];
   /* starting shapes: each letter is a colour (see the maps after them) */
   var PXCAT=['................','.oo..........oo.','.ofo........ofo.','.ofpo......opfo.','.ofpfoooooofpfo.','.offffffffffffo.','.offffffffffffo.','.ofeeffffffeefo.','.ofekffffffkefo.','.offffffffffffo.','.ofwfffnnfffwfo.','.offwwwoowwwffo.','..offwwwwwwffo..','...offffffffo...','....oooooooo....','................'];
@@ -1856,7 +1857,7 @@ var MW=(function(){
     function note(word,isDesc){if(!seen[word]){seen[word]=1;got.push(word)}if(isDesc)desc[word]=1}
     for(i=0;i<w.length;i++){x=w[i];if(!x)continue;
       if(has(ANIM,x)){p.k=ANIM[x];note(x)}
-      else if(has(OTHER,x)){other=x;p.k=OTHER[x][0];for(j in OTHER[x][1])if(has(OTHER[x][1],j))p[j]=OTHER[x][1][j];note(x)}
+      else if(has(OTHER,x)){other=x;p.like=x;p.k=OTHER[x][0];for(j in OTHER[x][1])if(has(OTHER[x][1],j))p[j]=OTHER[x][1][j];note(x)}
       if(has(FURW,x)||has(EYEW,x)){
         nx=w.slice(i+1,i+4).join(' ');
         if(/^(\w+ )?eyes?\b/.test(nx)&&has(EYEW,x)){p.eye=EYEW[x];note(x+' eyes',true);desc[x]=1}
@@ -1882,6 +1883,7 @@ var MW=(function(){
     m=/\bcan\s+([a-z][a-z' -]{1,30}?)(?=[.,!?]|\s+(?:and|but|it|she|he|they)\b|$)/i.exec(text);
     if(m)p.skill='Can '+tidy(m[1]);
     var n=0;for(j in desc)if(has(desc,j))n++;
+    if(!other)delete p.like;
     return {pet:p,got:got,n:n,other:other};
   }
   function suggestion(p,r){
@@ -1928,7 +1930,7 @@ var MW=(function(){
     else{MP.saved.push(v);if(MP.saved.length>PETMAX)MP.saved.shift()}
     MP.p=clone(v);MP.save();return pd.on;
   }
-  function kindOf(p){if(p.mix==='cog')return 'A cog (half cat, half dog)';if(p.mix==='dat')return 'A dat (half dog, half cat)';if(p.px)return 'A drawn '+(p.k==='dog'?'pet that woofs':'pet that meows');return p.k==='dog'?'A dog':'A cat'}
+  function kindOf(p){if(p.mix==='cog')return 'A cog (half cat, half dog)';if(p.mix==='dat')return 'A dat (half dog, half cat)';if(p.px)return 'A drawn '+(p.k==='dog'?'pet that woofs':'pet that meows');return (p.k==='dog'?'A dog':'A cat')+(p.like?' that wants to be '+(/^[aeiou]/.test(p.like)?'an ':'a ')+esc(p.like):'')}
   function idCard(p){
     var w=whoNow(),own=p.by||(w?w.name:'');
     return '<div class="card mwid"><div class="mwidh">Pet ID card</div><div class="mwidr"><div class="mwidp">'+petSVG(p)+'</div><div class="mwidt">'
@@ -1990,7 +1992,7 @@ var MW=(function(){
       +'<svg id="pxg" class="pxg" viewBox="0 0 160 160" role="img" aria-label="Drawing grid">',r,c;
     for(r=0;r<PXN;r++)for(c=0;c<PXN;c++)h+='<rect x="'+c*10+'" y="'+r*10+'" width="10" height="10"/>';
     h+='</svg><div class="pxpal">';
-    for(c=0;c<PXPAL.length;c++)h+='<button type="button" class="pxc" data-pc="'+(c+1).toString(16)+'" style="background:'+PXPAL[c]+'" aria-label="Colour '+(c+1)+'"></button>';
+    for(c=0;c<PXPAL.length;c++)h+='<button type="button" class="pxc" data-pc="'+(c+1).toString(16)+'" style="background:'+PXPAL[c]+'" aria-label="'+PXNAMES[c]+'"></button>';
     h+='<button type="button" class="pxc pxe" data-pc="0" aria-label="Rubber">Rubber</button></div>'
       +'<div class="mbtns"><button type="button" class="big mb2" data-pt="pen">Pen</button><button type="button" class="big mb2" data-pt="fill">Fill</button><button type="button" class="big mb2" data-pu="1">Undo</button></div>'
       +'<div class="mbtns"><button type="button" class="big mb2" data-pxs="cat">Start from a cat</button><button type="button" class="big mb2" data-pxs="dog">Start from a dog</button><button type="button" class="big mb2" data-pxs="blank">Blank</button></div>'
@@ -2212,10 +2214,13 @@ var MW=(function(){
       on($('pen'),'click',function(e){
         var b=up(e.target,'data-ptr',$('pen')),id,t,i,mine=[],me=PEN,bx,cx,cy;if(!b)return;id=b.getAttribute('data-ptr');
         if(me.night){me.toast('Shh, they&#8217;re asleep. Tap Good morning! first.');return}
-        for(i=0;i<me.ps.length;i++)if(me.ps[i].who===id)mine.push(me.ps[i]);
-        t=treatList();var who=null;for(i=0;i<t.list.length;i++)if(t.list[i].id===id)who=t.list[i];
+        t=treatList();var who=null,shared=false;for(i=0;i<t.list.length;i++)if(t.list[i].id===id)who=t.list[i];
         if(!who||!who.left)return;
+        for(i=0;i<me.ps.length;i++)if(me.ps[i].who===id||(me.ps[i].o.by&&me.ps[i].o.by===who.name))mine.push(me.ps[i]);
+        /* no pets of their own: the family's shared pets get the treat instead */
+        if(!mine.length){for(i=0;i<me.ps.length;i++)if(!me.ps[i].who&&!me.ps[i].play)mine.push(me.ps[i]);shared=mine.length>0}
         if(!mine.length){me.toast(esc(who.name)+' has no pets in the pen yet. Make one first!',3000);return}
+        if(shared)me.toast(esc(who.name)+' shares a treat with the family pets.',2600);
         t.used.used[id]=(t.used.used[id]||0)+1;try{localStorage.setItem('family-pet-treats',JSON.stringify(t.used))}catch(x){}
         cx=me.W/2-PPW/2;cy=me.H-PPH-30;
         me.fx('<span class="ptreatfx" style="left:'+Math.round(me.W/2-24)+'px;top:'+Math.round(me.H-56)+'px">&#129460;</span>');
