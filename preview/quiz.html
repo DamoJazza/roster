@@ -235,6 +235,7 @@ var FamSound={
   setMic:function(v){try{localStorage.setItem(this.KM,v?'on':'off')}catch(e){}}
 };</script>
 <script src="family.js?v=3"></script>
+<script src="fit.js?v=1"></script>
 <script src="quiz-data.js" charset="utf-8"></script>
 <script>
 (function(){
@@ -655,10 +656,11 @@ function triviaPick(found,word){
   var Lf=life(),dn=daily().s.length;
   h+='<div class="sec">Every day</div><div class="tgrid">'+tbtn('data-x','daily','Daily 10','#f9a825','Same ten for everyone today'+(dn?', '+dn+' played':''));
   if(Lf)h+=tbtn('data-x','again','Again pile','#c62828',Lf.ag.length?Lf.ag.length+' to try again':'Empty right now');
-  h+='</div>'+wisdomCard();
+  h+='</div>';
   h+='<div class="sec">Topics</div><div class="tgrid">';
   for(var j=0;j<D.packs.length;j++)h+=tbtn('data-pk',D.packs[j].id,D.packs[j].t,D.packs[j].c,D.packs[j].q.length+' questions'+(S.net&&D.packs[j].o?', more online':''));
   h+=tbtn('data-x','mix','Mixed bag','#455a64','A bit of everything')+tbtn('data-x','caps','Capital cities','#0277bd','From all over the world')+tbtn('data-x','reo','Te reo Māori','#00897b','Words and numbers')+tbtn('data-x','tt','Times tables','#1e88e5','Quick-fire maths')+'</div>';
+  h+=wisdomCard(); /* LAYOUT: the wisdom board sits under the topics, so the topics come first */
   if(S.net){h+='<div class="sec">From the internet</div><div class="tgrid">';for(var k=0;k<D.otdb.length;k++)h+=tbtn('data-ot',k,esc(D.otdb[k].t),'#9aa5b1','Needs the internet',1);h+='</div>'}
   h+='<button type="button" class="big alt" data-back="menu">Back</button>';
   $('pick').innerHTML=h;show('pick');

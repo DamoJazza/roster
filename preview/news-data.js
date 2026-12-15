@@ -175,7 +175,9 @@ var LIST=[
  {n:33,day:'2026-12-15',kind:'design',t:'Tap arrows for scrolling',c:'#455a64',i:SPARK,where:'Every page',go:'',idea:'Claude',
   notes:['The fridge doesn’t pass on swipes, so anything that scrolls has arrow buttons.','Round arrows at the bottom right move a long page up and down.']},
  {n:34,day:'2026-12-15',kind:'design',t:'Home page polish',c:'#455a64',i:SPARK,where:'Home',go:'./',idea:'Dad',
-  notes:['Tiles pop in with a little animation.','Coloured borders on every tile.','The resting screen is no longer see-through.']}
+  notes:['Tiles pop in with a little animation.','Coloured borders on every tile.','The resting screen is no longer see-through.']},
+ {n:35,day:'2026-12-16',kind:'design',t:'Fit screen and tidier pages',c:'#455a64',i:SPARK,where:'Every page',go:'',idea:'Dad',
+  notes:['A Fit screen button at the top left shrinks a long page so it all fits with no scrolling. Tap Normal size to go back.','The button only shows when a page is taller than the screen.','Settings boxes fold into one Settings button, so the useful part of each page comes first.','In Topic trivia, the topics now come before the wisdom board.','Fit screen choices are on Fridge check.']}
 ];var SK='family-news-seen',SET='family-news';
 /* who is signed in now (Who's here), or null; guests count as nobody */
 function who(){var o=null;try{o=JSON.parse(localStorage.getItem('family-who-now')||'null')}catch(e){}return o&&o.id&&!o.guest&&o.until>new Date().getTime()?o:null}
