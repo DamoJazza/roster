@@ -9,6 +9,8 @@
   Fridge check: lists what this screen's browser can do, so we know which ideas will work.
   Self-contained, ES5 only. It sends nothing anywhere and keeps nothing.
   The microphone, sound, voice, storage and speed tests run only when their button is pressed.
+  MORE TESTS (Dec 15): Swipe, Fingers at once, Video (test clips in media/), How busy can a game
+  get, Talking, Storage room and Offline. Each runs on its button and cleans up after itself.
 -->
 <style>
 [hidden]{display:none!important}
@@ -43,6 +45,21 @@ td:first-child{width:42%;font-weight:800}
 #tprev{position:fixed;left:0;right:0;top:0;z-index:50;background:#1d2633;color:#fff;font-size:34px;font-weight:800;padding:14px 20px;min-height:70px;box-shadow:0 6px 18px rgba(0,0,0,.35);word-wrap:break-word}
 #tprev small{display:block;font-size:16px;font-weight:700;opacity:.7}
 #arena i{position:absolute;left:0;top:0;width:14px;height:14px;border-radius:50%;background:#7c4dff}
+/* MORE TESTS */
+#more .btns button{border-color:#c9d7ef}
+#mres{margin:8px 0;font-size:22px}
+.mzone{height:180px;margin:8px 0;border-radius:18px;background:#ff8a65;color:#fff;font-size:34px;font-weight:900;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center}
+.mstrip{white-space:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:8px 0;padding:8px;border-radius:18px;background:#e3eefb}
+.mstrip span{display:inline-block;width:120px;height:90px;line-height:90px;margin-right:8px;border-radius:14px;background:#fff;text-align:center;font-size:34px;font-weight:900}
+.mdone{min-height:70px;padding:10px 28px;border-radius:18px;border:0;background:#1d2633;color:#fff;font-size:26px;font-weight:900;margin:6px 0}
+.mvid{display:block;width:100%;max-height:520px;background:#000;border-radius:14px;margin-top:8px}
+.marena{position:relative;display:block;width:100%;height:240px;overflow:hidden;border-radius:14px;background:#e3eefb;margin-top:8px}
+.marena i{position:absolute;left:0;top:0;font-style:normal;font-size:24px;line-height:1}
+#mfing{position:fixed;left:0;top:0;right:0;bottom:0;z-index:80;background:#1d2633;color:#fff;overflow:hidden}
+#mfing .mfhead{position:absolute;left:0;right:0;top:0;padding:14px 20px;font-size:30px;font-weight:900;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center}
+#mfing .mfhead span{-webkit-flex:1;flex:1}
+#mfdone{min-height:70px;padding:10px 30px;border-radius:18px;border:0;background:#fff;color:#1d2633;font-size:28px;font-weight:900}
+#mfing i{position:absolute;left:0;top:0;width:90px;height:90px;line-height:90px;border-radius:50%;text-align:center;font-style:normal;font-size:36px;font-weight:900;color:#fff;box-shadow:0 0 0 6px rgba(255,255,255,.35)}
 </style>
 </head>
 <body>
@@ -70,6 +87,22 @@ td:first-child{width:42%;font-weight:800}
     <div id="pad">Touch pad: drag a finger here, then try two fingers, then tap it</div>
     <p class="ver"><label for="ver">Family Hub version (from Settings, then About Family Hub):</label><br><input id="ver" type="text" autocomplete="off" placeholder="Type it here"></p>
     <table id="tests"></table>
+  </div>
+
+  <!-- ===== MORE TESTS (remove with its script block) ===== -->
+  <div class="card" id="more"><h2>More tests</h2>
+    <p style="margin:0 0 6px">Each one runs only when you tap it. Results go in the list above and in Copy the results.</p>
+    <div class="btns">
+      <button id="mSwipe">Swipe</button>
+      <button id="mFingers">Fingers at once</button>
+      <button id="mVideo">Video</button>
+      <button id="mBusy">How busy can a game get?</button>
+      <button id="mTalk">Talking</button>
+      <button id="mRoom">Storage room</button>
+      <button id="mOff">Offline</button>
+    </div>
+    <div id="mres"></div>
+    <div id="mbox"></div>
   </div>
 
   <div class="card"><h2>What this browser has</h2><table id="list"></table></div>
@@ -196,6 +229,7 @@ function paint(){
   $('out').value=t;
 }
 function test(name,val){for(var i=0;i<extra.length;i++)if(extra[i][0]===name){extra[i][1]=val;paint();return}extra.push([name,val]);paint()}
+window.FridgeCheck={test:test};
 function on(id,fn){$(id).addEventListener('click',fn,false)}
 var raf=window.requestAnimationFrame||window.webkitRequestAnimationFrame||function(f){return setTimeout(function(){f(new Date().getTime())},16)};
 
@@ -350,5 +384,207 @@ on('tNet',function(){
 paint();
 })();
 </script>
+<script>
+/* =====================================================================
+   MORE TESTS (Dec 15): seven tests that run only when their button is
+   pressed: Swipe, Fingers at once, Video, How busy can a game get,
+   Talking, Storage room and Offline. Results go in the list at the top
+   (and in Copy the results) through FridgeCheck.test, and the latest one
+   shows under the buttons. Nothing is sent anywhere, the microphone and
+   camera are never used, and every test cleans up after itself.
+   The video clips in media/ are made for this page (a moving test pattern
+   and a soft hum), with no family pictures or sounds in them.
+   To remove: delete this block and the "More tests" card.
+   ===================================================================== */
+(function(){
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function now(){return new Date().getTime()}
+var box=$('mbox'),res=$('mres'),cleanup=null;
+function test(n,v){if(window.FridgeCheck)FridgeCheck.test(n,v);res.innerHTML='<b>'+esc(n)+':</b> '+esc(v)}
+function on(id,fn){$(id).addEventListener('click',function(){if(cleanup){try{cleanup()}catch(e){}cleanup=null}box.innerHTML='';res.innerHTML='';fn()},false)}
+var raf=window.requestAnimationFrame||window.webkitRequestAnimationFrame||function(f){return setTimeout(function(){f(now())},16)};
+var MED=/\/preview\//.test(location.pathname)?'../media/':'media/';
+
+/* ---------- SWIPE: a swipe zone the page watches, and a strip that
+   should slide sideways by itself if the fridge passes swipes on ---------- */
+on('mSwipe',function(){
+  var h='<p>1. Swipe left and right on the orange box.<br>2. Swipe the numbered strip sideways.<br>3. Swipe up and down on the page.<br>Then tap Done.</p>'
+   +'<div id="szone" class="mzone">Swipe here</div><div id="sstrip" class="mstrip">',i;
+  for(i=1;i<=20;i++)h+='<span>'+i+'</span>';
+  h+='</div><button type="button" class="mdone" id="sdone">Done</button>';box.innerHTML=h;
+  var z=$('szone'),st=$('sstrip'),L=0,R=0,mv=0,x0=0,y0=0,t0=0,last=0,strip=0,page=0,py=window.pageYOffset||0;
+  function report(fin){test('Swipe','swipe box saw '+L+' left and '+R+' right swipes ('+mv+' finger moves); the strip '+(strip?'slid by itself':'did not slide')+'; the page '+(page?'scrolled with a swipe':'did not scroll with a swipe')+(fin?'':' (still testing)'))}
+  z.addEventListener('touchstart',function(e){var t=e.touches[0];x0=t.pageX;y0=t.pageY;t0=now()},false);
+  z.addEventListener('touchmove',function(e){var t=e.touches[0];e.preventDefault();mv++;last=t.pageX;if(mv%8===0)report()},false);
+  z.addEventListener('touchend',function(e){var t=e.changedTouches&&e.changedTouches[0],x=t?t.pageX:last,d=x-x0;if(Math.abs(d)>60&&now()-t0<1500){if(d<0)L++;else R++;z.innerHTML=d<0?'&#8592; Left!':'Right! &#8594;'}report()},false);
+  /* mouse version, so it can be tried on a computer too */
+  z.addEventListener('mousedown',function(e){x0=e.pageX;t0=now()},false);
+  z.addEventListener('mouseup',function(e){var d=e.pageX-x0;if(Math.abs(d)>60){if(d<0)L++;else R++;report()}},false);
+  st.addEventListener('scroll',function(){if(st.scrollLeft>5&&!strip){strip=1;report()}},false);
+  function ps(){if(Math.abs((window.pageYOffset||0)-py)>40&&!page){page=1;report()}}
+  window.addEventListener('scroll',ps,false);
+  cleanup=function(){window.removeEventListener('scroll',ps,false)};
+  $('sdone').addEventListener('click',function(){report(1);cleanup();cleanup=null},false);
+  report();
+});
+
+/* ---------- FINGERS AT ONCE: a full-screen pad with a dot under each finger ---------- */
+on('mFingers',function(){
+  var ov=document.createElement('div'),most=0,cols=['#e53935','#1e88e5','#43a047','#fb8c00','#8e24aa','#00897b','#f4511e','#3949ab','#c0ca33','#6d4c41'];
+  ov.id='mfing';ov.innerHTML='<div class="mfhead"><span id="mfn">Put fingers on the screen. Get everyone to join in!</span><button type="button" id="mfdone">Done</button></div>';
+  document.body.appendChild(ov);
+  var dots=[],i;for(i=0;i<10;i++){var d=document.createElement('i');d.style.background=cols[i];d.style.display='none';ov.appendChild(d);dots.push(d)}
+  function paint(e){
+    var ts=e.touches,n=ts.length,j,t,dd;if(n>most)most=n;
+    for(j=0;j<dots.length;j++){dd=dots[j];if(j<n){t=ts[j];dd.style.display='block';dd.style.webkitTransform=dd.style.transform='translate('+(t.clientX-45)+'px,'+(t.clientY-45)+'px)';dd.innerHTML=j+1}else dd.style.display='none'}
+    $('mfn').innerHTML=n+(n===1?' finger':' fingers')+' now. Most at once: '+most;
+  }
+  function tch(e){if(e.target.id==='mfdone')return;e.preventDefault();paint(e)}
+  ov.addEventListener('touchstart',tch,false);ov.addEventListener('touchmove',tch,false);ov.addEventListener('touchend',tch,false);ov.addEventListener('touchcancel',tch,false);
+  function done(){test('Fingers at once','most at once: '+most+(navigator.maxTouchPoints?' (the screen says it can take '+navigator.maxTouchPoints+')':''));if(ov.parentNode)ov.parentNode.removeChild(ov)}
+  cleanup=function(){if(ov.parentNode)ov.parentNode.removeChild(ov)};
+  $('mfdone').addEventListener('click',function(){done();cleanup=null},false);
+  test('Fingers at once','testing…');
+});
+
+/* ---------- VIDEO: plays a 6-second test clip and counts dropped frames ---------- */
+on('mVideo',function(){
+  var v0=document.createElement('video'),mp4=v0.canPlayType?v0.canPlayType('video/mp4; codecs="avc1.42E01E"'):'',wm=v0.canPlayType?v0.canPlayType('video/webm; codecs="vp8, vorbis"'):'';
+  box.innerHTML='<p>Each clip is 6 seconds of a moving test pattern with a soft hum. Watch for stutters, then try the next size.</p><div class="btns"><button type="button" data-clip="test-480.mp4">Small (480p)</button><button type="button" data-clip="test-720.mp4">Medium (720p)</button><button type="button" data-clip="test-1080.mp4">Large (1080p)</button><button type="button" data-clip="test-720.webm">Medium, other kind (WebM)</button></div><video id="mvid" class="mvid" playsinline webkit-playsinline></video>';
+  test('Video kinds','MP4: '+(mp4||'no')+', WebM: '+(wm||'no'));
+  var v=$('mvid'),timer=null;
+  box.addEventListener('click',function(e){
+    var b=e.target,c=b.getAttribute&&b.getAttribute('data-clip');if(!c)return;
+    var name='Video '+b.textContent,start=0,stall=0,waitAt=0,t0=now();clearTimeout(timer);
+    try{v.pause()}catch(x){}
+    v.onplaying=function(){if(!start)start=now();if(waitAt){stall+=now()-waitAt;waitAt=0}};
+    v.onwaiting=function(){if(start)waitAt=now()};
+    v.onerror=function(){test(name,'failed to play (this kind of video may not work here)')};
+    v.onended=function(){
+      clearTimeout(timer);var wall=(now()-start)/1000,q=v.getVideoPlaybackQuality?v.getVideoPlaybackQuality():null,
+        shown=q?q.totalVideoFrames:(v.webkitDecodedFrameCount||0),drop=q?q.droppedVideoFrames:(v.webkitDroppedFrameCount||0),
+        smooth=wall<v.duration+0.6&&(!shown||drop<=shown*0.05);
+      test(name,'played '+v.duration.toFixed(1)+' s of video in '+wall.toFixed(1)+' s'+(shown?', '+shown+' frames, '+drop+' dropped':'')+(stall?', paused to load for '+(stall/1000).toFixed(1)+' s':'')+(smooth?'. Looks smooth':'. Some stutter')+' (did you hear the hum?)');
+    };
+    v.muted=false;try{v.volume=window.FamSound?FamSound.level():1}catch(x){}
+    v.src=MED+c;try{v.load()}catch(x){}
+    test(name,'loading…');
+    var p;try{p=v.play()}catch(x){test(name,'failed: '+x.message);return}
+    if(p&&p.then)p.then(null,function(er){test(name,'blocked: '+((er&&(er.name||er.message))||'did not start'))});
+    timer=setTimeout(function(){if(!start)test(name,'did not start within 15 seconds')},15000);
+  },false);
+  cleanup=function(){clearTimeout(timer);try{v.pause();v.removeAttribute('src');v.load()}catch(e){}};
+});
+
+/* ---------- HOW BUSY CAN A GAME GET: adds moving shapes until it slows ---------- */
+on('mBusy',function(){
+  box.innerHTML='<p>Moving shapes are added until the picture slows down. Takes about half a minute.</p><div id="marena" class="marena"></div><canvas id="mcv" width="600" height="240" class="marena" hidden></canvas>';
+  var a=$('marena'),W=a.offsetWidth-24,H=216,stop=false,res1='';
+  cleanup=function(){stop=true;a.innerHTML=''};
+  function measure(step,frame,ms,cb){var f=0,t0=now();function go(){if(stop)return;frame();f++;var t=now();if(t-t0<ms)raf(go);else cb(f*1000/(t-t0))}raf(go)}
+  /* part 1: page elements (like the games use) */
+  var items=[],n=0,good=0,ok20=0,emo=['🐶','🐱','🐟','⭐','🎈'];
+  function addItems(k){for(var j=0;j<k;j++){var el=document.createElement('i');el.innerHTML=emo[(n+j)%emo.length];a.appendChild(el);items.push({e:el,x:Math.random()*W,y:Math.random()*H,dx:Math.random()*6-3,dy:Math.random()*6-3,r:0})}n+=k}
+  function frame(){for(var j=0;j<items.length;j++){var d=items[j];d.x+=d.dx;d.y+=d.dy;d.r+=4;if(d.x<0||d.x>W)d.dx=-d.dx;if(d.y<0||d.y>H)d.dy=-d.dy;d.e.style.webkitTransform=d.e.style.transform='translate('+Math.round(d.x)+'px,'+Math.round(d.y)+'px) rotate('+d.r+'deg)'}}
+  function step1(){
+    addItems(n?n:25);
+    test('How busy (shapes)','testing '+n+' shapes…');
+    measure(1,frame,1500,function(fps){
+      if(fps>=30)good=n;if(fps>=20)ok20=n;
+      if(fps>=20&&n<1600)step1();
+      else{res1=(good>=1600?'smooth (30 or more frames a second) even at 1600 shapes, the most it tries':'smooth (30 or more frames a second) up to '+(good||'under 25')+' shapes, still playable (20 a second) up to '+(ok20||'under 25'));a.innerHTML='';items=[];test('How busy (shapes)',res1);step2()}
+    });
+  }
+  /* part 2: drawing on a canvas (a faster way for busy games) */
+  function step2(){
+    a.hidden=true;var c=$('mcv'),x=c.getContext&&c.getContext('2d');if(!x){test('How busy (drawing)','no canvas');return}
+    c.hidden=false;var dots=[],m=0,g2=0,o2=0;
+    function addDots(k){for(var j=0;j<k;j++)dots.push({x:Math.random()*590,y:Math.random()*230,dx:Math.random()*6-3,dy:Math.random()*6-3});m+=k}
+    function fr(){x.clearRect(0,0,600,240);x.fillStyle='#ff5a36';for(var j=0;j<dots.length;j++){var p=dots[j];p.x+=p.dx;p.y+=p.dy;if(p.x<0||p.x>590)p.dx=-p.dx;if(p.y<0||p.y>230)p.dy=-p.dy;x.beginPath();x.arc(p.x,p.y,5,0,6.283);x.fill()}}
+    function s2(){addDots(m?m:100);test('How busy (drawing)','testing '+m+' dots…');measure(1,fr,1500,function(fps){if(fps>=30)g2=m;if(fps>=20)o2=m;if(fps>=20&&m<12800)s2();else{c.hidden=true;var bp=document.getElementById('mbox').getElementsByTagName('p')[0];if(bp)bp.innerHTML='Done. The results are in the list above.';test('How busy (drawing)',g2>=12800?'smooth even at 12800 dots, the most it tries':'smooth up to '+(g2||'under 100')+' dots, playable up to '+(o2||'under 100'))}})}
+    s2();
+  }
+  step1();
+});
+
+/* ---------- TALKING: lists the voices and lets each one say a line ---------- */
+on('mTalk',function(){
+  var s=window.speechSynthesis;if(!s||!window.SpeechSynthesisUtterance){test('Talking','no, this browser cannot speak');return}
+  var tries=0;
+  function list(){
+    var vs=s.getVoices?s.getVoices():[],en=[],i,h;
+    if(!vs.length&&tries++<10){setTimeout(list,250);return}
+    for(i=0;i<vs.length;i++)if(/^en/i.test(vs[i].lang))en.push(vs[i]);
+    en.sort(function(a,b){function r(v){return /NZ/i.test(v.lang)?0:/AU/i.test(v.lang)?1:/GB/i.test(v.lang)?2:3}return r(a)-r(b)});
+    h='<p>Tap a voice to hear it say the walk call.</p><div class="btns"><button type="button" data-vi="-1">The fridge&#8217;s own voice</button>';
+    for(i=0;i<en.length&&i<8;i++)h+='<button type="button" data-vi="'+i+'">'+esc(vs.length?en[i].name:'')+' ('+esc(en[i].lang)+')</button>';
+    h+='</div><div class="btns"><button type="button" data-say="slow">Slow and low</button><button type="button" data-say="fast">Fast and squeaky</button></div>';
+    box.innerHTML=h;
+    test('Talking',vs.length+' voices, '+en.length+' English'+(en.length?': '+en.slice(0,6).map(function(v){return v.name+' ('+v.lang+')'}).join(', '):'')+'. Tap one to hear it.');
+    box.onclick=function(e){
+      var b=e.target,vi=b.getAttribute&&b.getAttribute('data-vi'),sy=b.getAttribute&&b.getAttribute('data-say');if(vi===null&&sy===null)return;
+      var u=new SpeechSynthesisUtterance(sy?'Teddle Doggle Woggle! Time for a walk!':'Woggly Boy, it\u2019s walk time!');
+      if(vi!==null&&+vi>=0)u.voice=en[+vi];
+      if(sy==='slow'){u.rate=0.7;u.pitch=0.6}else if(sy==='fast'){u.rate=1.5;u.pitch=1.8}
+      u.volume=window.FamSound?Math.max(0.05,FamSound.level()):1;
+      var nm=vi!==null?(+vi>=0?en[+vi].name:'fridge voice'):(sy==='slow'?'slow and low':'fast and squeaky');
+      u.onend=function(){test('Talking, '+nm,'finished speaking (did you hear it?)')};u.onerror=function(er){test('Talking, '+nm,'failed: '+(er.error||'error'))};
+      try{s.cancel();s.speak(u);test('Talking, '+nm,'speaking…')}catch(x){test('Talking, '+nm,'failed: '+x.message)}
+    };
+  }
+  list();
+});
+
+/* ---------- STORAGE ROOM: how much the family pages use, and how much is left.
+   Fills spare room with test values for a moment, then deletes them. ---------- */
+on('mRoom',function(){
+  var used=0,keys=[],i,k,v,tot=0;
+  try{for(i=0;i<localStorage.length;i++){k=localStorage.key(i);v=localStorage.getItem(k)||'';keys.push([k,(k.length+v.length)*2]);used+=(k.length+v.length)*2}}catch(e){}
+  keys.sort(function(a,b){return b[1]-a[1]});
+  function kb(b){return b>=1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB'}
+  var big=keys.slice(0,4).map(function(p){return p[0]+' '+kb(p[1])}).join(', ');
+  test('Storage used','the family pages use about '+kb(used)+(big?' (biggest: '+big+')':''));
+  /* free room: add 256 KB test values until it's full (or 20 MB), then remove them all */
+  var made=[],chunk=new Array(131073).join('x'),ok=0;
+  try{for(i=0;i<80;i++){localStorage.setItem('fridge-check-room-'+i,chunk);made.push('fridge-check-room-'+i);ok+=262144}}catch(e){}
+  for(i=0;i<made.length;i++)try{localStorage.removeItem(made[i])}catch(e){}
+  test('Storage room left','about '+kb(ok)+' more'+(ok>=80*262144?' (stopped checking at 20 MB)':'')+'. Total is about '+kb(ok+used)+'.');
+  /* the bigger store (IndexedDB), up to 50 MB in 2 MB pieces, then deleted */
+  var idb=window.indexedDB||window.webkitIndexedDB;if(!idb){test('Big store (IndexedDB)','no');return}
+  test('Big store (IndexedDB)','testing…');
+  var big2=new Array(1048577).join('y'),stored=0,db,name='fridge-check-room';
+  function finish(msg){try{if(db)db.close()}catch(e){}try{idb.deleteDatabase(name)}catch(e){}test('Big store (IndexedDB)',msg)}
+  try{var rq=idb.open(name,1);
+    rq.onupgradeneeded=function(){rq.result.createObjectStore('s')};
+    rq.onerror=function(){finish('could not open: '+((rq.error&&rq.error.name)||'blocked'))};
+    rq.onsuccess=function(){db=rq.result;var n=0;
+      function put(){if(n>=25){finish('yes, held at least 50 MB');return}
+        try{var tx=db.transaction('s','readwrite');tx.objectStore('s').put(big2,n);tx.oncomplete=function(){n++;stored+=2097152;put()};tx.onerror=tx.onabort=function(){finish(stored?'yes, held about '+kb(stored)+' before it was full':'could not save: '+((tx.error&&tx.error.name)||'refused'))}}catch(e){finish(stored?'yes, held about '+kb(stored):'could not save: '+e.message)}}
+      put()};
+  }catch(e){finish('could not open: '+e.message)}
+  if(navigator.storage&&navigator.storage.estimate){try{navigator.storage.estimate().then(function(es){test('Storage the browser reports','using '+kb(es.usage||0)+' of '+kb(es.quota||0))})}catch(e){}}
+});
+
+/* ---------- OFFLINE: checks which pages still load with the Wi-Fi off ---------- */
+var PAGES=['index.html','games.html','quiz.html','minds.html','geo.html','chaos.html','family.js','quiz-data.js'];
+on('mOff',function(){
+  box.innerHTML='<p>1. Tap Check now with the Wi-Fi on.<br>2. Turn the Wi-Fi off in the fridge&#8217;s settings, come back to this page and tap Check now again. Stay on this page while the Wi-Fi is off.<br>3. Turn the Wi-Fi back on afterwards.</p><button type="button" class="mdone" id="ocheck">Check now</button>';
+  $('ocheck').addEventListener('click',check,false);
+  test('Offline','ready: tap Check now');
+});
+function check(){
+  var base='./',got=[],miss=[],left=PAGES.length+1,net='?';
+  test('Offline','checking…');
+  function get(u,cb){try{var x=new XMLHttpRequest();x.open('GET',u,true);x.timeout=8000;x.onload=function(){cb(x.status>=200&&x.status<400&&x.responseText.length>0)};x.onerror=x.ontimeout=function(){cb(false)};x.send()}catch(e){cb(false)}}
+  function one(){if(--left)return;
+    test('Offline','Wi-Fi '+(navigator.onLine?'says on':'says off')+', internet '+(net?'reached':'not reached')+(navigator.onLine?'. Pages that loaded: ':'. Pages that still loaded: ')+got.length+' of '+PAGES.length+(miss.length?' (not: '+miss.join(', ')+')':'')+(window.applicationCache?'. Old offline cache: yes':'')+('serviceWorker' in navigator?'. This browser could keep an offline copy of the pages: yes':'. This browser could keep an offline copy of the pages: no'));
+  }
+  get('check.html?net='+now(),function(ok){net=ok;one()});
+  PAGES.forEach(function(p){get(base+p,function(ok){(ok?got:miss).push(p);one()})});
+}
+})();
+</script>
+
 </body>
 </html>
