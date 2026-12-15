@@ -2423,6 +2423,21 @@ G.add({
 </script>
 <script>
 /* =====================================================================
+   LINK: Chaos games. Puts a card for chaos.html (its own page: Pat the
+   Woggle and Tap the fish, made to be kind to the glass) at the end of
+   the picker. Remove this block to take the card away; chaos.html still
+   works on its own.
+   ===================================================================== */
+(function(){
+  var pk=document.getElementById('picker'),a;if(!pk)return;
+  a=document.createElement('a');a.className='card pick';a.href='chaos.html';
+  a.style.borderTopColor='#7b1fa2';a.style.textDecoration='none';a.style.color='inherit';
+  a.innerHTML='<i><svg viewBox="0 0 24 24" fill="none" stroke="#7b1fa2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c3-5 9-5 12 0-3 5-9 5-12 0z"/><path d="M15 12l5-4v8z"/><circle cx="8" cy="11" r="1"/></svg></i><b>Chaos games</b><span>For when everyone is at the fridge: pat the Woggle gently, tap the drifting fish, and take turns.</span>';
+  pk.appendChild(a);
+})();
+</script>
+<script>
+/* =====================================================================
    TAP SCROLL: the fridge doesn't pass on swipes, so anything that scrolls
    gets arrow buttons. A strip (left/right or up/down) goes under a box that
    scrolls, and two round buttons at the bottom right move the whole page
