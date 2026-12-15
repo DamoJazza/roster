@@ -6,7 +6,9 @@
    newest first.
      n     a number that only ever goes up (marks what's been seen)
      day   the day it arrived, 'YYYY-MM-DD' (NZ time)
-     kind  'new' (a new game or page) or 'better' (a change to one)
+     kind  'new' (a new game or page), 'better' (a change to a game) or
+           'design' (a look or layout tidy-up: these only go on the Patch
+           notes log, never in the walk-through or the sign-in offer)
      t     the name
      c     its colour
      i     a small drawing: the inside of a 24 x 24 SVG, drawn in lines
@@ -159,15 +161,22 @@ var LIST=[
   how:['Sign up the acts with a family name or a silly stage name.','Open the curtain and perform before the clock runs out.','The judges score, the family adds stars, and the top acts go to the final.'],
   next:['A Ted act category','A talent trophy that shows on Home','A crowd cheer button']},
  {n:29,day:'2026-12-16',kind:'new',t:'What’s new',c:'#ff6f00',i:SPARK,where:'Home, What’s new',go:'',idea:'Dad',
-  what:'This walk-through. Every new game or change turns up here, and the tile on Home says how many you haven’t seen yet.',
-  how:['Tap What’s new on Home.','Tap Next to walk through each new thing.','Tap Take me there to try it.'],
+  what:'This walk-through. Every new game or game change turns up here, and when you sign in the fridge offers the ones you haven’t seen. Look and layout changes go in the Patch notes log.',
+  how:['Sign in on Home, then tap Show me (or Skip these).','Tap Next to walk through each new thing.','Tap Take me there to try it, or open the Patch notes log for every change.'],
   next:['Vote for the idea you like best','A card for the idea of the week']},
  {n:30,day:'2026-12-16',kind:'new',t:'Hold that note',c:'#00897b',i:NOTE,where:'Games, Hold that note',go:'note.html',idea:'Dad',
   what:'The fridge plays a note and you sing it back and hold it. A scale shows how close you are and how long you held it.',
   how:['A grown-up switches on the microphone under Edit.','Tap Play the note, then Sing it and hold the note.','Watch your dot on the scale and keep it on the line.'],
-  next:['Sing a little tune, note by note','A family choir round','Guess the note with no singing']}
-];
-var SK='family-news-seen',SET='family-news';
+  next:['Sing a little tune, note by note','A family choir round','Guess the note with no singing']},
+ {n:31,day:'2026-12-14',kind:'design',t:'Full screen and background picture',c:'#455a64',i:SPARK,where:'Roster',go:'./#roster',idea:'Dad',
+  notes:['A Full screen button on the top banner, beside Edit.','The roster can show a background picture picked under Edit. It stays on this screen only.']},
+ {n:32,day:'2026-12-14',kind:'design',t:'Steadier roster',c:'#455a64',i:SPARK,where:'Roster',go:'./#roster',idea:'Dad',
+  notes:['Day columns keep the same width as chores are ticked.','Long duty lists scroll inside their box.']},
+ {n:33,day:'2026-12-15',kind:'design',t:'Tap arrows for scrolling',c:'#455a64',i:SPARK,where:'Every page',go:'',idea:'Claude',
+  notes:['The fridge doesn’t pass on swipes, so anything that scrolls has arrow buttons.','Round arrows at the bottom right move a long page up and down.']},
+ {n:34,day:'2026-12-15',kind:'design',t:'Home page polish',c:'#455a64',i:SPARK,where:'Home',go:'./',idea:'Dad',
+  notes:['Tiles pop in with a little animation.','Coloured borders on every tile.','The resting screen is no longer see-through.']}
+];var SK='family-news-seen',SET='family-news';
 /* who is signed in now (Who's here), or null; guests count as nobody */
 function who(){var o=null;try{o=JSON.parse(localStorage.getItem('family-who-now')||'null')}catch(e){}return o&&o.id&&!o.guest&&o.until>new Date().getTime()?o:null}
 /* each person has their own "seen up to" mark; nobody signed in uses the screen's own */
@@ -183,7 +192,8 @@ return {
   sets:sets,
   keepSets:function(o){try{localStorage.setItem(SET,JSON.stringify(o))}catch(e){}},
   markSeen:function(n,id){if(n===undefined||n===null)n=last();if(n>seen(id))try{localStorage.setItem(key(id),String(n))}catch(e){}},
-  fresh:function(id){var s=seen(id),r=[],i;for(i=0;i<LIST.length;i++)if(LIST[i].n>s)r.push(LIST[i]);return r},
+  /* the new things and game changes not yet seen (design tidy-ups don't count) */
+  fresh:function(id){var s=seen(id),r=[],i;for(i=0;i<LIST.length;i++)if(LIST[i].n>s&&LIST[i].kind!=='design')r.push(LIST[i]);return r},
   unseen:function(id){return this.fresh(id).length}
 };
 })();

@@ -14,6 +14,8 @@
   they only get the things they haven't seen. Home offers the new things
   when someone signs in (Show me, Not now or Skip these); that can be
   switched off in this page's settings.
+  Look and layout changes (kind 'design') only go in the Patch notes log
+  (new.html#log), never in the walk-through or the sign-in offer.
   Kept on this screen: 'family-news' (settings) and 'family-news-seen' plus
   'family-news-seen@<person>' (what's been seen). No sound, no microphone.
   Taps only. Self-contained ES5. Blocks: MAIN VOLUME, HELPERS, SETTINGS,
@@ -67,6 +69,7 @@ body{background:#3b1f6e;background:-webkit-linear-gradient(160deg,#ff6f00 0%,#c2
 .tag{display:inline-block;border-radius:12px;padding:2px 12px;font-size:16px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;color:#ffffff;vertical-align:middle}
 .tag.new{background:#2e7d32}
 .tag.better{background:#ef6c00}
+.tag.design{background:#455a64}
 /* ===== WALK ===== */
 .bar{height:16px;border-radius:8px;background:rgba(255,255,255,.3);overflow:hidden;margin:0 0 10px}
 .bar i{display:block;height:16px;width:100%;background:#ffffff;-webkit-transform-origin:0 50%;transform-origin:0 50%;-webkit-transition:-webkit-transform .4s;transition:transform .4s}
@@ -126,6 +129,7 @@ html.fit .hint{font-size:24px}
   <div id="menu"></div>
   <div id="walk" hidden></div>
   <div id="end" hidden></div>
+  <div id="log" hidden></div>
 </div>
 <script>
 /* =====================================================================
@@ -169,7 +173,7 @@ function fit(){
 }
 fit();on(window,'resize',fit);
 if(!window.News){$('menu').innerHTML='<div class="card"><h2>What&#8217;s new is missing</h2><p>The list didn&#8217;t load. Try again in a moment.</p></div>';return}
-var VIEWS=['menu','walk','end'];
+var VIEWS=['menu','walk','end','log'];
 function show(v){for(var i=0;i<VIEWS.length;i++)$(VIEWS[i]).hidden=VIEWS[i]!==v;window.scrollTo(0,0)}
 var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 function ymd(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
@@ -202,7 +206,7 @@ function keepS(){News.keepSets(S)}
    ===================================================================== */
 function saveSeen(){
   var s=News.seen(),L=News.LIST.slice(0).sort(function(a,b){return a.n-b.n}),i,top=s;
-  for(i=0;i<L.length;i++){if(L[i].n<=s)continue;if(viewed[L[i].n])top=L[i].n;else break}
+  for(i=0;i<L.length;i++){if(L[i].n<=s)continue;if(viewed[L[i].n]||L[i].kind==='design')top=L[i].n;else break}
   if(top>s)News.markSeen(top);
 }
 
@@ -212,6 +216,7 @@ function saveSeen(){
 function pickList(f){
   var L=News.LIST.slice(0),r=[],i,cut=ymd(new Date(new Date().getTime()-7*864e5)),s=News.seen();
   for(i=0;i<L.length;i++){
+    if(L[i].kind==='design')continue;
     if(f==='fresh'&&L[i].n<=s)continue;
     if(f==='week'&&L[i].day<cut)continue;
     r.push(L[i])}
@@ -228,7 +233,8 @@ function menu(){
        :'<p>You&#8217;re all caught up. Here&#8217;s what arrived this week.</p>')
     +'<p class="hint">New games come with how to play. Changed games come with patch notes and whose idea it was.'+(nm?'':' Sign in at the top so the fridge remembers what you&#8217;ve seen.')+'</p>'
     +'<button type="button" class="btn go" data-m="go">'+(filter==='fresh'?'Show me what&#8217;s new':'Start the walk-through')+'</button>'
-    +'<p>'+chip('fresh','New for '+(nm?'me':'this screen'),!fr)+chip('week','This week')+chip('all','Everything')+'</p></div>';
+    +'<p>'+chip('fresh','New for '+(nm?'me':'this screen'),!fr)+chip('week','This week')+chip('all','Everything')+'</p>'
+    +'<p><button type="button" class="btn" data-m="log">Patch notes log</button> <span class="hint">Every change, including looks and layout.</span></p></div>';
   for(i=0;i<L.length;i++){e=L[i];
     if(e.day!==lastDay){lastDay=e.day;h+='<div class="day">'+dayName(e.day)+'</div>'}
     h+='<button type="button" class="row pop" data-i="'+i+'" style="border-left-color:'+e.c+'"><span class="ic" style="background:'+soft(e.c)+'">'+ico(e,e.c,40)+'</span>'
@@ -253,6 +259,7 @@ on($('menu'),'click',function(e){
   var b=up(e.target,'data-m',$('menu')),a;
   if(b){a=b.getAttribute('data-m');
     if(a==='go'){startWalk(0);return}
+    if(a==='log'){log();return}
     if(a==='all-seen'){News.markSeen(News.last());filter='week';menu();return}
     if(a==='reset'){try{localStorage.removeItem(me?'family-news-seen@'+me.id:'family-news-seen')}catch(x){}filter='fresh';menu();return}
   }
@@ -305,9 +312,30 @@ on($('walk'),'click',function(e){
 });
 on($('end'),'click',function(e){var b=up(e.target,'data-e',$('end'));if(b)menu()});
 
+/* =====================================================================
+   PATCH NOTES LOG: a running list of every change, newest first: game
+   changes and the look-and-layout tidy-ups that don't get a card of their own.
+   ===================================================================== */
+function log(){
+  stopAuto();
+  var L=News.LIST.slice(0),h='',i,j,e,lastDay='';
+  L.sort(function(a,b){return a.day<b.day?1:a.day>b.day?-1:b.n-a.n});
+  h+='<div class="card pop"><h2>Patch notes</h2><p>Every change to the fridge, newest first. New games are in the walk-through.</p>'
+    +'<button type="button" class="btn go" data-l="back">&#8249; Back to What&#8217;s new</button></div>';
+  for(i=0;i<L.length;i++){e=L[i];if(e.kind==='new')continue;
+    if(e.day!==lastDay){lastDay=e.day;h+='<div class="day">'+dayName(e.day)+'</div>'}
+    h+='<div class="card" style="border-left:12px solid '+e.c+'"><b style="font-size:1.15em">'+esc(e.t)+'</b> <span class="tag '+(e.kind==='design'?'design':'better')+'">'+(e.kind==='design'?'Look and layout':'Game change')+'</span>'
+      +'<ul class="notes">';
+    for(j=0;j<(e.notes||[]).length;j++)h+='<li>'+esc(e.notes[j])+'</li>';
+    h+='</ul>'+(e.idea?'<div class="idea">Idea: '+esc(e.idea)+'</div>':'')+'</div>';
+  }
+  $('log').innerHTML=h;show('log');
+}
+on($('log'),'click',function(e){if(up(e.target,'data-l',$('log')))menu()});
+
 /* START: new.html?walk goes straight into the new things (from Home's sign-in offer) */
 filter='fresh';
-if(/[?&]walk\b/.test(location.search)&&News.unseen()){walkList=pickList('fresh');startWalk(0)}else menu();
+if(/[?&]walk\b/.test(location.search)&&News.unseen()){walkList=pickList('fresh');startWalk(0)}else if(location.hash==='#log')log();else menu();
 })();
 </script>
 <script>
