@@ -2490,6 +2490,19 @@ G.add({
 </script>
 <script>
 /* =====================================================================
+   LINK: Fridge Talent Night. A card for talent.html (our own family talent
+   show). Remove this block to take the card away.
+   ===================================================================== */
+(function(){
+  var pk=document.getElementById('picker'),a;if(!pk)return;
+  a=document.createElement('a');a.className='card pick';a.href='talent.html';
+  a.style.borderTopColor='#c2185b';a.style.textDecoration='none';a.style.color='inherit';
+  a.innerHTML='<i><svg viewBox="0 0 24 24" fill="none" stroke="#c2185b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg></i><b>Fridge Talent Night</b><span>Our own talent show, with Ted, Fridgey and Kiri the kiwi as judges.</span>';
+  pk.appendChild(a);
+})();
+</script>
+<script>
+/* =====================================================================
    LINK: Whose call? A card for the bird call game on bird.html (Bird of
    the day). Remove this block to take the card away.
    ===================================================================== */
