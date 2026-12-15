@@ -58,14 +58,16 @@ body{background:#3b1f6e;background:-webkit-linear-gradient(160deg,#ff6f00 0%,#c2
 /* ===== MENU ===== */
 .hello h2{font-size:38px}
 .count{display:inline-block;background:#ff6f00;color:#ffffff;border-radius:18px;padding:2px 14px;font-weight:900}
-.day{margin:18px 4px 8px;color:#ffffff;font-size:24px;font-weight:900;letter-spacing:.04em}
-.row{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;width:100%;text-align:left;border:0;border-left:12px solid #c2185b;border-radius:22px;background:#ffffff;padding:14px 16px;margin:0 0 10px;box-shadow:0 6px 16px rgba(0,0,0,.25)}
-.row .ic{-webkit-flex:none;flex:none;width:64px;height:64px;border-radius:18px;margin-right:14px;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center}
-.row .ic svg{width:40px;height:40px}
+.day{margin:10px 4px 6px;color:#ffffff;font-size:24px;font-weight:900;letter-spacing:.04em}
+.list{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -5px}
+.row{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;text-align:left;border:0;border-left:12px solid #c2185b;border-radius:22px;background:#ffffff;padding:8px 12px;margin:0 5px 8px;width:48%;width:-webkit-calc(50% - 10px);width:calc(50% - 10px);box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.row .ic{-webkit-flex:none;flex:none;width:52px;height:52px;border-radius:18px;margin-right:14px;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center}
+.row .ic svg{width:34px;height:34px}
 .row .tx{-webkit-flex:1;flex:1;min-width:0}
-.row b{display:block;font-size:26px;font-weight:900;color:#1d2633}
+.row b{display:block;font-size:24px;font-weight:900;color:#1d2633}
 .row small{display:block;font-size:19px;color:#5b6673;margin-top:2px}
 .row .dot{-webkit-flex:none;flex:none;width:18px;height:18px;border-radius:50%;background:#ff6f00;margin-left:10px}
+.row .tag{margin-top:4px}
 .tag{display:inline-block;border-radius:12px;padding:2px 12px;font-size:16px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;color:#ffffff;vertical-align:middle}
 .tag.new{background:#2e7d32}
 .tag.better{background:#ef6c00}
@@ -115,6 +117,7 @@ html.fit .wcard h2{font-size:54px}
 html.fit .card p,html.fit .steps li,html.fit .notes li{font-size:30px}
 html.fit .next span{font-size:26px}
 html.fit .hint{font-size:24px}
+html.fit .row b{font-size:30px}
 /* ===== TAP SCROLL: arrow buttons for anything that scrolls (the fridge doesn't pass on swipes). Remove with its script block. ===== */
 .tsbar{display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center;margin:.3em 0}
 .tsbar button{min-width:3.4em;min-height:2.6em;margin:0 .3em;border-radius:.7em;background:#233142;color:#ffffff;font-weight:900;font-size:1.05em;border:0;cursor:pointer}
@@ -196,7 +199,7 @@ setInterval(function(){if(new Date().getTime()-lastT>=10*60000)location.href='./
      auto   turn to the next card by itself after this many seconds (0 = off)
      order  'new' newest first, or 'old' oldest first
    ===================================================================== */
-var S=News.sets(),me=News.who(),filter='fresh',walkList=[],at=0,viewed={},autoT=0,dir=1;
+var showSets=false,S=News.sets(),me=News.who(),filter='fresh',walkList=[],at=0,viewed={},autoT=0,dir=1;
 function keepS(){News.keepSets(S)}
 
 /* =====================================================================
@@ -236,13 +239,14 @@ function menu(){
     +'<p>'+chip('fresh','New for '+(nm?'me':'this screen'),!fr)+chip('week','This week')+chip('all','Everything')+'</p>'
     +'<p><button type="button" class="btn" data-m="log">Patch notes log</button> <span class="hint">Every change, including looks and layout.</span></p></div>';
   for(i=0;i<L.length;i++){e=L[i];
-    if(e.day!==lastDay){lastDay=e.day;h+='<div class="day">'+dayName(e.day)+'</div>'}
+    if(e.day!==lastDay){h+=(lastDay?'</div>':'')+'<div class="day">'+dayName(e.day)+'</div><div class="list">';lastDay=e.day}
     h+='<button type="button" class="row pop" data-i="'+i+'" style="border-left-color:'+e.c+'"><span class="ic" style="background:'+soft(e.c)+'">'+ico(e,e.c,40)+'</span>'
-      +'<span class="tx"><b>'+esc(e.t)+' <span class="tag '+e.kind+'">'+(e.kind==='new'?'New':'Patch notes')+'</span></b><small>'+esc(e.what)+'</small></span>'
+      +'<span class="tx"><b>'+esc(e.t)+'</b><span class="tag '+e.kind+'">'+(e.kind==='new'?'New':'Patch notes')+'</span></span>'
       +(e.n>News.seen()?'<span class="dot" aria-label="Not seen yet"></span>':'')+'</button>';
   }
+  if(lastDay)h+='</div>';
   if(!L.length)h+='<div class="card"><p>Nothing here yet.</p></div>';
-  h+=setsCard();
+  h+='<p><button type="button" class="btn" data-m="sets" style="background:#ffffff">'+(showSets?'Hide settings':'Settings')+'</button></p>'+(showSets?setsCard():'');
   $('menu').innerHTML=h;walkList=L;show('menu');
 }
 function chip(f,lbl,dis){return '<button type="button" class="btn'+(filter===f?' sel':'')+'" data-f="'+f+'"'+(dis?' disabled':'')+'>'+lbl+'</button>'}
@@ -260,6 +264,7 @@ on($('menu'),'click',function(e){
   if(b){a=b.getAttribute('data-m');
     if(a==='go'){startWalk(0);return}
     if(a==='log'){log();return}
+    if(a==='sets'){showSets=!showSets;menu();if(showSets)window.scrollTo(0,99999);return}
     if(a==='all-seen'){News.markSeen(News.last());filter='week';menu();return}
     if(a==='reset'){try{localStorage.removeItem(me?'family-news-seen@'+me.id:'family-news-seen')}catch(x){}filter='fresh';menu();return}
   }
