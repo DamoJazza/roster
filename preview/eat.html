@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>We're eating</title>
+<!--
+  WE'RE EATING: a dinner-time show for the fridge.
+  Pick 10, 20 or 30 minutes. The screen is asked to stay awake (Screen Wake
+  Lock, or a tiny silent looping video), and the fridge shows a fish tank or
+  the pet pen with Dad jokes, table talk and fun facts. When time is up it
+  says so, then goes back to the home page, which rests as normal.
+  Self-contained, ES5 only, taps only. It sends nothing anywhere and keeps
+  nothing except which cards were shown last (so they don't repeat).
+  To remove: delete this file and the "We're eating" tile in index.html.
+  Each part below is its own block: KEEP AWAKE, FISH TANK, CARDS, SHOW, TIMER.
+-->
+<style>
+[hidden]{display:none!important}
+*{-webkit-box-sizing:border-box;box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%}
+body{overflow:hidden;background:#0b3d63;color:#1d2633;font-family:"SamsungOne","Samsung Sans",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:22px;font-weight:600;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+button,a{font-family:inherit;color:inherit;cursor:pointer}
+.btn{display:inline-block;border:0;border-radius:18px;min-height:64px;padding:10px 22px;margin:6px;font-size:24px;font-weight:900;background:#ffffff;color:#1d2633;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.btn:active{-webkit-transform:scale(.96);transform:scale(.96)}
+
+/* ---------- START SCREEN ---------- */
+#start{position:fixed;left:0;top:0;right:0;bottom:0;z-index:30;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;text-align:center;padding:30px;background:rgba(6,30,52,.55)}
+#start h1{margin:0 0 6px;font-size:64px;font-weight:900;color:#ffffff;text-shadow:0 4px 18px rgba(0,0,0,.4)}
+#start p{margin:0 0 26px;font-size:26px;color:#e3f2fd;max-width:760px;line-height:1.35}
+#start .mins{display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+#start .mins .btn{min-width:200px;min-height:150px;font-size:56px;border-radius:30px;background:#ffb300}
+#start .mins .btn small{display:block;font-size:22px;font-weight:800}
+#start .mins .btn:nth-child(2){background:#ff7043}
+#start .mins .btn:nth-child(3){background:#ec407a;color:#ffffff}
+#start .home{margin-top:26px;background:#233142;color:#ffffff}
+
+/* ---------- FISH TANK ---------- */
+#tank{position:fixed;left:0;top:0;right:0;bottom:0;overflow:hidden;background:#1565c0;background:-webkit-linear-gradient(top,#4fc3f7 0%,#1e88e5 40%,#0d47a1 100%);background:linear-gradient(to bottom,#4fc3f7 0%,#1e88e5 40%,#0d47a1 100%)}
+#tank .sand{position:absolute;left:-5%;right:-5%;bottom:-40px;height:150px;border-radius:50% 50% 0 0;background:#e6c98f}
+#tank .weed{position:absolute;bottom:60px;width:26px;height:220px;border-radius:13px 13px 0 0;background:#2e7d32;-webkit-transform-origin:50% 100%;transform-origin:50% 100%;-webkit-animation:sway 4s ease-in-out infinite alternate;animation:sway 4s ease-in-out infinite alternate}
+#tank .weed.b{height:300px;background:#43a047;-webkit-animation-duration:5.5s;animation-duration:5.5s}
+#tank .weed.c{height:160px;background:#66bb6a;-webkit-animation-duration:3.4s;animation-duration:3.4s}
+@-webkit-keyframes sway{from{-webkit-transform:rotate(-8deg)}to{-webkit-transform:rotate(8deg)}}
+@keyframes sway{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+#tank .bub{position:absolute;bottom:80px;width:18px;height:18px;border-radius:50%;border:3px solid rgba(255,255,255,.75);opacity:0;-webkit-animation:rise 7s linear infinite;animation:rise 7s linear infinite}
+@-webkit-keyframes rise{0%{opacity:0;-webkit-transform:translate(0,0)}10%{opacity:.9}100%{opacity:0;-webkit-transform:translate(20px,-1500px)}}
+@keyframes rise{0%{opacity:0;transform:translate(0,0)}10%{opacity:.9}100%{opacity:0;transform:translate(20px,-1500px)}}
+#tank .fish{position:absolute;left:0;top:0;width:150px;height:90px}
+#tank .fish .fl{-webkit-transition:-webkit-transform .4s;transition:transform .4s}
+#tank .fish.back .fl{-webkit-transform:scaleX(-1);transform:scaleX(-1)}
+#tank .fish svg{display:block;width:150px;height:90px}
+#tank .fish .tail{-webkit-transform-origin:40px 45px;transform-origin:40px 45px;-webkit-animation:wag .5s ease-in-out infinite alternate;animation:wag .5s ease-in-out infinite alternate}
+@-webkit-keyframes wag{from{-webkit-transform:rotate(-14deg)}to{-webkit-transform:rotate(14deg)}}
+@keyframes wag{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+#tank .chest{position:absolute;bottom:40px;right:12%;width:150px}
+
+/* ---------- PET PEN (the games page's pen, shown on its own) ---------- */
+#penf{position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:2;background:#8bc34a}
+
+/* ---------- CARDS ---------- */
+#card{position:fixed;left:5%;right:5%;top:120px;z-index:10;background:rgba(255,255,255,.96);border-radius:32px;padding:26px 30px 24px;box-shadow:0 14px 40px rgba(0,0,0,.35);text-align:center;opacity:0;-webkit-transform:translateY(-30px);transform:translateY(-30px);-webkit-transition:opacity .6s,-webkit-transform .6s;transition:opacity .6s,transform .6s}
+#card.on{opacity:1;-webkit-transform:translateY(0);transform:translateY(0)}
+#card .kind{display:inline-block;border-radius:999px;padding:2px 18px;font-size:20px;font-weight:900;color:#ffffff;background:#7c4dff;margin-bottom:10px}
+#card .q{font-size:40px;font-weight:900;line-height:1.25}
+#card .a{font-size:36px;font-weight:800;color:#c2185b;margin-top:14px;line-height:1.25;opacity:0;-webkit-transform:scale(.8);transform:scale(.8);-webkit-transition:opacity .5s,-webkit-transform .5s;transition:opacity .5s,transform .5s}
+#card .a.on{opacity:1;-webkit-transform:scale(1);transform:scale(1)}
+#card .wait{font-size:20px;color:#6b7684;margin-top:10px}
+#card.joke .kind{background:#ff7043}#card.talk .kind{background:#00897b}#card.fact .kind{background:#1e88e5}
+
+/* ---------- TIMER BAR ---------- */
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-justify-content:center;justify-content:center;padding:10px 12px 14px;background:rgba(6,30,52,.72)}
+#left{color:#ffffff;font-size:34px;font-weight:900;margin:0 16px;white-space:nowrap}
+#left small{font-size:20px;font-weight:700;opacity:.8;margin-left:6px}
+#prog{position:fixed;left:0;right:0;bottom:0;height:6px;z-index:21;background:rgba(255,255,255,.2)}
+#prog i{display:block;height:6px;width:100%;background:#ffb300;-webkit-transform-origin:0 0;transform-origin:0 0}
+#bar .done{background:#c62828;color:#ffffff}
+#bar .scene{background:#8d6e63;color:#ffffff}
+
+/* ---------- TIME'S UP ---------- */
+#over{position:fixed;left:0;top:0;right:0;bottom:0;z-index:40;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;text-align:center;padding:30px;background:rgba(6,30,52,.88);color:#ffffff}
+#over h2{font-size:64px;font-weight:900;margin:0 0 12px}
+#over p{font-size:30px;margin:0 0 24px;line-height:1.35}
+
+/* fridge fit: the same sizes as the other pages on the tall fridge screen */
+html.fit #card{top:150px;padding:36px 40px 32px}
+html.fit #card .kind{font-size:28px}
+html.fit #card .q{font-size:60px}
+html.fit #card .a{font-size:54px}
+html.fit #card .wait{font-size:26px}
+html.fit #left{font-size:48px}
+html.fit .btn{font-size:32px;min-height:84px}
+html.fit #start h1{font-size:96px}
+html.fit #start p{font-size:36px}
+html.fit #start .mins .btn{min-width:260px;min-height:200px;font-size:80px}
+html.fit #start .mins .btn small{font-size:30px}
+</style>
+</head>
+<body>
+
+<div id="tank" aria-hidden="true"></div>
+<div id="card" aria-live="polite"></div>
+<div id="start">
+  <h1>We&#8217;re eating</h1>
+  <p>Pick how long. The screen stays awake with fish, pets, Dad jokes and things to talk about, then goes back to sleeping as normal.</p>
+  <div class="mins">
+    <button type="button" class="btn" data-m="10">10<small>minutes</small></button>
+    <button type="button" class="btn" data-m="20">20<small>minutes</small></button>
+    <button type="button" class="btn" data-m="30">30<small>minutes</small></button>
+  </div>
+  <a class="btn home" href="./">Home</a>
+</div>
+<div id="bar" hidden>
+  <span id="left"></span>
+  <button type="button" class="btn" data-b="next">Next card</button>
+  <button type="button" class="btn scene" data-b="scene" id="scenebtn">Pet pen</button>
+  <button type="button" class="btn" data-b="more">+5 minutes</button>
+  <button type="button" class="btn done" data-b="done">We&#8217;re done</button>
+</div>
+<div id="prog" hidden><i id="progi"></i></div>
+<div id="over" hidden>
+  <h2>Dinner&#8217;s done!</h2>
+  <p>Plates to the bench, please.<br>The screen goes back to normal in a moment.</p>
+  <a class="btn" href="./">Home now</a>
+</div>
+
+<script>
+(function(){
+'use strict';
+function $(id){return document.getElementById(id)}
+function on(el,ev,fn){if(el)el.addEventListener(ev,fn,false)}
+function setT(el,v){el.style.webkitTransform=v;el.style.transform=v}
+function setTr(el,secs){el.style.webkitTransition=secs?'-webkit-transform '+secs+'s ease-in-out':'none';el.style.transition=secs?'transform '+secs+'s ease-in-out':'none'}
+function rnd(a,b){return a+Math.random()*(b-a)}
+function now(){return new Date().getTime()}
+
+/* fridge fit: the same rule as the other pages */
+function fit(){
+  var w=window.innerWidth,h=window.innerHeight,f=h>w*1.2&&w>=700,z=f?Math.max(0.8,Math.min(2.4,w/1080)):1;
+  document.documentElement.className=f?'fit':'';document.body.style.zoom=f?String(z):'';
+}
+fit();on(window,'resize',fit);
+
+/* =====================================================================
+   KEEP AWAKE: the Screen Wake Lock if the browser has one, otherwise a
+   tiny silent black video on a loop. Started by the tap that picks the
+   minutes (a video may only start after a tap). Let go at the end.
+   ===================================================================== */
+var AW={lock:null,vid:null,how:'',
+  hold:function(){
+    var me=this;
+    if(navigator.wakeLock&&navigator.wakeLock.request){
+      try{navigator.wakeLock.request('screen').then(function(l){me.lock=l;me.how='lock'},function(){me.video()});return}catch(e){}
+    }
+    me.video();
+  },
+  video:function(){
+    var v=this.vid,me=this,p;
+    if(!v){v=document.createElement('video');v.muted=true;v.loop=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.setAttribute('aria-hidden','true');
+      v.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:1';
+      v.innerHTML='<source src="awake.webm" type="video/webm"><source src="awake.mp4" type="video/mp4">';document.body.appendChild(v);this.vid=v}
+    try{p=v.play();if(p&&p.then)p.then(function(){me.how='video'},function(){});else me.how='video'}catch(e){}
+  },
+  again:function(){if(!this.lock||this.lock.released){this.lock=null;this.hold()}},
+  letGo:function(){if(this.lock){try{this.lock.release()}catch(e){}this.lock=null}if(this.vid){try{this.vid.pause()}catch(e){}}this.how=''}
+};
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&T.running)AW.again()},false);
+
+/* =====================================================================
+   FISH TANK: seaweed, bubbles, a treasure chest and fish that swim about.
+   ===================================================================== */
+var FISHCOL=[['#ff7043','#ffccbc'],['#fdd835','#fff59d'],['#ec407a','#f8bbd0'],['#26c6da','#b2ebf2'],['#ab47bc','#e1bee7'],['#9ccc65','#dcedc8']];
+function fishSVG(c){
+  return '<svg viewBox="0 0 150 90"><g class="tail"><path d="M42 45 L6 18 L14 45 L6 72 Z" fill="'+c[0]+'"/></g>'
+    +'<ellipse cx="82" cy="45" rx="48" ry="30" fill="'+c[0]+'"/><path d="M70 17 Q86 2 100 18 Z" fill="'+c[0]+'"/>'
+    +'<path d="M60 26 Q72 45 60 64" fill="none" stroke="'+c[1]+'" stroke-width="5" stroke-linecap="round"/><path d="M78 22 Q92 45 78 68" fill="none" stroke="'+c[1]+'" stroke-width="5" stroke-linecap="round"/>'
+    +'<circle cx="110" cy="38" r="9" fill="#ffffff"/><circle cx="112" cy="38" r="5" fill="#1d2633"/><path d="M122 56 Q126 60 120 62" fill="none" stroke="#1d2633" stroke-width="3" stroke-linecap="round"/></svg>';
+}
+var TANK={fish:[],W:800,H:1200,timer:0,
+  build:function(){
+    var t=$('tank'),h='<div class="sand"></div>',i;
+    var weeds=[[6,''],[11,'b'],[16,'c'],[70,'c'],[78,'b'],[88,'']];
+    for(i=0;i<weeds.length;i++)h+='<div class="weed '+weeds[i][1]+'" style="left:'+weeds[i][0]+'%;-webkit-animation-delay:-'+i+'s;animation-delay:-'+i+'s"></div>';
+    h+='<svg class="chest" viewBox="0 0 150 110"><rect x="10" y="44" width="130" height="62" rx="8" fill="#8d5a2b" stroke="#5d3a1a" stroke-width="5"/><path d="M10 50 Q75 0 140 50 Z" fill="#a1683a" stroke="#5d3a1a" stroke-width="5"/><rect x="66" y="52" width="18" height="22" rx="3" fill="#fdd835" stroke="#5d3a1a" stroke-width="3"/><circle cx="40" cy="44" r="7" fill="#fdd835"/><circle cx="110" cy="44" r="7" fill="#fdd835"/></svg>';
+    for(i=0;i<9;i++)h+='<span class="bub" style="left:'+Math.round(rnd(5,92))+'%;-webkit-animation-delay:-'+(i*0.8).toFixed(1)+'s;animation-delay:-'+(i*0.8).toFixed(1)+'s;-webkit-animation-duration:'+rnd(6,10).toFixed(1)+'s;animation-duration:'+rnd(6,10).toFixed(1)+'s"></span>';
+    for(i=0;i<FISHCOL.length;i++)h+='<div class="fish"><div class="fl">'+fishSVG(FISHCOL[i])+'</div></div>';
+    t.innerHTML=h;
+    var els=t.querySelectorAll('.fish'),me=this;me.fish=[];
+    me.size();
+    for(i=0;i<els.length;i++){var f={el:els[i],x:rnd(0,me.W-150),y:rnd(me.H*0.2,me.H*0.75),next:0};setTr(f.el,0);setT(f.el,'translate('+Math.round(f.x)+'px,'+Math.round(f.y)+'px)');me.fish.push(f)}
+    clearInterval(me.timer);me.timer=setInterval(function(){me.tick()},500);
+  },
+  size:function(){var t=$('tank');this.W=t.clientWidth||800;this.H=t.clientHeight||1200},
+  tick:function(){
+    var n=now(),i,f,x,y,d,s;
+    for(i=0;i<this.fish.length;i++){f=this.fish[i];if(n<f.next)continue;
+      x=rnd(0,this.W-150);y=rnd(this.H*0.15,this.H*0.78);d=Math.sqrt((x-f.x)*(x-f.x)+(y-f.y)*(y-f.y));s=Math.max(2,d/rnd(60,130));
+      f.el.className='fish'+(x<f.x?' back':'');setTr(f.el,s);setT(f.el,'translate('+Math.round(x)+'px,'+Math.round(y)+'px)');
+      f.x=x;f.y=y;f.next=n+s*1000+rnd(300,2500)}
+  }
+};
+TANK.build();on(window,'resize',function(){TANK.size()});
+
+/* =====================================================================
+   CARDS: Dad jokes (the answer shows after a pause), table talk and fun
+   facts. They take turns. Shown cards are remembered for a while so the
+   same one doesn't come back every night.
+   ===================================================================== */
+var JOKES=[
+  ['Why did Ted sit in the shade?','He didn’t want to be a hot dog.'],
+  ['What do you call a dog magician?','A labracadabrador.'],
+  ['Why don’t eggs tell jokes?','They’d crack each other up.'],
+  ['What do you call a sleeping dinosaur?','A dino-snore.'],
+  ['Why did the cat sit on the computer?','To keep an eye on the mouse.'],
+  ['What do you call cheese that isn’t yours?','Nacho cheese.'],
+  ['What do you call a fish with no eyes?','A fsh.'],
+  ['Why did the cookie go to the doctor?','It was feeling crummy.'],
+  ['What does a cloud wear under its raincoat?','Thunderwear.'],
+  ['What did one plate say to the other plate?','Dinner’s on me.'],
+  ['Why did the banana go to the doctor?','It wasn’t peeling well.'],
+  ['What kind of tree fits in your hand?','A palm tree.'],
+  ['What did one wall say to the other wall?','I’ll meet you at the corner.'],
+  ['What do you call a pile of kittens?','A meowntain.'],
+  ['Why are fish so clever?','They live in schools.'],
+  ['What did the zero say to the eight?','Nice belt!'],
+  ['Why did the tomato blush?','It saw the salad dressing.'],
+  ['What’s orange and sounds like a parrot?','A carrot.'],
+  ['Why don’t skeletons fight each other?','They don’t have the guts.'],
+  ['What do you call a bear with no teeth?','A gummy bear.'],
+  ['What do you get if you cross a snowman with a dog?','Frostbite.'],
+  ['What did the dog say when it sat on sandpaper?','Ruff!'],
+  ['How do you catch a squirrel?','Climb a tree and act like a nut.'],
+  ['What sound does a sneezing cow make?','Moo-choo!'],
+  ['Why couldn’t the bicycle stand up on its own?','It was two tired.'],
+  ['What do you call a sheep with no legs?','A cloud.'],
+  ['What is a cat’s favourite colour?','Purr-ple.'],
+  ['Why did the scarecrow win a prize?','It was outstanding in its field.'],
+  ['How do you make a tissue dance?','Put a little boogie in it.'],
+  ['What do you call a cow in an earthquake?','A milkshake.'],
+  ['Why did the dog sit by the clock?','It wanted to be a watchdog.'],
+  ['What do you call a cat that loves bowling?','An alley cat.'],
+  ['What is the best thing to put in a pie?','Your teeth.'],
+  ['Why did the kiwi cross the road?','To prove it wasn’t chicken.'],
+  ['What do you call a fake noodle?','An impasta.'],
+  ['Why do bees have sticky hair?','They use honeycombs.']
+];
+var TALK=[
+  'What made you laugh today?',
+  'Would you rather be able to fly or be invisible?',
+  'If Ted could talk, what would he say first?',
+  'What was the best part of your day?',
+  'If you could have any animal as a pet, what would it be?',
+  'Would you rather live under the sea or on the moon?',
+  'If you were in charge of dinner tomorrow, what would we eat?',
+  'Which superpower would be the most useful for chores?',
+  'If you could visit anywhere in the world, where would you go?',
+  'What is one thing you learned today?',
+  'Would you rather have a cat that talks or a dog that flies?',
+  'If you invented a new holiday, what would we celebrate?',
+  'What song should be our family song?',
+  'Who was kind to you today?',
+  'Would you rather eat only pudding or only pizza for a week?',
+  'If you were the teacher for a day, what would you teach?',
+  'What is something you are looking forward to?',
+  'If our house had a secret room, what would be in it?',
+  'Would you rather be as big as a giant or as small as a mouse?',
+  'What is the funniest thing Ted has ever done?',
+  'If you could swap jobs with someone in the family for a day, who would it be?',
+  'What three things would you take to a desert island?',
+  'What is a word you love the sound of?',
+  'Would you rather have a pet dragon or a pet unicorn?',
+  'If you started a band, what would it be called?',
+  'What would your perfect Saturday look like?'
+];
+var FACTS=[
+  'An octopus has three hearts.',
+  'A group of flamingos is called a flamboyance.',
+  'Bananas count as berries, but strawberries don’t.',
+  'A day on Venus is longer than a year on Venus.',
+  'Sea otters hold hands while they sleep so they don’t drift apart.',
+  'Every dog’s nose print is different, a bit like a fingerprint.',
+  'Cats can’t taste sweet things.',
+  'New Zealand has no native land snakes.',
+  'Butterflies taste with their feet.',
+  'Wombat poo comes out shaped like little cubes.',
+  'Some penguins give a pebble to the penguin they like.',
+  'Hippos can’t swim. They walk and bounce along the bottom instead.',
+  'Koalas can sleep for about 20 hours a day.',
+  'The Eiffel Tower grows a little taller in summer because the metal expands in the heat.',
+  'A bolt of lightning is hotter than the surface of the Sun.',
+  'Elephants can’t jump.',
+  'Crows can remember human faces.',
+  'Sharks were around before there were trees.',
+  'Your heart beats about 100,000 times a day.',
+  'A strawberry has about 200 seeds on the outside.',
+  'The kiwi lays one of the biggest eggs for its size of any bird.',
+  'Kea are cheeky mountain parrots found only in New Zealand.',
+  'Honey can keep for thousands of years without going off.',
+  'Saturn is so light for its size that it would float in a big enough bath.',
+  'A snail has thousands of tiny teeth.',
+  'Dogs can smell thousands of times better than people.'
+];
+var SEEN='family-eat-seen';
+var C={order:['joke','talk','fact'],turn:0,timer:0,aTimer:0,seen:{},
+  load:function(){try{this.seen=JSON.parse(localStorage.getItem(SEEN)||'{}')||{}}catch(e){this.seen={}}},
+  keep:function(){try{localStorage.setItem(SEEN,JSON.stringify(this.seen))}catch(e){}},
+  pick:function(kind,list){
+    var s=this.seen[kind]||[],free=[],i;
+    for(i=0;i<list.length;i++)if(s.indexOf(i)<0)free.push(i);
+    if(!free.length){s=[];for(i=0;i<list.length;i++)free.push(i)}
+    i=free[Math.floor(Math.random()*free.length)];s.push(i);this.seen[kind]=s;this.keep();return list[i];
+  },
+  show:function(){
+    var me=this,k=me.order[me.turn%me.order.length],c=$('card'),h,item;me.turn++;
+    clearTimeout(me.aTimer);
+    if(k==='joke'){item=me.pick('joke',JOKES);h='<span class="kind">Dad joke</span><div class="q">'+item[0]+'</div><div class="a" id="ans">'+item[1]+'</div><div class="wait" id="wait">Any guesses?</div>'}
+    else if(k==='talk'){item=me.pick('talk',TALK);h='<span class="kind">Table talk</span><div class="q">'+item+'</div><div class="wait">Go round the table.</div>'}
+    else{item=me.pick('fact',FACTS);h='<span class="kind">Fun fact</span><div class="q">'+item+'</div>'}
+    c.className='';
+    setTimeout(function(){
+      c.innerHTML=h;c.className=k;void c.offsetWidth;c.className=k+' on';
+      if(k==='joke')me.aTimer=setTimeout(function(){var a=$('ans'),w=$('wait');if(a)a.className='a on';if(w)w.hidden=true},9000);
+    },650);
+  },
+  start:function(){var me=this;me.load();me.show();clearInterval(me.timer);me.timer=setInterval(function(){me.show()},50000)},
+  next:function(){var me=this;clearInterval(me.timer);me.show();me.timer=setInterval(function(){me.show()},50000)},
+  stop:function(){clearInterval(this.timer);clearTimeout(this.aTimer);$('card').className=''}
+};
+on($('card'),'click',function(){var a=$('ans');if(a&&a.className!=='a on'){clearTimeout(C.aTimer);a.className='a on';if($('wait'))$('wait').hidden=true}else C.next()});
+
+/* =====================================================================
+   SHOW: switches between the fish tank and the pet pen (if there are saved
+   pets). The pen is the games page's pen with its buttons hidden.
+   ===================================================================== */
+function hasPets(){
+  try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('family-pets')===0){var o=JSON.parse(localStorage.getItem(k)||'null');if(o&&o.saved&&o.saved.length)return true}}}catch(e){}
+  return false;
+}
+var S={scene:'tank',timer:0,
+  set:function(sc){
+    var f=$('penf');this.scene=sc;
+    if(sc==='pen'){if(!f){f=document.createElement('iframe');f.id='penf';f.setAttribute('title','Pet pen');f.src='games.html?tv=1#pen';document.body.insertBefore(f,$('card'))}f.hidden=false}
+    else if(f){f.parentNode.removeChild(f)}
+    $('scenebtn').innerHTML=sc==='pen'?'Fish tank':'Pet pen';
+  },
+  start:function(){var me=this;me.set('tank');$('scenebtn').hidden=!hasPets();clearInterval(me.timer);
+    if(hasPets())me.timer=setInterval(function(){me.set(me.scene==='pen'?'tank':'pen')},240000)},
+  toggle:function(){var me=this;me.set(me.scene==='pen'?'tank':'pen');clearInterval(me.timer);me.timer=setInterval(function(){me.set(me.scene==='pen'?'tank':'pen')},240000)},
+  stop:function(){clearInterval(this.timer);this.set('tank')}
+};
+
+/* =====================================================================
+   TIMER: 10, 20 or 30 minutes, +5 minutes, or We're done. At the end it
+   says so, lets the screen go, and returns to the home page.
+   ===================================================================== */
+var T={running:false,end:0,total:0,timer:0,
+  start:function(m){
+    var me=this;me.running=true;me.total=m*60000;me.end=now()+me.total;
+    AW.hold();
+    $('start').hidden=true;$('bar').hidden=false;$('prog').hidden=false;$('over').hidden=true;
+    C.start();S.start();
+    clearInterval(me.timer);me.timer=setInterval(function(){me.tick()},1000);me.tick();
+  },
+  more:function(){this.end+=5*60000;this.total+=5*60000;this.tick()},
+  tick:function(){
+    var left=this.end-now(),mm,ss,f;
+    if(left<=0){this.finish();return}
+    mm=Math.floor(left/60000);ss=Math.floor(left%60000/1000);
+    $('left').innerHTML=mm+':'+(ss<10?'0':'')+ss+'<small>left</small>';
+    f=Math.max(0,Math.min(1,left/this.total));setT($('progi'),'scaleX('+f.toFixed(4)+')');
+    if(AW.how==='lock')AW.again();
+  },
+  finish:function(){
+    clearInterval(this.timer);this.running=false;C.stop();S.stop();AW.letGo();
+    $('bar').hidden=true;$('prog').hidden=true;$('over').hidden=false;
+    setTimeout(function(){location.href='./'},20000);
+  }
+};
+on($('start'),'click',function(e){var b=e.target;while(b&&b!==this&&!b.getAttribute('data-m'))b=b.parentNode;if(b&&b.getAttribute&&b.getAttribute('data-m'))T.start(+b.getAttribute('data-m'))});
+on($('bar'),'click',function(e){var b=e.target;while(b&&b!==this&&!b.getAttribute('data-b'))b=b.parentNode;if(!b||!b.getAttribute)return;var a=b.getAttribute('data-b');
+  if(a==='next')C.next();else if(a==='more')T.more();else if(a==='scene')S.toggle();else if(a==='done')T.finish()});
+/* if nobody picks a time, go back home after 2 quiet minutes */
+setTimeout(function(){if(!T.running&&$('over').hidden)location.href='./'},120000);
+})();
+</script>
+</body>
+</html>
