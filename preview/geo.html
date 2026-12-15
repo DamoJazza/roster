@@ -363,7 +363,7 @@ function nextCountry(){
    got right, so you can see how far (beads) and how deep (dots) you went */
 function trailHtml(r){
   var h='<div class="ml2">Your trail</div><div class="trail">',i,j,t;
-  for(i=0;i<r.trail.length;i++){t=r.trail[i];h+='<span class="bead'+(t.miss?' miss':t.d===t.of?' full':'')+'"><b>'+esc(cap1(t.n))+'</b><i>';
+  for(i=0;i<r.trail.length;i++){t=r.trail[i];h+='<span class="bead'+(t.miss?' miss':t.d===t.of?' full':'')+'"><b>'+(t.d||t.miss?esc(cap1(t.n)):'Country '+(i+1))+'</b><i>';/* name hidden until the shape is answered */
     for(j=0;j<t.of;j++)h+=j<t.d?'&#9679;':(t.miss&&j===t.d?'&#10007;':'&#9675;');h+='</i></span>'}
   return h+'</div>';
 }
