@@ -396,7 +396,7 @@ html.fit #pen .pdc .big,html.fit #pen .pacts .big{font-size:26px;min-height:72px
 #makepet .mway.w4{border-left-color:#00838f}
 #makepet .mway.w5{border-left-color:#ec407a}
 #makepet .mwq .q{margin:0}
-#makepet .pxg{display:block;width:100%;max-width:640px;margin:10px auto;border:3px solid #d8ccb9;border-radius:12px;background:#ffffff}
+#makepet .pxg{display:block;width:100%;max-width:640px;margin:10px auto;-ms-touch-action:none;touch-action:none;border:3px solid #d8ccb9;border-radius:12px;background:#ffffff}
 #makepet .pxg rect{stroke:#e6e0d6;stroke-width:.4}
 #makepet .pxpal{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-justify-content:center;justify-content:center;margin:6px 0}
 #makepet .pxc{width:58px;height:58px;margin:4px;border-radius:50%;border:3px solid #ffffff;box-shadow:0 0 0 2px #d8ccb9;font-size:13px;font-weight:900}
@@ -409,6 +409,8 @@ html.fit #pen .pdc .big,html.fit #pen .pacts .big{font-size:26px;min-height:72px
 #makepet .mwchips{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:6px 0}
 #makepet .mwchip{display:inline-block;margin:4px;padding:6px 14px;border-radius:999px;background:#ede7f6;color:#4527a0;font-size:20px;font-weight:800;border:2px solid #d1c4e9}
 #makepet .mwchip.tap{min-height:56px;font-size:22px;background:#e0f2f1;color:#00695c;border-color:#b2dfdb}
+#makepet .mwsw{display:inline-block;width:26px;height:26px;border-radius:50%;border:2px solid rgba(0,0,0,.25);margin-right:8px;vertical-align:middle}
+html.fit #makepet .mwchip.tap{font-size:30px;min-height:76px;padding:8px 20px}
 #makepet .mwscore{font-size:26px;font-weight:900;color:#2e7d32}
 #makepet .mwtip{font-size:22px;background:#fff8e1;border-left:8px solid #ffb300;border-radius:12px;padding:10px 14px}
 #makepet .mwbadge{display:inline-block;margin:4px;padding:6px 14px;border-radius:12px;background:#fff3e0;border:2px solid #ffb74d;color:#e65100;font-size:18px;font-weight:900}
@@ -1990,21 +1992,29 @@ var MW=(function(){
     W.px=(start||TPL.cat).split('');W.hist=[];W.tool='pen';
     var h=backBtn()+'<div class="card stage"><div class="q">Draw your pet</div><p class="hint">Tap a colour, then tap the squares. Fill colours a whole area at once.</p>'
       +'<svg id="pxg" class="pxg" viewBox="0 0 160 160" role="img" aria-label="Drawing grid">',r,c;
-    for(r=0;r<PXN;r++)for(c=0;c<PXN;c++)h+='<rect x="'+c*10+'" y="'+r*10+'" width="10" height="10"/>';
+    for(r=0;r<PXN;r++)for(c=0;c<PXN;c++)h+='<rect x="'+c*10+'" y="'+r*10+'" width="10" height="10" data-k="'+(r*PXN+c)+'"/>';
     h+='</svg><div class="pxpal">';
     for(c=0;c<PXPAL.length;c++)h+='<button type="button" class="pxc" data-pc="'+(c+1).toString(16)+'" style="background:'+PXPAL[c]+'" aria-label="'+PXNAMES[c]+'"></button>';
     h+='<button type="button" class="pxc pxe" data-pc="0" aria-label="Rubber">Rubber</button></div>'
       +'<div class="mbtns"><button type="button" class="big mb2" data-pt="pen">Pen</button><button type="button" class="big mb2" data-pt="fill">Fill</button><button type="button" class="big mb2" data-pu="1">Undo</button></div>'
       +'<div class="mbtns"><button type="button" class="big mb2" data-pxs="cat">Start from a cat</button><button type="button" class="big mb2" data-pxs="dog">Start from a dog</button><button type="button" class="big mb2" data-pxs="blank">Blank</button></div>'
       +'<div id="pxmsg"></div><div class="mbtns"><button type="button" class="big" data-mw="drawdone">My pet is finished</button></div></div>';
-    el().innerHTML=h;window.scrollTo(0,0);paintGrid();paintTools();wireGrid();
+    el().innerHTML=h;paintGrid();paintTools();wireGrid();
+    /* keep the grid in view: scroll so it sits near the top of the screen */
+    setTimeout(function(){var g=$('pxg'),y=0,n=g;while(n){y+=n.offsetTop||0;n=n.offsetParent}window.scrollTo(0,Math.max(0,y-140))},60);
   }
   function paintGrid(){var g=$('pxg'),rs,k,ch;if(!g)return;rs=g.getElementsByTagName('rect');for(k=0;k<rs.length;k++){ch=W.px[k];rs[k].setAttribute('fill',ch==='0'?'#ffffff':PXPAL[parseInt(ch,16)-1])}}
   function paintTools(){
     var b=el().querySelectorAll('[data-pc],[data-pt]'),k,a;
     for(k=0;k<b.length;k++){a=b[k].getAttribute('data-pc');if(a!==null)cls(b[k],'on',a===W.col);a=b[k].getAttribute('data-pt');if(a!==null)cls(b[k],'on',a===W.tool)}
   }
-  function cellAt(x,y){var g=$('pxg'),r=g.getBoundingClientRect(),fx=(x-r.left)/r.width,fy=(y-r.top)/r.height;if(fx<0||fy<0||fx>=1||fy>=1)return -1;return Math.floor(fy*PXN)*PXN+Math.floor(fx*PXN)}
+  /* the square under the finger: asks the browser which square is at that point, so the
+     fridge's zoom can't shift the paint; the old sum is only a fallback */
+  function cellAt(x,y){var g=$('pxg'),t=null,k;try{t=document.elementFromPoint(x,y)}catch(e){}
+    if(t&&t.getAttribute&&(k=t.getAttribute('data-k'))!==null&&t.parentNode===g)return +k;
+    if(t&&t!==g&&!(g.contains&&g.contains(t)))return -1;
+    return cellAt0(x,y)}
+  function cellAt0(x,y){var g=$('pxg'),r=g.getBoundingClientRect(),fx=(x-r.left)/r.width,fy=(y-r.top)/r.height;if(fx<0||fy<0||fx>=1||fy>=1)return -1;return Math.floor(fy*PXN)*PXN+Math.floor(fx*PXN)}
   function flood(at,to){var from=W.px[at],st=[at],k,r,c;if(from===to)return;while(st.length){k=st.pop();if(k<0||k>=W.px.length||W.px[k]!==from)continue;W.px[k]=to;r=Math.floor(k/PXN);c=k%PXN;if(c>0)st.push(k-1);if(c<PXN-1)st.push(k+1);if(r>0)st.push(k-PXN);if(r<PXN-1)st.push(k+PXN)}}
   function paintAt(k){if(k<0)return;if(W.tool==='fill'){flood(k,W.col);paintGrid()}else if(W.px[k]!==W.col){W.px[k]=W.col;var rs=$('pxg').getElementsByTagName('rect');rs[k].setAttribute('fill',W.col==='0'?'#ffffff':PXPAL[parseInt(W.col,16)-1])}}
   function save1(){W.hist.push(W.px.join(''));if(W.hist.length>30)W.hist.shift()}
@@ -2047,19 +2057,19 @@ var MW=(function(){
 
   /* ---------- ONE QUESTION AT A TIME ---------- */
   var QS=[
-    {q:'Is your pet a cat or a dog?',c:'animal',hint:['cat','dog','kitten','puppy','dragon']},
-    {q:'What colour is its fur?',c:'fur',hint:['orange','brown','black','white','grey','golden','pink']},
+    {q:'Is your pet a cat or a dog?',c:'animal',hint:['cat','dog','kitten','puppy','bunny','fox','lion','tiger','owl','unicorn','dragon','pegasus']},
+    {q:'What colour is its fur?',c:'fur',sw:'FURW',hint:['orange','brown','chocolate','black','white','grey','golden','yellow','pink','purple','blue','green','rainbow']},
     {q:'Does it have spots, stripes, a patch or plain fur?',c:'pat',hint:['spots','stripes','a patch','plain']},
-    {q:'What colour are its eyes?',c:'eye',hint:['green','blue','yellow','brown']},
+    {q:'What colour are its eyes?',c:'eye',sw:'EYEW',hint:['green','blue','yellow','brown','black','grey','red','pink','purple']},
     {q:'Are its ears floppy or pointy?',c:'ear',dog:true,hint:['floppy','pointy']},
     {q:'Does it stick its tongue out?',c:'tongue',dog:true,hint:['yes','no']},
-    {q:'What is it wearing?',c:'hat',hint:['nothing','a red bow','a party hat','a crown','glasses','a blue collar']},
+    {q:'What is it wearing?',c:'hat',hint:['nothing','a red bow','a party hat','a crown','a tiara','glasses','sunglasses','a blue collar','a scarf']},
     {q:'Is it tiny, medium or big?',c:'size',hint:['tiny','medium','big']},
     {q:'What is it like? For example: sleepy, cheeky, brave or shy.',c:'mood',hint:['sleepy','cheeky','brave','shy','zoomy','friendly']},
     {q:'Does it have anything magic, like wings or a horn?',c:'extra',hint:['wings','a horn','both','no']},
-    {q:'What is its name?',c:'name'},
-    {q:'What is its favourite food?',c:'food'},
-    {q:'What is its special skill?',c:'skill'}
+    {q:'What is its name?',c:'name',hint:['Fluffy','Biscuit','Noodle','Pickles','Captain Paws','Princess Waffles','Sir Sniffles','Mr Whiskers']},
+    {q:'What is its favourite food?',c:'food',hint:['fish and chips','sausages','pancakes','cheese','carrots','ice cream','spaghetti']},
+    {q:'What is its special skill?',c:'skill',hint:['flying','dancing','singing','backflips','super speed','turning invisible','telling jokes']}
   ];
   function ask(){W.p={k:'cat',fur:'#f5efe4',eye:'#8d5a2b',pat:0,ear:0,hat:0,hc:0,tongue:false,made:'ask'};W.qi=0;W.miss=0;askPaint('')}
   function curQ(){while(W.qi<QS.length&&QS[W.qi].dog&&W.p.k!=='dog')W.qi++;return QS[W.qi]}
@@ -2068,10 +2078,13 @@ var MW=(function(){
     if(!q){finish(W.p,'ask');return}
     h=backBtn()+'<div class="card stage"><div class="mpet mwsm">'+petSVG(W.p,'bob')+'</div>'
       +'<div class="step">Question '+(W.qi+1)+' of '+QS.length+'</div><div class="q">'+q.q+'</div>'
-      +'<input type="text" id="mwans" class="mwin" maxlength="40" autocomplete="off" aria-label="'+esc(q.q)+'" placeholder="Type your answer">'
-      +'<div class="mbtns"><button type="button" class="big" data-mw="askok">OK</button><button type="button" class="big mb2" data-mw="askskip">Skip this one</button></div>'
       +(msg?'<div class="mwfb">'+msg+'</div>':'');
-    if(W.miss&&q.hint){h+='<div class="mwchips">';for(i=0;i<q.hint.length;i++)h+='<button type="button" class="mwchip tap" data-mwa="'+esc(q.hint[i])+'">'+esc(q.hint[i])+'</button>';h+='</div>'}
+    /* tap options, always shown (colours get a swatch); typing your own still works below */
+    if(q.hint){var sw=q.sw==='FURW'?FURW:q.sw==='EYEW'?EYEW:null,wd;h+='<div class="ml">Tap one</div><div class="mwchips">';
+      for(i=0;i<q.hint.length;i++){wd=q.hint[i];h+='<button type="button" class="mwchip tap" data-mwa="'+esc(wd)+'">'+(sw&&sw[wd]?'<span class="mwsw" style="background:'+(wd==='rainbow'?'#e53935;background:-webkit-linear-gradient(left,#e53935,#ffb300,#43a047,#1e88e5,#8e24aa);background:linear-gradient(to right,#e53935,#ffb300,#43a047,#1e88e5,#8e24aa)':sw[wd])+'"></span>':'')+esc(wd)+'</button>'}
+      h+='</div><div class="ml">Or type your own</div>'}
+    h+='<input type="text" id="mwans" class="mwin" maxlength="40" autocomplete="off" aria-label="'+esc(q.q)+'" placeholder="Type your answer">'
+      +'<div class="mbtns"><button type="button" class="big" data-mw="askok">OK</button><button type="button" class="big mb2" data-mw="askskip">Skip this one</button></div>';
     h+='</div>';
     el().innerHTML=h;
   }
@@ -2103,7 +2116,7 @@ var MW=(function(){
   function askOk(a){
     var r=askTake(a);
     if(r){W.qi++;W.miss=0;askPaint(r)}
-    else{W.miss++;askPaint('I didn&#8217;t understand that. '+(curQ().hint?'You could try one of these:':'Try typing something.'))}
+    else{W.miss++;askPaint('I didn&#8217;t understand that. '+(curQ().hint?'Tap one of the options, or try other words.':'Try typing something.'))}
     var i=$('mwans');if(i&&r)try{i.focus()}catch(e){}
   }
 
