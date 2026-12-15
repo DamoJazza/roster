@@ -464,6 +464,47 @@ html.fit #mpop .mpc{width:860px}
 html.fit #mpop .mpt{font-size:58px}
 html.fit #mpop p{font-size:36px}
 html.fit #mpop .mpb button{min-width:240px;min-height:100px;font-size:42px}
+/* ===== WHO'S HERE (home page: tap your name, then your PIN; My stuff dialog) ===== */
+#who{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-align-items:center;align-items:center;margin-top:12px;padding:10px 14px;background:rgba(255,255,255,.82);border:2px solid #ffffff;border-radius:24px;box-shadow:0 6px 18px rgba(60,40,20,.1)}
+#who .wl{font-size:20px;font-weight:900;color:#8a5a44;margin-right:10px}
+#who .wp,#who .whi{min-height:56px;margin:4px;padding:6px 20px;border-radius:999px;border:3px solid #ffffff;color:#ffffff;font-size:22px;font-weight:900;box-shadow:0 3px 8px rgba(0,0,0,.18)}
+#who .whi{display:inline-block;line-height:40px}
+#who .wb,#whod .wb{min-height:56px;margin:4px;padding:6px 20px;border-radius:16px;border:2px solid #d8ccb9;background:#ffffff;color:#1d2633;font-size:21px;font-weight:900;text-decoration:none;display:inline-block;line-height:40px}
+#who .wo{color:#6b5a48}
+#whod{position:fixed;left:0;top:0;right:0;bottom:0;z-index:12;background:rgba(20,26,36,.55);display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center}
+#whod[hidden]{display:none}
+#whobox{width:560px;max-width:92%;max-height:94%;overflow:auto;background:#fffdf8;border-radius:28px;padding:18px 22px;box-shadow:0 20px 50px rgba(0,0,0,.4);text-align:center;color:#1d2633;-webkit-animation:hpop .35s ease-out both;animation:hpop .35s ease-out both}
+@-webkit-keyframes hpop{from{opacity:0;-webkit-transform:scale(.94)}to{opacity:1;-webkit-transform:none}}
+@keyframes hpop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+#whobox.shake{-webkit-animation:wshake .4s;animation:wshake .4s}
+@-webkit-keyframes wshake{0%,100%{-webkit-transform:none}25%{-webkit-transform:translateX(-12px)}75%{-webkit-transform:translateX(12px)}}
+@keyframes wshake{0%,100%{transform:none}25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
+#whobox h2{margin:4px 0 4px;font-size:32px}
+#whobox p{font-size:21px;font-weight:700;margin:4px 0 8px}
+#whobox .wwarn{color:#a14a00;font-weight:900}
+.wdots{margin:6px 0}
+.wdots i{display:inline-block;width:22px;height:22px;margin:0 8px;border-radius:50%;border:3px solid #1d2633}
+.wdots i.on{background:#1d2633}
+.wmsg{min-height:28px;font-size:20px;font-weight:900;color:#c62828}
+.wkeys{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;width:330px;max-width:100%;margin:0 auto}
+.wkeys button{width:96px;height:76px;margin:7px;border-radius:20px;border:2px solid #d8ccb9;background:#ffffff;font-size:34px;font-weight:900;color:#1d2633}
+.wkeys .wk2{font-size:20px}
+.wsec{margin:10px 0;padding:10px 0;border-top:2px dashed #eadfce}
+.wsec .wl{font-size:18px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;color:#6b5a48;margin-bottom:6px}
+.wcols button{width:54px;height:54px;margin:5px;border-radius:50%;border:4px solid #ffffff;box-shadow:0 0 0 2px #d8ccb9}
+.wcols button.on{box-shadow:0 0 0 5px #1d2633}
+#whod .wgo{background:#2e7d32;border-color:#2e7d32;color:#ffffff}
+#whod .wwarnb{background:#c62828;border-color:#c62828;color:#ffffff}
+.wfoot{margin-top:8px}
+body.homing>#whod{visibility:visible}
+html.fit #who .wl{font-size:26px}
+html.fit #who .wp,html.fit #who .whi,html.fit #who .wb{font-size:28px;min-height:70px;padding:8px 26px}
+/* ===== KEEP AWAKE (Edit panel box, and the hidden video that can keep the screen on) ===== */
+#awakesec .btn.aw.on{background:#2e7d32;color:#ffffff;border-color:#2e7d32}
+#awakesec .awh{display:inline-block;margin:6px 14px 6px 0;font-weight:800}
+#awakesec .awh b{display:inline-block;min-width:5.2em;text-align:center}
+#awv{position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:1}
+body.homing>#awv,body.resting>#awv{visibility:visible}
 /* ===== TAP SCROLL: arrow buttons for anything that scrolls (the fridge doesn't pass on swipes). Remove with its script block. ===== */
 .tsbar{display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center;margin:.3em 0}
 .tsbar button{min-width:3.4em;min-height:2.6em;margin:0 .3em;border-radius:.7em;background:#233142;color:#ffffff;font-weight:900;font-size:1.05em;border:0;cursor:pointer}
@@ -517,6 +558,11 @@ body.homing>#tspage{visibility:visible}
         <div class="small"><button class="btn" id="copybk">Copy backup</button><button class="btn" id="restore">Restore from pasted text</button><span id="bkmsg" class="hint"></span></div>
         <textarea id="bk" placeholder="Paste a backup here"></textarea>
       </div>
+    </div>
+    <!-- ===== KEEP AWAKE: optional, set hours only ===== -->
+    <div id="awakesec"><h2>Keep the screen awake</h2>
+      <p class="hint">Off unless you switch it on. Between these hours the page asks the fridge to keep its screen on while the roster is open. Outside them the screen sleeps as normal, which is kinder to an older screen. Fridge check shows which way works.</p>
+      <div id="awui"></div>
     </div>
     <!-- ===== FUN NAMES: daily names for any chore ===== -->
     <div id="funsec"><h2>Fun names</h2>
@@ -606,6 +652,8 @@ body.homing>#tspage{visibility:visible}
     <div class="htoday" id="htoday"></div>
     <div class="hcount" id="hcount"></div>
   </div>
+  <!-- ===== WHO'S HERE: tap your name, then your PIN ===== -->
+  <div id="who"></div>
   <div id="hmorn" hidden></div>
   <div class="tiles" id="tiles"></div>
   <div class="hfoot" id="hfoot"></div>
@@ -621,6 +669,8 @@ body.homing>#tspage{visibility:visible}
 </div></div>
 <!-- ===== SCHOOL MORNINGS: the focus pop-up ===== -->
 <div id="mpop" hidden role="dialog" aria-modal="true"></div>
+<!-- ===== WHO'S HERE: PIN pad and My stuff ===== -->
+<div id="whod" hidden role="dialog" aria-modal="true"><div id="whobox"></div></div>
 
 <!-- ===== RESTING SCREEN: shown after a few quiet minutes; a tap wakes it ===== -->
 <div id="rest" hidden aria-label="Tap to wake"><div class="rg"></div><div class="rcard" id="rcard"></div><div class="rhint">Tap anywhere to wake</div></div>
@@ -1662,6 +1712,230 @@ App.add({
 });
 
 /* =====================================================================
+   MODULE: who's here (tap your name on the home page, then your PIN, so your
+   games, pets and pictures are kept as your own on this screen).
+   Dad's PIN is the Edit PIN; Mum's starts as 1111; each kid chooses their own
+   the first time. PINs live only on this screen ('family-who'), never in
+   Copy backup, so they never reach the website. Signing in lasts while the
+   screen is in use and ends when it rests. Kids get "My stuff" (their colour,
+   their PIN, their scores); grown-ups also get Edit and can reset a kid's
+   forgotten PIN.
+   To remove: delete this module, the WHO'S HERE CSS, the #who strip in the
+   home page and the #whod dialog, and the App.whoOut line in the resting
+   screen.
+   ===================================================================== */
+var WHOK='family-who',WHONOW='family-who-now',WHO_MIN=10,GROWN={Dad:1,Mum:1};
+App.add({
+  st:null,pinIn:'',first:'',mode:'',id:'',tries:0,waitTill:0,lastScores:null,armT:0,
+  now:function(){return new Date().getTime()},
+  data:function(){var o;try{o=JSON.parse(localStorage.getItem(WHOK)||'null')}catch(e){}if(!o||typeof o!=='object')o={};if(!o.pins)o.pins={};return o},
+  keep:function(o){try{localStorage.setItem(WHOK,JSON.stringify(o))}catch(e){}},
+  cur:function(){var o;try{o=JSON.parse(localStorage.getItem(WHONOW)||'null')}catch(e){}return o&&o.id&&o.until>this.now()&&App.S.people[o.id]?o:null},
+  grown:function(id){var p=App.S.people[id];return !!(p&&GROWN[p.name])},
+  pinOf:function(id){var p=App.S.people[id],d=this.data();if(!p)return '';if(p.name==='Dad')return App.S.pin;if(d.pins[id])return d.pins[id];if(p.name==='Mum')return '1111';return ''},
+  setPin:function(id,v){var p=App.S.people[id],d=this.data();if(p&&p.name==='Dad'){App.S.pin=v;App.save();return}d.pins[id]=v;this.keep(d)},
+  signIn:function(id){
+    var p=App.S.people[id];if(!p)return;
+    try{localStorage.setItem(WHONOW,JSON.stringify({id:id,name:p.name,color:colorOf(p),until:this.now()+WHO_MIN*60000}))}catch(e){}
+    this.close();this.paint();if(App.homeToast)App.homeToast('Hi, '+esc(p.name)+'! Your games and pets are your own now.');
+  },
+  out:function(){try{localStorage.removeItem(WHONOW)}catch(e){}this.close();this.paint()},
+  /* other pages read the names and colours from here (the pet pen's name tags) */
+  share:function(){var d=this.data(),ps=list(App.S.people),i;d.people={};for(i=0;i<ps.length;i++)d.people[ps[i].id]={name:ps[i].name,color:colorOf(ps[i])};this.keep(d)},
+  init:function(){
+    var me=this,last=0;
+    on($('who'),'click',function(e){
+      var b=up(e.target,'data-who',$('who'));if(!b)return;var a=b.getAttribute('data-who');
+      if(a==='me'){me.open('me',me.cur().id);return}
+      if(a==='out'){me.out();return}
+      me.open('pin',a);
+    });
+    on($('whod'),'click',function(e){
+      if(e.target===$('whod')){me.close();return}
+      var b=up(e.target,'data-wk',$('whod'));if(b){me.key(b.getAttribute('data-wk'));return}
+      b=up(e.target,'data-wa',$('whod'));if(b)me.act(b.getAttribute('data-wa'),b);
+    });
+    /* using the screen keeps you signed in */
+    function poke(){var n=me.now(),o;if(n-last<20000)return;last=n;o=me.cur();if(o){o.until=n+WHO_MIN*60000;try{localStorage.setItem(WHONOW,JSON.stringify(o))}catch(e){}}}
+    var ev=['touchstart','mousedown','keydown'],i;for(i=0;i<ev.length;i++)document.addEventListener(ev[i],poke,true);
+    App.whoOut=function(){if(me.cur())me.out()};
+    App.whoBusy=function(){return !$('whod').hidden};
+    me.share();me.paint();
+    setInterval(function(){me.paint()},30000);
+  },
+  render:function(){this.share();this.paint()},
+  paint:function(){
+    var c=this.cur(),ps=list(App.S.people),h='',i,p;
+    if(c){p=App.S.people[c.id];
+      h='<div class="wl">Signed in</div><span class="whi" style="background:'+colorOf(p)+'">'+esc(p.name)+'</span>'
+        +'<button type="button" class="wb" data-who="me">My stuff</button><button type="button" class="wb wo" data-who="out">Sign out</button>';
+    }else{
+      h='<div class="wl">Who&#8217;s here?</div>';
+      for(i=0;i<ps.length;i++)h+='<button type="button" class="wp" data-who="'+esc(ps[i].id)+'" style="background:'+colorOf(ps[i])+'">'+esc(ps[i].name)+'</button>';
+    }
+    if($('who').innerHTML!==h)$('who').innerHTML=h;
+  },
+  close:function(){$('whod').hidden=true;this.pinIn='';this.first='';clearTimeout(this.armT)},
+  open:function(mode,id){this.mode=mode;this.id=id;this.pinIn='';this.first='';this.msg='';
+    if(mode==='pin'&&!this.pinOf(id))this.mode='new';
+    $('whod').hidden=false;this.draw()},
+  pad:function(){
+    var ks=['1','2','3','4','5','6','7','8','9','Clear','0','OK'],h='<div class="wdots">',i,n=Math.max(4,this.pinIn.length);
+    for(i=0;i<n;i++)h+='<i'+(i<this.pinIn.length?' class="on"':'')+'></i>';
+    h+='</div><div class="wmsg">'+(this.msg||'')+'</div><div class="wkeys">';
+    for(i=0;i<ks.length;i++)h+='<button type="button" data-wk="'+ks[i]+'"'+(ks[i].length>1?' class="wk2"':'')+'>'+ks[i]+'</button>';
+    return h+'</div>';
+  },
+  draw:function(){
+    var me=this,p=App.S.people[me.id],h='',nm=p?esc(p.name):'';
+    if(!p){me.close();return}
+    if(me.mode==='pin')h='<h2>Hi, '+nm+'!</h2><p>Tap your PIN.</p>'+me.pad();
+    else if(me.mode==='new')h='<h2>Hi, '+nm+'!</h2><p>'+(me.first?'Tap the same four numbers again to check.':'Choose your own secret PIN: four numbers.')+'</p>'+me.pad()
+      +(me.first?'':'<p class="wwarn">Remember it! You&#8217;ll need it every time. If you forget, Dad or Mum can reset it.</p>');
+    else if(me.mode==='me')h=me.stuff(p);
+    h+='<div class="wfoot"><button type="button" class="wb wo" data-wa="x">'+(me.mode==='me'?'Close':'Cancel')+'</button></div>';
+    $('whobox').innerHTML=h;
+  },
+  key:function(k){
+    var me=this,want;
+    if(k==='Clear'){me.pinIn='';me.msg='';me.draw();return}
+    if(me.mode==='pin'){
+      if(me.now()<me.waitTill){me.msg='Too many tries. Wait a moment.';me.draw();return}
+      want=me.pinOf(me.id);
+      if(k!=='OK'&&me.pinIn.length<8)me.pinIn+=k;
+      if(me.pinIn===want){me.tries=0;me.signIn(me.id);return}
+      if(k==='OK'||me.pinIn.length>=Math.max(4,want.length)){me.tries++;me.pinIn='';
+        if(me.tries>=3){me.tries=0;me.waitTill=me.now()+30000;me.msg='Too many tries. Wait 30 seconds.'}
+        else me.msg='That&#8217;s not it. Try again.';
+        var w=$('whobox');setClass(w,'shake',false);void w.offsetWidth;setClass(w,'shake',true)}
+      else me.msg='';
+      me.draw();return}
+    if(me.mode==='new'){
+      if(k==='OK'||me.pinIn.length>=4){if(me.pinIn.length<4){me.msg='Four numbers, please.';me.draw();return}}
+      else{me.pinIn+=k;me.msg='';if(me.pinIn.length<4){me.draw();return}}
+      if(!me.first){me.first=me.pinIn;me.pinIn='';me.msg='';me.draw();return}
+      if(me.pinIn!==me.first){me.first='';me.pinIn='';me.msg='Those didn&#8217;t match. Start again.';me.draw();return}
+      me.setPin(me.id,me.first);me.signIn(me.id);
+      if(App.homeToast)App.homeToast('PIN saved. Remember it!');
+    }
+  },
+  /* My stuff: only things that are safe to change. Grown-ups get a bit more. */
+  stuff:function(p){
+    var h='<h2>'+esc(p.name)+'&#8217;s stuff</h2>',i,cur=colorOf(p).toLowerCase(),d=this.data(),ps=list(App.S.people),n=0;
+    h+='<div class="wsec"><div class="wl">My colour</div><div class="wcols">';
+    for(i=0;i<PAL.length;i++)h+='<button type="button" data-wa="col" data-c="'+PAL[i]+'" class="wc'+(PAL[i]===cur?' on':'')+'" style="background:'+PAL[i]+'" aria-label="Colour '+(i+1)+'"></button>';
+    h+='</div></div>';
+    h+='<div class="wsec"><div class="wl">My things</div>'
+      +'<a class="wb wlink" href="games.html#makepet">My pets</a><a class="wb wlink" href="games.html#pen">Pet pen</a><a class="wb wlink" href="colour.html">My pictures</a></div>';
+    h+='<div class="wsec"><div class="wl">My settings</div><button type="button" class="wb" data-wa="pin">Change my PIN</button>'
+      +(this.lastScores?'<button type="button" class="wb wgo" data-wa="back">Bring my scores back</button>':'<button type="button" class="wb" data-wa="scores">Clear my best scores</button>')+'</div>';
+    if(this.grown(p.id)){
+      h+='<div class="wsec"><div class="wl">Grown-ups</div><button type="button" class="wb wgo" data-wa="edit">Open Edit</button>';
+      for(i=0;i<ps.length;i++)if(!this.grown(ps[i].id)&&d.pins[ps[i].id]){n++;h+='<button type="button" class="wb" data-wa="reset" data-id="'+esc(ps[i].id)+'">Reset '+esc(ps[i].name)+'&#8217;s PIN</button>'}
+      if(!n)h+='<p class="hint">No kids&#8217; PINs to reset yet.</p>';
+      h+='</div>';
+    }
+    return h;
+  },
+  act:function(a,b){
+    var me=this,p=App.S.people[me.id],d,k,o;
+    if(a==='x'){me.close();return}
+    if(!p)return;
+    if(a==='col'){p.color=b.getAttribute('data-c');App.changed();var c=me.cur();if(c){c.color=p.color;try{localStorage.setItem(WHONOW,JSON.stringify(c))}catch(e){}}me.draw();me.paint();return}
+    if(a==='pin'){me.mode='new';me.pinIn='';me.first='';me.msg='';me.draw();return}
+    if(a==='edit'){me.close();location.hash='roster';if(App.setEdit)App.setEdit(true);return}
+    if(a==='scores'){
+      if(!b.getAttribute('data-sure')){b.setAttribute('data-sure','1');b.innerHTML='Tap again to clear them';setClass(b,'wwarnb',true);return}
+      k='family-games@'+me.id;try{me.lastScores=localStorage.getItem(k)||'{}';localStorage.removeItem(k)}catch(e){}me.draw();return}
+    if(a==='back'){try{if(me.lastScores!==null)localStorage.setItem('family-games@'+me.id,me.lastScores)}catch(e){}me.lastScores=null;me.draw();return}
+    if(a==='reset'){
+      if(!b.getAttribute('data-sure')){b.setAttribute('data-sure','1');b.innerHTML='Tap again to reset';setClass(b,'wwarnb',true);return}
+      d=me.data();o=b.getAttribute('data-id');delete d.pins[o];me.keep(d);
+      if(App.homeToast)App.homeToast('Done. '+esc(App.S.people[o]?App.S.people[o].name:'They')+' chooses a new PIN next time.');me.draw();return}
+  }
+});
+
+/* =====================================================================
+   MODULE: keep awake (optional, and off until it is switched on under Edit).
+   Between the hours set, the page asks the fridge to keep its screen on
+   while the roster is open: the browser's Screen Wake Lock if it has one,
+   otherwise a tiny silent black video playing on a loop (many screens stay
+   on while a video plays). Outside those hours, or when switched off, it
+   lets go, so the screen sleeps as normal and an older screen isn't worn
+   out. A page can't wake a screen that has already gone dark.
+   Settings stay on this screen ('family-awake'); what worked is noted in
+   'family-awake-result' for the Fridge check page.
+   To remove: delete this module, the KEEP AWAKE CSS, the #awakesec box in
+   the Edit panel, and the files awake.mp4 and awake.webm.
+   ===================================================================== */
+var AWK='family-awake';
+App.add({
+  cfg:null,lock:null,vid:null,how:'',wait:false,
+  load:function(){var o;try{o=JSON.parse(localStorage.getItem(AWK)||'null')}catch(e){}if(!o||typeof o!=='object')o={};if(typeof o.from!=='number')o.from=390;if(typeof o.to!=='number')o.to=1290;o.on=!!o.on;this.cfg=o},
+  keep:function(){try{localStorage.setItem(AWK,JSON.stringify(this.cfg))}catch(e){}},
+  inHours:function(n){var m=n.getHours()*60+n.getMinutes(),a=this.cfg.from,b=this.cfg.to;return a<=b?m>=a&&m<b:(m>=a||m<b)},
+  want:function(){return this.cfg.on&&this.inHours(new Date())},
+  init:function(){
+    var me=this;me.load();
+    on($('awui'),'click',function(e){
+      var b=up(e.target,'data-aw',$('awui'));if(!b)return;var a=b.getAttribute('data-aw'),c=me.cfg;
+      if(a==='on')c.on=!c.on;
+      if(a==='f-')c.from=(c.from+1410)%1440;if(a==='f+')c.from=(c.from+30)%1440;
+      if(a==='t-')c.to=(c.to+1410)%1440;if(a==='t+')c.to=(c.to+30)%1440;
+      me.keep();me.check();
+    });
+    /* a video may only start after a tap, so the first tap starts it if needed */
+    document.addEventListener('click',function(){if(me.want()&&!me.how)me.hold()},true);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden&&me.want()){me.lock=null;me.how='';me.hold()}},false);
+    setInterval(function(){me.check()},60000);
+    me.check();
+  },
+  check:function(){if(this.want()){if(!this.how)this.hold()}else this.letGo();this.paint()},
+  hold:function(){
+    var me=this;
+    if(navigator.wakeLock&&navigator.wakeLock.request){
+      try{navigator.wakeLock.request('screen').then(function(l){
+        me.lock=l;me.how='the Screen Wake Lock';me.wait=false;me.note();
+        if(l.addEventListener)l.addEventListener('release',function(){if(me.lock===l){me.lock=null;me.how='';me.paint()}},false);
+      },function(){me.video()});return}catch(e){}
+    }
+    me.video();
+  },
+  video:function(){
+    var me=this,v=me.vid,p;
+    if(!v){
+      v=document.createElement('video');v.id='awv';v.muted=true;v.loop=true;
+      v.setAttribute('muted','');v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.setAttribute('aria-hidden','true');
+      v.innerHTML='<source src="awake.webm" type="video/webm"><source src="awake.mp4" type="video/mp4">';
+      document.body.appendChild(v);me.vid=v;
+    }
+    function ok(){me.how='a silent video';me.wait=false;me.note()}
+    function no(){me.how='';me.wait=true;me.paint()}
+    try{p=v.play();if(p&&p.then)p.then(ok,no);else setTimeout(function(){if(!v.paused)ok();else no()},1200)}catch(e){no()}
+  },
+  letGo:function(){
+    if(this.lock){try{this.lock.release()}catch(e){}this.lock=null}
+    if(this.vid){try{this.vid.pause()}catch(e){}}
+    this.how='';this.wait=false;
+  },
+  note:function(){try{localStorage.setItem('family-awake-result',JSON.stringify({how:this.how,at:new Date().getTime()}))}catch(e){}this.paint()},
+  hm:function(m){var h=Math.floor(m/60),mm=m%60;return (h%12||12)+':'+pad(mm)+(h<12?'am':'pm')},
+  render:function(){this.paint()},
+  paint:function(){
+    var c=this.cfg,el=$('awui'),s;if(!el||!c)return;
+    s=!c.on?'Switched off. The screen sleeps as it normally does.'
+      :!this.inHours(new Date())?'Outside the hours, so the screen sleeps as normal.'
+      :this.how?'Keeping the screen on with '+this.how+'.'
+      :this.wait?'Waiting for a tap on the screen to start.':'Trying&#8230;';
+    var h='<button type="button" class="btn aw'+(c.on?' on':'')+'" data-aw="on">Keep awake: '+(c.on?'on':'off')+'</button>'
+      +'<div class="awh"><span>From</span><button type="button" class="btn" data-aw="f-" aria-label="Earlier start">&#8722;</button><b>'+this.hm(c.from)+'</b><button type="button" class="btn" data-aw="f+" aria-label="Later start">+</button></div>'
+      +'<div class="awh"><span>Until</span><button type="button" class="btn" data-aw="t-" aria-label="Earlier finish">&#8722;</button><b>'+this.hm(c.to)+'</b><button type="button" class="btn" data-aw="t+" aria-label="Later finish">+</button></div>'
+      +'<p class="hint">Right now: '+s+'</p>';
+    if(el.innerHTML!==h)el.innerHTML=h;
+  }
+});
+
+/* =====================================================================
    MODULE: resting screen
    After REST_MIN quiet minutes (no taps, no typing, not editing), the screen
    shows a big clock, whose day it is and who walks Ted, over the background
@@ -1684,7 +1958,7 @@ App.add({
   },
   busy:function(){
     var a=document.activeElement,t=a&&a.tagName;
-    return App.edit||(App.noRest&&App.noRest())||t==='INPUT'||t==='TEXTAREA'||t==='SELECT'||!$('pick').hidden||!$('lock').hidden||($('medit')&&!$('medit').hidden);
+    return App.edit||(App.noRest&&App.noRest())||t==='INPUT'||t==='TEXTAREA'||t==='SELECT'||!$('pick').hidden||!$('lock').hidden||($('medit')&&!$('medit').hidden)||(App.whoBusy&&App.whoBusy());
   },
   tick:function(){
     if(this.on){if(App.noRest&&App.noRest())this.wake();else this.paint();return}
@@ -1693,6 +1967,7 @@ App.add({
   sleep:function(){
     if(this.on)return;
     if(App.flush)App.flush();
+    if(App.whoOut)App.whoOut();
     this.on=true;this.painted='';this.paint();$('rest').hidden=false;setClass(document.body,'resting',true);
   },
   wake:function(){

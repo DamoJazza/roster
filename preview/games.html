@@ -274,6 +274,107 @@ html.fit #mlock .mlc{width:880px}
 html.fit #mlock h2{font-size:58px}
 html.fit #mlock p{font-size:36px}
 html.fit #mlock a{font-size:42px;padding:28px 36px}
+/* name box and play date banner (Make a pet) */
+#makepet .mnw{margin:4px 0 12px}
+#makepet input.mname{display:block;width:90%;max-width:620px;margin:0 auto;text-align:center;font-family:inherit;border:3px dashed #a5d6a7;border-radius:18px;background:#f9fff5;padding:6px 12px;-webkit-appearance:none}
+#makepet input.mname:focus{outline:0;border-style:solid;border-color:#2e7d32;background:#ffffff}
+#makepet .mpen{background:#8d6e63}
+#makepet .pdban,#pen .pdc.on{background:#fff0f6;border-color:#f8bbd0;color:#880e4f}
+#makepet .pdban{padding:12px 18px;margin-bottom:14px;font-size:22px;font-weight:800;text-align:center}
+#makepet .pdgal{border-color:#f8bbd0}
+
+/* ===== GAME: Pet pen (pets wander a fenced garden; only opacity and transform move) ===== */
+#pen .pdc{padding:12px 16px;text-align:center}
+#pen .pdc p{margin:0 0 8px;font-size:21px;font-weight:800;line-height:1.35}
+#pen .pdc .big,#pen .pacts .big{margin:5px;font-size:21px;min-height:58px;padding:8px 20px}
+#pen .pd1{background:#ec407a}#pen .pd2{background:#ffffff;color:#1d2633;border:2px solid #d8ccb9}#pen .pd2.on{background:#fce4ec;border-color:#ec407a}
+#pen .pd3{background:#6d4c41}#pen .warn{background:#c62828}
+.pen{position:relative;height:640px;margin-top:14px;border-radius:26px;overflow:hidden;border:6px solid #8d6e63;background:#8bc34a;background:-webkit-linear-gradient(top,#bfe6ff 0,#e3f4ff 16%,#a5d66f 16%,#8bc34a 100%);background:linear-gradient(to bottom,#bfe6ff 0,#e3f4ff 16%,#a5d66f 16%,#8bc34a 100%);box-shadow:inset 0 0 0 4px rgba(255,255,255,.35),0 8px 22px rgba(60,40,20,.15);-webkit-tap-highlight-color:transparent}
+.pen .pfence{position:absolute;left:0;right:0;top:9%;height:9%;background:-webkit-repeating-linear-gradient(left,#a1887f 0,#a1887f 16px,transparent 16px,transparent 44px);background:repeating-linear-gradient(to right,#a1887f 0,#a1887f 16px,transparent 16px,transparent 44px);border-top:8px solid #8d6e63;border-bottom:8px solid #8d6e63;opacity:.9}
+.pen .psun{position:absolute;right:26px;top:10px;width:46px;height:46px;border-radius:50%;background:#ffd54a;box-shadow:0 0 0 8px rgba(255,213,74,.35)}
+.pen .ptree{position:absolute;left:8px;top:1%;width:120px;height:160px;z-index:2}
+.pen .phouse{position:absolute;right:10px;bottom:8px;width:140px;height:120px;z-index:15}
+.pen .pflw i{position:absolute;width:14px;height:14px;border-radius:50%;background:#ffffff;box-shadow:0 0 0 4px #f48fb1;z-index:3}
+.pen .pflw i:nth-child(1){left:22%;top:30%}.pen .pflw i:nth-child(2){left:64%;top:42%;box-shadow:0 0 0 4px #ffd54a}.pen .pflw i:nth-child(3){left:12%;top:72%}
+.pen .pflw i:nth-child(4){left:48%;top:86%;box-shadow:0 0 0 4px #90caf9}.pen .pflw i:nth-child(5){left:84%;top:58%}.pen .pflw i:nth-child(6){left:36%;top:55%;box-shadow:0 0 0 4px #ce93d8}
+.pp{position:absolute;left:0;top:0;width:110px;height:136px;z-index:20;-webkit-transform:translate(0,0);transform:translate(0,0)}
+.pp .pw svg{display:block;width:110px;height:110px}
+.pp .pt{-webkit-transition:-webkit-transform .3s;transition:transform .3s}
+.pp.l .pt{-webkit-transform:rotate(-7deg);transform:rotate(-7deg)}
+.pp.r .pt{-webkit-transform:rotate(7deg);transform:rotate(7deg)}
+.pp.walk .pw{-webkit-animation:phop .32s ease-in-out infinite alternate;animation:phop .32s ease-in-out infinite alternate}
+@-webkit-keyframes phop{from{-webkit-transform:translateY(0)}to{-webkit-transform:translateY(-11px)}}
+@keyframes phop{from{transform:translateY(0)}to{transform:translateY(-11px)}}
+.pp .pn{position:absolute;left:-40px;right:-40px;bottom:0;text-align:center;pointer-events:none}
+.pp .pn b{display:inline-block;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:15px;font-weight:900;color:#1d2633;background:rgba(255,255,255,.92);border:3px solid #8d6e63;border-radius:999px;padding:0 9px;line-height:1.35}
+.pp .pb{position:absolute;left:50%;bottom:112px;min-width:80px;margin-left:-40px;padding:5px 12px;border-radius:16px;background:#ffffff;color:#1d2633;font-size:19px;font-weight:900;text-align:center;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.2);opacity:0;pointer-events:none}
+.pp .pb:after{content:"";position:absolute;left:30px;bottom:-9px;border:9px solid transparent;border-bottom:0;border-top-color:#ffffff}
+.pp .pb.on{-webkit-animation:psay 2.2s ease-out both;animation:psay 2.2s ease-out both}
+@-webkit-keyframes psay{0%{opacity:0;-webkit-transform:translateY(8px) scale(.8)}12%{opacity:1;-webkit-transform:none}80%{opacity:1;-webkit-transform:none}100%{opacity:0;-webkit-transform:translateY(-8px)}}
+@keyframes psay{0%{opacity:0;transform:translateY(8px) scale(.8)}12%{opacity:1;transform:none}80%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-8px)}}
+.pp .pz{position:absolute;right:-8px;top:0;font-size:22px;font-weight:900;color:#3949ab;opacity:0;pointer-events:none}
+.pp.nap .pz{-webkit-animation:pzz 2.4s ease-out infinite;animation:pzz 2.4s ease-out infinite}
+@-webkit-keyframes pzz{0%{opacity:0;-webkit-transform:translate(0,10px) scale(.7)}30%{opacity:1}100%{opacity:0;-webkit-transform:translate(14px,-26px) scale(1.2)}}
+@keyframes pzz{0%{opacity:0;transform:translate(0,10px) scale(.7)}30%{opacity:1}100%{opacity:0;transform:translate(14px,-26px) scale(1.2)}}
+.pp.nap .pt{-webkit-transform:rotate(9deg) translateY(8px);transform:rotate(9deg) translateY(8px)}
+.pp.nap svg.pet .eo{-webkit-animation:none;animation:none;opacity:0}
+.pp.nap svg.pet .ec{-webkit-animation:none;animation:none;opacity:1}
+.pp .ph{position:absolute;left:50%;top:10px;margin-left:-14px;font-size:30px;color:#e91e63;opacity:0;pointer-events:none}
+.pp .ph.on{-webkit-animation:pheart 1.4s ease-out both;animation:pheart 1.4s ease-out both}
+@-webkit-keyframes pheart{0%{opacity:0;-webkit-transform:scale(.4)}25%{opacity:1;-webkit-transform:scale(1.2)}100%{opacity:0;-webkit-transform:translateY(-50px) scale(1)}}
+@keyframes pheart{0%{opacity:0;transform:scale(.4)}25%{opacity:1;transform:scale(1.2)}100%{opacity:0;transform:translateY(-50px) scale(1)}}
+.pp .pj.jump{-webkit-animation:pjump .6s ease-out;animation:pjump .6s ease-out}
+@-webkit-keyframes pjump{0%{-webkit-transform:none}35%{-webkit-transform:translateY(-54px) scale(1.06)}70%{-webkit-transform:scale(1.06,.9)}100%{-webkit-transform:none}}
+@keyframes pjump{0%{transform:none}35%{transform:translateY(-54px) scale(1.06)}70%{transform:scale(1.06,.9)}100%{transform:none}}
+.pp .pj.spin{-webkit-animation:pspin 1s ease-in-out;animation:pspin 1s ease-in-out}
+@-webkit-keyframes pspin{from{-webkit-transform:rotate(0)}to{-webkit-transform:rotate(360deg)}}
+@keyframes pspin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.pp .pj.dance{-webkit-animation:pdance .45s ease-in-out infinite alternate;animation:pdance .45s ease-in-out infinite alternate}
+@-webkit-keyframes pdance{from{-webkit-transform:rotate(-12deg)}to{-webkit-transform:rotate(12deg) translateY(-18px)}}
+@keyframes pdance{from{transform:rotate(-12deg)}to{transform:rotate(12deg) translateY(-18px)}}
+.pp.ted .pw svg{width:130px;height:130px;margin:-20px 0 0 -10px}
+.pen .pfx{position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;z-index:880}
+.pen .pbowl{position:absolute;width:110px;height:50px;z-index:18}
+.pen .pball{position:absolute;left:-17px;top:-17px;width:34px;height:34px;z-index:870}
+.pen .pball i{display:block;width:34px;height:34px;border-radius:50%;background:#e53935;box-shadow:inset -6px -6px 0 rgba(0,0,0,.18),inset 0 0 0 3px #ffffff}
+.pen .pball i.fly{-webkit-animation:pfly .9s ease-out;animation:pfly .9s ease-out}
+@-webkit-keyframes pfly{0%{-webkit-transform:none}45%{-webkit-transform:translateY(-140px) scale(1.4)}100%{-webkit-transform:none}}
+@keyframes pfly{0%{transform:none}45%{transform:translateY(-140px) scale(1.4)}100%{transform:none}}
+.pen .cf{position:absolute;top:-24px;width:11px;height:17px;border-radius:2px;-webkit-animation:pfall 3s linear both;animation:pfall 3s linear both}
+@-webkit-keyframes pfall{0%{opacity:1;-webkit-transform:translateY(0) rotate(0)}100%{opacity:.2;-webkit-transform:translateY(680px) rotate(540deg)}}
+@keyframes pfall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:.2;transform:translateY(680px) rotate(540deg)}}
+.pen .pflash{position:absolute;left:0;top:0;right:0;bottom:0;background:#ffffff;-webkit-animation:pflash .9s ease-out both;animation:pflash .9s ease-out both}
+@-webkit-keyframes pflash{0%{opacity:0}10%{opacity:1}100%{opacity:0}}
+@keyframes pflash{0%{opacity:0}10%{opacity:1}100%{opacity:0}}
+.pen .pnight{position:absolute;left:0;top:0;right:0;bottom:0;background:#0d1b3a;opacity:0;pointer-events:none;z-index:860;-webkit-transition:opacity 1.2s;transition:opacity 1.2s}
+.pen.night .pnight{opacity:.55}
+.pen .pmoon{position:absolute;right:30px;top:14px;width:44px;height:44px;border-radius:50%;box-shadow:12px -6px 0 0 #fff8e1}
+.pen .pnight i{position:absolute;width:4px;height:4px;border-radius:50%;background:#ffffff}
+.pen .pnight i:nth-child(2){left:20%;top:5%}.pen .pnight i:nth-child(3){left:42%;top:9%}.pen .pnight i:nth-child(4){left:58%;top:4%}.pen .pnight i:nth-child(5){left:74%;top:11%}.pen .pnight i:nth-child(6){left:32%;top:13%}
+.pen .ptoast{position:absolute;left:10%;right:10%;top:16px;text-align:center;z-index:990;pointer-events:none}
+.pen .ptoast{color:#ffffff;font-size:24px;font-weight:900;text-shadow:0 2px 4px rgba(0,0,0,.5)}
+.pen .ptoast.on{-webkit-animation:pop .4s ease-out both;animation:pop .4s ease-out both}
+.pen .pempty{position:absolute;left:10%;right:10%;top:38%;text-align:center;z-index:30}
+.pen .pempty p{font-size:26px;font-weight:900;color:#1b5e20;margin:0 0 10px}
+#pen .pacts{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-justify-content:center;justify-content:center;margin-top:10px}
+#pen .pa1{background:#1e88e5}#pen .pa2{background:#e53935}#pen .pa3{background:#ff7043}#pen .pa4{background:#3949ab}#pen .pa5{background:#8e24aa}#pen .pa6{background:#00897b}#pen .pa7{background:#ffffff;color:#1d2633;border:2px solid #d8ccb9}
+#pen .pnote{text-align:center;font-size:18px;font-weight:700;color:#5b6673;margin:8px 0 0}
+html.fit .pen{height:900px}
+html.fit #pen .pdc p{font-size:26px}
+html.fit #pen .pdc .big,html.fit #pen .pacts .big{font-size:26px;min-height:72px}
+
+/* ===== WHO'S HERE chip (who is signed in, from the home page) ===== */
+#whochip{display:inline-block;margin-left:auto;padding:6px 16px;border-radius:999px;color:#ffffff;font-weight:900;font-size:20px;border:3px solid #ffffff;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+
+/* ===== TYPING PREVIEW (a big copy of what you type, pinned to the top, above the on-screen keyboard) ===== */
+#tp{position:fixed;top:0;left:0;right:0;z-index:50;background:#1f2a3a;color:#ffffff;padding:12px 16px 14px;box-shadow:0 6px 18px rgba(0,0,0,.4);border-bottom:4px solid #ff5a36}
+#tp .tph{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:8px}
+#tpl{-webkit-flex:1;flex:1;font-size:18px;font-weight:800;color:#ffd7cc;text-transform:uppercase;letter-spacing:.04em}
+#tpdone{background:#ff5a36;color:#ffffff;border:0;border-radius:10px;font-size:20px;font-weight:800;padding:8px 22px;min-height:48px}
+#tpt{position:relative;background:#ffffff;color:#1f2a3a;border-radius:12px;padding:10px 14px;font-size:30px;line-height:1.3;min-height:56px;max-height:300px;overflow:hidden;white-space:pre-wrap;word-wrap:break-word}
+#tpt i{display:inline-block;width:3px;height:1.1em;vertical-align:-.15em;background:#ff5a36;margin-left:2px}
+#tpt.empty{color:#8a94a3}
+
 /* ===== TAP SCROLL: arrow buttons for anything that scrolls (the fridge doesn't pass on swipes). Remove with its script block. ===== */
 .tsbar{display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center;margin:.3em 0}
 .tsbar button{min-width:3.4em;min-height:2.6em;margin:0 .3em;border-radius:.7em;background:#233142;color:#ffffff;font-weight:900;font-size:1.05em;border:0;cursor:pointer}
@@ -283,6 +384,8 @@ html.fit #mlock a{font-size:42px;padding:28px 36px}
 </style>
 </head>
 <body>
+<!-- ===== TYPING PREVIEW (shows what you type, above the keyboard) ===== -->
+<div id="tp" hidden aria-hidden="true"><div class="tph"><span id="tpl"></span><button type="button" id="tpdone">Done</button></div><div id="tpt"></div></div>
 <!-- ===== MORNING LOCK: the cover when morning game time runs out ===== -->
 <div id="mlock" hidden role="dialog" aria-modal="true"><div class="mlc"><div class="mlclock">&#9200;</div><h2 id="mlockw">Game time is over for this morning.</h2><p>It&#8217;s a school morning. Time to get ready!</p><a href="./">Show my list</a></div></div>
 <div class="wrap">
@@ -291,6 +394,7 @@ html.fit #mlock a{font-size:42px;padding:28px 36px}
     <h1 id="title">Games</h1>
     <button class="hb" id="back" hidden>All games</button>
     <span id="mbadge" hidden></span>
+    <span id="whochip" hidden></span>
   </div>
 
   <!-- ===== PICKER ===== -->
@@ -318,7 +422,15 @@ function on(el,ev,fn){el.addEventListener(ev,fn,false)}
 function up(el,attr,stop){while(el&&el!==stop&&el.nodeType===1){if(el.getAttribute(attr)!==null)return el;el=el.parentNode}return null}
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 function dayNo(){var n=new Date();return Math.floor(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/86400000)}
-var SKEY='family-games';
+/* WHO'S HERE (reader): when someone has signed in on the home page (Who's
+   here?), their best scores and pets are kept apart from everyone else's.
+   With nobody signed in, everything is shared, as before. To remove: put
+   SKEY and PETKEY back to plain names and delete these three functions. */
+var WHOKEY='family-who-now',WHO_MIN=10,whoT=0;
+function whoNow(){try{var o=JSON.parse(localStorage.getItem(WHOKEY)||'null');if(o&&o.id&&o.until>new Date().getTime())return o}catch(e){}return null}
+function whoKey(k){var w=whoNow();return w?k+'@'+w.id:k}
+function whoKeep(){var n=new Date().getTime(),o;if(n-whoT<20000)return;whoT=n;o=whoNow();if(o){o.until=n+WHO_MIN*60000;try{localStorage.setItem(WHOKEY,JSON.stringify(o))}catch(e){}}}
+var SKEY=whoKey('family-games');
 var G={games:[],cur:null,
   add:function(g){this.games.push(g)},
   best:function(id){try{var o=JSON.parse(localStorage.getItem(SKEY)||'{}');return o[id]||0}catch(e){return 0}},
@@ -346,7 +458,7 @@ function fit(){
 }
 /* after IDLE_MIN quiet minutes, go back to the home page, which then rests */
 var IDLE_MIN=3,last=new Date().getTime();
-function poke(){last=new Date().getTime()}
+function poke(){last=new Date().getTime();whoKeep()}
 
 /* =====================================================================
    GAME: Where in the world?
@@ -1248,19 +1360,24 @@ function hasCls(el,c){return (' '+el.className+' ').indexOf(' '+c+' ')>-1}
 /* =====================================================================
    GAME: Make a pet
    Build your own cat or dog: fur, pattern, ears, eyes and something to
-   wear, with a silly name. Keep up to 8 pets on this screen
-   ('family-pets'); tap one in the gallery to bring it back.
-   No typing, so no keyboard: tap New name for another name.
+   wear. Type its name (the typing preview shows it big at the top), or tap
+   Silly name. Keep up to 12 pets ('family-pets', or each person's own when
+   they have signed in on the home page). Tap one in the gallery to bring it
+   back. During a play date (see Pet pen), kept pets go to the play date pen.
    ===================================================================== */
 var PETN1=['Sir','Captain','Lady','Little','Professor','Princess','Mister','Doctor','King','Queen','Baby','Big'];
 var PETN2=['Fluffy','Wiggles','Biscuit','Noodle','Pickles','Muffin','Sprout','Pudding','Waffles','Socks','Pebble','Bean','Nugget','Marshmallow','Crumpet','Kiwi','Pavlova','Jandal','Hokey Pokey','Wobble','Pancake','Sausage','Tiny','Puddle','Sneezy','Sunny','Mittens','Zoomy'];
-var PETKEY='family-pets';
+var PETKEY=whoKey('family-pets'),PETMAX=12;
+/* play date: a session for visiting friends; its pets live apart from the family's */
+var PLAYKEY='family-playdate',PLAYMAX=12;
+function playLoad(){var o;try{o=JSON.parse(localStorage.getItem(PLAYKEY)||'null')}catch(e){}return o&&typeof o==='object'?o:{on:false,pets:[],gone:null}}
+function playSave(o){try{localStorage.setItem(PLAYKEY,JSON.stringify(o))}catch(e){}}
 G.add({
   id:'makepet',name:'Make a pet',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#43a047" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-9.5A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 7 2.5C19 15.6 12 20 12 20z"/></svg>',color:'#43a047',
-  blurb:'Make your own cat or dog, dress it up and give it a silly name.',
+  blurb:'Make your own cat or dog, dress it up and give it a name.',
   p:null,saved:[],
   newName:function(){return PETN1[Math.floor(Math.random()*PETN1.length)]+' '+PETN2[Math.floor(Math.random()*PETN2.length)]},
-  load:function(){var o;try{o=JSON.parse(localStorage.getItem(PETKEY)||'null')}catch(e){}if(!o||!o.cur){o={cur:randPet('cat'),saved:[]};o.cur.name=this.newName()}this.p=o.cur;this.saved=o.saved||[]},
+  load:function(){var o;try{o=JSON.parse(localStorage.getItem(PETKEY)||'null')}catch(e){}if(!o||!o.cur){o={cur:randPet('cat'),saved:o&&o.saved||[]};o.cur.name=this.newName()}this.p=o.cur;this.saved=o.saved||[]},
   save:function(){try{localStorage.setItem(PETKEY,JSON.stringify({cur:this.p,saved:this.saved}))}catch(e){}},
   start:function(){this.load();this.paint()},
   row:function(label,key,vals,names,cols){
@@ -1270,9 +1387,12 @@ G.add({
     return h+'</div></div>';
   },
   paint:function(){
-    var me=this,p=me.p,h='',k;
-    h+='<div class="card stage mk"><div class="mpet">'+petSVG(p,'bob')+'</div><div class="mname">'+esc(p.name)+'</div>'
-      +'<div class="mbtns"><button class="big mb2" data-do="name">New name</button><button class="big mb2" data-do="rand">Surprise me</button><button class="big" data-do="keep">Keep this pet</button></div></div>';
+    var me=this,p=me.p,h='',k,pd=playLoad(),w=whoNow();
+    if(pd.on)h+='<div class="card pdban"><b>Play date is on!</b> Pets you keep now go to the play date pen.</div>';
+    h+='<div class="card stage mk"><div class="mpet">'+petSVG(p,'bob')+'</div>'
+      +'<div class="mnw"><input type="text" id="petname" class="mname" maxlength="24" autocomplete="off" value="'+esc(p.name)+'" placeholder="Type a name" aria-label="Your pet&#8217;s name"></div>'
+      +'<div class="mbtns"><button class="big mb2" data-do="name">Silly name</button><button class="big mb2" data-do="rand">Surprise me</button><button class="big" data-do="keep">'+(pd.on?'Send to the play date':'Keep this pet')+'</button></div>'
+      +'<div class="mbtns"><button class="big mpen" data-do="pen">Let them loose in the pen &#8250;</button></div></div>';
     h+='<div class="card mctl">'+me.row('Cat or dog','k',['cat','dog'],['Cat','Dog'])
       +me.row('Fur','fur',PETFUR,null,PETFUR)
       +me.row('Pattern','pat',[0,1,2,3],['Plain','Spots','Stripes','Patch']);
@@ -1281,27 +1401,268 @@ G.add({
       +me.row('Wear','hat',[0,1,2,3,4,5],['Nothing','Bow','Party hat','Crown','Glasses','Collar']);
     if(p.hat)h+=me.row('Colour','hc',[0,1,2,3,4,5],null,PETHAT);
     h+='</div>';
-    if(me.saved.length){h+='<div class="card mgal"><div class="ml">Your pets</div><div class="mgrid">';
+    if(pd.on&&pd.pets.length){h+='<div class="card mgal pdgal"><div class="ml">At the play date</div><div class="mgrid">';
+      for(k=pd.pets.length-1;k>=0;k--)h+='<div class="mg">'+petSVG(pd.pets[k])+'<span>'+esc(pd.pets[k].name)+'</span></div>';
+      h+='</div></div>'}
+    if(me.saved.length){h+='<div class="card mgal"><div class="ml">'+(w?esc(w.name)+'&#8217;s pets':'Your pets')+'</div><div class="mgrid">';
       for(k=me.saved.length-1;k>=0;k--)h+='<button class="mg" data-s="'+k+'">'+petSVG(me.saved[k])+'<span>'+esc(me.saved[k].name)+'</span></button>';
       h+='</div></div>'}
     $('makepet').innerHTML=h;
   },
+  tidyName:function(){var v=String(this.p.name||'').replace(/^\s+|\s+$/g,'').slice(0,24);if(!v)v=this.newName();this.p.name=v},
   init:function(){
     var me=this;
+    function typed(e){if(e.target&&e.target.id==='petname'){me.p.name=e.target.value.slice(0,24);me.save()}}
+    on($('makepet'),'input',typed);on($('makepet'),'keyup',typed);
+    on($('makepet'),'keydown',function(e){if(e.target.id==='petname'&&(e.keyCode===13||e.key==='Enter')){e.preventDefault();e.target.blur()}});
     on($('makepet'),'click',function(e){
-      var b=up(e.target,'data-k',$('makepet')),a,key,v,i;
+      var b=up(e.target,'data-k',$('makepet')),a,key,v,i,pd;
       if(b){key=b.getAttribute('data-k');i=+b.getAttribute('data-v');
         v={k:['cat','dog'],fur:PETFUR,pat:[0,1,2,3],ear:[0,1],tongue:[false,true],eye:PETEYE,hat:[0,1,2,3,4,5],hc:[0,1,2,3,4,5]}[key][i];
         me.p[key]=v;if(key==='k'&&v==='dog'&&me.p.eye===PETEYE[2])me.p.eye=PETEYE[3];me.save();me.paint();return}
       b=up(e.target,'data-do',$('makepet'));
       if(b){a=b.getAttribute('data-do');
+        if(a==='pen'){location.hash='pen';return}
         if(a==='name')me.p.name=me.newName();
         if(a==='rand'){v=randPet();v.name=me.newName();me.p=v}
-        if(a==='keep'){me.saved.push(JSON.parse(JSON.stringify(me.p)));if(me.saved.length>8)me.saved.shift();
+        if(a==='keep'){me.tidyName();v=JSON.parse(JSON.stringify(me.p));pd=playLoad();
+          if(pd.on){pd.pets.push(v);if(pd.pets.length>PLAYMAX)pd.pets.shift();playSave(pd)}
+          else{me.saved.push(v);if(me.saved.length>PETMAX)me.saved.shift()}
           me.save();me.paint();var g=$('makepet').querySelector('.mg');if(g)G.burst(g);return}
         me.save();me.paint();return}
       b=up(e.target,'data-s',$('makepet'));
       if(b){me.p=JSON.parse(JSON.stringify(me.saved[+b.getAttribute('data-s')]));me.save();me.paint();window.scrollTo(0,0)}
+    });
+  }
+});
+
+/* =====================================================================
+   GAME: Pet pen
+   Every saved pet (the shared ones, and each person's own) wanders about a
+   little pen. Tap a pet and it says hello: a meow or a woof made by the
+   browser itself (no sound files), if the fridge can play sound. Tap the
+   grass and the nearest pets come to see. The buttons under the pen make
+   things happen: dinner, a ball, Ted visits, bedtime, a party and a photo.
+   Friends over? Start a play date: their pets get the pen to themselves,
+   and at the end they wave and go home, with a Bring them back button in
+   case that was a mistake.
+   Only opacity and transform move. To remove: delete this game, the PET
+   PEN CSS and 'pen' in the picker's Cats and dogs list.
+   ===================================================================== */
+var PPW=110,PPH=136,PENMAX=16;
+var MEOWS=['Meow!','Mrrow?','Purrrr','Mew!','Meeeow!','Prrt?'],WOOFS=['Woof!','Ruff!','Woof woof!','Yip!','Arf!','Bork!'];
+var TEDNAMES=['Ted','Teddle','Woggly Boy','Wogs','Woggle'];
+var TEDPET={k:'dog',fur:'#e7c29b',eye:'#8d5a2b',pat:0,ear:0,hat:5,hc:0,tongue:true};
+/* SOUNDS: made with the browser's own audio, so no files to load. If the
+   fridge has no Web Audio, pets just say it in a bubble. */
+var SND={ac:null,on:true,
+  ctx:function(){if(this.ac)return this.ac;var A=window.AudioContext||window.webkitAudioContext;if(!A)return null;try{this.ac=new A()}catch(e){this.ac=null}return this.ac},
+  gain:function(ac){return ac.createGain?ac.createGain():ac.createGainNode()},
+  wave:function(o,name,num){try{o.type=name}catch(e){}if(o.type!==name&&typeof o.SINE==='number')o.type=num},
+  go:function(n,t){if(n.start)n.start(t);else n.noteOn(t)},
+  end:function(n,t){if(n.stop)n.stop(t);else n.noteOff(t)},
+  play:function(kind,p){
+    if(!this.on)return;var ac=this.ctx(),t,o,g,f,i,s;if(!ac)return;p=p||1;
+    try{
+      if(ac.resume&&ac.state==='suspended')ac.resume();
+      t=ac.currentTime+0.03;
+      if(kind==='cat'){
+        o=ac.createOscillator();g=this.gain(ac);f=ac.createBiquadFilter();this.wave(o,'sawtooth',2);f.Q.value=5;
+        o.frequency.setValueAtTime(520*p,t);o.frequency.linearRampToValueAtTime(860*p,t+0.18);o.frequency.linearRampToValueAtTime(580*p,t+0.55);
+        f.frequency.setValueAtTime(900,t);f.frequency.linearRampToValueAtTime(2400,t+0.2);f.frequency.linearRampToValueAtTime(1000,t+0.55);
+        g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(0.22,t+0.06);g.gain.linearRampToValueAtTime(0.16,t+0.4);g.gain.linearRampToValueAtTime(0.0001,t+0.6);
+        o.connect(f);f.connect(g);g.connect(ac.destination);this.go(o,t);this.end(o,t+0.65);
+      }else{
+        for(i=0;i<2;i++){s=t+i*0.24;
+          o=ac.createOscillator();g=this.gain(ac);f=ac.createBiquadFilter();this.wave(o,'square',1);f.frequency.value=1000;
+          o.frequency.setValueAtTime(300*p,s);o.frequency.exponentialRampToValueAtTime(120*p,s+0.14);
+          g.gain.setValueAtTime(0.0001,s);g.gain.linearRampToValueAtTime(0.28,s+0.015);g.gain.exponentialRampToValueAtTime(0.001,s+0.16);
+          o.connect(f);f.connect(g);g.connect(ac.destination);this.go(o,s);this.end(o,s+0.2);}
+      }
+    }catch(e){}
+  }
+};
+function setT(el,v){el.style.webkitTransform=v;el.style.transform=v}
+function setTr(el,secs,ease){el.style.webkitTransition=secs?'-webkit-transform '+secs+'s '+(ease||'linear'):'none';el.style.transition=secs?'transform '+secs+'s '+(ease||'linear'):'none'}
+function cls(el,c,v){var n=(' '+el.className+' ').replace(' '+c+' ',' ');el.className=(v?n+c:n).replace(/^\s+|\s+$/g,'')}
+function replay(el,c){cls(el,c,false);void el.offsetWidth;cls(el,c,true)}
+G.add({
+  id:'pen',name:'Pet pen',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#8d6e63" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V9M8 20V7M13 20V7M18 20V9M21 20H3M3 12h18M3 17h18"/></svg>',color:'#8d6e63',
+  blurb:'Your saved pets wander about. Tap one to say hello. Friends over? Start a play date.',
+  ps:[],timer:0,W:600,H:600,busy:0,night:false,famToo:false,endArm:0,ted:null,
+  now:function(){return new Date().getTime()},
+  rnd:function(a,b){return a+Math.random()*(b-a)},
+  people:function(){var o={},r;try{r=JSON.parse(localStorage.getItem('family-roster-v2')||'null');if(r&&r.people)o=r.people}catch(e){}return o},
+  gather:function(){
+    var ppl=this.people(),fam=[],out=[],pd=playLoad(),i,j,k,o,id,who;
+    try{for(i=0;i<localStorage.length;i++){k=localStorage.key(i);
+      if(k&&k.indexOf('family-pets')===0){
+        o=JSON.parse(localStorage.getItem(k)||'null');id=k.split('@')[1]||'';who=id&&ppl[id]?ppl[id]:null;
+        if(o&&o.saved)for(j=o.saved.length-1;j>=0;j--)if(o.saved[j]&&o.saved[j].k)fam.push({o:o.saved[j],col:who&&who.color?who.color:'#8d6e63'});
+      }}}catch(e){}
+    if(pd.on){for(i=pd.pets.length-1;i>=0;i--)out.push({o:pd.pets[i],col:'#ec407a',play:true});if(this.famToo)out=out.concat(fam)}
+    else out=fam;
+    return out.slice(0,PENMAX);
+  },
+  start:function(){
+    var me=this;clearInterval(me.timer);me.timer=0;me.busy=0;me.night=false;me.endArm=0;me.ted=null;
+    try{me.on=localStorage.getItem('family-pen-sound')!=='off'}catch(e){}SND.on=me.on!==false;
+    me.paint();
+  },
+  controls:function(){
+    var pd=playLoad(),n=pd.pets.length;
+    if(pd.on)return '<div class="card pdc on"><p><b>Play date!</b> '+(n?n+' pet'+(n>1?'s':'')+' in the pen so far.':'Make a pet each and tap Send to the play date.')+'</p>'
+      +'<button class="big pd1" data-pd="make">Make a play date pet</button>'
+      +'<button class="big pd2'+(this.famToo?' on':'')+'" data-pd="fam">Family pets too: '+(this.famToo?'on':'off')+'</button>'
+      +'<button class="big pd3'+(this.endArm?' warn':'')+'" data-pd="end">'+(this.endArm?'Tap again to end it':'End the play date')+'</button></div>';
+    return '<div class="card pdc"><p>Friends over? Start a play date. Their pets get the pen to themselves, then go home at the end.</p>'
+      +'<button class="big pd1" data-pd="start">Start a play date</button>'
+      +(pd.gone&&pd.gone.length?'<button class="big pd2" data-pd="back">Bring back the play date pets</button>':'')+'</div>';
+  },
+  paint:function(){
+    var me=this,h='',i,list=me.gather(),q,pitch;
+    h+=me.controls();
+    h+='<div class="pen" id="penbox"><div class="pfence"></div><div class="psun"></div>'
+      +'<svg class="ptree" viewBox="0 0 120 160"><rect x="52" y="90" width="16" height="66" rx="4" fill="#8d6e63"/><circle cx="60" cy="62" r="44" fill="#43a047"/><circle cx="34" cy="80" r="26" fill="#388e3c"/><circle cx="88" cy="78" r="28" fill="#4caf50"/><circle cx="48" cy="50" r="5" fill="#e53935"/><circle cx="78" cy="60" r="5" fill="#e53935"/><circle cx="62" cy="86" r="5" fill="#e53935"/></svg>'
+      +'<svg class="phouse" viewBox="0 0 140 120"><path d="M10 56 L70 8 L130 56 Z" fill="#c62828" stroke="#7f1d1d" stroke-width="4" stroke-linejoin="round"/><rect x="22" y="54" width="96" height="62" fill="#ffb74d" stroke="#8d5a2b" stroke-width="4"/><path d="M52 116 V84 a18 18 0 0 1 36 0 V116 Z" fill="#4e342e"/><text x="70" y="74" text-anchor="middle" font-size="12" font-weight="900" fill="#5d4037">PETS</text></svg>'
+      +'<div class="pflw"><i></i><i></i><i></i><i></i><i></i><i></i></div>';
+    me.ps=[];
+    for(i=0;i<list.length;i++){q=list[i];pitch=0.85+(me.hash(q.o.name||'')%35)/100;
+      h+='<div class="pp" data-pp="'+i+'"><div class="pj"><div class="pt"><div class="pw">'+petSVG(q.o)+'</div></div></div>'
+        +'<span class="pn"><b style="border-color:'+q.col+'">'+esc(q.o.name||'')+'</b></span><span class="pb"></span><span class="pz">z Z z</span><span class="ph">&#9829;</span></div>';
+      me.ps.push({o:q.o,cat:q.o.k==='cat',pitch:pitch,x:0,y:0,next:0,until:0,walk:false,nap:false,after:null})}
+    if(!list.length)h+='<div class="pempty"><p>No pets in the pen yet.</p><button class="big" data-pd="make">Make a pet</button></div>';
+    h+='<div class="pnight"><span class="pmoon"></span><i></i><i></i><i></i><i></i><i></i></div><div class="pfx" id="pfx"></div><div class="ptoast" id="ptoast" hidden></div></div>';
+    h+='<div class="pacts">'
+      +'<button class="big pa1" data-pa="dinner">Dinner time</button><button class="big pa2" data-pa="ball">Throw the ball</button>'
+      +'<button class="big pa3" data-pa="ted">Ted visits</button><button class="big pa4" data-pa="bed">'+(me.night?'Good morning!':'Bedtime')+'</button>'
+      +'<button class="big pa5" data-pa="party">Party!</button><button class="big pa6" data-pa="photo">Line up for a photo</button>'
+      +'<button class="big pa7" data-pa="snd">Sound: '+(SND.on?'on':'off')+'</button></div>'
+      +'<p class="pnote">Tap a pet to say hello. Tap the grass and the nearest pets come to see.</p>';
+    $('pen').innerHTML=h;
+    var box=$('penbox'),els=box.querySelectorAll('.pp'),p;
+    me.W=box.clientWidth||600;me.H=box.clientHeight||600;
+    for(i=0;i<me.ps.length;i++){p=me.ps[i];p.el=els[i];p.x=me.rnd(0,me.W-PPW);p.y=me.rnd(me.top(),me.H-PPH);setTr(p.el,0);setT(p.el,'translate('+Math.round(p.x)+'px,'+Math.round(p.y)+'px)');p.el.style.zIndex=20+Math.round(p.y);p.next=me.now()+me.rnd(200,2500)}
+    clearInterval(me.timer);me.timer=setInterval(function(){me.tick()},350);
+  },
+  hash:function(s){var h=0,i;for(i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%9973;return h},
+  top:function(){return Math.round(this.H*0.16)},
+  clampX:function(x){return Math.max(0,Math.min(this.W-PPW,x))},
+  clampY:function(y){return Math.max(this.top(),Math.min(this.H-PPH,y))},
+  /* walk a pet to x,y at speed (pixels a second); returns the seconds it takes */
+  move:function(p,x,y,speed,free){
+    if(!free){x=this.clampX(x);y=this.clampY(y)}
+    var dx=x-p.x,dy=y-p.y,d=Math.sqrt(dx*dx+dy*dy),t=Math.max(0.25,d/(speed||90));
+    this.wake(p);
+    setTr(p.el,t.toFixed(2));setT(p.el,'translate('+Math.round(x)+'px,'+Math.round(y)+'px)');
+    p.x=x;p.y=y;p.el.style.zIndex=20+Math.round(y);
+    cls(p.el,'l',dx<-4);cls(p.el,'r',dx>4);cls(p.el,'walk',true);p.walk=true;p.until=this.now()+t*1000;
+    return t;
+  },
+  say:function(p,txt,snd){var b=p.el.querySelector('.pb');b.innerHTML=esc(txt);replay(b,'on');if(snd)SND.play(p.cat?'cat':'dog',p.pitch)},
+  heart:function(p){replay(p.el.querySelector('.ph'),'on')},
+  wake:function(p){if(p.nap){p.nap=false;cls(p.el,'nap',false)}},
+  nap:function(p){p.nap=true;cls(p.el,'nap',true)},
+  word:function(p){var a=p.cat?MEOWS:WOOFS;return a[Math.floor(Math.random()*a.length)]},
+  toast:function(m,ms){var t=$('ptoast');if(!t)return;clearTimeout(this.tt);t.innerHTML=m;t.hidden=false;replay(t,'on');this.tt=setTimeout(function(){t.hidden=true},ms||2600)},
+  tick:function(){
+    var me=this,n=me.now(),i,p,r,q,a;
+    if(!$('pen')||$('pen').hidden||!$('penbox')){clearInterval(me.timer);me.timer=0;return}
+    for(i=0;i<me.ps.length;i++){p=me.ps[i];
+      if(p.walk&&n>=p.until){p.walk=false;cls(p.el,'walk',false);if(p.after){a=p.after;p.after=null;a()}}
+      if(me.busy>n||n<p.next||p.walk)continue;
+      if(me.night){if(!p.nap)me.nap(p);p.next=n+4000;continue}
+      me.wake(p);r=Math.random();
+      if(r<0.5){p.next=n+me.move(p,p.x+me.rnd(-260,260),p.y+me.rnd(-160,160),me.rnd(60,120))*1000+me.rnd(800,3500)}
+      else if(r<0.62)p.next=n+me.rnd(2000,5000);
+      else if(r<0.71){me.nap(p);p.next=n+me.rnd(5000,10000)}
+      else if(r<0.8){me.say(p,me.word(p));p.next=n+me.rnd(1800,3000)}
+      else if(r<0.9&&me.ps.length>1){q=me.ps[Math.floor(Math.random()*me.ps.length)];if(q===p){p.next=n+1000;continue}
+        (function(p,q){p.after=function(){me.heart(p);if(!q.walk){me.heart(q);me.wake(q)}};p.next=n+me.move(p,q.x+(q.x>me.W/2?-90:90),q.y+me.rnd(-20,20),100)*1000+2500})(p,q)}
+      else if(r<0.96){(function(p){var t=me.move(p,me.rnd(0,me.W),me.rnd(0,me.H),420);me.say(p,'Zoom!');p.after=function(){me.move(p,me.rnd(0,me.W),me.rnd(0,me.H),420)};p.next=n+t*1000+2600})(p)}
+      else{replay(p.el.querySelector('.pj'),'spin');p.next=n+1600}
+    }
+  },
+  /* a group event: pets stop their own thing for ms */
+  hold:function(ms){this.busy=this.now()+ms;var i;for(i=0;i<this.ps.length;i++)this.ps[i].after=null},
+  fx:function(h){var f=$('pfx');if(f)f.innerHTML=h;return f},
+  act:function(a){
+    var me=this,i,p,n=me.ps.length,box=$('penbox'),t,best,bt,dogs=[],f,cx,cy,cols,rows;
+    if(a==='snd'){SND.on=!SND.on;try{localStorage.setItem('family-pen-sound',SND.on?'on':'off')}catch(e){}if(SND.on)SND.play('cat',1.1);me.paintActs();return}
+    if(a==='bed'){me.night=!me.night;cls(box,'night',me.night);
+      if(me.night){me.hold(1500);for(i=0;i<n;i++){me.ps[i].after=null;me.nap(me.ps[i])}me.toast('Goodnight, pets.')}
+      else{me.busy=0;for(i=0;i<n;i++){p=me.ps[i];me.wake(p);replay(p.el.querySelector('.pj'),'jump');me.say(p,'Morning!');p.next=me.now()+me.rnd(1500,4000)}me.toast('Good morning!')}
+      me.paintActs();return}
+    if(me.night){me.toast('Shh, they&#8217;re asleep. Tap Good morning! first.');return}
+    if(a==='dinner'){
+      cx=me.W/2-PPW/2;cy=me.H-PPH-40;me.fx('<svg class="pbowl" style="left:'+Math.round(me.W/2-55)+'px;top:'+Math.round(me.H-70)+'px" viewBox="0 0 110 50"><ellipse cx="55" cy="16" rx="46" ry="12" fill="#8d5a2b"/><circle cx="40" cy="12" r="6" fill="#a1683a"/><circle cx="58" cy="9" r="6" fill="#b97a45"/><circle cx="72" cy="14" r="6" fill="#a1683a"/><path d="M6 16 Q10 46 55 46 Q100 46 104 16 Z" fill="#1e88e5" stroke="#0d47a1" stroke-width="3"/><text x="55" y="38" text-anchor="middle" font-size="13" font-weight="900" fill="#ffffff">YUM</text></svg>');
+      t=0;for(i=0;i<n;i++){p=me.ps[i];f=Math.PI*(0.08+0.84*(n>1?i/(n-1):0.5));
+        (function(p){var s=me.move(p,cx-Math.cos(f)*Math.min(260,me.W/2-60),cy-Math.sin(f)*170,me.rnd(110,170));t=Math.max(t,s);p.after=function(){me.say(p,Math.random()<0.5?'Nom nom':'Yum!')}})(p)}
+      me.hold(t*1000+4500);me.toast('Dinner time!');setTimeout(function(){me.fx('')},t*1000+4500);return}
+    if(a==='ball'){
+      cx=me.rnd(30,me.W-60);cy=me.rnd(me.top()+40,me.H-60);
+      f=me.fx('<span class="pball"><i></i></span>');var ball=f.firstChild;setTr(ball,0);setT(ball,'translate('+Math.round(me.W/2)+'px,'+Math.round(me.H-30)+'px)');void ball.offsetWidth;setTr(ball,0.9,'ease-out');setT(ball,'translate('+Math.round(cx)+'px,'+Math.round(cy)+'px)');replay(ball.firstChild,'fly');
+      for(i=0;i<n;i++)if(!me.ps[i].cat)dogs.push(me.ps[i]);
+      if(!dogs.length)dogs=me.ps.slice(0);
+      for(i=0;i<me.ps.length;i++)if(dogs.indexOf(me.ps[i])<0){me.ps[i].after=null;me.say(me.ps[i],Math.random()<0.5?'Meh.':'Not my thing.')}
+      best=null;bt=1e9;
+      for(i=0;i<dogs.length;i++){p=dogs[i];var sp=me.rnd(200,320),dx=cx-PPW/2-p.x,dy=cy-PPH+30-p.y,tt=Math.sqrt(dx*dx+dy*dy)/sp;if(tt<bt){bt=tt;best=p}p.sp=sp}
+      setTimeout(function(){for(var j=0;j<dogs.length;j++)(function(p){me.move(p,cx-PPW/2+(p===best?0:me.rnd(-120,120)),cy-PPH+30+(p===best?0:me.rnd(-60,60)),p.sp);
+        p.after=function(){if(p===best){ball.style.opacity='0';me.say(p,'Got it!',true);replay(p.el.querySelector('.pj'),'jump');G.burst(p.el)}else me.say(p,'Aww.')}})(dogs[j])},700);
+      me.hold(700+bt*1000+2500);setTimeout(function(){me.fx('')},700+bt*1000+3000);return}
+    if(a==='ted'){
+      if(me.ted)return;var nm=TEDNAMES[Math.floor(Math.random()*TEDNAMES.length)];
+      f=me.fx('<div class="pp ted"><div class="pj"><div class="pt"><div class="pw">'+petSVG(TEDPET)+'</div></div></div><span class="pn"><b style="border-color:#ff7043">'+esc(nm)+'</b></span><span class="pb"></span><span class="pz"></span><span class="ph">&#9829;</span></div>');
+      var td={el:f.firstChild,cat:false,pitch:0.72,x:-PPW-20,y:me.H/2,nap:false};me.ted=td;setTr(td.el,0);setT(td.el,'translate('+td.x+'px,'+Math.round(td.y)+'px)');td.el.style.zIndex=899;void td.el.offsetWidth;
+      t=me.move(td,me.W/2-PPW/2,me.H/2,130,true);me.hold(t*1000+6000);
+      setTimeout(function(){me.say(td,'Woof! Hi, everyone!',true);replay(td.el.querySelector('.pj'),'jump');
+        for(var j=0;j<me.ps.length;j++)(function(p,j){var ang=j/Math.max(1,me.ps.length)*Math.PI*2;me.move(p,td.x+Math.cos(ang)*170,td.y+Math.sin(ang)*120,150);p.after=function(){me.heart(p);me.say(p,'It\u2019s '+nm+'!')}})(me.ps[j],j)},t*1000);
+      setTimeout(function(){me.say(td,'Bye!');me.move(td,me.W+PPW,me.H/2-40,150,true)},t*1000+4500);
+      setTimeout(function(){me.ted=null;me.fx('')},t*1000+9000);return}
+    if(a==='party'){
+      var h='',c=['#e53935','#fdd835','#43a047','#1e88e5','#8e24aa','#ff7043','#ec407a'];
+      for(i=0;i<36;i++)h+='<i class="cf" style="left:'+Math.round(Math.random()*98)+'%;background:'+c[i%c.length]+';-webkit-animation-delay:'+(Math.random()*1.6).toFixed(2)+'s;animation-delay:'+(Math.random()*1.6).toFixed(2)+'s;-webkit-animation-duration:'+(2+Math.random()*2).toFixed(2)+'s;animation-duration:'+(2+Math.random()*2).toFixed(2)+'s"></i>';
+      me.fx(h);me.hold(6500);me.toast('Party time!');
+      for(i=0;i<n;i++){p=me.ps[i];me.wake(p);cls(p.el.querySelector('.pj'),'dance',true);(function(p){setTimeout(function(){me.say(p,['Party!','Yay!','Woohoo!','Dance!'][Math.floor(Math.random()*4)],Math.random()<0.3)},me.rnd(0,2500))})(p)}
+      setTimeout(function(){for(var j=0;j<me.ps.length;j++)cls(me.ps[j].el.querySelector('.pj'),'dance',false);me.fx('')},6500);return}
+    if(a==='photo'){
+      if(!n){me.toast('No pets to take a photo of yet.');return}
+      cols=Math.min(n,Math.max(1,Math.floor((me.W-20)/(PPW+6))));rows=Math.ceil(n/cols);t=0;
+      for(i=0;i<n;i++){p=me.ps[i];var c2=i%cols,r2=Math.floor(i/cols),inRow=Math.min(cols,n-r2*cols);
+        t=Math.max(t,me.move(p,me.W/2-inRow*(PPW+6)/2+c2*(PPW+6),me.H/2-rows*(PPH-20)/2+r2*(PPH-20)+40,140))}
+      me.hold(t*1000+4200);me.toast('Everyone line up!');
+      setTimeout(function(){for(var j=0;j<me.ps.length;j++)me.say(me.ps[j],'Cheese!');},t*1000+500);
+      setTimeout(function(){me.fx('<div class="pflash"></div>');me.toast('Lovely photo!',2400)},t*1000+1500);
+      setTimeout(function(){me.fx('')},t*1000+3000);return}
+  },
+  paintActs:function(){var b=$('pen').querySelector('[data-pa=bed]'),s=$('pen').querySelector('[data-pa=snd]');if(b)b.innerHTML=this.night?'Good morning!':'Bedtime';if(s)s.innerHTML='Sound: '+(SND.on?'on':'off')},
+  playdate:function(k){
+    var me=this,pd=playLoad(),i,t=0;
+    if(k==='make'){location.hash='makepet';return}
+    if(k==='start'){playSave({on:true,pets:[],gone:null,at:me.now()});me.famToo=false;me.paint();me.toast('Play date started! Make a pet each.',3200);return}
+    if(k==='fam'){me.famToo=!me.famToo;me.paint();return}
+    if(k==='back'){if(pd.gone&&pd.gone.length){playSave({on:true,pets:pd.gone,gone:null,at:me.now()});me.paint();me.toast('They&#8217;re back!')}return}
+    if(k==='end'){
+      if(!me.endArm){me.endArm=setTimeout(function(){me.endArm=0;var b=$('pen').querySelector('[data-pd=end]');if(b){b.innerHTML='End the play date';cls(b,'warn',false)}},3500);var b=$('pen').querySelector('[data-pd=end]');if(b){b.innerHTML='Tap again to end it';cls(b,'warn',true)}return}
+      clearTimeout(me.endArm);me.endArm=0;
+      me.hold(4000);me.toast('Bye, everyone! Thanks for coming.',3200);
+      for(i=0;i<me.ps.length;i++)(function(p,i){setTimeout(function(){me.say(p,'Bye!');t=me.move(p,me.W+PPW+20,p.y,me.rnd(160,240),true)},i*120)})(me.ps[i],i);
+      setTimeout(function(){playSave({on:false,pets:[],gone:pd.pets,at:me.now()});me.famToo=false;me.paint()},3600);
+    }
+  },
+  init:function(){
+    var me=this;
+    on($('pen'),'click',function(e){
+      var b=up(e.target,'data-pa',$('pen')),p,i,box,r,x,y,d,list=[];
+      if(b){me.act(b.getAttribute('data-pa'));return}
+      b=up(e.target,'data-pd',$('pen'));if(b){me.playdate(b.getAttribute('data-pd'));return}
+      b=up(e.target,'data-pp',$('pen'));
+      if(b){p=me.ps[+b.getAttribute('data-pp')];if(!p)return;me.wake(p);replay(p.el.querySelector('.pj'),'jump');me.say(p,me.word(p),true);if(Math.random()<0.3)me.heart(p);p.next=Math.max(p.next,me.now()+1500);return}
+      box=$('penbox');if(!box||!box.contains(e.target)||me.night||me.busy>me.now())return;
+      r=box.getBoundingClientRect();x=(e.clientX-r.left)*(box.offsetWidth/(r.width||1));y=(e.clientY-r.top)*(box.offsetHeight/(r.height||1));
+      for(i=0;i<me.ps.length;i++){p=me.ps[i];d=Math.abs(p.x+PPW/2-x)+Math.abs(p.y+PPH/2-y);list.push([d,p])}
+      list.sort(function(a,b){return a[0]-b[0]});
+      for(i=0;i<Math.min(3,list.length);i++)(function(p,i){p.after=function(){me.say(p,'What\u2019s that?')};p.next=me.now()+me.move(p,x-PPW/2+(i-1)*70,y-PPH+20,170)*1000+2500})(list[i][1],i);
     });
   }
 });
@@ -1409,6 +1770,39 @@ G.add({
   },step);
 })();
 
+
+/* =====================================================================
+   PART: typing preview (when a text box is in use, a big copy of what you
+   type sits at the top of the screen, so the fridge keyboard can't hide it).
+   The same as the home page's. To remove: delete this part, the TYPING
+   PREVIEW CSS and the #tp HTML.
+   ===================================================================== */
+(function(){
+  var el=null,timer=null,d=document;
+  function wants(t){if(!t||!t.tagName)return false;var g=t.tagName,ty=(t.getAttribute('type')||'text').toLowerCase();if(g==='TEXTAREA')return true;return g==='INPUT'&&(ty==='text'||ty==='search'||ty==='')}
+  function draw(){
+    var box=$('tpt'),v,at,c=d.createElement('i');if(!el)return;v=el.value||'';
+    at=typeof el.selectionStart==='number'?el.selectionStart:v.length;if(at>v.length)at=v.length;
+    box.innerHTML='';
+    if(v){box.appendChild(d.createTextNode(v.slice(0,at)));box.appendChild(c);box.appendChild(d.createTextNode(v.slice(at)));box.className=''}
+    else{box.appendChild(c);box.appendChild(d.createTextNode(el.getAttribute('placeholder')||'Start typing'));box.className='empty'}
+  }
+  function show(t){el=t;$('tpl').innerHTML=esc(t.getAttribute('aria-label')||t.getAttribute('placeholder')||'Typing').replace(/&amp;#8217;/g,'&#8217;');draw();$('tp').hidden=false;
+    clearInterval(timer);timer=setInterval(function(){if(d.activeElement!==el)hide();else draw()},400)}
+  function hide(){clearInterval(timer);timer=null;el=null;$('tp').hidden=true}
+  function inn(e){var t=e.target;if(wants(t)&&el!==t)show(t)}
+  function out(e){if(e.target===el)setTimeout(function(){if(d.activeElement!==el)hide()},50)}
+  d.addEventListener('focus',inn,true);d.addEventListener('focusin',inn,false);
+  d.addEventListener('blur',out,true);d.addEventListener('focusout',out,false);
+  function typed(e){if(e.target===el)draw()}
+  on(d,'input',typed);on(d,'keyup',typed);
+  on($('tp'),'mousedown',function(e){e.preventDefault()});
+  on($('tp'),'click',function(){var t=el;hide();if(t&&t.blur)t.blur()});
+})();
+
+/* WHO'S HERE chip: shows who is signed in, in their colour */
+(function(){var w=whoNow(),c=$('whochip');if(w&&c){c.innerHTML=esc(w.name)+' is playing';c.style.background=w.color||'#455a64';c.hidden=false}})();
+
 /* =====================================================================
    START
    ===================================================================== */
@@ -1416,7 +1810,7 @@ G.add({
   var h='',i,g,s,n=0;
   /* the picker shows the games in groups; a game not named here goes in the last group */
   var SECS=[
-    ['Cats and dogs','#ff7043','<svg viewBox="0 0 40 40"><ellipse cx="20" cy="26" rx="9" ry="7.5" fill="#ffffff"/><circle cx="10" cy="16" r="4" fill="#ffffff"/><circle cx="16.5" cy="10" r="4" fill="#ffffff"/><circle cx="23.5" cy="10" r="4" fill="#ffffff"/><circle cx="30" cy="16" r="4" fill="#ffffff"/></svg>',['catdog','pairs','makepet','woof','ted']],
+    ['Cats and dogs','#ff7043','<svg viewBox="0 0 40 40"><ellipse cx="20" cy="26" rx="9" ry="7.5" fill="#ffffff"/><circle cx="10" cy="16" r="4" fill="#ffffff"/><circle cx="16.5" cy="10" r="4" fill="#ffffff"/><circle cx="23.5" cy="10" r="4" fill="#ffffff"/><circle cx="30" cy="16" r="4" fill="#ffffff"/></svg>',['catdog','pairs','makepet','pen','woof','ted']],
     ['Words','#7c4dff','<svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19L9 5l5 14M6 14h6M15 11h5M15 15h5M15 19h5"/></svg>',['root','place','ladder','joke']],
     ['Puzzles and play','#00838f','<svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>',['geo','odd','spin','life']]
   ];

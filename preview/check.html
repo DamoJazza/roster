@@ -62,6 +62,7 @@ td:first-child{width:42%;font-weight:800}
       <button id="tStore">Measure storage</button>
       <button id="tFull">Try full screen</button>
       <button id="tNet">Test the internet</button>
+      <button id="tAwake">Keep the screen awake</button>
     </div>
     <div id="arena" hidden></div>
     <canvas id="cv" width="600" height="160" hidden></canvas>
@@ -217,6 +218,24 @@ on('tFull',function(){
   var f=de.requestFullscreen||de.webkitRequestFullscreen||de.webkitRequestFullScreen;
   if(!f){test('Full screen','no');return}
   try{var r=f.call(de);test('Full screen','asked (press Back or Esc to leave)');if(r&&r.then)r.then(null,function(e){test('Full screen','blocked: '+(e.message||e))})}catch(e){test('Full screen','failed: '+e.message)}
+});
+/* keep awake: tries the Screen Wake Lock, then a tiny silent looping video (awake.mp4 / awake.webm),
+   for about 8 seconds each, then lets go. Also shows what the roster page last used. */
+on('tAwake',function(){
+  var last=null;try{last=JSON.parse(localStorage.getItem('family-awake-result')||'null')}catch(e){}
+  test('Keep awake (roster page last used)',last&&last.how?last.how+', '+new Date(last.at).toLocaleString():'nothing yet (switch it on under Edit to use it)');
+  if(navigator.wakeLock&&navigator.wakeLock.request){
+    test('Keep awake (Wake Lock)','asking…');
+    try{navigator.wakeLock.request('screen').then(function(l){test('Keep awake (Wake Lock)','yes, it worked (let go after 8 seconds)');setTimeout(function(){try{l.release()}catch(e){}},8000)},
+      function(e){test('Keep awake (Wake Lock)','failed: '+((e&&(e.name||e.message))||'unknown'))})}catch(e){test('Keep awake (Wake Lock)','failed: '+e.message)}
+  }else test('Keep awake (Wake Lock)','no, this browser does not have it');
+  var v=document.createElement('video'),t0;v.muted=true;v.loop=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');
+  v.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01';
+  v.innerHTML='<source src="awake.webm" type="video/webm"><source src="awake.mp4" type="video/mp4">';document.body.appendChild(v);
+  test('Keep awake (silent video)','starting…');
+  function done(){setTimeout(function(){var moved=v.currentTime>0.5||t0!==v.currentTime;test('Keep awake (silent video)',(!v.paused&&moved?'played, still going after 6 seconds':'stopped by itself after starting')+(v.currentSrc?' ('+v.currentSrc.split('/').pop()+')':''));try{v.pause()}catch(e){}if(v.parentNode)v.parentNode.removeChild(v)},6000)}
+  function no(e){test('Keep awake (silent video)','blocked: '+((e&&(e.name||e.message))||'did not start'));if(v.parentNode)v.parentNode.removeChild(v)}
+  try{var p=v.play();t0=v.currentTime;if(p&&p.then)p.then(done,no);else setTimeout(function(){if(!v.paused)done();else no()},1200)}catch(e){no(e)}
 });
 on('copy',function(){
   var t=$('out'),ok=false;t.focus();t.select();try{t.setSelectionRange(0,t.value.length)}catch(e){}

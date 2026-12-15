@@ -52,6 +52,7 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer;-webki
 .tb{min-width:2.9em;height:2.9em;margin:.2em;padding:0 .8em;border-radius:.8em;background:#ffffff;border:2px solid #d8ccb9;font-weight:900;font-size:1em}
 .tb.on{background:#1d2633;color:#ffffff;border-color:#1d2633}
 .tb.warn{background:#c62828;color:#ffffff;border-color:#c62828}
+.tb.go{background:#2e7d32;color:#ffffff;border-color:#2e7d32}
 .gap{width:.6em}
 #colourlink{white-space:nowrap;margin-left:.4em;background:#ad1457;border-color:#f48fb1}
 </style>
@@ -112,7 +113,7 @@ function redraw(){
 }
 function pt(x,y){var r=cv.getBoundingClientRect();return [Math.round((x-r.left)/r.width*10000),Math.round((y-r.top)/r.height*10000)]}
 function begin(id,x,y){
-  var l={c:pen.c,s:pen.s,r:pen.rub?1:0,p:[pt(x,y)]};live[id]=l;lines.push(l);stroke(l);$('empty').hidden=true;
+  var l={c:pen.c,s:pen.s,r:pen.rub?1:0,p:[pt(x,y)]};live[id]=l;lines.push(l);stroke(l);if(gone){gone=null;tools()}$('empty').hidden=true;
 }
 function move(id,x,y){
   var l=live[id],q;if(!l)return;q=pt(x,y);
@@ -134,7 +135,7 @@ on(window,'mouseup',function(){if(mdown){mdown=false;end('m')}});
    ===================================================================== */
 var COLS=['#1d2633','#e53935','#fb8c00','#fdd835','#43a047','#1e88e5','#8e24aa','#ec407a','#8d6e63'];
 var NAMES=['black','red','orange','yellow','green','blue','purple','pink','brown'];
-var clearArm=0;
+var clearArm=0,gone=null; /* gone: the drawing a Clear took away, until a new line is drawn */
 function tools(){
   var h='',i;
   for(i=0;i<COLS.length;i++)h+='<button type="button" class="sw'+(!pen.rub&&pen.c===COLS[i]?' on':'')+'" data-c="'+i+'" style="background:'+COLS[i]+'" aria-label="'+NAMES[i]+'"></button>';
@@ -143,7 +144,8 @@ function tools(){
   h+='<span class="gap"></span>';
   h+='<button type="button" class="tb'+(pen.rub?' on':'')+'" data-t="rub">Rubber</button>';
   h+='<button type="button" class="tb" data-t="undo">Undo</button>';
-  h+='<button type="button" class="tb'+(clearArm?' warn':'')+'" data-t="clear">'+(clearArm?'Tap again to clear':'Clear')+'</button>';
+  if(gone&&!lines.length)h+='<button type="button" class="tb go" data-t="back">Bring it back</button>';
+  else h+='<button type="button" class="tb'+(clearArm?' warn':'')+'" data-t="clear">'+(clearArm?'Tap again to clear':'Clear')+'</button>';
   $('tools').innerHTML=h;
 }
 function toolsNote(msg){var p=$('prompt');p.innerHTML=msg;p.hidden=false}
@@ -154,9 +156,10 @@ on($('tools'),'click',function(e){
   if(b.getAttribute('data-c')!==null){pen.c=COLS[+b.getAttribute('data-c')];pen.rub=false}
   else if(b.getAttribute('data-s')!==null)pen.s=+b.getAttribute('data-s');
   else if(t==='rub')pen.rub=!pen.rub;
-  else if(t==='undo'){lines.pop();redraw();save()}
+  else if(t==='undo'){if(!lines.length&&gone){lines=gone;gone=null}else lines.pop();redraw();save()}
+  else if(t==='back'){if(gone){lines=gone;gone=null;redraw();save()}}
   else if(t==='clear'){
-    if(clearArm){clearTimeout(clearArm);clearArm=0;lines=[];redraw();save()}
+    if(clearArm){clearTimeout(clearArm);clearArm=0;if(lines.length)gone=lines;lines=[];redraw();save()}
     else{clearArm=setTimeout(function(){clearArm=0;tools()},3000)}
   }
   if(t!=='clear'&&clearArm){clearTimeout(clearArm);clearArm=0}
@@ -177,7 +180,7 @@ on($('idea'),'click',function(){
    IDLE: after 3 quiet minutes, back to the home page (which then rests)
    ===================================================================== */
 var IDLE_MIN=3,last=new Date().getTime();
-function poke(){last=new Date().getTime()}
+function poke(){last=new Date().getTime();try{var o=JSON.parse(localStorage.getItem('family-who-now')||'null'),n=new Date().getTime();if(o&&o.id&&o.until>n&&o.until-n<9*60000){o.until=n+10*60000;localStorage.setItem('family-who-now',JSON.stringify(o))}}catch(e){}}
 on(document,'touchstart',poke,true);on(document,'mousedown',poke,true);
 setInterval(function(){if(new Date().getTime()-last>=IDLE_MIN*60000&&!mdown)location.href='./'},10000);
 
