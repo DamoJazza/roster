@@ -126,9 +126,20 @@ svg{display:block}
 function $(id){return document.getElementById(id)}
 function on(el,ev,fn){el.addEventListener(ev,fn,false)}
 function up(el,attr,stop){while(el&&el!==stop&&el.nodeType===1){if(el.getAttribute(attr)!==null)return el;el=el.parentNode}return null}
-var SKEY='family-colour';
+/* WHO'S HERE (reader): when someone has signed in on the home page, their
+   own pictures are kept apart from everyone else's. Nobody signed in: shared. */
+var WHOKEY='family-who-now',WHO_MIN=10,whoT=0;
+function whoNow(){try{var o=JSON.parse(localStorage.getItem(WHOKEY)||'null');if(o&&o.id&&o.until>new Date().getTime())return o}catch(e){}return null}
+function whoKey(k){var w=whoNow();return w?k+'@'+w.id:k}
+function whoKeep(){var n=new Date().getTime(),o;if(n-whoT<20000)return;whoT=n;o=whoNow();if(o){o.until=n+WHO_MIN*60000;try{localStorage.setItem(WHOKEY,JSON.stringify(o))}catch(e){}}}
+var SKEY=whoKey('family-colour');
 function load(){try{return JSON.parse(localStorage.getItem(SKEY)||'{}')||{}}catch(e){return {}}}
 function keep(k,v){var o=load();o[k]=v;try{localStorage.setItem(SKEY,JSON.stringify(o))}catch(e){}}
+/* WIPE UNDO: Start again keeps what was there, and the button becomes
+   "Bring it back" until something new goes on the picture (or you leave). */
+var GONE={};
+function wipeBtn(m,pic){return '<span id="w_'+m+'">'+(GONE[m]&&GONE[m].pic===pic?'<button type="button" class="tb go" data-do="back">Bring it back</button>':'<button type="button" class="tb" data-do="clear">Start again</button>')+'</span>'}
+function wipeSet(m,pic,v){GONE[m]=v===null?null:{pic:pic,v:v};var el=$('w_'+m);if(el)el.outerHTML=wipeBtn(m,pic)}
 function sizeText(){
   var w=window.innerWidth,h=window.innerHeight,f=h>w*1.2&&w>=700?Math.max(18,Math.min(40,w/1080*32)):18;
   document.body.style.fontSize=f+'px';
@@ -268,11 +279,12 @@ addMode({id:'colour',name:'Colour in',color:'#ec407a',blurb:'Pick a colour, then
       if(b){me.col=COLS[+b.getAttribute('data-col')];me.drawPal();return}
       b=up(e.target,'data-pic',el);if(b){me.pic=+b.getAttribute('data-pic');me.hist=[];me.draw();return}
       b=up(e.target,'data-rg',el);
-      if(b){k=b.getAttribute('data-rg');p=me.fills()[k]||'';if(p===me.col)return;me.hist.push([k,p]);b.style.fill=me.col;me.setFill(k,me.col);return}
+      if(b){k=b.getAttribute('data-rg');p=me.fills()[k]||'';if(p===me.col)return;if(GONE.colour)wipeSet('colour',me.pic,null);me.hist.push([k,p]);b.style.fill=me.col;me.setFill(k,me.col);return}
       b=up(e.target,'data-do',el);if(!b)return;k=b.getAttribute('data-do');
       if(k==='undo'){p=me.hist.pop();if(p){me.setFill(p[0],p[1]);me.drawPic()}}
-      else if(k==='clear'){me.hist=[];var o=load().fills||{};delete o[PICS[me.pic].id];keep('fills',o);me.drawPic()}
-      else if(k==='magic'){var i,n=PICS[me.pic].parts.length,f={};for(i=0;i<n;i++)if(PICS[me.pic].parts[i].charAt(0)!=='-')f[i]=COLS[Math.floor(Math.random()*(COLS.length-1))];var oo=load().fills||{};oo[PICS[me.pic].id]=f;keep('fills',oo);me.hist=[];me.drawPic();stars($('cbox'))}
+      else if(k==='clear'){var o=load().fills||{};wipeSet('colour',me.pic,{f:o[PICS[me.pic].id]||{},h:me.hist});me.hist=[];delete o[PICS[me.pic].id];keep('fills',o);me.drawPic()}
+      else if(k==='back'){var g=GONE.colour,o2=load().fills||{};if(g&&g.pic===me.pic){o2[PICS[me.pic].id]=g.v.f;keep('fills',o2);me.hist=g.v.h}wipeSet('colour',me.pic,null);me.drawPic()}
+      else if(k==='magic'){var i,n=PICS[me.pic].parts.length,f={};for(i=0;i<n;i++)if(PICS[me.pic].parts[i].charAt(0)!=='-')f[i]=COLS[Math.floor(Math.random()*(COLS.length-1))];var oo=load().fills||{};if(GONE.colour)wipeSet('colour',me.pic,null);oo[PICS[me.pic].id]=f;keep('fills',oo);me.hist=[];me.drawPic();stars($('cbox'))}
     });
   },
   start:function(){this.draw()},
@@ -280,7 +292,7 @@ addMode({id:'colour',name:'Colour in',color:'#ec407a',blurb:'Pick a colour, then
     var h='<div class="row">',i;
     for(i=0;i<PICS.length;i++)h+='<button type="button" class="ch'+(i===this.pic?' on':'')+'" data-pic="'+i+'" aria-label="'+PICS[i].name+'">'+this.svg(i,true)+'</button>';
     h+='</div><div class="box" id="cbox"></div><div class="pal" id="cpal"></div>'
-      +'<div class="row"><button type="button" class="tb" data-do="undo">Undo</button><button type="button" class="tb" data-do="magic">Surprise colours</button><button type="button" class="tb" data-do="clear">Start again</button></div>';
+      +'<div class="row"><button type="button" class="tb" data-do="undo">Undo</button><button type="button" class="tb" data-do="magic">Surprise colours</button>'+wipeBtn('colour',this.pic)+'</div>';
     $('colour').innerHTML=h;this.drawPic();this.drawPal();
   },
   drawPal:function(){$('cpal').innerHTML=palette(this.col)},
@@ -419,7 +431,8 @@ addMode({id:'finish',name:'Finish it',color:'#7cb342',blurb:'Tap a stamp, then t
       b=up(e.target,'data-do',el);if(!b)return;k=b.getAttribute('data-do');
       var all=load().fin||{},cur=all[me.pic]||[];
       if(k==='undo'){cur.pop();all[me.pic]=cur;keep('fin',all);me.paint()}
-      else if(k==='clear'){all[me.pic]=[];keep('fin',all);me.paint()}
+      else if(k==='clear'){wipeSet('finish',me.pic,cur);all[me.pic]=[];keep('fin',all);me.paint()}
+      else if(k==='back'){if(GONE.finish&&GONE.finish.pic===me.pic){all[me.pic]=GONE.finish.v;keep('fin',all)}wipeSet('finish',me.pic,null);me.paint()}
       else if(k==='next'){me.pic=(me.pic+1)%FIN.length;me.stamp=0;me.draw()}
     });
   },
@@ -429,7 +442,7 @@ addMode({id:'finish',name:'Finish it',color:'#7cb342',blurb:'Tap a stamp, then t
     for(i=0;i<F.stamps.length;i++)h+='<button type="button" class="ch'+(i===this.stamp?' on':'')+'" data-st="'+i+'" aria-label="'+(STN[F.stamps[i]]||'Stamp')+'"><svg viewBox="-30 -30 60 60"><g transform="scale(1.3)">'+ST[F.stamps[i]]+'</g></svg></button>';
     h+='</div><div class="row szs">';
     for(i=0;i<3;i++)h+='<button type="button" class="tb'+(i===this.size?' on':'')+'" data-sz="'+i+'">'+sz[i]+'</button>';
-    h+='</div><div class="row"><button type="button" class="tb" data-do="undo">Undo</button><button type="button" class="tb" data-do="clear">Start again</button><button type="button" class="tb go" data-do="next">Next picture</button></div>';
+    h+='</div><div class="row"><button type="button" class="tb" data-do="undo">Undo</button>'+wipeBtn('finish',this.pic)+'<button type="button" class="tb go" data-do="next">Next picture</button></div>';
     $('finish').innerHTML=h;this.paint();
   },
   paint:function(){
@@ -442,6 +455,7 @@ addMode({id:'finish',name:'Finish it',color:'#7cb342',blurb:'Tap a stamp, then t
     if(p[0]<0||p[0]>200||p[1]<0||p[1]>200)return;
     cur.push([F.stamps[this.stamp],Math.round(p[0]),Math.round(p[1]),[1,1.6,2.3][this.size]]);
     if(cur.length>120)cur.shift();
+    if(GONE.finish)wipeSet('finish',this.pic,null);
     all[this.pic]=cur;keep('fin',all);this.paint();
   }
 });
@@ -472,10 +486,11 @@ addMode({id:'pixel',name:'Pixel art',color:'#8e24aa',blurb:'Tap squares to paint
       var b=up(e.target,'data-col',el),k,g;
       if(b){me.col=COLS[+b.getAttribute('data-col')];$('ppal').innerHTML=palette(me.col);return}
       b=up(e.target,'data-px',el);
-      if(b){k=+b.getAttribute('data-px');g=me.grid();g[k]=g[k]===me.col?'#ffffff':me.col;keep('px',g);b.style.fill=g[k];me.check(g);return}
+      if(b){k=+b.getAttribute('data-px');if(GONE.pixel)wipeSet('pixel',0,null);g=me.grid();g[k]=g[k]===me.col?'#ffffff':me.col;keep('px',g);b.style.fill=g[k];me.check(g);return}
       b=up(e.target,'data-t',el);if(b){me.tgt=+b.getAttribute('data-t');me.draw();return}
       b=up(e.target,'data-do',el);if(!b)return;k=b.getAttribute('data-do');
-      if(k==='clear'){g=[];for(var i=0;i<PXN*PXN;i++)g.push('#ffffff');keep('px',g);me.draw()}
+      if(k==='clear'){GONE.pixel={pic:0,v:me.grid()};g=[];for(var i=0;i<PXN*PXN;i++)g.push('#ffffff');keep('px',g);me.draw()}
+      else if(k==='back'){if(GONE.pixel)keep('px',GONE.pixel.v);GONE.pixel=null;me.draw()}
       else if(k==='free'){me.tgt=-1;me.draw()}
     });
   },
@@ -488,7 +503,7 @@ addMode({id:'pixel',name:'Pixel art',color:'#8e24aa',blurb:'Tap squares to paint
     for(i=0;i<PXN*PXN;i++)h+='<rect role="button" aria-label="Square '+(i+1)+'" data-px="'+i+'" x="'+(i%PXN)+'" y="'+Math.floor(i/PXN)+'" width="1" height="1" style="fill:'+g[i]+'"/>';
     h+='</svg></div>';
     if(this.tgt>=0)h+='<div class="tgt">'+this.mini(this.tgt)+'<small>Copy this</small></div>';
-    h+='</div><div class="pal" id="ppal">'+palette(this.col)+'</div><div class="row"><button type="button" class="tb" data-do="clear">Start again</button></div>';
+    h+='</div><div class="pal" id="ppal">'+palette(this.col)+'</div><div class="row">'+wipeBtn('pixel',0)+'</div>';
     $('pixel').innerHTML=h;
   },
   mini:function(t){var h='<svg viewBox="0 0 '+PXN+' '+PXN+'">',i;for(i=0;i<PXN*PXN;i++)h+='<rect x="'+(i%PXN)+'" y="'+Math.floor(i/PXN)+'" width="1" height="1" fill="'+this.cell(t,i)+'"/>';return h+'</svg>'},
@@ -525,7 +540,7 @@ var cur=null;
    IDLE: after 3 quiet minutes, back to the home page (which then rests)
    ===================================================================== */
 var IDLE_MIN=3,last=new Date().getTime();
-function poke(){last=new Date().getTime()}
+function poke(){last=new Date().getTime();whoKeep()}
 on(document,'touchstart',poke);on(document,'mousedown',poke);on(document,'click',poke);
 setInterval(function(){if(new Date().getTime()-last>=IDLE_MIN*60000)location.href='./'},10000);
 })();
