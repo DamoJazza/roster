@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Geography quest</title>
+<!--
+  GEOGRAPHY QUEST: a chain game for one or more players, taking turns.
+  Each country goes: 1. guess it from its shape, 2. pick its capital,
+  3. pin the capital on the map (tap, then lock it in), then from a set
+  country on, a harder extra question (region, neighbours, people, size, or
+  its name in Cyrillic letters). Countries get less well known as you go,
+  until you run out of lives. Then the next player has a turn, and the end
+  shows who did best. Best runs are kept on this screen only.
+  Taps only (the fridge ignores swipes). Self-contained ES5; the country data
+  is in geo-data.js (Natural Earth, public domain), kept apart from this
+  engine so it can be swapped. Players come from the Who's here names.
+  Blocks below: MAIN VOLUME, HELPERS, DATA PREP, DRAWING, PLAYERS, SETTINGS,
+  QUEST, SOUND, TAP SCROLL. Room is left for more modes on the menu.
+-->
+<style>
+[hidden]{display:none!important}
+*{-webkit-box-sizing:border-box;box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#0b4f6c;background:-webkit-linear-gradient(160deg,#0b4f6c 0%,#01796f 60%,#2a9d8f 100%);background:linear-gradient(160deg,#0b4f6c 0%,#01796f 60%,#2a9d8f 100%);color:#1d2633;font-family:"SamsungOne","Samsung Sans",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:22px;font-weight:600;min-height:100vh}
+button,a{font-family:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+#top{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:12px}
+#top h1{margin:0 0 0 14px;font-size:40px;font-weight:900;color:#ffffff;-webkit-flex:1;flex:1}
+.hb{display:inline-block;background:#ffffff;border:0;color:#0b4f6c;border-radius:16px;min-height:60px;padding:14px 20px;font-weight:900;font-size:22px;text-decoration:none;margin-right:8px}
+.card{background:#ffffff;border-radius:28px;box-shadow:0 10px 28px rgba(0,0,0,.3);padding:20px 22px;margin:0 0 16px}
+.card h2{margin:0 0 8px;font-size:32px;font-weight:900}
+.card p{margin:6px 0;line-height:1.35}
+.hint{font-size:18px;color:#5b6673}
+.btn{display:inline-block;border:3px solid #cfe8e4;border-radius:18px;min-height:64px;padding:10px 20px;margin:6px 8px 6px 0;font-size:24px;font-weight:900;background:#eef8f6;color:#0b4f6c}
+.btn:active{-webkit-transform:scale(.96);transform:scale(.96)}
+.btn.go{background:#01796f;border-color:#01796f;color:#ffffff}
+.btn.sel{background:#0b4f6c;border-color:#0b4f6c;color:#ffffff}
+.btn[disabled]{opacity:.4}
+.mode{display:block;width:100%;text-align:left;border:0;border-top:12px solid #01796f;border-radius:28px;background:#ffffff;padding:22px;margin:0 0 16px;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+.mode b{display:block;font-size:36px;font-weight:900;color:#0b4f6c}
+.mode span{display:block;font-size:20px;color:#4b5664;margin-top:4px}
+.mode.soon{opacity:.75;border-top-color:#9aa5b1}
+.soontag{display:inline-block;font-size:15px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:3px 12px;margin-top:8px;background:#f1ebe2;color:#6b5a48}
+/* players and settings */
+.prow .btn{min-width:140px}
+.srow{margin:8px 0;font-weight:800}
+.srow b{display:inline-block;min-width:7em;text-align:center}
+/* the turn banner */
+.turn{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between;color:#ffffff;font-weight:900;font-size:24px;margin:0 0 10px}
+.who{display:inline-block;padding:4px 16px;border-radius:14px;color:#ffffff;background:#0b4f6c;border:3px solid rgba(255,255,255,.8)}
+.lives{letter-spacing:.1em}
+.step{font-size:18px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#01796f}
+.q{font-size:30px;font-weight:900;margin:4px 0 10px}
+.shape{display:block;width:100%;max-width:520px;height:340px;margin:0 auto 6px}
+.shape path{fill:#01796f;stroke:#0b4f6c;stroke-width:1.5;stroke-linejoin:round}
+.opts{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -6px}
+.opt{width:46%;width:calc(50% - 12px);min-height:84px;margin:6px;border:3px solid #cfe8e4;border-radius:20px;background:#f4fbfa;font-size:26px;font-weight:900;color:#1d2633;padding:8px 10px}
+.opt.right{background:#2e7d32;border-color:#2e7d32;color:#ffffff}
+.opt.wrong{background:#c62828;border-color:#c62828;color:#ffffff}
+.opt.dim{opacity:.45}
+.opt.cyr{font-size:30px;font-weight:700}
+.map{display:block;width:100%;height:auto;border-radius:18px;background:#9fd3e6;border:3px solid #cfe8e4}
+.map .l{fill:#e9e2cf;stroke:#ffffff;stroke-width:.5}
+.map .t{fill:#ffd27a;stroke:#b35c00;stroke-width:1}
+.map .pin{fill:#e53935;stroke:#ffffff;stroke-width:2}
+.map .cap{fill:#2e7d32;stroke:#ffffff;stroke-width:2}
+.map .ring{fill:none;stroke:#2e7d32;stroke-width:2;stroke-dasharray:6 5}
+.map .dl{stroke:#1d2633;stroke-width:2;stroke-dasharray:5 5}
+.res{margin-top:10px;padding:12px 16px;border-radius:18px;background:#eef8f6;border-left:10px solid #2e7d32;font-size:24px}
+.res.no{border-left-color:#e53935;background:#fdeceb}
+.score{display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;font-size:20px;color:#4b5664;margin-top:10px}
+.big{display:block;width:100%;min-height:90px;margin:12px 0 0;border:0;border-radius:24px;background:#01796f;color:#ffffff;font-size:34px;font-weight:900;box-shadow:0 6px 16px rgba(1,121,111,.4)}
+.big[disabled]{opacity:.45}
+.board{width:100%;border-collapse:collapse;font-size:24px}
+.board td,.board th{padding:8px 6px;border-top:2px solid #eef2f0;text-align:left}
+.board th{font-size:18px;color:#5b6673}
+.board .n{text-align:right}
+.medal{font-size:30px}
+.src{font-size:16px;color:#5b6673}
+.src a{color:#0b4f6c}
+/* fridge fit: the same rule as the other pages */
+html.fit body{font-size:28px}
+html.fit #top h1{font-size:56px}
+html.fit .card h2{font-size:42px}
+html.fit .btn{font-size:30px;min-height:84px}
+html.fit .q{font-size:40px}
+html.fit .opt{font-size:32px;min-height:110px}
+html.fit .shape{height:480px;max-width:none}
+html.fit .big{min-height:120px;font-size:44px}
+html.fit .mode b{font-size:48px}
+html.fit .mode span{font-size:26px}
+/* ===== TAP SCROLL: arrow buttons for anything that scrolls (the fridge doesn't pass on swipes). Remove with its script block. ===== */
+.tsbar{display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center;margin:.3em 0}
+.tsbar button{min-width:3.4em;min-height:2.6em;margin:0 .3em;border-radius:.7em;background:#233142;color:#ffffff;font-weight:900;font-size:1.05em;border:0;cursor:pointer}
+#tspage{position:fixed;right:.4em;bottom:.6em;z-index:15;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
+#tspage button{width:2.9em;height:2.9em;margin-top:.35em;border-radius:50%;background:#233142;background:rgba(35,49,66,.82);color:#ffffff;font-size:1.15em;border:2px solid #ffffff;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#tspage button[disabled]{opacity:.3}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="top"><a class="hb" href="./">Home</a><a class="hb" href="games.html">Games</a><h1>Geography</h1></div>
+
+  <!-- ===== MENU: one card per mode ===== -->
+  <div id="menu">
+    <button type="button" class="mode" data-mode="quest"><b>Geography quest</b><span>Name the country from its shape, pick its capital, then pin the capital on the map. Then harder and harder, until you run out of lives. Take turns and see who goes furthest.</span></button>
+    <div class="card" id="bests"></div>
+    <p class="src" style="color:#e0f2f1">Maps, outlines and capitals: <a style="color:#ffffff" href="https://www.naturalearthdata.com/">Natural Earth</a> (public domain).</p>
+  </div>
+
+  <!-- ===== SETUP: who's playing, and the settings ===== -->
+  <div id="setup" hidden>
+    <div class="card">
+      <h2>Who&#8217;s playing?</h2>
+      <p class="hint">Tap everyone who wants a turn. Turns go in the order you tap.</p>
+      <div class="prow" id="plist"></div>
+      <button type="button" class="big" id="startq" disabled>Start</button>
+    </div>
+    <div class="card">
+      <h2>Settings</h2>
+      <div id="qsets"></div>
+      <p class="hint">Saved on this screen.</p>
+    </div>
+  </div>
+
+  <!-- ===== PLAY ===== -->
+  <div id="play" hidden>
+    <div class="turn" id="turn"></div>
+    <div class="card" id="stage"></div>
+  </div>
+
+  <!-- ===== BETWEEN TURNS and the END ===== -->
+  <div id="between" hidden><div class="card" id="betw"></div></div>
+</div>
+
+<script>
+/* =====================================================================
+   MAIN VOLUME AND MICROPHONE (the same block on every fridge page)
+   One volume for every sound the pages make: games, Backwards talk,
+   Read aloud and the sound checks. It is kept on this screen in
+   'family-volume' (0 to 100 in steps of 10; 0 means sound off), and the
+   loudness is squared, so each step is easy to hear. Ted's walk alarm keeps
+   its own volume, so turning the games down doesn't quiet it.
+   'family-mic' is the microphone switch: 'on' lets Backwards talk ask for
+   the microphone; anything else (including never set) keeps it off.
+   Both are changed under Edit on the roster page; volume also on Home.
+   To remove: delete this block. Pages then play at full volume and treat
+   the microphone as switched off.
+   ===================================================================== */
+var FamSound={
+  KV:'family-volume',KM:'family-mic',DEF:70,
+  vol:function(){var v=this.DEF,s;try{s=localStorage.getItem(this.KV);if(s!==null&&s!==''&&!isNaN(+s))v=Math.max(0,Math.min(100,Math.round(+s/10)*10))}catch(e){}return v},
+  setVol:function(v){v=Math.max(0,Math.min(100,Math.round(v/10)*10));try{localStorage.setItem(this.KV,String(v))}catch(e){}return v},
+  step:function(d){return this.setVol(this.vol()+d*10)},
+  level:function(){var v=this.vol()/100;return v*v},
+  label:function(){var v=this.vol();return v?v+'%':'Sound off'},
+  micOn:function(){try{return localStorage.getItem(this.KM)==='on'}catch(e){return false}},
+  setMic:function(v){try{localStorage.setItem(this.KM,v?'on':'off')}catch(e){}}
+};
+</script>
+<script src="geo-data.js"></script>
+<script>
+(function(){
+'use strict';
+/* =====================================================================
+   HELPERS
+   ===================================================================== */
+function $(id){return document.getElementById(id)}
+function on(el,ev,fn){el.addEventListener(ev,fn,false)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function up(el,attr,stop){while(el&&el!==stop&&el.nodeType===1){if(el.getAttribute(attr)!==null)return el;el=el.parentNode}return null}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function pickOne(a){return a[Math.floor(Math.random()*a.length)]}
+function cap1(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+function num(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+function people(n){return n>=1e9?(Math.round(n/1e8)/10)+' billion':n>=1e6?(n>=1e7?Math.round(n/1e6):Math.round(n/1e5)/10)+' million':num(Math.round(n/1000)*1000)}
+function load(k,d){try{var o=JSON.parse(localStorage.getItem(k)||'null');return o===null?d:o}catch(e){return d}}
+function keep(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function km(a,b){var r=Math.PI/180,la1=a[0]*r,la2=b[0]*r,h=Math.sin((la2-la1)/2),g=Math.sin((b[1]-a[1])*r/2);return 2*6371*Math.asin(Math.min(1,Math.sqrt(h*h+Math.cos(la1)*Math.cos(la2)*g*g)))}
+function fit(){
+  var w=window.innerWidth,h=window.innerHeight,f=h>w*1.2&&w>=700,z=f?Math.max(0.8,Math.min(2.4,w/1080)):1;
+  document.documentElement.className=f?'fit':'';document.body.style.zoom=f?String(z):'';
+}
+fit();on(window,'resize',fit);
+/* after IDLE_MIN quiet minutes, go back to the home page, which then rests */
+var IDLE_MIN=5,last=new Date().getTime();
+function poke(){last=new Date().getTime()}
+(function(){var ev=['touchstart','mousedown','keydown'],i;for(i=0;i<ev.length;i++)document.addEventListener(ev[i],poke,true)})();
+setInterval(function(){if(new Date().getTime()-last>=IDLE_MIN*60000)location.href='./'},15000);
+
+if(!window.GEO){$('menu').innerHTML='<div class="card"><h2>The map data didn&#8217;t load</h2><p>Check the internet, then tap Home and try again.</p></div>';return}
+
+/* =====================================================================
+   DATA PREP: outlines are decoded once, when first needed.
+   ===================================================================== */
+var C=GEO.c,BG=GEO.bg;
+function decode(rec){
+  if(rec.rings)return rec.rings;
+  var out=[],parts=rec.s?rec.s.split('|'):[],i,j,v,x,y,r;
+  for(i=0;i<parts.length;i++){
+    v=parts[i].split(',');x=+v[0];y=+v[1];r=[[x/10,y/10]];
+    for(j=2;j<v.length;j+=2){x+=+v[j];y+=+v[j+1];r.push([x/10,y/10])}
+    out.push(r);
+  }
+  rec.rings=out;return out;
+}
+function box(ring){var b=[999,999,-999,-999],i;for(i=0;i<ring.length;i++){if(ring[i][0]<b[0])b[0]=ring[i][0];if(ring[i][1]<b[1])b[1]=ring[i][1];if(ring[i][0]>b[2])b[2]=ring[i][0];if(ring[i][1]>b[3])b[3]=ring[i][1]}return b}
+function boxOf(rec){if(rec.bx)return rec.bx;var rs=decode(rec),b=[999,999,-999,-999],i,q;for(i=0;i<rs.length;i++){q=box(rs[i]);b=[Math.min(b[0],q[0]),Math.min(b[1],q[1]),Math.max(b[2],q[2]),Math.max(b[3],q[3])]}rec.bx=b;return b}
+/* the main part of a country, for its shape: rings near the biggest one
+   (so France shows without French Guiana, and the USA without Alaska) */
+function mainRings(rec){
+  var rs=decode(rec),best=0,ba=-1,i,b,a,c0,out=[];
+  for(i=0;i<rs.length;i++){b=box(rs[i]);a=(b[2]-b[0])*(b[3]-b[1]);if(a>ba){ba=a;best=i}}
+  b=box(rs[best]);c0=[(b[0]+b[2])/2,(b[1]+b[3])/2];
+  for(i=0;i<rs.length;i++){b=box(rs[i]);if(Math.abs((b[0]+b[2])/2-c0[0])<22&&Math.abs((b[1]+b[3])/2-c0[1])<16)out.push(rs[i])}
+  return out;
+}
+/* the capital's longitude, moved to match a country drawn past 180 degrees */
+function capLL(c){var b=boxOf(c),lo=c.cl[1];if(b[2]>180&&lo<0)lo+=360;return [c.cl[0],lo]}
+
+/* =====================================================================
+   DRAWING: plain SVG paths. North is up; east-west is squeezed by the
+   cosine of the middle latitude so shapes look right.
+   ===================================================================== */
+function pathOf(rings,px,py){
+  var d='',i,j;
+  for(i=0;i<rings.length;i++){for(j=0;j<rings[i].length;j++)d+=(j?'L':'M')+px(rings[i][j][0]).toFixed(1)+','+py(rings[i][j][1]).toFixed(1);d+='Z'}
+  return d;
+}
+function shapeSvg(c){
+  var rs=mainRings(c),b=[999,999,-999,-999],i,q,k,W=400,H=300,pad=14,sx,s,ox,oy;
+  for(i=0;i<rs.length;i++){q=box(rs[i]);b=[Math.min(b[0],q[0]),Math.min(b[1],q[1]),Math.max(b[2],q[2]),Math.max(b[3],q[3])]}
+  k=Math.cos((b[1]+b[3])/2*Math.PI/180);sx=(b[2]-b[0])*k||1;
+  s=Math.min((W-2*pad)/sx,(H-2*pad)/((b[3]-b[1])||1));ox=(W-sx*s)/2;oy=(H-(b[3]-b[1])*s)/2;
+  return '<svg class="shape" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="A country&#8217;s outline"><path d="'+pathOf(rs,function(x){return ox+(x-b[0])*k*s},function(y){return oy+(b[3]-y)*s})+'"/></svg>';
+}
+/* a map around a country: v = {w,s,e,n} in degrees, W x H in SVG units */
+function View(c){
+  var b=boxOf(c),m=mainRings(c),mb=[999,999,-999,-999],i,q,cx,cy,w,h,k,a=4/3;
+  for(i=0;i<m.length;i++){q=box(m[i]);mb=[Math.min(mb[0],q[0]),Math.min(mb[1],q[1]),Math.max(mb[2],q[2]),Math.max(mb[3],q[3])]}
+  var cl=capLL(c);mb=[Math.min(mb[0],cl[1]),Math.min(mb[1],cl[0]),Math.max(mb[2],cl[1]),Math.max(mb[3],cl[0])];
+  cx=(mb[0]+mb[2])/2;cy=(mb[1]+mb[3])/2;k=Math.cos(cy*Math.PI/180);
+  w=Math.max((mb[2]-mb[0])*k*1.8,(mb[3]-mb[1])*1.8*a,14);h=w/a;
+  if(cy+h/2>84)cy=84-h/2;if(cy-h/2<-60)cy=-60+h/2;
+  this.k=k;this.cx=cx;this.cy=cy;this.w=w;this.h=h;this.W=800;this.H=600;
+}
+View.prototype.x=function(lon){return (lon-this.cx)*this.k/this.w*this.W+this.W/2};
+View.prototype.y=function(lat){return (this.cy-lat)/this.h*this.H+this.H/2};
+View.prototype.ll=function(fx,fy){return [this.cy-(fy-0.5)*this.h,this.cx+(fx-0.5)*this.w/this.k]};
+View.prototype.hits=function(b,off){var w=this.w/this.k/2;return !(b[2]+off<this.cx-w||b[0]+off>this.cx+w||b[3]<this.cy-this.h/2||b[1]>this.cy+this.h/2)};
+View.prototype.draw=function(hi){
+  var me=this,h='',all=C.concat(BG),i,o,offs=[0,-360,360],b,cls;
+  for(i=0;i<all.length;i++){b=boxOf(all[i]);cls=all[i]===hi?'t':'l';
+    for(o=0;o<3;o++)if(me.hits(b,offs[o]))(function(off){h+='<path class="'+cls+'" d="'+pathOf(decode(all[i]),function(x){return me.x(x+off)},function(y){return me.y(y)})+'"/>'})(offs[o]);
+  }
+  return h;
+};
+
+/* =====================================================================
+   SOUND: two little blips at the main volume (no files).
+   ===================================================================== */
+var SND={ac:null,
+  ctx:function(){if(this.ac)return this.ac;var A=window.AudioContext||window.webkitAudioContext;if(!A)return null;try{this.ac=new A()}catch(e){this.ac=null}return this.ac},
+  tone:function(f,t,len,v){var ac=this.ctx(),o,g;if(!ac)return;try{o=ac.createOscillator();g=ac.createGain?ac.createGain():ac.createGainNode();o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v,t+0.02);g.gain.linearRampToValueAtTime(0.0001,t+len);o.connect(g);g.connect(ac.destination);if(o.start){o.start(t);o.stop(t+len+0.02)}else{o.noteOn(t);o.noteOff(t+len+0.02)}}catch(e){}},
+  play:function(ok){var ac=this.ctx(),v=0.3*(window.FamSound?FamSound.level():1),t;if(!ac||!v)return;if(ac.resume&&ac.state==='suspended')try{ac.resume()}catch(e){}t=ac.currentTime+0.03;
+    if(ok){this.tone(660,t,0.12,v);this.tone(990,t+0.13,0.2,v)}else{this.tone(300,t,0.18,v);this.tone(220,t+0.2,0.3,v)}}
+};
+
+/* =====================================================================
+   PLAYERS: the Who's here names on this screen, plus two guests.
+   ===================================================================== */
+function family(){
+  var out=[],d=load('family-who',null),k;
+  if(!d||!d.people){d=load('family-roster-v2',null)}
+  if(d&&d.people)for(k in d.people)if(d.people.hasOwnProperty(k)&&d.people[k]&&d.people[k].name)out.push({name:d.people[k].name,color:d.people[k].color||'#0b4f6c'});
+  out.push({name:'Guest 1',color:'#6d4c41'},{name:'Guest 2',color:'#5e35b1'});
+  return out;
+}
+
+/* =====================================================================
+   SETTINGS (this screen only, 'geo-quest-settings'). Every number can be
+   changed here; the defaults are in DEF.
+   ===================================================================== */
+var SK='geo-quest-settings',DEF={lives:1,start:30,grow:12,extraFrom:3,pin:2},set=load(SK,{}),k0;
+for(k0 in DEF)if(DEF.hasOwnProperty(k0)&&typeof set[k0]!=='number')set[k0]=DEF[k0];
+var PINS=[['Generous',0.55,250,900],['Fair',0.35,150,600],['Tricky',0.2,80,350]];
+function paintSets(){
+  function row(lbl,k,val){return '<div class="srow">'+lbl+' <button type="button" class="btn" data-s="'+k+'-" aria-label="Less">&#8722;</button><b>'+val+'</b><button type="button" class="btn" data-s="'+k+'+" aria-label="More">+</button></div>'}
+  $('qsets').innerHTML=row('Lives','lives',set.lives)
+    +row('Start with the','start','best-known '+set.start)
+    +row('Harder by','grow',set.grow+' a country')
+    +row('Extra question from','extraFrom','country '+set.extraFrom)
+    +row('Pinning','pin',PINS[set.pin][0])
+    +'<p class="hint">Countries are ranked from best known (1) to least known ('+C.length+'). The first country comes from the best-known '+set.start+', and each country after that reaches '+set.grow+' further down the list.</p>';
+}
+on($('qsets'),'click',function(e){
+  var b=up(e.target,'data-s',$('qsets'));if(!b)return;var a=b.getAttribute('data-s'),l=function(v,lo,hi){return Math.max(lo,Math.min(hi,v))};
+  if(a==='lives-')set.lives=l(set.lives-1,1,5);if(a==='lives+')set.lives=l(set.lives+1,1,5);
+  if(a==='start-')set.start=l(set.start-10,10,C.length);if(a==='start+')set.start=l(set.start+10,10,C.length);
+  if(a==='grow-')set.grow=l(set.grow-2,2,40);if(a==='grow+')set.grow=l(set.grow+2,2,40);
+  if(a==='extraFrom-')set.extraFrom=l(set.extraFrom-1,1,20);if(a==='extraFrom+')set.extraFrom=l(set.extraFrom+1,1,20);
+  if(a==='pin-')set.pin=l(set.pin-1,0,2);if(a==='pin+')set.pin=l(set.pin+1,0,2);
+  keep(SK,set);paintSets();
+});
+
+/* =====================================================================
+   QUEST
+   A turn: countries one after another. Each country has steps: shape,
+   capital, pin, and from set.extraFrom on, one extra question. A wrong
+   answer costs a life; with no lives left the turn ends.
+   Points: shape 1, capital 1, pin 1 (+1 if close, +2 if very close),
+   extra question 2.
+   ===================================================================== */
+var BK='geo-quest-best',ROSTER=[],chosen=[],players=[],pi=0,R=null,used={};
+function paintPlayers(){
+  var h='',i,n;ROSTER=family();
+  for(i=0;i<ROSTER.length;i++){n=chosen.indexOf(i);h+='<button type="button" class="btn'+(n>-1?' sel':'')+'" data-p="'+i+'">'+(n>-1?(n+1)+'. ':'')+esc(ROSTER[i].name)+'</button>'}
+  $('plist').innerHTML=h;$('startq').disabled=!chosen.length;
+}
+on($('plist'),'click',function(e){var b=up(e.target,'data-p',$('plist'));if(!b)return;var i=+b.getAttribute('data-p'),n=chosen.indexOf(i);if(n>-1)chosen.splice(n,1);else chosen.push(i);paintPlayers()});
+function show(id){var l=['menu','setup','play','between'],i;for(i=0;i<l.length;i++)$(l[i]).hidden=l[i]!==id;window.scrollTo(0,0)}
+function paintBests(){
+  var b=load(BK,{}),l=[],k,h='<h2>Best quests on this screen</h2>',i;
+  for(k in b)if(b.hasOwnProperty(k))l.push({n:k,p:b[k].p,c:b[k].c});
+  l.sort(function(a,c){return c.p-a.p});
+  if(!l.length)h+='<p class="hint">No quests yet. Be the first!</p>';
+  else{h+='<table class="board"><tr><th>Player</th><th class="n">Points</th><th class="n">Countries</th></tr>';for(i=0;i<l.length&&i<8;i++)h+='<tr><td>'+esc(l[i].n)+'</td><td class="n">'+l[i].p+'</td><td class="n">'+l[i].c+'</td></tr>';h+='</table>'}
+  $('bests').innerHTML=h;
+}
+on($('menu'),'click',function(e){var b=up(e.target,'data-mode',$('menu'));if(!b)return;chosen=[];paintPlayers();paintSets();show('setup')});
+on($('startq'),'click',function(){
+  if(!chosen.length)return;players=[];for(var i=0;i<chosen.length;i++)players.push({name:ROSTER[chosen[i]].name,color:ROSTER[chosen[i]].color,p:0,c:0});
+  pi=0;used={};startTurn();
+});
+function startTurn(){R={lives:set.lives,n:0,c:null,steps:[],si:0,locked:false};nextCountry()}
+function pool(){
+  var hi=Math.min(C.length,set.start+R.n*set.grow),lo=Math.max(1,hi-Math.max(30,set.start)),out=[],i;
+  for(i=0;i<C.length;i++)if(C[i].f>=lo&&C[i].f<=hi&&!used[C[i].a])out.push(i);
+  if(!out.length)for(i=0;i<C.length;i++)if(!used[C[i].a])out.push(i);
+  if(!out.length){used={};for(i=0;i<C.length;i++)out.push(i)}
+  return out;
+}
+function nextCountry(){
+  var ci=pickOne(pool()),c=C[ci];used[c.a]=1;R.n++;R.c=c;R.si=0;
+  R.steps=['shape','cap','pin'];if(R.n>=set.extraFrom)R.steps.push(extraType(c));
+  paintTurn();ask();
+}
+function extraType(c){
+  var l=['region','people'];if(R.n>=set.extraFrom+2){l.push('size');if(c.nb.length)l.push('border','border')}
+  if(R.n>=set.extraFrom+4&&c.ru)l.push('cyr','cyr');
+  return pickOne(l);
+}
+function paintTurn(){
+  var p=players[pi],h='',i;for(i=0;i<set.lives;i++)h+=i<R.lives?'&#9829;':'&#9825;';
+  $('turn').innerHTML='<span class="who" style="background:'+p.color+'">'+esc(p.name)+'</span><span>Country '+R.n+'</span><span class="lives" aria-label="'+R.lives+' lives">'+h+'</span><span>'+p.p+' points</span>';
+}
+/* four choices: the answer plus three that are about as well known, from
+   the same part of the world once the quest gets going */
+function near(c,n,test){
+  var l=[],i,d=Math.max(25,R.n*6);
+  for(i=0;i<C.length;i++)if(C[i]!==c&&Math.abs(C[i].f-c.f)<=d&&(!test||test(C[i])))l.push(C[i]);
+  if(R.n>=4){var same=[];for(i=0;i<l.length;i++)if(l[i].k===c.k)same.push(l[i]);if(same.length>=n)l=same}
+  if(l.length<n)for(i=0;i<C.length;i++)if(C[i]!==c&&l.indexOf(C[i])<0&&(!test||test(C[i])))l.push(C[i]);
+  return shuffle(l).slice(0,n);
+}
+function optsHtml(list,cls){var h='<div class="opts">',i;for(i=0;i<list.length;i++)h+='<button type="button" class="opt'+(cls||'')+'" data-o="'+i+'">'+list[i]+'</button>';return h+'</div>'}
+function stepLabel(){var s=R.steps[R.si],t={shape:'The shape',cap:'The capital',pin:'Pin the capital',region:'Extra question',people:'Extra question',size:'Extra question',border:'Extra question',cyr:'Extra question'};return '<div class="step">'+t[s]+' &#183; '+(R.si+1)+' of '+R.steps.length+'</div>'}
+function ask(){
+  var c=R.c,s=R.steps[R.si],h=stepLabel(),o,i,other;R.locked=false;R.pin=null;
+  if(s==='shape'){o=near(c,3);o.push(c);shuffle(o);R.ans=o.indexOf(c);R.labels=[];for(i=0;i<o.length;i++)R.labels.push(esc(cap1(o[i].n)));
+    h+='<div class="q">Which country is this?</div>'+shapeSvg(c)+optsHtml(R.labels)}
+  if(s==='cap'){o=near(c,3,function(x){return x.c!==c.c});o.push(c);shuffle(o);R.ans=o.indexOf(c);R.labels=[];for(i=0;i<o.length;i++)R.labels.push(esc(o[i].c));
+    h+='<div class="q">Yes, it&#8217;s '+esc(c.n)+'! What&#8217;s its capital city?</div>'+optsHtml(R.labels)}
+  if(s==='pin'){R.view=new View(c);
+    h+='<div class="q">Tap the map where '+esc(c.c)+' is. You can tap again to move your pin.</div>'
+      +'<svg class="map" id="pinmap" viewBox="0 0 800 600" role="img" aria-label="Map around '+esc(c.n)+'">'+R.view.draw(c)+'<g id="pins"></g></svg>'
+      +'<button type="button" class="big" id="lockpin" disabled>Lock in my pin</button>'}
+  if(s==='region'){var srs=[],l=[];for(i=0;i<C.length;i++)if(srs.indexOf(C[i].sr)<0&&C[i].sr!==c.sr)srs.push(C[i].sr);
+    for(i=0;i<C.length;i++)if(C[i].k===c.k&&C[i].sr!==c.sr&&l.indexOf(C[i].sr)<0)l.push(C[i].sr);
+    shuffle(l);shuffle(srs);for(i=0;i<srs.length&&l.length<3;i++)if(l.indexOf(srs[i])<0)l.push(srs[i]);
+    o=l.slice(0,3);o.push(c.sr);shuffle(o);R.ans=o.indexOf(c.sr);R.labels=[];for(i=0;i<o.length;i++)R.labels.push(esc(o[i]));
+    h+='<div class="q">Which part of the world is '+esc(c.n)+' in?</div>'+optsHtml(R.labels)}
+  if(s==='people'||s==='size'){var key=s==='people'?'pop':'ar';
+    o=near(c,1,function(x){var r=x[key]/c[key];return r>1.5||r<0.67});other=o[0];R.pair=[c,other];shuffle(R.pair);
+    R.ans=R.pair[0][key]>R.pair[1][key]?0:1;R.labels=[esc(cap1(R.pair[0].n)),esc(cap1(R.pair[1].n))];
+    h+='<div class="q">'+(s==='people'?'Which country has more people?':'Which country is bigger in size?')+'</div>'+optsHtml(R.labels)}
+  if(s==='border'){var nbs=[];for(i=0;i<c.nb.length;i++)nbs.push(C[c.nb[i]]);other=pickOne(nbs);
+    o=near(c,3,function(x){return c.nb.indexOf(C.indexOf(x))<0});o.push(other);shuffle(o);R.ans=o.indexOf(other);R.labels=[];for(i=0;i<o.length;i++)R.labels.push(esc(cap1(o[i].n)));R.other=other;
+    h+='<div class="q">Which of these countries shares a border with '+esc(c.n)+'?</div>'+optsHtml(R.labels)}
+  if(s==='cyr'){o=near(c,3,function(x){return !!x.ru&&x.ru!==c.ru});o.push(c);shuffle(o);R.ans=o.indexOf(c);R.labels=[];for(i=0;i<o.length;i++)R.labels.push(esc(o[i].ru));
+    h+='<div class="q">Russian uses the Cyrillic alphabet. Which of these is '+esc(c.n)+', written in Cyrillic?</div>'+optsHtml(R.labels,' cyr')}
+  h+='<div id="res"></div>';
+  $('stage').innerHTML=h;
+  if(s==='pin')wirePin();
+}
+function answer(i){
+  if(R.locked)return;R.locked=true;
+  var ok=i===R.ans,s=R.steps[R.si],c=R.c,all=$('stage').querySelectorAll('.opt'),j,msg;
+  for(j=0;j<all.length;j++){if(j===R.ans)all[j].className+=' right';else if(j===i)all[j].className+=' wrong';else all[j].className+=' dim'}
+  if(s==='shape')msg=ok?'Yes! That&#8217;s '+esc(c.n)+'.':'That&#8217;s '+esc(c.n)+'.';
+  if(s==='cap')msg=(ok?'Right! ':'')+'The capital of '+esc(c.n)+' is '+esc(c.c)+'.';
+  if(s==='region')msg=(ok?'Yes! ':'')+cap1(esc(c.n))+' is in '+esc(c.sr)+'.';
+  if(s==='people')msg=(ok?'Yes! ':'')+cap1(esc(R.pair[0].n))+' has about '+people(R.pair[0].pop)+' people, and '+esc(R.pair[1].n)+' about '+people(R.pair[1].pop)+'.';
+  if(s==='size')msg=(ok?'Yes! ':'')+cap1(esc(R.pair[0].n))+' is about '+num(R.pair[0].ar)+' square kilometres, and '+esc(R.pair[1].n)+' about '+num(R.pair[1].ar)+'.';
+  if(s==='border')msg=(ok?'Yes! ':'')+cap1(esc(R.other.n))+' shares a border with '+esc(c.n)+'.';
+  if(s==='cyr')msg=(ok?'Yes! ':'')+cap1(esc(c.n))+' in Cyrillic is '+esc(c.ru)+'.';
+  score(ok,s==='shape'||s==='cap'?1:2,msg);
+}
+/* pin: tap to place (or move) the pin, then lock it in */
+function wirePin(){
+  var svg=$('pinmap');
+  on(svg,'click',function(e){
+    if(R.locked)return;var r=svg.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;
+    if(fx<0||fx>1||fy<0||fy>1)return;
+    R.pin=[fx,fy];$('pins').innerHTML='<circle class="pin" cx="'+(fx*800).toFixed(1)+'" cy="'+(fy*600).toFixed(1)+'" r="11"/>';$('lockpin').disabled=false;
+  });
+  on($('lockpin'),'click',function(){if(!R.pin||R.locked)return;R.locked=true;$('lockpin').hidden=true;
+    var v=R.view,c=R.c,cl=capLL(c),ll=v.ll(R.pin[0],R.pin[1]),d=km(ll,cl),P=PINS[set.pin],tol=Math.max(P[2],Math.min(P[3],Math.sqrt(c.ar)*P[1])),ok=d<=tol,bonus=!ok?0:d<=tol/4?2:d<=tol/2?1:0,
+      cx=v.x(cl[1]),cy=v.y(cl[0]),rr=tol/111/v.h*v.H;
+    $('pins').innerHTML='<circle class="ring" cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+rr.toFixed(1)+'"/><line class="dl" x1="'+(R.pin[0]*800).toFixed(1)+'" y1="'+(R.pin[1]*600).toFixed(1)+'" x2="'+cx.toFixed(1)+'" y2="'+cy.toFixed(1)+'"/><circle class="pin" cx="'+(R.pin[0]*800).toFixed(1)+'" cy="'+(R.pin[1]*600).toFixed(1)+'" r="11"/><circle class="cap" cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="11"/>';
+    var dk=d<10?'less than 10':num(d<1000?Math.round(d/10)*10:Math.round(d/50)*50);
+    score(ok,1+bonus,(ok?(bonus===2?'Bullseye! ':bonus?'Very close! ':'Close enough! '):'Not close enough. ')+'Your pin was '+dk+' km from '+esc(c.c)+' (the green dot). Inside the dashed ring counts.'+(bonus?' Bonus: +'+bonus+'.':''));
+  });
+}
+function score(ok,pts,msg){
+  var p=players[pi],h;SND.play(ok);
+  if(ok){p.p+=pts}else R.lives--;
+  var lastStep=R.si>=R.steps.length-1;
+  if(ok&&lastStep)p.c++;
+  paintTurn();
+  h='<div class="res'+(ok?'':' no')+'">'+msg+(ok?' <b>+'+pts+'</b>':'')+'</div>';
+  if(R.lives<=0)h+='<button type="button" class="big" data-go="over">See how '+esc(p.name)+' did</button>';
+  else if(!ok)h+='<button type="button" class="big" data-go="nextc">'+(R.lives===1?'Last life! ':'')+'Next country</button>';
+  else h+='<button type="button" class="big" data-go="'+(lastStep?'nextc':'next')+'">'+(lastStep?'Next country':'Next question')+'</button>';
+  $('res').innerHTML=h;
+  setTimeout(function(){var r=$('res');if(r&&r.scrollIntoView)r.scrollIntoView(false)},200);
+}
+on($('stage'),'click',function(e){
+  var b=up(e.target,'data-o',$('stage'));if(b){answer(+b.getAttribute('data-o'));return}
+  b=up(e.target,'data-go',$('stage'));if(!b)return;var g=b.getAttribute('data-go');
+  if(g==='next'){R.si++;ask();window.scrollTo(0,0)}
+  if(g==='nextc'){nextCountry();window.scrollTo(0,0)}
+  if(g==='over')endTurn();
+});
+function endTurn(){
+  var p=players[pi],b=load(BK,{}),best=b[p.name],nb=!best||p.p>best.p,h;
+  if(nb){b[p.name]={p:p.p,c:p.c};keep(BK,b)}
+  h='<h2>'+esc(p.name)+': '+p.p+' point'+(p.p===1?'':'s')+'</h2><p>'+(p.c?'Finished '+p.c+' countr'+(p.c===1?'y':'ies')+' all the way through, and reached country '+R.n+'.':'Reached country '+R.n+'.')+'</p>'
+    +(nb&&p.p?'<p><b>That&#8217;s '+esc(p.name)+'&#8217;s best quest on this screen!</b></p>':best?'<p class="hint">'+esc(p.name)+'&#8217;s best is '+best.p+'.</p>':'');
+  if(pi<players.length-1)h+='<button type="button" class="big" data-b="turn">'+esc(players[pi+1].name)+'&#8217;s turn</button>';
+  else h+='<button type="button" class="big" data-b="end">See who did best</button>';
+  $('betw').innerHTML=h;show('between');
+}
+function board(){
+  var l=players.slice(0),i,h='<h2>Who did best?</h2><table class="board"><tr><th></th><th>Player</th><th class="n">Points</th><th class="n">Countries</th></tr>',m=['&#129351;','&#129352;','&#129353;'];
+  l.sort(function(a,b){return b.p-a.p||b.c-a.c});
+  for(i=0;i<l.length;i++)h+='<tr><td class="medal">'+(i<3&&l[i].p?m[i]:'')+'</td><td>'+esc(l[i].name)+'</td><td class="n">'+l[i].p+'</td><td class="n">'+l[i].c+'</td></tr>';
+  h+='</table><button type="button" class="big" data-b="again">Play again, same players</button><button type="button" class="btn" data-b="menu" style="margin-top:12px">Back to the menu</button>';
+  $('betw').innerHTML=h;show('between');
+}
+on($('betw'),'click',function(e){
+  var b=up(e.target,'data-b',$('betw'));if(!b)return;var a=b.getAttribute('data-b'),i;
+  if(a==='turn'){pi++;startTurn();show('play')}
+  if(a==='end')board();
+  if(a==='again'){for(i=0;i<players.length;i++){players[i].p=0;players[i].c=0}pi=0;used={};startTurn();show('play')}
+  if(a==='menu'){paintBests();show('menu')}
+});
+var _st=startTurn;startTurn=function(){_st();show('play')};
+paintBests();
+})();
+</script>
+<script>
+/* =====================================================================
+   TAP SCROLL: the fridge doesn't pass on swipes, so two round buttons at
+   the bottom right move the page when it is taller than the screen.
+   Remove this script block and the TAP SCROLL CSS block to take it away.
+   ===================================================================== */
+(function(){
+  'use strict';
+  var pb=null;
+  function top(){return window.pageYOffset||document.documentElement.scrollTop||document.body.scrollTop||0}
+  function check(){
+    var h=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight),v=window.innerHeight,t=top(),j;
+    if(!pb){pb=document.createElement('div');pb.id='tspage';pb.innerHTML='<button type="button" data-tp="-1" aria-label="Page up">&#9650;</button><button type="button" data-tp="1" aria-label="Page down">&#9660;</button>';document.body.appendChild(pb)}
+    pb.hidden=!(h>v+8);j=pb.getElementsByTagName('button');j[0].disabled=t<4;j[1].disabled=t+v>=h-4;
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target;while(b&&b.nodeType===1&&!b.getAttribute('data-tp'))b=b.parentNode;
+    if(!b||b.nodeType!==1)return;window.scrollBy(0,Math.round(window.innerHeight*0.7)*(+b.getAttribute('data-tp')));setTimeout(check,350);
+  },false);
+  window.addEventListener('resize',check,false);window.addEventListener('scroll',check,false);
+  setInterval(check,1500);setTimeout(check,300);
+})();
+</script>
+</body>
+</html>

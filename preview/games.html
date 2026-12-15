@@ -1896,6 +1896,21 @@ G.add({
 </script>
 <script>
 /* =====================================================================
+   LINK: Geography quest. Puts a card for geo.html (its own page) in the
+   picker, straight after Where in the world?. Remove this block to take
+   the card away; geo.html itself still works on its own.
+   ===================================================================== */
+(function(){
+  var pk=document.getElementById('picker'),g,a;if(!pk)return;
+  g=pk.querySelector('[data-g="geo"]');
+  a=document.createElement('a');a.className='card pick';a.href='geo.html';
+  a.style.borderTopColor='#01796f';a.style.textDecoration='none';a.style.color='inherit';
+  a.innerHTML='<i><svg viewBox="0 0 24 24" fill="none" stroke="#01796f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.6-6-10a6 6 0 0 1 12 0c0 4.4-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg></i><b>Geography quest</b><span>Shape, then capital, then pin it on the map. Take turns and see who goes furthest.</span>';
+  if(g&&g.nextSibling)pk.insertBefore(a,g.nextSibling);else pk.appendChild(a);
+})();
+</script>
+<script>
+/* =====================================================================
    TAP SCROLL: the fridge doesn't pass on swipes, so anything that scrolls
    gets arrow buttons. A strip (left/right or up/down) goes under a box that
    scrolls, and two round buttons at the bottom right move the whole page
