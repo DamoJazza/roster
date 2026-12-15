@@ -2438,6 +2438,23 @@ G.add({
 </script>
 <script>
 /* =====================================================================
+   LINK: Quiz time. Two cards for quiz.html (its own page): Topic trivia
+   and School mode. Remove this block to take the cards away; quiz.html
+   still works on its own.
+   ===================================================================== */
+(function(){
+  var pk=document.getElementById('picker'),C=[
+    ['quiz.html?trivia','#8e24aa','Topic trivia','Pick any topic, from dinosaurs to space, and answer questions on your own or taking turns.','<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><circle cx="12" cy="17.5" r=".6"/>'],
+    ['quiz.html?school','#1565c0','School mode','Pick a subject and a topic to practise: maths, spelling, reading, science, te reo and more.','<path d="M3 8l9-4 9 4-9 4z"/><path d="M7 10v5c2 2 8 2 10 0v-5"/><path d="M21 8v6"/>']],i,a;
+  if(!pk)return;
+  for(i=0;i<C.length;i++){a=document.createElement('a');a.className='card pick';a.href=C[i][0];
+    a.style.borderTopColor=C[i][1];a.style.textDecoration='none';a.style.color='inherit';
+    a.innerHTML='<i><svg viewBox="0 0 24 24" fill="none" stroke="'+C[i][1]+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+C[i][4]+'</svg></i><b>'+C[i][2]+'</b><span>'+C[i][3]+'</span>';
+    pk.appendChild(a)}
+})();
+</script>
+<script>
+/* =====================================================================
    TAP SCROLL: the fridge doesn't pass on swipes, so anything that scrolls
    gets arrow buttons. A strip (left/right or up/down) goes under a box that
    scrolls, and two round buttons at the bottom right move the whole page

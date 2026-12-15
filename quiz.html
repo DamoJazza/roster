@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Quiz time</title>
+<!--
+  QUIZ TIME: two quiz modes on one page.
+  TOPIC TRIVIA: pick a topic (or type any topic to find one), then 1 to 6
+  players take turns. Built-in packs come from quiz-data.js; with "Internet
+  questions" on, packs that have an Open Trivia DB category get extra easy
+  questions from opentdb.com (free, no account, CC BY-SA 4.0), and topics
+  with no pack can use OTDB alone. Internet questions are checked against a
+  list of words that aren't kid-friendly and shown as plain text only.
+  SCHOOL MODE: pick a subject, then a topic, then a level. Maths, capitals,
+  continents and te reo numbers are made by code (endless); the rest come
+  from quiz-data.js. A wrong answer shows the right one and a short why.
+  At the end: score, the ones you missed, and "Practise the ones I missed".
+  WISH FOR A TOPIC: a topic we don't have yet is kept on this screen in
+  'family-quiz-wishes' and goes out with the roster's Copy backup, so a
+  grown-up can paste it in and ask for new packs.
+  Nothing about players is saved; settings are kept in 'family-quiz-settings'.
+  Taps only. Self-contained ES5. Blocks: MAIN VOLUME, HELPERS, SETTINGS,
+  WISHES, SCHOOL LIST, GENERATORS (maths, english, reo, geography),
+  INTERNET QUESTIONS, TOPIC PICKING, PLAYERS, PLAY, END, SOUND,
+  TYPING PREVIEW, TAP SCROLL.
+-->
+<style>
+[hidden]{display:none!important}
+*{-webkit-box-sizing:border-box;box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#0b4f6c;background:-webkit-linear-gradient(160deg,#0b4f6c 0%,#01796f 60%,#2a9d8f 100%);background:linear-gradient(160deg,#0b4f6c 0%,#01796f 60%,#2a9d8f 100%);color:#1d2633;font-family:"SamsungOne","Samsung Sans",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:22px;font-weight:600;min-height:100vh}
+button,a{font-family:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+#top{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:12px}
+#top h1{margin:0 0 0 14px;font-size:40px;font-weight:900;color:#ffffff;-webkit-flex:1;flex:1}
+.hb{display:inline-block;background:#ffffff;border:0;color:#0b4f6c;border-radius:16px;min-height:60px;padding:14px 20px;font-weight:900;font-size:22px;text-decoration:none;margin-right:8px}
+.card{background:#ffffff;border-radius:28px;box-shadow:0 10px 28px rgba(0,0,0,.3);padding:20px 22px;margin:0 0 16px}
+.card h2{margin:0 0 8px;font-size:32px;font-weight:900}
+.card p{margin:6px 0;line-height:1.35}
+.hint{font-size:18px;color:#5b6673}
+.btn{display:inline-block;border:3px solid #cfe8e4;border-radius:18px;min-height:64px;padding:10px 20px;margin:6px 8px 6px 0;font-size:24px;font-weight:900;background:#eef8f6;color:#0b4f6c}
+.btn:active{-webkit-transform:scale(.96);transform:scale(.96)}
+.btn.go{background:#01796f;border-color:#01796f;color:#ffffff}
+.btn.sel{background:#0b4f6c;border-color:#0b4f6c;color:#ffffff}
+.btn[disabled]{opacity:.4}
+.mode{display:block;width:100%;text-align:left;border:0;border-top:12px solid #01796f;border-radius:28px;background:#ffffff;padding:22px;margin:0 0 16px;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+.mode b{display:block;font-size:36px;font-weight:900;color:#0b4f6c}
+.mode span{display:block;font-size:20px;color:#4b5664;margin-top:4px}
+.mode.soon{opacity:.75;border-top-color:#9aa5b1}
+/* players and settings */
+.mode.w2{border-top-color:#ef6c00}.mode.w3{border-top-color:#8e24aa}
+.nrow{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin:8px 0}
+.ndot{width:22px;height:22px;border-radius:50%;margin-right:10px;-webkit-flex:0 0 22px;flex:0 0 22px}
+.nin{-webkit-flex:1;flex:1;min-width:0;font-family:inherit;font-size:26px;font-weight:800;border:3px solid #cfe8e4;border-radius:16px;padding:10px 14px;background:#f4fbfa;color:#1d2633;-webkit-appearance:none}
+.nin:focus{outline:0;border-color:#01796f;background:#ffffff}
+.nrow .btn{margin:0 0 0 8px;min-height:58px;font-size:20px;padding:6px 14px}
+.gain{margin:0 0 10px;padding:10px 16px;border-radius:16px;background:#fff3e0;border-left:10px solid #ef6c00;font-size:24px;font-weight:900;-webkit-animation:pop .5s ease-out both;animation:pop .5s ease-out both}
+@-webkit-keyframes pop{from{opacity:0;-webkit-transform:scale(.94)}to{opacity:1;-webkit-transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+html.fit .nin{font-size:34px}
+/* ===== TYPING PREVIEW (a big copy of what you type, pinned to the top, above the on-screen keyboard) ===== */
+#tp{position:fixed;top:0;left:0;right:0;z-index:50;background:#1f2a3a;color:#ffffff;padding:12px 16px 14px;box-shadow:0 6px 18px rgba(0,0,0,.4);border-bottom:4px solid #ff5a36}
+#tp .tph{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:8px}
+#tpl{-webkit-flex:1;flex:1;font-size:18px;font-weight:800;color:#ffd7cc;text-transform:uppercase;letter-spacing:.04em}
+#tpdone{background:#ff5a36;color:#ffffff;border:0;border-radius:10px;font-size:20px;font-weight:800;padding:8px 22px;min-height:48px}
+#tpt{position:relative;background:#ffffff;color:#1f2a3a;border-radius:12px;padding:10px 14px;font-size:30px;line-height:1.3;min-height:56px;max-height:300px;overflow:hidden;white-space:pre-wrap;word-wrap:break-word}
+#tpt i{display:inline-block;width:3px;height:1.1em;vertical-align:-.15em;background:#ff5a36;margin-left:2px}
+#tpt.empty{color:#8a94a3}
+.prow .btn{min-width:110px}
+.srow{margin:10px 0;font-weight:800}
+.srow .lbl{display:block;margin-bottom:2px}
+/* ===== QUIZ: menu, topic grid, play ===== */
+body{background:#4a148c;background:-webkit-linear-gradient(160deg,#4a148c 0%,#6a1b9a 45%,#1565c0 100%);background:linear-gradient(160deg,#4a148c 0%,#6a1b9a 45%,#1565c0 100%)}
+#top h1{color:#ffffff}
+.hb{color:#4a148c}
+.mode{border-top-color:#8e24aa}
+.mode b{color:#4a148c}
+.mode.sch{border-top-color:#1565c0}
+.tgrid{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -6px}
+.tb{width:46%;width:calc(50% - 12px);margin:6px;min-height:96px;border:0;border-left:14px solid #8e24aa;border-radius:20px;background:#ffffff;font-size:26px;font-weight:900;color:#1d2633;text-align:left;padding:10px 16px;box-shadow:0 6px 16px rgba(0,0,0,.22)}
+.tb small{display:block;font-size:16px;font-weight:700;color:#5b6673;margin-top:2px}
+.tb:active,.opt:active,.kp button:active{-webkit-transform:scale(.96);transform:scale(.96)}
+.tb.net{border-left-color:#9aa5b1}
+.find{display:-webkit-flex;display:flex;margin:6px 0}
+.find .nin{margin-right:8px}
+.sec{color:#ffffff;font-size:20px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;margin:16px 4px 4px}
+.lv .btn{min-width:84px}
+.turn{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between;color:#ffffff;font-weight:900;font-size:24px;margin:0 0 10px}
+.who{display:inline-block;padding:4px 16px;border-radius:14px;color:#ffffff;background:#4a148c;border:3px solid rgba(255,255,255,.8)}
+.step{font-size:18px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#8e24aa}
+.q{font-size:32px;font-weight:900;margin:4px 0 12px;line-height:1.25}
+.q .blank{display:inline-block;min-width:3em;border-bottom:4px solid #8e24aa;margin:0 .15em}
+.pic{display:block;margin:0 auto 10px;max-width:100%}
+.passage{background:#fff8e1;border-left:10px solid #ffb300;border-radius:16px;padding:12px 16px;margin:0 0 12px;font-size:22px;font-weight:600;line-height:1.45}
+.passage b{display:block;font-size:24px;margin-bottom:4px}
+.opts{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -6px}
+.opt{width:46%;width:calc(50% - 12px);min-height:88px;margin:6px;border:3px solid #e1d5ef;border-radius:20px;background:#f7f2fc;font-size:26px;font-weight:900;color:#1d2633;padding:8px 10px}
+.opt.right{background:#2e7d32;border-color:#2e7d32;color:#ffffff}
+.opt.wrong{background:#c62828;border-color:#c62828;color:#ffffff}
+.opt.dim{opacity:.45}
+.fr{display:inline-block;vertical-align:middle;text-align:center;line-height:1;margin:0 .1em}
+.fr i{display:block;font-style:normal;padding:0 .15em}
+.fr i+i{border-top:3px solid currentColor}
+.kpv{min-height:76px;border:3px solid #e1d5ef;border-radius:18px;background:#ffffff;font-size:40px;font-weight:900;padding:8px 16px;margin:0 0 8px;text-align:right}
+.kpv.empty{color:#9aa5b1}
+.kp{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -5px}
+.kp button{width:30%;width:calc(33.33% - 10px);margin:5px;min-height:80px;border:0;border-radius:18px;background:#ede7f6;font-size:34px;font-weight:900;color:#4a148c}
+.kp button.ok{background:#2e7d32;color:#ffffff}
+.res{margin-top:12px;padding:12px 16px;border-radius:18px;background:#e8f5e9;border-left:10px solid #2e7d32;font-size:24px;-webkit-animation:pop .4s ease-out both;animation:pop .4s ease-out both}
+.res.no{border-left-color:#e53935;background:#fdeceb}
+.res b{display:block;font-size:28px}
+.res .why{display:block;margin-top:6px;font-weight:600}
+.big{display:block;width:100%;min-height:90px;margin:12px 0 0;border:0;border-radius:24px;background:#8e24aa;color:#ffffff;font-size:34px;font-weight:900;box-shadow:0 6px 16px rgba(74,20,140,.4)}
+.big.alt{background:#ffffff;color:#4a148c;border:3px solid #e1d5ef;box-shadow:none}
+.board{width:100%;border-collapse:collapse;font-size:24px}
+.board td{padding:8px 6px;border-top:2px solid #eef2f0}
+.board .n{text-align:right;font-weight:900}
+.stars{font-size:54px;letter-spacing:.1em;color:#ffb300;text-align:center}
+.miss{margin:6px 0;padding:8px 12px;border-radius:14px;background:#f7f2fc;font-size:21px}
+.wish{display:inline-block;margin:4px;padding:6px 14px;border-radius:999px;background:#ede7f6;font-size:19px}
+.note{margin:8px 0;padding:10px 14px;border-radius:16px;background:#fff3e0;border-left:8px solid #ef6c00;font-size:21px}
+.src{font-size:16px;color:#e1d5ef}
+.src a{color:#ffffff}
+.load{text-align:center;font-size:28px;padding:30px 0}
+.load i{display:inline-block;width:18px;height:18px;margin:0 6px;border-radius:50%;background:#8e24aa;-webkit-animation:bob 1s ease-in-out infinite;animation:bob 1s ease-in-out infinite}
+.load i+i{-webkit-animation-delay:.15s;animation-delay:.15s}
+.load i+i+i{-webkit-animation-delay:.3s;animation-delay:.3s}
+@-webkit-keyframes bob{0%,100%{-webkit-transform:translateY(0)}50%{-webkit-transform:translateY(-12px)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+/* fridge fit */
+html.fit body{font-size:28px}
+html.fit #top h1{font-size:56px}
+html.fit .card h2{font-size:42px}
+html.fit .btn{font-size:30px;min-height:84px}
+html.fit .q{font-size:44px}
+html.fit .opt{font-size:34px;min-height:116px}
+html.fit .tb{font-size:34px;min-height:120px}
+html.fit .tb small{font-size:22px}
+html.fit .passage{font-size:30px}
+html.fit .res{font-size:30px}
+html.fit .res b{font-size:36px}
+html.fit .big{min-height:120px;font-size:44px}
+html.fit .mode b{font-size:48px}
+html.fit .mode span{font-size:26px}
+html.fit .kp button{min-height:110px;font-size:44px}
+html.fit .kpv{font-size:52px}
+html.fit .miss{font-size:28px}
+html.fit .sec{font-size:26px}
+html.fit .hint{font-size:24px}
+/* ===== TAP SCROLL: arrow buttons for anything that scrolls (the fridge doesn't pass on swipes). Remove with its script block. ===== */
+.tsbar{display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center;margin:.3em 0}
+.tsbar button{min-width:3.4em;min-height:2.6em;margin:0 .3em;border-radius:.7em;background:#233142;color:#ffffff;font-weight:900;font-size:1.05em;border:0;cursor:pointer}
+#tspage{position:fixed;right:.4em;bottom:.6em;z-index:15;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
+#tspage button{width:2.9em;height:2.9em;margin-top:.35em;border-radius:50%;background:#233142;background:rgba(35,49,66,.82);color:#ffffff;font-size:1.15em;border:2px solid #ffffff;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#tspage button[disabled]{opacity:.3}
+</style>
+</head>
+<body>
+<!-- ===== TYPING PREVIEW (shows what you type, above the keyboard) ===== -->
+<div id="tp" hidden aria-hidden="true"><div class="tph"><span id="tpl"></span><button type="button" id="tpdone">Done</button></div><div id="tpt"></div></div>
+<div class="wrap">
+  <div id="top"><a class="hb" href="./">Home</a><a class="hb" href="games.html">Games</a><h1 id="ttl">Quiz time</h1></div>
+
+  <!-- ===== MENU ===== -->
+  <div id="menu">
+    <button type="button" class="mode" data-go="trivia"><b>Topic trivia</b><span>Pick any topic and answer questions about it. Play on your own or take turns with up to six players.</span></button>
+    <button type="button" class="mode sch" data-go="school"><b>School mode</b><span>Pick a subject you want to work on, then a topic and a level. Wrong answers show you the right one and why.</span></button>
+    <div class="card" id="wishc"></div>
+    <div class="card"><h2>Settings</h2><div id="sets"></div><p class="hint">Saved on this screen.</p></div>
+    <p class="src">Some internet questions come from the <a href="https://opentdb.com/">Open Trivia Database</a> (CC BY-SA 4.0).</p>
+  </div>
+
+  <!-- ===== PICKING (trivia topics, school subjects, school topics, levels) ===== -->
+  <div id="pick" hidden></div>
+
+  <!-- ===== PLAYERS (trivia) ===== -->
+  <div id="setup" hidden><div class="card" id="setc"></div></div>
+
+  <!-- ===== PLAY ===== -->
+  <div id="play" hidden>
+    <div class="turn" id="turn"></div>
+    <div class="card" id="stage"></div>
+  </div>
+
+  <!-- ===== END ===== -->
+  <div id="end" hidden><div class="card" id="endc"></div></div>
+</div>
+
+<script>
+/* =====================================================================
+   MAIN VOLUME AND MICROPHONE (the same block on every fridge page)
+   One volume for every sound the pages make: games, Backwards talk,
+   Read aloud and the sound checks. It is kept on this screen in
+   'family-volume' (0 to 100 in steps of 10; 0 means sound off), and the
+   loudness is squared, so each step is easy to hear. Ted's walk alarm keeps
+   its own volume, so turning the games down doesn't quiet it.
+   'family-mic' is the microphone switch: 'on' lets Backwards talk ask for
+   the microphone; anything else (including never set) keeps it off.
+   Both are changed under Edit on the roster page; volume also on Home.
+   To remove: delete this block. Pages then play at full volume and treat
+   the microphone as switched off.
+   ===================================================================== */
+var FamSound={
+  KV:'family-volume',KM:'family-mic',DEF:70,
+  vol:function(){var v=this.DEF,s;try{s=localStorage.getItem(this.KV);if(s!==null&&s!==''&&!isNaN(+s))v=Math.max(0,Math.min(100,Math.round(+s/10)*10))}catch(e){}return v},
+  setVol:function(v){v=Math.max(0,Math.min(100,Math.round(v/10)*10));try{localStorage.setItem(this.KV,String(v))}catch(e){}return v},
+  step:function(d){return this.setVol(this.vol()+d*10)},
+  level:function(){var v=this.vol()/100;return v*v},
+  label:function(){var v=this.vol();return v?v+'%':'Sound off'},
+  micOn:function(){try{return localStorage.getItem(this.KM)==='on'}catch(e){return false}},
+  setMic:function(v){try{localStorage.setItem(this.KM,v?'on':'off')}catch(e){}}
+};</script>
+<script src="quiz-data.js" charset="utf-8"></script>
+<script>
+(function(){
+'use strict';
+/* =====================================================================
+   HELPERS
+   ===================================================================== */
+function $(id){return document.getElementById(id)}
+function on(el,ev,fn){el.addEventListener(ev,fn,false)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function up(el,attr,stop){while(el&&el!==stop&&el.nodeType===1){if(el.getAttribute(attr)!==null)return el;el=el.parentNode}return null}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function pickOne(a){return a[Math.floor(Math.random()*a.length)]}
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function cap1(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+function num(n){var s=String(n),p=s.split('.');p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,',');return p.join('.')}
+function load(k,d){try{var o=JSON.parse(localStorage.getItem(k)||'null');return o===null?d:o}catch(e){return d}}
+function keep(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function fit(){
+  var w=window.innerWidth,h=window.innerHeight,f=h>w*1.2&&w>=700,z=f?Math.max(0.8,Math.min(2.4,w/1080)):1;
+  document.documentElement.className=f?'fit':'';document.body.style.zoom=f?String(z):'';
+}
+fit();on(window,'resize',fit);
+var IDLE_MIN=5,last=new Date().getTime();
+function poke(){last=new Date().getTime()}
+(function(){var ev=['touchstart','mousedown','keydown'],i;for(i=0;i<ev.length;i++)document.addEventListener(ev[i],poke,true)})();
+setInterval(function(){if(new Date().getTime()-last>=IDLE_MIN*60000)location.href='./'},15000);
+var VIEWS=['menu','pick','setup','play','end'];
+function show(v){for(var i=0;i<VIEWS.length;i++)$(VIEWS[i]).hidden=VIEWS[i]!==v;window.scrollTo(0,0)}
+if(!window.QUIZ){$('menu').innerHTML='<div class="card"><h2>The questions didn&#8217;t load</h2><p>Check the internet, then tap Home and try again.</p></div>';return}
+var D=window.QUIZ;
+/* a fraction like 3/4 shows stacked; everything else as it is */
+function disp(s){var m=/^(\d+)\/(\d+)$/.exec(String(s));return m?'<span class="fr"><i>'+m[1]+'</i><i>'+m[2]+'</i></span>':String(s)}
+var FUN=['Captain Noodle','Professor Pickle','Sir Sprinkles','Admiral Jellybean','Doctor Wiggles','Princess Pancake','Baron Biscuit','Major Muffin','Count Crumpet','Queen Kumara','Chief Pavlova','Duke Doughnut','General Jandal','Agent Avocado','Captain Kiwi','Lord Lamington','Madam Marshmallow','Detective Dumpling','Wizard Waffle','Pirate Pikelet','Ranger Rainbow','Mister Moonbeam','Lady Lollipop','Sergeant Sausage Roll'];
+var PCOL=['#e53935','#1e88e5','#43a047','#8e24aa','#ef6c00','#00897b'];
+function funName(used){var a=shuffle(FUN.slice()),i;for(i=0;i<a.length;i++)if(used.indexOf(a[i])<0)return a[i];return a[0]}
+
+/* =====================================================================
+   SETTINGS (every one adjustable on the menu; saved on this screen)
+   ===================================================================== */
+var SKEY='family-quiz-settings';
+var SDEF={n:10,why:1,net:1,keypad:0,snd:1,lv:{},players:1};
+var S=load(SKEY,{}),k;for(k in SDEF)if(S[k]===undefined)S[k]=SDEF[k];
+if(typeof S.lv!=='object'||!S.lv)S.lv={};
+function saveS(){keep(SKEY,S)}
+var NOPT=[5,10,15,20,30];
+function sets(){
+  var h='',i;
+  h+='<div class="srow"><span class="lbl">Questions in a round</span><div class="prow">';
+  for(i=0;i<NOPT.length;i++)h+='<button type="button" class="btn'+(S.n===NOPT[i]?' sel':'')+'" data-set="n" data-v="'+NOPT[i]+'">'+NOPT[i]+'</button>';
+  h+='</div></div>';
+  h+=onoff('why','After a wrong answer, show why','Show why','Just the answer');
+  h+=onoff('net','Extra questions from the internet','On','Off')+'<p class="hint">Easy questions from the Open Trivia Database, for topics it has. They are checked for words that aren&#8217;t kid-friendly first. Needs the internet; if it isn&#8217;t there, the built-in questions are used.</p>';
+  h+=onoff('keypad','Maths answers','Type on a keypad','Tap a choice',1);
+  h+=onoff('snd','Sounds','On','Off')+'<p class="hint">The volume is the main volume on the Home page.</p>';
+  $('sets').innerHTML=h;
+}
+function onoff(key,label,a,b,flip){
+  var v=S[key]?1:0;
+  return '<div class="srow"><span class="lbl">'+label+'</span><div class="prow"><button type="button" class="btn'+(flip?(!v?' sel':''):(v?' sel':''))+'" data-set="'+key+'" data-v="'+(flip?0:1)+'">'+(flip?b:a)+'</button><button type="button" class="btn'+(flip?(v?' sel':''):(!v?' sel':''))+'" data-set="'+key+'" data-v="'+(flip?1:0)+'">'+(flip?a:b)+'</button></div></div>';
+}
+on($('sets'),'click',function(e){var b=up(e.target,'data-set',this);if(!b)return;S[b.getAttribute('data-set')]=+b.getAttribute('data-v');saveS();sets()});
+
+/* =====================================================================
+   WISHES: topics we don't have yet. Kept on this screen and carried by
+   the roster's Copy backup ('family-quiz-wishes'), so a grown-up can paste
+   them in and ask for new packs. Remove this block and #wishc to drop it.
+   ===================================================================== */
+var WKEY='family-quiz-wishes';
+function wishes(){var w=load(WKEY,[]);return w&&w.length!==undefined?w:[]}
+function addWish(t,from){
+  t=String(t).replace(/\s+/g,' ').replace(/^\s|\s$/g,'').slice(0,60);if(!t)return false;
+  var w=wishes(),i,d=new Date();
+  for(i=0;i<w.length;i++)if(String(w[i].t).toLowerCase()===t.toLowerCase())return true;
+  w.push({t:t,from:from,d:d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)});
+  if(w.length>60)w=w.slice(w.length-60);keep(WKEY,w);paintWishes();return true;
+}
+function paintWishes(){
+  var w=wishes(),h='<h2>Wish list</h2>',i;
+  if(!w.length)h+='<p class="hint">Can&#8217;t find a topic you want? Type it in Topic trivia or School mode and it lands here.</p>';
+  else{h+='<div>';for(i=0;i<w.length;i++)h+='<span class="wish">'+esc(w[i].t)+'</span>';h+='</div><p class="hint">Grown-ups: these go with the roster&#8217;s Copy backup, so they can be turned into new question packs.</p><button type="button" class="btn" id="wclr">Clear the wish list</button>'}
+  $('wishc').innerHTML=h;
+}
+on($('wishc'),'click',function(e){
+  var b=e.target;if(b.id!=='wclr')return;
+  if(b.className.indexOf('sure')<0){b.className+=' sure';b.innerHTML='Tap again to clear it';return}
+  keep(WKEY,[]);paintWishes();
+});
+
+/* =====================================================================
+   QUESTION MAKING: a question is {q (HTML), a (right answer), opts, why,
+   pic, key (keypad allowed), txt (plain text from the internet)}
+   ===================================================================== */
+function mk(q,a,wr,why,o){
+  var x={q:q,a:String(a),why:why||'',opts:[]},i,seen={};seen[String(a)]=1;x.opts.push(String(a));
+  for(i=0;i<wr.length&&x.opts.length<4;i++){var w=String(wr[i]);if(!seen[w]){seen[w]=1;x.opts.push(w)}}
+  shuffle(x.opts);if(o)for(var k in o)x[k]=o[k];return x;
+}
+function fromRow(r){return mk(r[0],r[1],r.slice(2,5),r[5])}
+/* numbers near the answer, for wrong choices */
+function near(a,step){
+  var c=[],s=step||1,i,v,o=[a+s,a-s,a+2*s,a-2*s,a+10*s,a-10*s,a+3*s];
+  for(i=0;i<o.length;i++){v=Math.round(o[i]*1000)/1000;if(v>=0&&v!==a&&c.indexOf(v)<0)c.push(v)}
+  shuffle(c);return c.slice(0,3);
+}
+function dfmt(v){return String(Math.round(v*100)/100)}
+
+/* ===== MATHS (made by code: endless, by level 1 to 5) ===== */
+var TT=[[2,5,10],[2,3,4,5,10],[2,3,4,5,6,10],[2,3,4,5,6,7,8,9,10],[2,3,4,5,6,7,8,9,10,11,12]];
+var GEN={
+  add:function(L){var a,b;if(L===1){a=ri(0,10);b=ri(0,10-a)}else if(L===2){a=ri(1,19);b=ri(1,20-a)}else if(L===3){a=ri(10,99);b=ri(10,99)}else if(L===4){a=ri(100,999);b=ri(100,999)}else{a=ri(1000,9999);b=ri(1000,9999)}
+    var c=a+b;return mk(num(a)+' + '+num(b)+' = ?',c,near(c,L>=3&&Math.random()<.5?10:1),num(a)+' + '+num(b)+' = '+num(c)+'.'+(L>=3?' Add the ones first, then the tens, carrying when a column goes over 9.':''),{key:1,num:1})},
+  sub:function(L){var a,b;if(L===1){a=ri(1,10);b=ri(0,a)}else if(L===2){a=ri(10,20);b=ri(1,a)}else if(L===3){a=ri(20,99);b=ri(10,a)}else if(L===4){a=ri(200,999);b=ri(100,a)}else{a=ri(2000,9999);b=ri(1000,a)}
+    var c=a-b;return mk(num(a)+' − '+num(b)+' = ?',c,near(c,L>=3&&Math.random()<.5?10:1),num(a)+' − '+num(b)+' = '+num(c)+'. Check it: '+num(c)+' + '+num(b)+' = '+num(a)+'.',{key:1,num:1})},
+  times:function(L,t){var tt=t||pickOne(TT[L-1]),b=ri(1,L>=4||t?12:10),c=tt*b;if(Math.random()<.5&&!t){var s=tt;tt=b;b=s}
+    var wr=near(c,Math.random()<.5?(t||tt):1);wr.push(c+b);
+    return mk(tt+' × '+b+' = ?',c,shuffle(wr),tt+' × '+b+' = '+c+'.'+(b<=5?' Count up in '+tt+'s: '+cnt(tt,b)+'.':' It&#8217;s the same as '+b+' × '+tt+'.'),{key:1,num:1})},
+  div:function(L,t){var tt=t||pickOne(TT[L-1]),b=ri(1,L>=4||t?12:10),c=tt*b;
+    return mk(c+' ÷ '+tt+' = ?',b,near(b,1),c+' ÷ '+tt+' = '+b+', because '+tt+' × '+b+' = '+c+'.',{key:1,num:1})},
+  frac:function(L){
+    var d,k2,a,b,m,x,y;
+    if(L===1){d=pickOne([2,3,4,4,3,5]);k2=ri(1,d-1);return mk('What fraction of the bar is coloured in?',k2+'/'+d,[(d-k2)+'/'+d,k2+'/'+(d+1),(k2===1?2:1)+'/'+d,d+'/'+k2],'The bar has '+d+' equal parts and '+k2+' '+(k2===1?'is':'are')+' coloured, so it&#8217;s '+k2+'/'+d+'.',{pic:bar(k2,d)})}
+    if(L===2){d=pickOne([2,4,3,5,10]);x=d*ri(1,10);y=x/d;return mk('What is <span class="fr"><i>1</i><i>'+d+'</i></span> of '+x+'?',y,near(y,1).concat([x-y]),'Share '+x+' into '+d+' equal groups. Each group has '+y+'.',{key:1,num:1})}
+    if(L===3){var F=pickOne([[1,2],[1,3],[2,3],[1,4],[3,4],[2,5],[3,5]]);a=F[0];b=F[1];m=ri(2,5);
+      var w=[(a*m+1)+'/'+(b*m),a+'/'+(b*m),(a+m)+'/'+(b+m),(a*m)+'/'+(b*m+1)];
+      return mk('Which fraction is the same as <span class="fr"><i>'+a+'</i><i>'+b+'</i></span>?',(a*m)+'/'+(b*m),w,'Times the top and the bottom by the same number: '+a+' × '+m+' = '+(a*m)+' and '+b+' × '+m+' = '+(b*m)+'.')}
+    if(L===4){var P=[[1,2],[1,3],[2,3],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5],[3,8],[5,8],[7,10]],p=shuffle(P.slice());a=p[0];b=p[1];if(a[0]/a[1]===b[0]/b[1])b=p[2];
+      var big=a[0]/a[1]>b[0]/b[1]?a:b,sm=big===a?b:a;
+      return mk('Which fraction is bigger?',big[0]+'/'+big[1],[sm[0]+'/'+sm[1]],'As decimals, '+big[0]+'/'+big[1]+' is about '+dfmt(big[0]/big[1])+' and '+sm[0]+'/'+sm[1]+' is about '+dfmt(sm[0]/sm[1])+'.')}
+    d=pickOne([4,5,6,8,10]);a=ri(1,d-2);b=ri(1,d-1-a);
+    return mk('<span class="fr"><i>'+a+'</i><i>'+d+'</i></span> + <span class="fr"><i>'+b+'</i><i>'+d+'</i></span> = ?',(a+b)+'/'+d,[(a+b)+'/'+(2*d),(a*b||1)+'/'+d,(a+b+1)+'/'+d],'When the bottom numbers match, add the top numbers: '+a+' + '+b+' = '+(a+b)+'. The bottom stays '+d+'.',{key:1})},
+  dec:function(L){
+    var a,b,c;
+    if(L===1||L===3){var two=L===3;do{a=two?ri(1,9)/10:ri(1,9)/10;b=two?ri(10,99)/100:ri(1,9)/10}while(a===b);
+      if(two&&Math.random()<.5){a=ri(1,8)/10;b=Math.round((a+ri(-8,-1)/100+.1)*100)/100;if(b===a)b=a+.05}
+      var bg=Math.max(a,b),sm=Math.min(a,b);
+      return mk('Which number is bigger?',dfmt(bg),[dfmt(sm)],two?'Line them up: '+bg.toFixed(2)+' and '+sm.toFixed(2)+'. Compare the tenths first.':'Tenths: '+Math.round(bg*10)+' tenths is more than '+Math.round(sm*10)+' tenths.')}
+    if(L===2){a=ri(1,8)/10;b=ri(1,9-Math.round(a*10))/10;c=Math.round((a+b)*10)/10;return mk(dfmt(a)+' + '+dfmt(b)+' = ?',dfmt(c),[dfmt(c+.1),dfmt(Math.abs(c-.1)||.2),'0.'+Math.round(a*10)+Math.round(b*10)],'Add the tenths: '+Math.round(a*10)+' + '+Math.round(b*10)+' = '+Math.round(c*10)+' tenths, which is '+dfmt(c)+'.',{key:1,num:1})}
+    if(L===4){a=ri(11,999)/10;var f=pickOne([10,100,0.1]);c=Math.round(a*f*1000)/1000;var q=f===0.1?dfmt(a)+' ÷ 10 = ?':dfmt(a)+' × '+f+' = ?';
+      return mk(q,dfmt(c),[dfmt(Math.round(a*10*f*100)/100),dfmt(Math.round(a*f/10*1000)/1000),dfmt(Math.round(a*100)/100+(f===0.1?0:f))],f===0.1?'Dividing by 10 moves every digit one place to the right.':'Multiplying by '+f+' moves every digit '+(f===10?'one place':'two places')+' to the left.',{key:1,num:1})}
+    a=ri(101,999)/100;b=ri(101,999)/100;var plus=Math.random()<.5;if(!plus&&b>a){c=a;a=b;b=c}c=Math.round((plus?a+b:a-b)*100)/100;
+    return mk(a.toFixed(2)+(plus?' + ':' − ')+b.toFixed(2)+' = ?',dfmt(c),[dfmt(c+.1),dfmt(Math.abs(c-.01)),dfmt(c+1)],'Line up the decimal points, then '+(plus?'add':'take away')+' as usual: '+dfmt(c)+'.',{key:1,num:1})},
+  place:function(L){
+    var len=[2,3,4,5,7][L-1],s,i,pos,dg,n;
+    do{s=String(ri(1,9));for(i=1;i<len;i++)s+=ri(0,9);pos=ri(0,len-1);dg=s.charAt(len-1-pos)}while(dg==='0'||s.split(dg).length>2);
+    n=+s;var v=(+dg)*Math.pow(10,pos),w=[],p;for(p=0;p<len;p++)if(p!==pos)w.push(num((+dg)*Math.pow(10,p)));
+    var NM=['ones','tens','hundreds','thousands','ten thousands','hundred thousands','millions'];
+    return mk('In <b>'+num(n)+'</b>, what is the '+dg+' worth?',num(v),shuffle(w),'The '+dg+' is in the '+NM[pos]+' place, so it&#8217;s worth '+num(v)+'.',{key:1,num:1})},
+  round:function(L){
+    var n,to,r,q,why;
+    if(L<=2){n=L===1?ri(11,99):ri(101,999);to=10}else if(L===3){n=ri(101,9999);to=100}else if(L===4){n=ri(1001,99999);to=1000}
+    else{var H=ri(101,9999),r1=Math.round(H/10),f1=function(t){return Math.floor(t/10)+'.'+(t%10)},hs=Math.floor(H/100)+'.'+('0'+H%100).slice(-2);
+      return mk('Round '+hs+' to 1 decimal place.',f1(r1),[f1(r1+1),f1(Math.max(0,r1-1)),f1(r1+10)],'Look at the hundredths digit, '+(H%10)+': 5 or more rounds up, 4 or less rounds down. So it&#8217;s '+f1(r1)+'.',{key:1,num:1})}
+    if(n%to===0)n+=ri(1,to-1);r=Math.round(n/to)*to;
+    var other=r===Math.floor(n/to)*to?r+to:r-to;
+    var NAMES={10:'ones',100:'tens',1000:'hundreds'};
+    return mk('Round '+num(n)+' to the nearest '+num(to)+'.',num(r),[num(other),num(n-(n%(to/10||1))),num(r+2*to)],'Look at the '+NAMES[to]+' digit: 5 or more rounds up, 4 or less rounds down.',{key:1,num:1})},
+  clock:function(L){
+    var h=ri(1,12),m=L===1?0:L===2?pickOne([0,30]):L===3?pickOne([0,15,30,45]):L===4?ri(0,11)*5:ri(0,59);
+    var a=tstr(h,m),w=[],h2=h%12+1;
+    w.push(tstr(h2,m));if(m!==0)w.push(tstr(m/5===Math.floor(m/5)&&m>0?m/5:h2,(h*5)%60));w.push(tstr(h,(m+(L<=2?30:15))%60));w.push(tstr(h===1?12:h-1,m));
+    return mk('What time does the clock show?',a,w,twords(h,m),{pic:clock(h,m)})}
+};
+function cnt(t,b){var a=[],i;for(i=1;i<=b;i++)a.push(t*i);return a.join(', ')}
+function tstr(h,m){return h+':'+('0'+m).slice(-2)}
+function twords(h,m){var nx=h%12+1;if(m===0)return 'The long hand points to 12, so it&#8217;s '+h+' o&#8217;clock.';if(m===30)return 'The long hand points to 6, so it&#8217;s half past '+h+'.';if(m===15)return 'The long hand points to 3, so it&#8217;s quarter past '+h+'.';if(m===45)return 'The long hand points to 9, so it&#8217;s quarter to '+nx+'.';
+  return 'The short hand is just past '+h+', and the long hand shows '+m+' minutes. Each number on the clock is 5 minutes.'}
+function bar(k2,d){var w=480,h=80,i,s='<svg class="pic" viewBox="0 0 '+(w+8)+' '+(h+8)+'" width="'+(w+8)+'" height="'+(h+8)+'" role="img" aria-label="A bar in '+d+' parts, '+k2+' coloured">';
+  for(i=0;i<d;i++)s+='<rect x="'+(4+i*w/d)+'" y="4" width="'+(w/d)+'" height="'+h+'" fill="'+(i<k2?'#8e24aa':'#ffffff')+'" stroke="#4a148c" stroke-width="4"/>';return s+'</svg>'}
+function clock(h,m){var s='<svg class="pic" viewBox="0 0 220 220" width="300" height="300" role="img" aria-label="A clock">',i,a,r=100;
+  s+='<circle cx="110" cy="110" r="100" fill="#ffffff" stroke="#4a148c" stroke-width="6"/>';
+  for(i=1;i<=12;i++){a=i*Math.PI/6;s+='<text x="'+(110+78*Math.sin(a)).toFixed(1)+'" y="'+(110-78*Math.cos(a)+9).toFixed(1)+'" text-anchor="middle" font-size="24" font-weight="900" fill="#1d2633">'+i+'</text>'}
+  for(i=0;i<60;i++){a=i*Math.PI/30;var r1=i%5?94:88;s+='<line x1="'+(110+r1*Math.sin(a)).toFixed(1)+'" y1="'+(110-r1*Math.cos(a)).toFixed(1)+'" x2="'+(110+98*Math.sin(a)).toFixed(1)+'" y2="'+(110-98*Math.cos(a)).toFixed(1)+'" stroke="#4a148c" stroke-width="'+(i%5?1.5:3)+'"/>'}
+  var ha=((h%12)+m/60)*Math.PI/6,ma=m*Math.PI/30;
+  s+='<line x1="110" y1="110" x2="'+(110+50*Math.sin(ha)).toFixed(1)+'" y2="'+(110-50*Math.cos(ha)).toFixed(1)+'" stroke="#1d2633" stroke-width="9" stroke-linecap="round"/>';
+  s+='<line x1="110" y1="110" x2="'+(110+80*Math.sin(ma)).toFixed(1)+'" y2="'+(110-80*Math.cos(ma)).toFixed(1)+'" stroke="#8e24aa" stroke-width="6" stroke-linecap="round"/>';
+  return s+'<circle cx="110" cy="110" r="7" fill="#1d2633"/></svg>'}
+
+/* ===== ENGLISH (from the word lists in quiz-data.js) ===== */
+var TIP={'their':'&#8220;their&#8221; means belonging to them.','there':'&#8220;there&#8221; is a place.','they&#8217;re':'&#8220;they&#8217;re&#8221; is short for &#8220;they are&#8221;.',
+  'to':'&#8220;to&#8221; goes before a doing word or a place.','too':'&#8220;too&#8221; means also, or more than enough.','two':'&#8220;two&#8221; is the number 2.',
+  'where':'&#8220;where&#8221; asks about a place.','wear':'You &#8220;wear&#8221; clothes.','were':'&#8220;were&#8221; is the past of &#8220;are&#8221;.',
+  'its':'&#8220;its&#8221; means belonging to it.','it&#8217;s':'&#8220;it&#8217;s&#8221; is short for &#8220;it is&#8221;.','hear':'You &#8220;hear&#8221; with your ears.','here':'&#8220;here&#8221; means this place.',
+  'ate':'&#8220;ate&#8221; is the past of &#8220;eat&#8221;.','eight':'&#8220;eight&#8221; is the number 8.','blew':'&#8220;blew&#8221; is the past of &#8220;blow&#8221;.','blue':'&#8220;blue&#8221; is a colour.',
+  'knew':'&#8220;knew&#8221; is the past of &#8220;know&#8221;.','new':'&#8220;new&#8221; means not old.','your':'&#8220;your&#8221; means belonging to you.','you&#8217;re':'&#8220;you&#8217;re&#8221; is short for &#8220;you are&#8221;.'};
+function byLevel(list,L){var a=[],i;for(i=0;i<list.length;i++)if(list[i][0]===L)a.push(list[i]);if(a.length<4)for(i=0;i<list.length;i++)if(list[i][0]<L)a.push(list[i]);return a}
+var EN={
+  spell:function(L){var r=pickOne(byLevel(D.words.spell,Math.min(L,4)));return mk('Which spelling is right?',r[1],r.slice(2),'It is spelt <b>'+r[1]+'</b>.')},
+  mean:function(L){var r=pickOne(byLevel(D.words.mean,Math.min(L,4)));return mk('What does <b>'+r[1]+'</b> mean?',r[2],r.slice(3),'<b>'+cap1(r[1])+'</b> means '+r[2]+'.')},
+  opp:function(){var P=D.words.opp,p=pickOne(P),f=Math.random()<.5,w=f?p[0]:p[1],a=f?p[1]:p[0],wr=[],o;
+    while(wr.length<3){o=pickOne(P);if(o!==p){o=o[ri(0,1)];if(wr.indexOf(o)<0)wr.push(o)}}
+    return mk('What is the opposite of <b>'+w+'</b>?',a,wr,'The opposite of '+w+' is '+a+'.')},
+  plural:function(){var r=pickOne(D.words.plural);return mk('One '+r[0]+', two&#8230;?',r[1],r.slice(2),'One '+r[0]+', two '+r[1]+'. '+(r[0]===r[1]?'This word stays the same.':'This word doesn&#8217;t just add an s.'))},
+  homo:function(){var r=pickOne(D.words.homo),k2=r[1].toLowerCase();return mk(r[0].replace('___','<span class="blank">&#160;</span>'),r[1],r.slice(2),'The right word is &#8220;'+r[1]+'&#8221;. '+cap1(TIP[k2]||''))}
+};
+
+/* ===== TE REO MĀORI (numbers made by code; words from quiz-data.js) ===== */
+function reoNum(n){var N=D.reo.nums;if(n<=10)return N[n];if(n<20)return 'tekau mā '+N[n-10];var t=Math.floor(n/10),o=n%10;return N[t]+' tekau'+(o?' mā '+N[o]:'')}
+var REO={
+  nums:function(L){var hi=[10,20,99,99,99][L-1],lo=L===2?11:1,n=ri(lo,hi),wr=near(n,1).concat([n+10<=99?n+10:n-10]);
+    if(Math.random()<.5){var w=[],i;for(i=0;i<wr.length;i++)if(wr[i]>=1&&wr[i]<=99)w.push(reoNum(wr[i]));return mk('How do you say <b>'+n+'</b> in te reo Māori?',reoNum(n),w,n+' is <b>'+reoNum(n)+'</b>.'+(n>10?' After tekau (ten), &#8220;mā&#8221; means &#8220;and&#8221;.':''))}
+    return mk('What number is <b>'+reoNum(n)+'</b>?',n,wr,'<b>'+cap1(reoNum(n))+'</b> is '+n+'.',{key:1,num:1})},
+  list:function(name){var A=D.reo[name],r=pickOne(A),f=Math.random()<.5,wr=[],o;
+    while(wr.length<3){o=pickOne(A);if(o!==r){o=f?o[1]:o[0];if(wr.indexOf(o)<0)wr.push(o)}}
+    return f?mk('How do you say <b>'+r[0]+'</b> in te reo Māori?',r[1],wr,cap1(r[0])+' is <b>'+r[1]+'</b>.'):mk('What does <b>'+r[1]+'</b> mean?',r[0],wr,'<b>'+r[1]+'</b> means '+r[0]+'.')}
+};
+
+/* ===== GEOGRAPHY (capitals and continents from geo-data.js, loaded when needed) ===== */
+var GEOREADY=false;
+function needGeo(cb){if(window.GEO){cb(true);return}var s=document.createElement('script');s.src='geo-data.js';s.charset='utf-8';s.onload=function(){cb(!!window.GEO)};s.onerror=function(){cb(false)};document.body.appendChild(s)}
+var FAME=[30,60,100,140,999],SPLIT=['RUS','TUR','EGY','KAZ','AZE','GEO','ARM','CYP','IDN','TLS','PAN'];
+function cname(c){return c.n}
+var GG={
+  caps:function(L){var C=window.GEO.c,pool=[],i,c,wr=[],o;for(i=0;i<C.length;i++)if(C[i].f<=FAME[L-1]&&C[i].c)pool.push(C[i]);c=pickOne(pool);
+    var bad=[c.c].concat(c.ca||[]),same=[];for(i=0;i<C.length;i++)if(C[i]!==c&&C[i].k===c.k&&bad.indexOf(C[i].c)<0)same.push(C[i].c);shuffle(same);
+    for(i=0;i<same.length&&wr.length<3;i++)wr.push(same[i]);while(wr.length<3){o=pickOne(C).c;if(bad.indexOf(o)<0&&wr.indexOf(o)<0)wr.push(o)}
+    return mk('What is the capital of '+esc(cname(c))+'?',esc(c.c),[esc(wr[0]),esc(wr[1]),esc(wr[2])],'The capital of '+esc(cname(c))+' is '+esc(c.c)+'.'+(c.ca&&c.ca.length?' Its government also meets in '+esc(c.ca.join(' and '))+'.':''))},
+  cont:function(L){var C=window.GEO.c,pool=[],i,c,K=['Africa','Asia','Europe','North America','South America','Oceania'];for(i=0;i<C.length;i++)if(C[i].f<=FAME[Math.min(4,L)]&&SPLIT.indexOf(C[i].a)<0)pool.push(C[i]);c=pickOne(pool);
+    var wr=[];for(i=0;i<K.length;i++)if(K[i]!==c.k)wr.push(K[i]);shuffle(wr);
+    return mk('Which continent is '+esc(cname(c))+' in?',c.k,wr,esc(cap1(cname(c)))+' is in '+c.k+'.')}
+};
+
+/* =====================================================================
+   SCHOOL LIST: subjects, their topics and how each topic makes questions.
+   f(L) makes one question at level L; pk: a pack id from quiz-data.js;
+   rd: a reading passage number. lv: how many levels (0 = no levels).
+   ===================================================================== */
+function packById(id){for(var i=0;i<D.packs.length;i++)if(D.packs[i].id===id)return D.packs[i];return null}
+var SCHOOL=[
+  {id:'maths',t:'Maths',c:'#1e88e5',d:'Adding, times tables, fractions, decimals, time and more',top:[
+    {id:'add',t:'Adding',f:GEN.add,lv:5},{id:'sub',t:'Taking away',f:GEN.sub,lv:5},{id:'times',t:'Times tables',f:GEN.times,lv:5,tables:1},
+    {id:'div',t:'Dividing',f:GEN.div,lv:5,tables:1},{id:'frac',t:'Fractions',f:GEN.frac,lv:5},{id:'dec',t:'Decimals',f:GEN.dec,lv:5},
+    {id:'place',t:'Place value',f:GEN.place,lv:5},{id:'round',t:'Rounding',f:GEN.round,lv:5},{id:'clock',t:'Telling the time',f:GEN.clock,lv:5}]},
+  {id:'english',t:'English',c:'#e53935',d:'Spelling, word meanings, opposites and tricky words',top:[
+    {id:'spell',t:'Spelling',f:EN.spell,lv:4},{id:'mean',t:'Word meanings',f:EN.mean,lv:4},{id:'opp',t:'Opposites',f:EN.opp},
+    {id:'plural',t:'Plurals',f:EN.plural},{id:'homo',t:'Sound-alike words',d:'their, there, they&#8217;re and more',f:EN.homo}]},
+  {id:'reading',t:'Reading',c:'#ffb300',d:'Read a short story, then answer questions about it',top:[]},
+  {id:'science',t:'Science',c:'#43a047',d:'Living things, space, the body and how things work',top:[
+    {id:'living',t:'Living things',pk:'animals'},{id:'space',t:'Space',pk:'space'},{id:'body',t:'The human body',pk:'body'},
+    {id:'matter',t:'Materials and forces',pk:'science'},{id:'dinos',t:'Dinosaurs',pk:'dinos'},{id:'ocean',t:'Ocean life',pk:'ocean'}]},
+  {id:'geo',t:'Geography',c:'#0277bd',d:'Capitals, continents, New Zealand and the world',top:[
+    {id:'caps',t:'Capital cities',f:GG.caps,lv:5,geo:1},{id:'cont',t:'Continents',f:GG.cont,lv:5,geo:1},{id:'nz',t:'New Zealand',pk:'nz'},{id:'world',t:'The world',pk:'world'}]},
+  {id:'reo',t:'Te reo Māori',c:'#00897b',d:'Numbers, colours, greetings and everyday words',top:[
+    {id:'nums',t:'Numbers',f:REO.nums,lv:3},{id:'colours',t:'Colours',f:function(){return REO.list('colours')}},{id:'greet',t:'Greetings',f:function(){return REO.list('greet')}},
+    {id:'body',t:'The body',f:function(){return REO.list('body')}},{id:'words',t:'Everyday words',f:function(){return REO.list('words')}}]},
+  {id:'history',t:'History',c:'#795548',d:'Aotearoa and the world long ago',top:[{id:'hist',t:'History',pk:'history'}]}
+];
+(function(){for(var i=0;i<D.reading.length;i++)SCHOOL[2].top.push({id:'rd'+i,t:D.reading[i].t,rd:i})})();
+
+/* =====================================================================
+   INTERNET QUESTIONS (Open Trivia DB): easy, multiple choice, url-encoded,
+   shown as plain text only, and skipped if any word isn't kid-friendly.
+   ===================================================================== */
+var BADW=/\b(beer|wine|alcohol\w*|vodka|whisk\w*|rum|drunk\w*|drug\w*|cocaine|cannabis|marijuana|cigar\w*|smok\w*|sex\w*|nude|naked|kill\w*|murder\w*|dead\w*|death\w*|die|died|dies|dying|blood\w*|gun\w*|bomb\w*|war|wars|warfare|nazi\w*|hitler|terror\w*|suicid\w*|weapon\w*|slave\w*|prison\w*|hell|damn\w*|devil\w*|satan\w*|demon\w*|gore|horror|zombie\w*|gambl\w*|casino|bikini|playboy|stab\w*|shoot\w*|assassin\w*|execut\w*|genocide|porn\w*)\b/i;
+/* Small topics have only a few easy questions, and the site answers
+   "too few" (code 1) when asked for more than it has, or "slow down"
+   (code 5) inside 5 seconds. So ask for what's needed, then wait and ask
+   for half as many, up to three tries. */
+function otdb(cat,n,cb,amt,tries){
+  amt=amt||Math.max(3,Math.min(50,n));tries=tries||1;
+  var x,done=false;function fin(a){if(done)return;done=true;cb(a)}
+  try{x=new XMLHttpRequest();x.open('GET','https://opentdb.com/api.php?amount='+amt+'&category='+cat+'&difficulty=easy&type=multiple&encode=url3986',true);
+    x.onreadystatechange=function(){if(x.readyState!==4)return;var o=null,out=[],i,r,a;try{o=JSON.parse(x.responseText)}catch(e){}
+      if(o&&(o.response_code===1||o.response_code===5)&&tries<3&&!done){done=true;setTimeout(function(){otdb(cat,n,cb,o.response_code===1?Math.max(3,Math.floor(amt/2)):amt,tries+1)},5300);return}
+      if(!o||o.response_code!==0||!o.results){fin([]);return}
+      for(i=0;i<o.results.length&&out.length<n;i++){r=o.results[i];try{a=[decodeURIComponent(r.question),decodeURIComponent(r.correct_answer)];a.push(decodeURIComponent(r.incorrect_answers[0]),decodeURIComponent(r.incorrect_answers[1]),decodeURIComponent(r.incorrect_answers[2]))}catch(e){continue}
+        if(BADW.test(a.join(' '))||a[0].length>200)continue;
+        out.push(mk(esc(a[0]),esc(a[1]),[esc(a[2]),esc(a[3]),esc(a[4])],'',{net:1}))}
+      fin(out)};
+    x.onerror=function(){fin([])};x.send();setTimeout(function(){try{x.abort()}catch(e){}fin([])},8000);
+  }catch(e){fin([])}
+}
+
+/* =====================================================================
+   PICKING: trivia topics (with search and wishes), school subjects,
+   school topics, levels and times tables
+   ===================================================================== */
+var MODE='trivia',CUR=null; /* CUR: {name, make(n, cb)} */
+function tbtn(attr,v,t,c,sub,net){return '<button type="button" class="tb'+(net?' net':'')+'" '+attr+'="'+v+'" style="border-left-color:'+(c||'#8e24aa')+'">'+t+(sub?'<small>'+sub+'</small>':'')+'</button>'}
+function triviaPick(found,word){
+  MODE='trivia';$('ttl').innerHTML='Topic trivia';
+  var h='<div class="card"><h2>Pick a topic</h2><p class="hint">Or type any topic to look for it.</p><div class="find"><input type="text" class="nin" id="fq" maxlength="60" autocomplete="off" aria-label="Type a topic" placeholder="Type a topic" value="'+esc(word||'')+'"><button type="button" class="btn go" id="fgo">Find</button></div>';
+  if(found){
+    if(found.length){h+='<p class="hint">Found '+found.length+' for &#8220;'+esc(word)+'&#8221;:</p><div class="tgrid">';for(var i=0;i<found.length;i++)h+=found[i];h+='</div><p class="hint">Not the one you wanted?</p><button type="button" class="btn" data-wish="'+esc(word)+'">Wish for &#8220;'+esc(word)+'&#8221;</button>'}
+    else h+='<div class="note">We don&#8217;t have questions on &#8220;'+esc(word)+'&#8221; yet. It&#8217;s on the wish list now, so it can be added later.</div>';
+  }
+  h+='</div><div class="sec">Topics</div><div class="tgrid">';
+  for(var j=0;j<D.packs.length;j++)h+=tbtn('data-pk',D.packs[j].id,D.packs[j].t,D.packs[j].c,D.packs[j].q.length+' questions'+(S.net&&D.packs[j].o?', more online':''));
+  h+=tbtn('data-x','mix','Mixed bag','#455a64','A bit of everything')+tbtn('data-x','caps','Capital cities','#0277bd','From all over the world')+tbtn('data-x','reo','Te reo Māori','#00897b','Words and numbers')+tbtn('data-x','tt','Times tables','#1e88e5','Quick-fire maths')+'</div>';
+  if(S.net){h+='<div class="sec">From the internet</div><div class="tgrid">';for(var k=0;k<D.otdb.length;k++)h+=tbtn('data-ot',k,esc(D.otdb[k].t),'#9aa5b1','Needs the internet',1);h+='</div>'}
+  h+='<button type="button" class="big alt" data-back="menu">Back</button>';
+  $('pick').innerHTML=h;show('pick');
+}
+function words(s){return String(s).toLowerCase().replace(/[^a-z0-9āēīōū ]+/g,' ').split(/\s+/)}
+function find(word){
+  var w=words(word),out=[],i,j,hit;function has(k){var kk=' '+k.toLowerCase()+' ',x;for(x=0;x<w.length;x++)if(w[x].length>2&&(kk.indexOf(' '+w[x]+' ')>=0||kk.indexOf(' '+w[x].replace(/s$/,'')+' ')>=0))return true;return false}
+  for(i=0;i<D.packs.length;i++)if(has(D.packs[i].t+' '+D.packs[i].k))out.push(tbtn('data-pk',D.packs[i].id,D.packs[i].t,D.packs[i].c));
+  if(has('capital capitals cities city countries'))out.push(tbtn('data-x','caps','Capital cities','#0277bd'));
+  if(has('maori māori reo language words te'))out.push(tbtn('data-x','reo','Te reo Māori','#00897b'));
+  if(has('times tables multiply multiplication maths math'))out.push(tbtn('data-x','tt','Times tables','#1e88e5'));
+  if(S.net)for(j=0;j<D.otdb.length;j++)if(has(D.otdb[j].t+' '+D.otdb[j].k))out.push(tbtn('data-ot',j,esc(D.otdb[j].t),'#9aa5b1','Needs the internet',1));
+  hit=out.length;if(!hit)addWish(word,'trivia');return out;
+}
+function schoolPick(){
+  MODE='school';$('ttl').innerHTML='School mode';
+  var h='<div class="card"><h2>Which subject?</h2><p class="hint">Pick the one you want to work on.</p></div><div class="tgrid">',i;
+  for(i=0;i<SCHOOL.length;i++)h+=tbtn('data-sub',i,SCHOOL[i].t,SCHOOL[i].c,SCHOOL[i].d);
+  h+='</div><div class="card"><h2>Something else?</h2><p class="hint">Type a subject or topic you need to practise. It goes on the wish list.</p><div class="find"><input type="text" class="nin" id="sq" maxlength="60" autocomplete="off" aria-label="A subject or topic to practise" placeholder="For example: volcanoes"><button type="button" class="btn go" id="sgo">Wish</button></div><div id="smsg"></div></div>';
+  h+='<button type="button" class="big alt" data-back="menu">Back</button>';$('pick').innerHTML=h;show('pick');
+}
+function topicPick(si){
+  var s=SCHOOL[si],h='<div class="card"><h2>'+s.t+': which topic?</h2></div><div class="tgrid">',i;
+  for(i=0;i<s.top.length;i++)h+=tbtn('data-top',si+':'+i,s.top[i].t,s.c,s.top[i].d||(s.top[i].lv?s.top[i].lv+' levels':s.top[i].rd!==undefined?'A short story':''));
+  h+='</div><button type="button" class="big alt" data-back="school">Back to subjects</button>';$('pick').innerHTML=h;show('pick');
+}
+function levelPick(si,ti){
+  var s=SCHOOL[si],t=s.top[ti],key=s.id+'.'+t.id,L=S.lv[key]||1,h='<div class="card"><h2>'+t.t+'</h2>',i;
+  if(t.lv){h+='<p class="hint">Pick a level. Level 1 is the easiest.</p><div class="prow lv">';for(i=1;i<=t.lv;i++)h+='<button type="button" class="btn'+(i===L?' sel':'')+'" data-lv="'+i+'">Level '+i+'</button>';h+='</div><p class="hint" id="lvhint">'+lvHint(s.id,t.id,L)+'</p>'}
+  if(t.tables){h+='<p class="hint" style="margin-top:14px">Or practise one table:</p><div class="prow">';for(i=2;i<=12;i++)h+='<button type="button" class="btn" data-tab="'+i+'">'+i+'s</button>';h+='</div>'}
+  h+='<button type="button" class="big" id="sgo2" data-si="'+si+'" data-ti="'+ti+'">Start</button></div><button type="button" class="big alt" data-sub="'+si+'">Back to topics</button>';
+  $('pick').innerHTML=h;show('pick');
+}
+var LVH={add:['Up to 10','Up to 20','Two-digit numbers','Three-digit numbers','Four-digit numbers'],sub:['Up to 10','Up to 20','Two-digit numbers','Three-digit numbers','Four-digit numbers'],
+  times:['2s, 5s and 10s','Add 3s and 4s','Add 6s','Up to 10s','Up to 12s'],div:['2s, 5s and 10s','Add 3s and 4s','Add 6s','Up to 10s','Up to 12s'],
+  frac:['What fraction is coloured?','A fraction of a number','Fractions that are the same','Which fraction is bigger?','Adding fractions'],
+  dec:['Bigger or smaller (tenths)','Adding tenths','Bigger or smaller (hundredths)','Times and divide by 10 and 100','Adding and taking away'],
+  place:['Two-digit numbers','Three-digit numbers','Thousands','Ten thousands','Millions'],round:['Nearest 10','Nearest 10 (bigger numbers)','Nearest 100','Nearest 1,000','1 decimal place'],
+  clock:['O&#8217;clock','Half past','Quarter past and to','Five minutes','Any minute'],spell:['Everyday words','Harder words','Tricky words','Very tricky words'],
+  mean:['Everyday words','Harder words','Tricky words','Very tricky words'],caps:['Best-known countries','Well-known countries','More countries','Most countries','Every country'],
+  cont:['Best-known countries','Well-known countries','More countries','Most countries','Every country'],nums:['1 to 10','11 to 20','Up to 99']};
+function lvHint(sid,tid,L){var a=LVH[tid];return a&&a[L-1]?'Level '+L+': '+a[L-1]:''}
+
+/* building a round */
+function fromGen(f,L,arg){return function(n,cb){var a=[],seen={},i,q,tries=0;while(a.length<n&&tries<n*20){tries++;q=f(L,arg);if(seen[q.q+'|'+q.a]&&tries<n*10)continue;seen[q.q+'|'+q.a]=1;a.push(q)}cb(a)}}
+function fromPack(p,withNet){return function(n,cb){
+  var a=shuffle(p.q.slice()),out=[],i;for(i=0;i<a.length;i++)out.push(fromRow(a[i]));
+  if(!(withNet&&S.net&&p.o)){cb(out.slice(0,n));return}
+  loading();otdb(p.o,Math.ceil(n/2)+2,function(net){var mix=[],i2=0,j=0;while(mix.length<n&&(i2<out.length||j<net.length)){if(i2<out.length&&(mix.length%2===0||j>=net.length))mix.push(out[i2++]);else if(j<net.length)mix.push(net[j++])}cb(mix)});
+}}
+function mixed(n,cb){var all=[],i,j;for(i=0;i<D.packs.length;i++)for(j=0;j<D.packs[i].q.length;j++)all.push(D.packs[i].q[j]);shuffle(all);var out=[];for(i=0;i<n&&i<all.length;i++)out.push(fromRow(all[i]));cb(out)}
+function reoMix(n,cb){var f=[REO.nums,function(){return REO.list('colours')},function(){return REO.list('greet')},function(){return REO.list('body')},function(){return REO.list('words')}],a=[],i;for(i=0;i<n;i++)a.push(pickOne(f)(ri(1,2)));cb(a)}
+function loading(){$('turn').innerHTML='';$('stage').innerHTML='<div class="load">Getting questions<br><i></i><i></i><i></i></div>';show('play')}
+
+/* =====================================================================
+   PLAYERS (trivia): 1 to 6, a typed name or a fun one, not saved
+   ===================================================================== */
+var NAMES=[],players=[];
+function setup(){
+  if(!NAMES.length)NAMES=[''];while(NAMES.length<S.players)NAMES.push('');NAMES=NAMES.slice(0,S.players);
+  var h='<h2>'+esc(CUR.name)+': who&#8217;s playing?</h2><p class="hint">How many players?</p><div class="prow">',i;
+  for(i=1;i<=6;i++)h+='<button type="button" class="btn'+(S.players===i?' sel':'')+'" data-np="'+i+'">'+i+'</button>';
+  h+='</div><p class="hint">Type a name, or tap Fun name. Names are only for this game.</p>';
+  for(i=0;i<NAMES.length;i++)h+='<div class="nrow"><span class="ndot" style="background:'+PCOL[i]+'"></span><input type="text" class="nin" maxlength="24" autocomplete="off" value="'+esc(NAMES[i])+'" aria-label="Player '+(i+1)+'&#8217;s name" placeholder="Player '+(i+1)+'"><button type="button" class="btn" data-fun="'+i+'">Fun name</button></div>';
+  h+='<button type="button" class="big" id="pgo">Start</button><button type="button" class="big alt" data-back="trivia">Back to topics</button>';
+  $('setc').innerHTML=h;show('setup');
+}
+function readNames(){var ins=$('setc').getElementsByTagName('input'),i;for(i=0;i<ins.length;i++)NAMES[i]=ins[i].value.replace(/^\s+|\s+$/g,'').slice(0,24)}
+on($('setc'),'click',function(e){
+  var b=up(e.target,'data-np',this);if(b){readNames();S.players=+b.getAttribute('data-np');saveS();setup();return}
+  b=up(e.target,'data-fun',this);if(b){readNames();var i=+b.getAttribute('data-fun');NAMES[i]=funName(NAMES);setup();return}
+  if(e.target.id==='pgo'){readNames();players=[];for(var j=0;j<NAMES.length;j++){if(!NAMES[j])NAMES[j]=S.players===1?'You':funName(NAMES);players.push({name:NAMES[j],color:PCOL[j],s:0})}start()}
+});
+
+/* =====================================================================
+   PLAY: one question at a time, no timers. Tap a choice (or the keypad
+   for maths when that setting is on), see right or wrong and why, then Next.
+   ===================================================================== */
+var R=null; /* {qs, i, done, miss:[], right, pi} */
+function start(qs){
+  if(qs){go(qs);return}
+  loading();CUR.make(S.n,function(a){if(!a.length){$('stage').innerHTML='<div class="note">The questions didn&#8217;t arrive. The internet may be down, or the question bank is busy.</div><button type="button" class="big" data-back="'+MODE+'">Choose another topic</button>';return}go(a)});
+}
+function go(qs){R={qs:qs,i:0,done:false,miss:[],right:0,pi:0,kv:''};if(MODE==='school'||!players.length)players=[{name:'You',color:PCOL[1],s:0}];for(var i=0;i<players.length;i++)players[i].s=0;paintQ();show('play')}
+function paintTurn(){
+  var p=players[R.pi],h=players.length>1?'<span class="who" style="background:'+p.color+'">'+esc(p.name)+'&#8217;s go</span>':'<span>'+esc(CUR.name)+'</span>';
+  h+='<span>Question '+(R.i+1)+' of '+R.qs.length+'</span><span>Score '+(players.length>1?p.s:R.right)+'</span>';$('turn').innerHTML=h;
+}
+function paintQ(){
+  var q=R.qs[R.i],h='',i;R.done=false;R.kv='';R.pi=players.length?R.i%players.length:0;paintTurn();
+  if(q.passage)h+='<div class="passage"><b>'+q.passage.t+'</b>'+q.passage.p+'</div>';
+  h+='<div class="q">'+q.q+'</div>'+(q.pic||'');
+  if(q.key&&S.keypad){h+='<div class="kpv empty" id="kpv">Type your answer</div><div class="kp">';var K=['7','8','9','4','5','6','1','2','3','.','0','⌫'];if(/\//.test(q.a))K[9]='/';for(i=0;i<K.length;i++)h+='<button type="button" data-k="'+K[i]+'">'+K[i]+'</button>';h+='</div><button type="button" class="big" data-kok="1">Check</button>'}
+  else{h+='<div class="opts">';for(i=0;i<q.opts.length;i++)h+='<button type="button" class="opt" data-o="'+i+'">'+disp(q.opts[i])+'</button>';h+='</div>'}
+  h+='<div id="res"></div>';$('stage').innerHTML=h;
+}
+function norm(s){return String(s).replace(/[,\s]/g,'').replace(/^0+(?=\d)/,'').replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'')}
+function answer(given,btn){
+  if(R.done)return;R.done=true;var q=R.qs[R.i],ok=norm(given)===norm(q.a),bs=$('stage').getElementsByTagName('button'),i,p=players[R.pi];
+  for(i=0;i<bs.length;i++){var o=bs[i].getAttribute('data-o');if(o===null)continue;var v=q.opts[+o];if(v===q.a)bs[i].className+=' right';else if(bs[i]===btn)bs[i].className+=' wrong';else bs[i].className+=' dim'}
+  if(ok){R.right++;p.s++}else R.miss.push(q);
+  var h='<div class="res'+(ok?'':' no')+'"><b>'+(ok?pickOne(['Right!','Yes!','Nailed it!','Correct!','Spot on!']):'Not quite.')+'</b>';
+  if(!ok)h+='The answer is <b style="display:inline">'+disp(q.a)+'</b>.';
+  if(!ok&&S.why&&q.why)h+='<span class="why">'+q.why+'</span>';else if(ok&&q.why&&MODE==='school'&&S.why&&Math.random()<.3)h+='<span class="why">'+q.why+'</span>';
+  h+='</div><button type="button" class="big" id="nx">'+(R.i+1<R.qs.length?'Next question':(players.length>1?'See the scores':'See how you did'))+'</button>';
+  $('res').innerHTML=h;paintTurn();SND.play(ok?TUNE.yes:TUNE.no);
+  setTimeout(function(){var n=$('nx');if(n&&n.scrollIntoView)try{n.scrollIntoView(false)}catch(e){}},50);
+}
+on($('stage'),'click',function(e){
+  var b=up(e.target,'data-o',this);if(b){answer(R.qs[R.i].opts[+b.getAttribute('data-o')],b);return}
+  b=up(e.target,'data-k',this);if(b&&!R.done){var k2=b.getAttribute('data-k');if(k2==='⌫')R.kv=R.kv.slice(0,-1);else if(R.kv.length<12)R.kv+=k2;var v=$('kpv');v.innerHTML=R.kv?disp(R.kv):'Type your answer';v.className='kpv'+(R.kv?'':' empty');return}
+  if(up(e.target,'data-kok',this)){if(!R.done&&R.kv){var kv=R.kv,q=R.qs[R.i];if(norm(kv)!==norm(q.a))kv=kv;answer(kv,null);var vv=$('kpv');if(vv)vv.className+=norm(kv)===norm(q.a)?'':' wrong'}return}
+  if(e.target.id==='nx'){R.i++;if(R.i<R.qs.length){paintQ();window.scrollTo(0,0)}else end();return}
+  b=up(e.target,'data-back',this);if(b)back(b.getAttribute('data-back'));
+});
+
+/* =====================================================================
+   END: scores for trivia; for school, how you did, the ones you missed,
+   and Practise the ones I missed
+   ===================================================================== */
+function end(){
+  var h='',i,n=R.qs.length;
+  if(players.length>1){var b=players.slice().sort(function(a,c){return c.s-a.s}),M=['1st','2nd','3rd'];h+='<h2>Scores</h2><table class="board">';for(i=0;i<b.length;i++)h+='<tr><td>'+(M[i]||'')+'</td><td><span class="ndot" style="display:inline-block;vertical-align:middle;background:'+b[i].color+'"></span> '+esc(b[i].name)+'</td><td class="n">'+b[i].s+'</td></tr>';h+='</table>'}
+  else{var st=R.right/n,s3=st>=.9?3:st>=.6?2:st>0?1:0;h+='<h2>You got '+R.right+' out of '+n+'</h2><div class="stars">'+'★★★'.slice(0,s3)+'<span style="color:#e1d5ef">'+'★★★'.slice(0,3-s3)+'</span></div><p style="text-align:center">'+(st===1?'Perfect round!':st>=.8?'Brilliant work!':st>=.5?'Good going. Practise makes it stick.':'Keep at it. Every try helps your brain grow.')+'</p>'}
+  if(R.miss.length){h+='<p class="ml2" style="margin-top:12px">The ones to look at again</p>';for(i=0;i<R.miss.length&&i<10;i++)h+='<div class="miss">'+R.miss[i].q.replace(/<svg[\s\S]*<\/svg>/,'')+' <b>'+disp(R.miss[i].a)+'</b></div>';
+    h+='<button type="button" class="big" id="again2">Practise the ones I missed</button>'}
+  h+='<button type="button" class="big'+(R.miss.length?' alt':'')+'" id="again">Play this topic again</button><button type="button" class="big alt" data-back="'+MODE+'">Choose another topic</button><button type="button" class="big alt" data-back="menu">Quiz menu</button>';
+  $('endc').innerHTML=h;show('end');SND.play(TUNE.end);
+}
+on($('endc'),'click',function(e){
+  if(e.target.id==='again2'){var m=shuffle(R.miss.slice());for(var i=0;i<m.length;i++)shuffle(m[i].opts);start(m);return}
+  if(e.target.id==='again'){start();return}
+  var b=up(e.target,'data-back',this);if(b)back(b.getAttribute('data-back'));
+});
+
+/* =====================================================================
+   NAVIGATION and taps on the picking screens
+   ===================================================================== */
+function back(to){if(to==='menu'){$('ttl').innerHTML='Quiz time';paintWishes();show('menu')}else if(to==='school')schoolPick();else triviaPick()}
+on($('menu'),'click',function(e){var b=up(e.target,'data-go',this);if(!b)return;if(b.getAttribute('data-go')==='school')schoolPick();else triviaPick()});
+var PICKED=null;
+function chooseTrivia(name,make){CUR={name:name,make:make};setup()}
+on($('pick'),'click',function(e){
+  var t=e.target,b;
+  if(t.id==='fgo'){var w=$('fq').value.replace(/^\s+|\s+$/g,'');if(w)triviaPick(find(w),w);return}
+  if(t.id==='sgo'){var w2=$('sq').value.replace(/^\s+|\s+$/g,'');if(w2){addWish(w2,'school');$('sq').value='';$('smsg').innerHTML='<div class="note">&#8220;'+esc(w2)+'&#8221; is on the wish list. Try one of the subjects above while you wait.</div>'}return}
+  b=up(t,'data-wish',this);if(b){addWish(b.getAttribute('data-wish'),'trivia');b.outerHTML='<div class="note">&#8220;'+esc(b.getAttribute('data-wish'))+'&#8221; is on the wish list.</div>';return}
+  b=up(t,'data-pk',this);if(b){var p=packById(b.getAttribute('data-pk'));chooseTrivia(p.t,fromPack(p,1));return}
+  b=up(t,'data-ot',this);if(b){var o=D.otdb[+b.getAttribute('data-ot')];chooseTrivia(o.t,function(n,cb){loading();otdb(o.o,n,cb)});return}
+  b=up(t,'data-x',this);if(b){var x=b.getAttribute('data-x');
+    if(x==='mix')chooseTrivia('Mixed bag',mixed);
+    else if(x==='reo')chooseTrivia('Te reo Māori',reoMix);
+    else if(x==='tt')chooseTrivia('Times tables',fromGen(GEN.times,4));
+    else if(x==='caps'){needGeo(function(ok){if(ok)chooseTrivia('Capital cities',fromGen(GG.caps,3));else $('pick').insertAdjacentHTML('afterbegin','<div class="note">The country list didn&#8217;t load. Check the internet.</div>')})}
+    return}
+  b=up(t,'data-sub',this);if(b){var si=+b.getAttribute('data-sub');if(SCHOOL[si].top.length===1&&!SCHOOL[si].top[0].lv)schoolGo(si,0);else topicPick(si);return}
+  b=up(t,'data-top',this);if(b){var p2=b.getAttribute('data-top').split(':'),s=SCHOOL[+p2[0]],tp=s.top[+p2[1]];if(tp.lv||tp.tables)levelPick(+p2[0],+p2[1]);else schoolGo(+p2[0],+p2[1]);return}
+  b=up(t,'data-lv',this);if(b){var g=$('sgo2'),s2=SCHOOL[+g.getAttribute('data-si')],t2=s2.top[+g.getAttribute('data-ti')];S.lv[s2.id+'.'+t2.id]=+b.getAttribute('data-lv');saveS();levelPick(+g.getAttribute('data-si'),+g.getAttribute('data-ti'));return}
+  b=up(t,'data-tab',this);if(b){var g2=$('sgo2');schoolGo(+g2.getAttribute('data-si'),+g2.getAttribute('data-ti'),+b.getAttribute('data-tab'));return}
+  if(t.id==='sgo2'){schoolGo(+t.getAttribute('data-si'),+t.getAttribute('data-ti'));return}
+  b=up(t,'data-back',this);if(b)back(b.getAttribute('data-back'));
+});
+on($('pick'),'keydown',function(e){if((e.keyCode||e.which)!==13)return;if(e.target.id==='fq')$('fgo').click();else if(e.target.id==='sq')$('sgo').click()});
+function schoolGo(si,ti,table){
+  var s=SCHOOL[si],t=s.top[ti],L=S.lv[s.id+'.'+t.id]||1,name=s.t+': '+t.t+(table?' ('+table+'s)':t.lv?' (level '+L+')':'');
+  players=[];
+  if(t.rd!==undefined){var P=D.reading[t.rd],a=[],i;for(i=0;i<P.q.length;i++){var q=fromRow(P.q[i]);q.passage=P;a.push(q)}CUR={name:name,make:function(n,cb){cb(a)}};start();return}
+  if(t.pk){CUR={name:name,make:fromPack(packById(t.pk),0)};start();return}
+  if(t.geo){needGeo(function(ok){if(!ok){$('pick').insertAdjacentHTML('afterbegin','<div class="note">The country list didn&#8217;t load. Check the internet.</div>');return}CUR={name:name,make:fromGen(t.f,L)};start()});return}
+  CUR={name:name,make:fromGen(t.f,L,table)};start();
+}
+
+/* =====================================================================
+   SOUND (soft tones; follows the main volume; Sounds setting turns off)
+   ===================================================================== */
+var SND={ac:null,
+  ctx:function(){if(this.ac)return this.ac;var A=window.AudioContext||window.webkitAudioContext;if(!A)return null;try{this.ac=new A()}catch(e){this.ac=null}return this.ac},
+  tone:function(f,t,len,v){var ac=this.ctx(),o,g;if(!ac)return;try{o=ac.createOscillator();g=ac.createGain?ac.createGain():ac.createGainNode();o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v,t+0.02);g.gain.linearRampToValueAtTime(0.0001,t+len);o.connect(g);g.connect(ac.destination);if(o.start){o.start(t);o.stop(t+len+0.02)}else{o.noteOn(t);o.noteOff(t+len+0.02)}}catch(e){}},
+  play:function(notes){if(!S.snd)return;var ac=this.ctx(),v=0.22*(window.FamSound?FamSound.level():1),t,i;if(!ac||!v)return;if(ac.resume&&ac.state==='suspended')try{ac.resume()}catch(e){}t=ac.currentTime+0.03;
+    for(i=0;i<notes.length;i++)this.tone(notes[i][0],t+notes[i][1],notes[i][2],v*(notes[i][3]||1))}
+};
+var TUNE={yes:[[660,0,0.1],[990,0.1,0.2]],no:[[330,0,0.15,0.6],[262,0.15,0.25,0.6]],end:[[392,0,0.15],[523,0.16,0.15],[659,0.32,0.15],[784,0.48,0.35]]};
+
+sets();paintWishes();
+if(/[?&]school/.test(location.search))schoolPick();else if(/[?&]trivia/.test(location.search))triviaPick();
+})();
+</script>
+<script>
+/* =====================================================================
+   TYPING PREVIEW: when a text box is in use, a big copy of what you type
+   sits at the top of the screen, so the fridge keyboard can't hide it.
+   The same as the other pages'. Remove this block, its CSS and the #tp HTML.
+   ===================================================================== */
+(function(){
+  var el=null,timer=null,d=document;
+  function $(id){return d.getElementById(id)}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+  function wants(t){if(!t||!t.tagName)return false;var g=t.tagName,ty=(t.getAttribute('type')||'text').toLowerCase();if(g==='TEXTAREA')return true;return g==='INPUT'&&(ty==='text'||ty==='search'||ty==='')}
+  function draw(){
+    var box=$('tpt'),v,at,c=d.createElement('i');if(!el)return;v=el.value||'';
+    at=typeof el.selectionStart==='number'?el.selectionStart:v.length;if(at>v.length)at=v.length;
+    box.innerHTML='';
+    if(v){box.appendChild(d.createTextNode(v.slice(0,at)));box.appendChild(c);box.appendChild(d.createTextNode(v.slice(at)));box.className=''}
+    else{box.appendChild(c);box.appendChild(d.createTextNode(el.getAttribute('placeholder')||'Start typing'));box.className='empty'}
+  }
+  function show(t){el=t;$('tpl').innerHTML=esc(t.getAttribute('aria-label')||t.getAttribute('placeholder')||'Typing').replace(/&amp;#8217;/g,'&#8217;');draw();$('tp').hidden=false;
+    clearInterval(timer);timer=setInterval(function(){if(d.activeElement!==el)hide();else draw()},400)}
+  function hide(){clearInterval(timer);timer=null;el=null;$('tp').hidden=true}
+  function inn(e){var t=e.target;if(wants(t)&&el!==t)show(t)}
+  function out(e){if(e.target===el)setTimeout(function(){if(d.activeElement!==el)hide()},50)}
+  d.addEventListener('focus',inn,true);d.addEventListener('focusin',inn,false);
+  d.addEventListener('blur',out,true);d.addEventListener('focusout',out,false);
+  function typed(e){if(e.target===el)draw()}
+  d.addEventListener('input',typed,false);d.addEventListener('keyup',typed,false);
+  $('tp').addEventListener('mousedown',function(e){e.preventDefault()},false);
+  $('tp').addEventListener('click',function(){var t=el;hide();if(t&&t.blur)t.blur()},false);
+})();
+</script>
+<script>
+/* =====================================================================
+   TAP SCROLL: the fridge doesn't pass on swipes, so two round buttons at
+   the bottom right move the page when it is taller than the screen.
+   Remove this script block and the TAP SCROLL CSS block to take it away.
+   ===================================================================== */
+(function(){
+  'use strict';
+  var pb=null;
+  function top(){return window.pageYOffset||document.documentElement.scrollTop||document.body.scrollTop||0}
+  function check(){
+    var h=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight),v=window.innerHeight,t=top(),j;
+    if(!pb){pb=document.createElement('div');pb.id='tspage';pb.innerHTML='<button type="button" data-tp="-1" aria-label="Page up">&#9650;</button><button type="button" data-tp="1" aria-label="Page down">&#9660;</button>';document.body.appendChild(pb)}
+    pb.hidden=!(h>v+8);j=pb.getElementsByTagName('button');j[0].disabled=t<4;j[1].disabled=t+v>=h-4;
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target;while(b&&b.nodeType===1&&!b.getAttribute('data-tp'))b=b.parentNode;
+    if(!b||b.nodeType!==1)return;window.scrollBy(0,Math.round(window.innerHeight*0.7)*(+b.getAttribute('data-tp')));setTimeout(check,350);
+  },false);
+  window.addEventListener('resize',check,false);window.addEventListener('scroll',check,false);
+  setInterval(check,1500);setTimeout(check,300);
+})();
+</script>
+</body>
+</html>
+</body>
+</html>
