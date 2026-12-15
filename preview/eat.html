@@ -14,7 +14,17 @@
   Self-contained, ES5 only, taps only. It sends nothing anywhere and keeps
   nothing except which cards were shown last (so they don't repeat).
   To remove: delete this file and the "We're eating" tile in index.html.
-  Each part below is its own block: KEEP AWAKE, FISH TANK, CARDS, SHOW, TIMER.
+  Each part below is its own block: KEEP AWAKE, FISH TANK, CARDS, SHOW,
+  DINNER SETTINGS, NOISE METER, TIMER.
+  Once dinner starts nothing asks to be tapped: the cards change by
+  themselves (the time between them is set on the start screen) and the
+  extra buttons stay hidden unless switched on in the settings there.
+  NOISE METER (off unless switched on, and only if the Microphone switch
+  under Edit is on): reads how loud the room is, live, five times a second,
+  and throws each reading away. It never records, keeps or sends sound.
+  If it stays too loud, the screen darkens and says "My ears!". A badge
+  shows whenever it is listening, and the microphone is let go the moment
+  dinner ends. It is relative loudness, not real decibels.
 -->
 <style>
 [hidden]{display:none!important}
@@ -55,6 +65,42 @@ button,a{font-family:inherit;color:inherit;cursor:pointer}
 @-webkit-keyframes wag{from{-webkit-transform:rotate(-14deg)}to{-webkit-transform:rotate(14deg)}}
 @keyframes wag{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
 #tank .chest{position:absolute;bottom:40px;right:12%;width:150px}
+
+/* ---------- DINNER SETTINGS (start screen) ---------- */
+#gaprow{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;margin:16px 0 0;color:#ffffff;font-size:26px;font-weight:800}
+#gaprow b{display:inline-block;min-width:6.5em;text-align:center}
+#gaprow .btn,#eset .btn{min-width:64px}
+#start .more{margin-top:12px;background:#455a64;color:#ffffff}
+#eset{background:rgba(255,255,255,.96);border-radius:26px;padding:14px 20px;margin:12px 0 0;max-width:860px;text-align:left}
+#eset .r{margin:6px 0;font-size:22px;font-weight:800}
+#eset .r b{display:inline-block;min-width:5.5em;text-align:center}
+#eset .btn{background:#eceff1;box-shadow:none;min-height:56px;font-size:22px}
+#eset .btn.sel{background:#0277bd;color:#ffffff}
+#eset .hint{font-size:18px;color:#5b6673;margin:6px 0;line-height:1.35}
+#nmeter{position:relative;height:30px;border-radius:999px;background:#e0e0e0;overflow:hidden;margin:8px 0}
+#nmeter i{position:absolute;left:0;top:0;bottom:0;width:100%;background:#43a047;-webkit-transform-origin:0 50%;transform-origin:0 50%}
+#nmeter i.hot{background:#e53935}
+#nmeter u{position:absolute;top:0;bottom:0;width:4px;background:#1d2633}
+html.fit #gaprow{font-size:36px}
+html.fit #eset .r{font-size:30px}
+html.fit #eset .btn{font-size:30px;min-height:76px}
+html.fit #eset .hint{font-size:26px}
+#bar .xb{display:none}
+#bar.btns .xb{display:inline-block}
+#bar .end{background:transparent;color:rgba(255,255,255,.55);box-shadow:none;font-size:20px;min-height:48px}
+
+/* ---------- NOISE METER: badge while listening, and the "My ears!" screen ---------- */
+#nbadge{position:fixed;left:12px;top:12px;z-index:45;background:rgba(6,30,52,.8);color:#ffffff;border-radius:999px;padding:6px 16px 6px 12px;font-size:18px;font-weight:800;pointer-events:none}
+#nbadge i{display:inline-block;width:12px;height:12px;border-radius:50%;background:#ef5350;margin-right:8px;vertical-align:0}
+html.fit #nbadge{font-size:26px}
+#ears{position:fixed;left:0;top:0;right:0;bottom:0;z-index:38;background:rgba(0,0,0,.88);color:#ffffff;text-align:center;pointer-events:none;opacity:0;-webkit-transition:opacity 1.2s;transition:opacity 1.2s;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center}
+#ears.on{opacity:1}
+#ears h2{font-size:90px;font-weight:900;margin:10px 0}
+#ears p{font-size:30px;opacity:.85;margin:0}
+#ears svg{width:220px;height:220px}
+html.fit #ears h2{font-size:140px}
+html.fit #ears p{font-size:44px}
+html.fit #ears svg{width:340px;height:340px}
 
 /* ---------- PET PEN (the games page's pen, shown on its own) ---------- */
 #penf{position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:2;background:#8bc34a}
@@ -109,14 +155,22 @@ html.fit #start .mins .btn small{font-size:30px}
     <button type="button" class="btn" data-m="20">20<small>minutes</small></button>
     <button type="button" class="btn" data-m="30">30<small>minutes</small></button>
   </div>
+  <!-- DINNER SETTINGS: the time between cards, and the rest under Settings -->
+  <div id="gaprow"></div>
+  <button type="button" class="btn more" id="esetb">Settings</button>
+  <div id="eset" hidden></div>
   <a class="btn home" href="./">Home</a>
 </div>
+<!-- NOISE METER: badge while listening, and the "My ears!" screen -->
+<div id="nbadge" hidden><i></i>Listening for loudness only</div>
+<div id="ears" aria-live="polite"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M62 20c-14-10-36-2-36 22 0 10 6 14 6 22s-6 10-6 16c0 8 10 12 18 6" fill="none" stroke="#ffcc80" stroke-width="7" stroke-linecap="round"/><path d="M52 40c0-8 10-8 10 0 0 6-8 8-8 14" fill="none" stroke="#ffcc80" stroke-width="6" stroke-linecap="round"/><path d="M74 30l12-8M78 46h14M74 62l12 8" stroke="#ef5350" stroke-width="6" stroke-linecap="round"/></svg><h2>My ears!</h2><p>Too loud. Quieter voices bring the fish back.</p></div>
 <div id="bar" hidden>
   <span id="left"></span>
-  <button type="button" class="btn" data-b="next">Next card</button>
-  <button type="button" class="btn scene" data-b="scene" id="scenebtn">Pet pen</button>
-  <button type="button" class="btn" data-b="more">+5 minutes</button>
-  <button type="button" class="btn done" data-b="done">We&#8217;re done</button>
+  <button type="button" class="btn xb" data-b="next">Next card</button>
+  <button type="button" class="btn scene xb" data-b="scene" id="scenebtn">Pet pen</button>
+  <button type="button" class="btn xb" data-b="more">+5 minutes</button>
+  <button type="button" class="btn done xb" data-b="done">We&#8217;re done</button>
+  <button type="button" class="btn end" data-b="done" id="endq">End</button>
 </div>
 <div id="prog" hidden><i id="progi"></i></div>
 <div id="over" hidden>
@@ -125,6 +179,31 @@ html.fit #start .mins .btn small{font-size:30px}
   <a class="btn" href="./">Home now</a>
 </div>
 
+<script>
+/* =====================================================================
+   MAIN VOLUME AND MICROPHONE (the same block on every fridge page)
+   One volume for every sound the pages make: games, Backwards talk,
+   Read aloud and the sound checks. It is kept on this screen in
+   'family-volume' (0 to 100 in steps of 10; 0 means sound off), and the
+   loudness is squared, so each step is easy to hear. Ted's walk alarm keeps
+   its own volume, so turning the games down doesn't quiet it.
+   'family-mic' is the microphone switch: 'on' lets Backwards talk ask for
+   the microphone; anything else (including never set) keeps it off.
+   Both are changed under Edit on the roster page; volume also on Home.
+   To remove: delete this block. Pages then play at full volume and treat
+   the microphone as switched off.
+   ===================================================================== */
+var FamSound={
+  KV:'family-volume',KM:'family-mic',DEF:70,
+  vol:function(){var v=this.DEF,s;try{s=localStorage.getItem(this.KV);if(s!==null&&s!==''&&!isNaN(+s))v=Math.max(0,Math.min(100,Math.round(+s/10)*10))}catch(e){}return v},
+  setVol:function(v){v=Math.max(0,Math.min(100,Math.round(v/10)*10));try{localStorage.setItem(this.KV,String(v))}catch(e){}return v},
+  step:function(d){return this.setVol(this.vol()+d*10)},
+  level:function(){var v=this.vol()/100;return v*v},
+  label:function(){var v=this.vol();return v?v+'%':'Sound off'},
+  micOn:function(){try{return localStorage.getItem(this.KM)==='on'}catch(e){return false}},
+  setMic:function(v){try{localStorage.setItem(this.KM,v?'on':'off')}catch(e){}}
+};
+</script>
 <script>
 (function(){
 'use strict';
@@ -320,11 +399,11 @@ var C={order:['joke','talk','fact'],turn:0,timer:0,aTimer:0,seen:{},
     c.className='';
     setTimeout(function(){
       c.innerHTML=h;c.className=k;void c.offsetWidth;c.className=k+' on';
-      if(k==='joke')me.aTimer=setTimeout(function(){var a=$('ans'),w=$('wait');if(a)a.className='a on';if(w)w.hidden=true},9000);
+      if(k==='joke')me.aTimer=setTimeout(function(){var a=$('ans'),w=$('wait');if(a)a.className='a on';if(w)w.hidden=true},Math.min(9000,Math.round(ES.gap*1000*0.45)));
     },650);
   },
-  start:function(){var me=this;me.load();me.show();clearInterval(me.timer);me.timer=setInterval(function(){me.show()},50000)},
-  next:function(){var me=this;clearInterval(me.timer);me.show();me.timer=setInterval(function(){me.show()},50000)},
+  start:function(){var me=this;me.load();me.show();clearInterval(me.timer);me.timer=setInterval(function(){me.show()},ES.gap*1000)},
+  next:function(){var me=this;clearInterval(me.timer);me.show();me.timer=setInterval(function(){me.show()},ES.gap*1000)},
   stop:function(){clearInterval(this.timer);clearTimeout(this.aTimer);$('card').className=''}
 };
 on($('card'),'click',function(){var a=$('ans');if(a&&a.className!=='a on'){clearTimeout(C.aTimer);a.className='a on';if($('wait'))$('wait').hidden=true}else C.next()});
@@ -351,6 +430,111 @@ var S={scene:'tank',timer:0,
 };
 
 /* =====================================================================
+   DINNER SETTINGS (this screen only, kept as 'family-eat-settings').
+   gap: seconds between cards. buttons: show Next card, Pet pen, +5 minutes
+   and We're done during dinner (off, so nothing asks to be tapped).
+   noise: the noise meter. limit: how loud is too loud (1 to 10).
+   hold: seconds it must stay too loud. rest: seconds the screen stays dark.
+   To remove: delete this block, its CSS and HTML; cards then change every
+   minute and the buttons stay hidden.
+   ===================================================================== */
+var EK='family-eat-settings',EDEF={gap:60,buttons:0,noise:0,limit:6,hold:3,rest:10};
+var GAPS=[20,30,45,60,90,120,180,300];
+var ES=(function(){var o={},k,v;try{o=JSON.parse(localStorage.getItem(EK)||'{}')||{}}catch(e){o={}}for(k in EDEF)if(EDEF.hasOwnProperty(k)&&typeof o[k]!=='number')o[k]=EDEF[k];return o})();
+function eKeep(){try{localStorage.setItem(EK,JSON.stringify(ES))}catch(e){}}
+function secs(n){return n<60?n+' seconds':n%60?Math.floor(n/60)+' min '+(n%60)+' s':(n/60)+(n===60?' minute':' minutes')}
+function micReady(){return !!(window.FamSound&&FamSound.micOn())}
+function paintES(){
+  function row(k,lab,val){return '<div class="r">'+lab+': <button type="button" class="btn" data-e="'+k+'" data-d="-1" aria-label="Less">&#8722;</button><b>'+val+'</b><button type="button" class="btn" data-e="'+k+'" data-d="1" aria-label="More">+</button></div>'}
+  function two(k,lab,a,b){return '<div class="r">'+lab+': <button type="button" class="btn'+(ES[k]?'':' sel')+'" data-t="'+k+'" data-v="0">'+a+'</button><button type="button" class="btn'+(ES[k]?' sel':'')+'" data-t="'+k+'" data-v="1">'+b+'</button></div>'}
+  $('gaprow').innerHTML='Cards change every <button type="button" class="btn" data-e="gap" data-d="-1" aria-label="Sooner">&#8722;</button><b>'+secs(ES.gap)+'</b><button type="button" class="btn" data-e="gap" data-d="1" aria-label="Later">+</button>';
+  var h=two('buttons','Buttons during dinner','Hidden','Shown')+'<p class="hint">Hidden means nothing on the screen asks to be tapped until dinner ends. A faint End button stays in the corner.</p>'
+    +two('noise','Noise meter','Off','On');
+  if(ES.noise){
+    h+=row('limit','Too loud at',ES.limit+' of 10')+row('hold','Loud for',ES.hold+' seconds')+row('rest','Dark for',ES.rest+' seconds');
+    h+=micReady()?'<div class="r"><button type="button" class="btn" id="ntb">'+(NZ.testing?'Stop the test':'Test the meter')+'</button></div><div id="nmeter"'+(NZ.testing?'':' hidden')+'><i id="nmi"></i><u style="left:'+(ES.limit*10)+'%"></u></div>'
+      :'<p class="hint">The noise meter needs the Microphone switch on (Edit, then Sound and microphone).</p>';
+    h+='<p class="hint">It measures how loud the room is and nothing else. Nothing is recorded, kept or sent, and the microphone is let go when dinner ends. It&#8217;s relative loudness, not real decibels, so use Test the meter to set the line.</p>';
+  }
+  $('eset').innerHTML=h;
+}
+on($('esetb'),'click',function(){$('eset').hidden=!$('eset').hidden;$('esetb').innerHTML=$('eset').hidden?'Settings':'Hide settings';paintES()});
+on($('start'),'click',function(e){
+  var b=e.target,k,d,i;while(b&&b!==this&&b.nodeType===1&&!b.getAttribute('data-e')&&!b.getAttribute('data-t')&&b.id!=='ntb')b=b.parentNode;
+  if(!b||b===this||b.nodeType!==1)return;
+  if(b.id==='ntb'){if(NZ.testing)NZ.close();else NZ.test();paintES();return}
+  if(b.getAttribute('data-t')){k=b.getAttribute('data-t');ES[k]=+b.getAttribute('data-v');if(k==='noise'&&!ES.noise)NZ.close();eKeep();paintES();return}
+  k=b.getAttribute('data-e');d=+b.getAttribute('data-d');
+  if(k==='gap'){i=GAPS.indexOf(ES.gap);if(i<0)i=3;ES.gap=GAPS[Math.max(0,Math.min(GAPS.length-1,i+d))]}
+  else if(k==='limit')ES.limit=Math.max(1,Math.min(10,ES.limit+d));
+  else if(k==='hold')ES.hold=Math.max(1,Math.min(10,ES.hold+d));
+  else if(k==='rest')ES.rest=Math.max(5,Math.min(60,ES.rest+5*d));
+  eKeep();paintES();
+});
+
+/* =====================================================================
+   NOISE METER: loudness only. The microphone is read through a Web Audio
+   analyser five times a second; each reading becomes one number (0 to 10)
+   and is thrown away. No recorder, nothing stored, nothing sent, and the
+   analyser isn't connected to the speakers. close() stops the microphone.
+   Scale: 10 is very loud (about -10 dB from the top), each step 5 dB.
+   ===================================================================== */
+var NZ={st:null,ac:null,src:null,an:null,buf:null,t:0,want:0,testing:false,loud:0,dark:false,dT:0,
+  can:function(){return micReady()&&!!(window.AudioContext||window.webkitAudioContext)&&!!((navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)||navigator.webkitGetUserMedia||navigator.getUserMedia)},
+  open:function(each){
+    var me=this,tok,c;me.close();if(!me.can())return;tok=++me.want;
+    function got(st){
+      var A=window.AudioContext||window.webkitAudioContext;
+      if(tok!==me.want){me.stopTracks(st);return}
+      me.st=st;
+      try{me.ac=new A();me.src=me.ac.createMediaStreamSource(st);me.an=me.ac.createAnalyser();me.an.fftSize=1024;me.buf=new Uint8Array(me.an.fftSize);me.src.connect(me.an)}catch(e){me.close();return}
+      $('nbadge').hidden=false;me.t=setInterval(function(){each(me.level())},200);
+    }
+    function no(){if(tok===me.want)me.close()}
+    try{
+      if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false}).then(got,no);
+      else (navigator.webkitGetUserMedia||navigator.getUserMedia).call(navigator,{audio:true,video:false},got,no);
+    }catch(e){no()}
+  },
+  level:function(){
+    var b=this.buf,i,v,sum=0,db;if(!this.an||!b)return 0;
+    this.an.getByteTimeDomainData(b);
+    for(i=0;i<b.length;i++){v=(b[i]-128)/128;sum+=v*v;b[i]=0}
+    db=20*Math.log(Math.sqrt(sum/b.length)+1e-6)/Math.LN10;
+    return Math.max(0,Math.min(10,(db+60)/5));
+  },
+  stopTracks:function(st){try{var l=st.getTracks?st.getTracks():st.getAudioTracks(),i;for(i=0;i<l.length;i++)l[i].stop()}catch(e){try{st.stop()}catch(e2){}}},
+  close:function(){
+    var me=this;me.want++;clearInterval(me.t);me.t=0;me.testing=false;
+    try{if(me.src)me.src.disconnect()}catch(e){}
+    if(me.st)me.stopTracks(me.st);
+    try{if(me.ac&&me.ac.close)me.ac.close()}catch(e){}
+    me.st=me.ac=me.src=me.an=me.buf=null;$('nbadge').hidden=true;me.calm(true);
+  },
+  test:function(){
+    var me=this,until=now()+20000;
+    me.open(function(lv){
+      var i=$('nmi'),v='scaleX('+(lv/10).toFixed(3)+')';
+      if(i){i.style.webkitTransform=v;i.style.transform=v;i.className=lv>=ES.limit?'hot':''}
+      if(now()>until){me.close();paintES()}
+    });
+    me.testing=true;
+  },
+  dinner:function(){
+    var me=this;if(!ES.noise)return;me.loud=0;
+    me.open(function(lv){
+      if(me.dark)return;
+      if(lv>=ES.limit)me.loud+=0.2;else me.loud=Math.max(0,me.loud-0.4);
+      if(me.loud>=ES.hold){me.loud=0;me.dark=true;$('ears').className='on';clearTimeout(me.dT);me.dT=setTimeout(function(){me.calm()},ES.rest*1000)}
+    });
+  },
+  calm:function(){clearTimeout(this.dT);this.dark=false;this.loud=0;var e=$('ears');if(e)e.className=''}
+};
+window.addEventListener('pagehide',function(){NZ.close()},false);
+window.addEventListener('beforeunload',function(){NZ.close()},false);
+paintES();
+
+/* =====================================================================
    TIMER: 10, 20 or 30 minutes, +5 minutes, or We're done. At the end it
    says so, lets the screen go, and returns to the home page.
    ===================================================================== */
@@ -358,8 +542,9 @@ var T={running:false,end:0,total:0,timer:0,
   start:function(m){
     var me=this;me.running=true;me.total=m*60000;me.end=now()+me.total;
     AW.hold();
-    $('start').hidden=true;$('bar').hidden=false;$('prog').hidden=false;$('over').hidden=true;
-    C.start();S.start();
+    NZ.close();
+    $('start').hidden=true;$('bar').hidden=false;$('bar').className=ES.buttons?'btns':'';$('prog').hidden=false;$('over').hidden=true;
+    C.start();S.start();NZ.dinner();
     clearInterval(me.timer);me.timer=setInterval(function(){me.tick()},1000);me.tick();
   },
   more:function(){this.end+=5*60000;this.total+=5*60000;this.tick()},
@@ -372,7 +557,7 @@ var T={running:false,end:0,total:0,timer:0,
     if(AW.how==='lock')AW.again();
   },
   finish:function(){
-    clearInterval(this.timer);this.running=false;C.stop();S.stop();AW.letGo();
+    clearInterval(this.timer);this.running=false;C.stop();S.stop();NZ.close();AW.letGo();
     $('bar').hidden=true;$('prog').hidden=true;$('over').hidden=false;
     setTimeout(function(){location.href='./'},20000);
   }
@@ -381,7 +566,8 @@ on($('start'),'click',function(e){var b=e.target;while(b&&b!==this&&!b.getAttrib
 on($('bar'),'click',function(e){var b=e.target;while(b&&b!==this&&!b.getAttribute('data-b'))b=b.parentNode;if(!b||!b.getAttribute)return;var a=b.getAttribute('data-b');
   if(a==='next')C.next();else if(a==='more')T.more();else if(a==='scene')S.toggle();else if(a==='done')T.finish()});
 /* if nobody picks a time, go back home after 2 quiet minutes */
-setTimeout(function(){if(!T.running&&$('over').hidden)location.href='./'},120000);
+var quiet=now();document.addEventListener('click',function(){quiet=now()},true);
+setInterval(function(){if(!T.running&&$('over').hidden&&now()-quiet>120000){NZ.close();location.href='./'}},5000);
 })();
 </script>
 </body>
