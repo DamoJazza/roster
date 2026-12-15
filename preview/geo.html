@@ -383,11 +383,11 @@ on($('qsets'),'click',function(e){
    ===================================================================== */
 var MODE='solo',NAMES=[],players=[],pi=0,R=null,used={},SEQ=[];
 var MODEH={solo:'Solo quest',turns:'Take turns',challenge:'Challenge',chaos:'Chaos mode'};
-function readNames(){var l=$('names').querySelectorAll('.nin'),i;for(i=0;i<l.length;i++)NAMES[i]=l[i].value.replace(/^\s+|\s+$/g,'').slice(0,20)}
+function readNames(){var l=$('names').querySelectorAll('.nin'),i;for(i=0;i<l.length;i++)NAMES[i]=l[i].value.replace(/^\s+|\s+$/g,'').slice(0,24)}
 function paintSetup(){
   var h='',i;$('modeh').innerHTML=MODEH[MODE];$('cntbox').hidden=MODE==='solo';
   for(i=2;i<=6;i++)h+='<button type="button" class="btn'+(NAMES.length===i?' sel':'')+'" data-n="'+i+'">'+i+'</button>';$('cnt').innerHTML=h;h='';
-  for(i=0;i<NAMES.length;i++)h+='<div class="nrow"><span class="ndot" style="background:'+PCOL[i]+'"></span><input type="text" class="nin" maxlength="20" autocomplete="off" value="'+esc(NAMES[i])+'" aria-label="Player '+(i+1)+'&#8217;s name" placeholder="Player '+(i+1)+'"><button type="button" class="btn" data-fun="'+i+'">Fun name</button></div>';
+  for(i=0;i<NAMES.length;i++)h+='<div class="nrow"><span class="ndot" style="background:'+PCOL[i]+'"></span><input type="text" class="nin" maxlength="24" autocomplete="off" value="'+esc(NAMES[i])+'" aria-label="Player '+(i+1)+'&#8217;s name" placeholder="Player '+(i+1)+'"><button type="button" class="btn" data-fun="'+i+'">Fun name</button></div>';
   $('names').innerHTML=h;
 }
 function setCount(n){readNames();while(NAMES.length<n)NAMES.push(funName(NAMES));NAMES.length=n;paintSetup()}

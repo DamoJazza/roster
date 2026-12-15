@@ -318,11 +318,11 @@ document.addEventListener('click',function(e){
    ===================================================================== */
 var GAMES={},GAME=null,NAMES=[],players=[],pi=0,clockT=0,clockLeft=0,clockLast=0;
 function show(id){var l=['menu','setup','pass','play','end'],i;for(i=0;i<l.length;i++)$(l[i]).hidden=l[i]!==id;window.scrollTo(0,0)}
-function readNames(){var l=$('names').querySelectorAll('.nin'),i;for(i=0;i<l.length;i++)NAMES[i]=l[i].value.replace(/^\s+|\s+$/g,'').slice(0,20)}
+function readNames(){var l=$('names').querySelectorAll('.nin'),i;for(i=0;i<l.length;i++)NAMES[i]=l[i].value.replace(/^\s+|\s+$/g,'').slice(0,24)}
 function paintSetup(){
   var h='',i;$('seth').innerHTML=esc(GAMES[GAME].title);
   for(i=1;i<=6;i++)h+='<button type="button" class="btn'+(NAMES.length===i?' sel':'')+'" data-n="'+i+'">'+i+'</button>';$('cnt').innerHTML=h;h='';
-  for(i=0;i<NAMES.length;i++)h+='<div class="nrow"><span class="ndot" style="background:'+PCOL[i]+'"></span><input type="text" class="nin" maxlength="20" autocomplete="off" value="'+esc(NAMES[i])+'" aria-label="Player '+(i+1)+'&#8217;s name" placeholder="Player '+(i+1)+'"><button type="button" class="btn" data-fun="'+i+'">Fun name</button></div>';
+  for(i=0;i<NAMES.length;i++)h+='<div class="nrow"><span class="ndot" style="background:'+PCOL[i]+'"></span><input type="text" class="nin" maxlength="24" autocomplete="off" value="'+esc(NAMES[i])+'" aria-label="Player '+(i+1)+'&#8217;s name" placeholder="Player '+(i+1)+'"><button type="button" class="btn" data-fun="'+i+'">Fun name</button></div>';
   $('names').innerHTML=h;
 }
 function setCount(n){readNames();while(NAMES.length<n)NAMES.push(funName(NAMES));NAMES.length=n;paintSetup()}
