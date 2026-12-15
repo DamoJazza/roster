@@ -397,7 +397,7 @@ function finish(won){
   if(R.mode==='mic'&&window.Skill&&Skill.result)Skill.result('note',R.won);
   if(R.mode!=='demo')addScore(stars);
   chime(R.won);
-  var h='<div class="card pop"><h2>'+(R.won?pick(['You held it!','Spot on!','What a singer!']):R.cnt?'Nice try!':'The fridge didn&#8217;t hear a note')+'</h2>'
+  var h='<div class="card pop"><h2>'+(R.won?(stars>2?pick(['Spot on!','What a singer!']):stars>1?pick(['You held it!','Nicely held!']):'You held it, just!'):R.cnt?'Nice try!':'The fridge didn&#8217;t hear a note')+'</h2>'
     +'<div class="stars">'+starStr(stars)+'</div>'
     +(R.cnt?'<p>The note was <b>'+nm(R.target)+'</b>. You held it for <b>'+Math.min(R.best,S.hold).toFixed(1)+' seconds</b>, and on average you were '+words(R.trace)+'.</p><p class="big">'+acc+'% close</p>'
       :'<p>Try singing a little louder, close to the fridge, with an &#8220;ooo&#8221; or &#8220;laaa&#8221;.</p>')
@@ -413,7 +413,7 @@ function words(tr){
 function starStr(n){var s='',i;for(i=0;i<3;i++)s+=i<n?'&#9733;':'<s>&#9733;</s>';return s}
 function drawTrace(cv){
   var x=cv&&cv.getContext&&cv.getContext('2d');if(!x||!R)return;
-  var w=cv.width,h=cv.height,span=S.listen,i,cy=h/2,sc=h/2/200,tol=R.tol*sc;
+  var w=cv.width,h=cv.height,span=Math.max(1,R.trace.length?R.trace[R.trace.length-1][0]+0.3:1),i,cy=h/2,sc=h/2/200,tol=R.tol*sc;
   x.clearRect(0,0,w,h);x.fillStyle='rgba(255,179,0,.35)';x.fillRect(0,cy-tol,w,2*tol);
   x.strokeStyle='#ffb300';x.lineWidth=3;x.beginPath();x.moveTo(0,cy);x.lineTo(w,cy);x.stroke();
   x.strokeStyle='#e53935';x.lineWidth=4;x.beginPath();var st=false,p;
