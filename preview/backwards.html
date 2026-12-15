@@ -286,6 +286,7 @@ paintPlayers();
 function noMic(why){
   $('nomic').hidden=false;
   $('nomicwhy').innerHTML=why==='none'?'This browser can&#8217;t use a microphone.':
+    /NotFound|DevicesNotFound/i.test(why)?'This screen doesn&#8217;t seem to have a microphone the browser can use.':
     /NotAllowed|Permission|Security/i.test(why)?'The microphone wasn&#8217;t allowed. If you tapped No by mistake, reload the page and tap Allow.':
     'The microphone didn&#8217;t start ('+esc(why)+').';
 }

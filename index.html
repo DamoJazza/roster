@@ -540,6 +540,34 @@ html.fit #walkal .walon{min-height:150px;font-size:60px}
 #tspage button{width:2.9em;height:2.9em;margin-top:.35em;border-radius:50%;background:#233142;background:rgba(35,49,66,.82);color:#ffffff;font-size:1.15em;border:2px solid #ffffff;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25)}
 #tspage button[disabled]{opacity:.3}
 body.homing>#tspage{visibility:visible}
+/* ===== MY DAY (forecast and story, from My stuff) ===== */
+#myday{position:fixed;left:0;top:0;right:0;bottom:0;z-index:13;background:rgba(20,26,36,.6);display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;padding:16px}
+#myday[hidden]{display:none}
+body.homing>#myday{visibility:visible}
+body.mdopen>#tp{z-index:30}
+#mdbox{width:100%;max-width:860px;max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#ffffff;border-radius:28px;box-shadow:0 14px 40px rgba(0,0,0,.4)}
+#myday .wb{min-height:56px;margin:4px;padding:6px 18px;border-radius:16px;border:2px solid #d8ccb9;background:#ffffff;color:#1d2633;font-size:21px;font-weight:900;display:inline-block}
+#myday .wb.on{background:#1d2633;border-color:#1d2633;color:#ffffff}
+#myday .wgo{background:#2e7d32;border-color:#2e7d32;color:#ffffff}
+.mdh{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between;padding:14px 18px;border-radius:28px 28px 0 0;color:#ffffff}
+.mdh h2{margin:0;font-size:34px;font-weight:900}
+.mdt{padding:10px 14px 0}
+.mdb{padding:6px 22px 10px;font-size:22px;line-height:1.45}
+.mdb p{margin:8px 0}
+.mdo{font-style:italic;color:#5b6673}
+.mdl{display:-webkit-flex;display:flex;margin:10px 0}
+.mdl span{-webkit-flex:1;flex:1;margin-right:10px;background:#fff6e0;border-radius:16px;padding:8px 12px;font-size:18px;font-weight:800;color:#8a5a00}
+.mdl b{display:block;font-size:26px;color:#1d2633}
+.mds{background:#f1ecff;border-radius:16px;padding:10px 14px;font-weight:800}
+#myday .wl{margin:12px 0 2px;font-weight:900;font-size:20px}
+#mdbox>.wgo{margin:4px 22px 20px}
+#mdline{width:100%;min-height:56px;font-size:22px;border:2px solid #d8ccb9;border-radius:14px;padding:8px 12px;font-family:inherit}
+.mdst{border-top:1px solid #efe6d8;padding:8px 0}
+.mdst small{display:block;font-weight:900;color:#5b6673}
+html.fit #mdbox{max-width:1000px}
+html.fit .mdb{font-size:30px}
+html.fit .mdh h2{font-size:46px}
+html.fit #myday .wb{font-size:28px;min-height:72px}
 </style>
 </head>
 <body>
@@ -704,6 +732,7 @@ body.homing>#tspage{visibility:visible}
 <div id="mpop" hidden role="dialog" aria-modal="true"></div>
 <!-- ===== WHO'S HERE: PIN pad and My stuff ===== -->
 <div id="whod" hidden role="dialog" aria-modal="true"><div id="whobox"></div></div>
+<div id="myday" hidden role="dialog" aria-modal="true"><div id="mdbox"></div></div>
 
 <!-- ===== RESTING SCREEN: shown after a few quiet minutes; a tap wakes it ===== -->
 <div id="rest" hidden aria-label="Tap to wake"><div class="rg"></div><div class="rcard" id="rcard"></div><div class="rhint">Tap anywhere to wake</div></div>
@@ -1001,6 +1030,7 @@ App.add({
   init:function(){
     var me=this;
     on($('mebar'),'click',function(e){var b=up(e.target,'data-me',$('mebar'));if(b)me.open(b.getAttribute('data-me'))});
+    App.jobsOf=function(id,dt){return me.jobs(id,dt)}; /* used by My day */
     on($('me'),'click',function(e){
       me.poke();
       if(up(e.target,'data-x',$('me'))){me.close();return}
@@ -1686,6 +1716,7 @@ App.add({
    and the Home button in the header.
    ===================================================================== */
 var ICON={
+  back:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/>',
   eat:'<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10"/><path d="M16 21V3c-2 1-3.5 3.5-3.5 7 0 2 1.5 3 3.5 3"/>',
   roster:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9z"/><path d="M8.5 13l2.5 2.5 4.5-5"/>',
   calendar:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',
@@ -1701,7 +1732,8 @@ var TILES=[
   {id:'whiteboard',name:'Whiteboard',color:'#00838f',go:'board.html',sub:'Draw, colour in, dot to dot and pixel art'},
   {id:'todo',name:'To-do',color:'#2e7d32',soon:'Lists to tick off'},
   {id:'games',name:'Games',color:'#7c4dff',go:'games.html',sub:'13 games and a pet pen'},
-  {id:'eat',name:'We\u2019re eating',color:'#0277bd',go:'eat.html',sub:'Fish, pets and Dad jokes for 10, 20 or 30 minutes'}
+  {id:'eat',name:'We\u2019re eating',color:'#0277bd',go:'eat.html',sub:'Fish, pets and Dad jokes for 10, 20 or 30 minutes'},
+  {id:'back',name:'Backwards talk',color:'#5e35b1',go:'backwards.html',sub:'Say a word, hear it backwards, then copy it'}
 ];
 App.add({
   open:false,
@@ -1890,7 +1922,7 @@ App.add({
     for(i=0;i<PAL.length;i++)h+='<button type="button" data-wa="col" data-c="'+PAL[i]+'" class="wc'+(PAL[i]===cur?' on':'')+'" style="background:'+PAL[i]+'" aria-label="Colour '+(i+1)+'"></button>';
     h+='</div></div>';
     h+='<div class="wsec"><div class="wl">My things</div>'
-      +'<a class="wb wlink" href="games.html#makepet">My pets</a><a class="wb wlink" href="games.html#pen">Pet pen</a><a class="wb wlink" href="colour.html">My pictures</a></div>';
+      +'<a class="wb wlink" href="games.html#makepet">My pets</a><a class="wb wlink" href="games.html#pen">Pet pen</a><a class="wb wlink" href="colour.html">My pictures</a>'+(App.whoMore?App.whoMore(p.id):'')+'</div>';
     h+='<div class="wsec"><div class="wl">My settings</div><button type="button" class="wb" data-wa="pin">Change my PIN</button>'
       +(this.lastScores?'<button type="button" class="wb wgo" data-wa="back">Bring my scores back</button>':'<button type="button" class="wb" data-wa="scores">Clear my best scores</button>')+'</div>';
     if(this.grown(p.id)){
@@ -1918,6 +1950,131 @@ App.add({
       if(App.homeToast)App.homeToast('Done. '+esc(App.S.people[o]?App.S.people[o].name:'They')+' chooses a new PIN next time.');me.draw();return}
   }
 });
+
+/* =====================================================================
+   MODULE: My day (from "My stuff" on the Who's here profile).
+   Two parts, both kind and kid-safe:
+   1. My forecast: a horoscope-style forecast made from real things on this
+      screen (today's jobs from the roster, the weather, the word of the day,
+      their own pets), plus a lucky colour, a lucky number and a silly
+      prediction. It is worked out from their name and the date, so it stays
+      the same all day.
+   2. Tell my day: tap a mood, the best bit and something funny (or type a
+      line), and it becomes a short story. Stories stay on this screen only
+      ('family-myday@' + person), the last 10 for each person.
+   Read it aloud uses the browser's voice if it has one.
+   Nothing about the family is written here: names, jobs, pets and words
+   all come from what is already saved on this screen.
+   To remove: delete this module, the MY DAY CSS, the #myday box, the
+   App.whoMore line in the who's here "My stuff" list, and the two one-line
+   hooks App.jobsOf (ME module) and App.kupuToday (word of the day).
+   ===================================================================== */
+(function(){
+  var MDK='family-myday@',KEEP=10;
+  function seedOf(s){var h=2166136261,i;for(i=0;i<s.length;i++){h^=s.charCodeAt(i);h=(h*16777619)>>>0}return h}
+  function rng(seed){var s=seed||1;return function(){s=(s*1103515245+12345)>>>0;return ((s>>>8)&65535)/65536}}
+  function pick(r,a){return a[Math.floor(r()*a.length)]}
+  function strip(h){var d=document.createElement('div');d.innerHTML=h;return d.textContent||d.innerText||''}
+  /* ---- the forecast's words ---- */
+  var OPEN=['The fridge has looked into its crystal ice cube, and it says:','The magnets have spoken. Here is your forecast:','Fresh from the fridge&#8217;s cosmic crisper drawer:','The stars over the kitchen have lined up just for you:'];
+  var JOBS1=['Your path today leads past ','Destiny has a little list for you: ','The universe has pencilled in ','Heroes have quests. Yours today: '];
+  var ALLDONE=['And look at that: you&#8217;ve already ticked them all. Legend!','Already done? The stars are doing a happy dance.'];
+  var SOMEDONE=['You&#8217;ve made a start, and the stars noticed.','One step at a time, and you&#8217;re on your way.'];
+  var NONE=['The stars see no jobs for you today. A rare and lucky day!','Your list is empty today. Use the extra time wisely, or very silly.'];
+  var WX={clear:['The sun has big plans for you, so hats and sunscreen are your superpowers.','Clear skies mean clear thinking. Great day for a good idea.'],
+    cloudy:['Clouds overhead, but your bright side will shine through.','A cloudy day is perfect for cosy plans and good chats.'],
+    rainy:['Puddles are in your future. Choose them wisely.','Rain is on the way, and so is a perfect excuse for a game inside.'],
+    windy:['Hold on to your hat: the wind has opinions today.'],
+    stormy:['Thunder may grumble, but you&#8217;ll be the calm one.']};
+  var COLOURS=['sunshine yellow','pavlova white','kiwifruit green','sky blue','beetroot purple','pōhutukawa red','sea-glass teal','marshmallow pink','toast brown','tangerine orange'];
+  var SILLY=['A spoon will be exactly where you left it. Amazing.','Someone will laugh at something you say. Be ready to take a bow.','You will find a snack you forgot about. Treasure!','A sock may try to escape. Do not let it win.','You will have one very good idea before dinner.','The next yawn you see will be catching. Sorry in advance.','A sneaky high five is heading your way.','You will be brilliant at something small today, like a perfect sandwich.','A tiny bit of patience will pay off big time.','You will make someone smile without even trying.','The fridge predicts a dance move. Possibly in the kitchen.','Your next drink of water will be the best one yet.','A kind word you give today will boomerang back to you.','You will hum a song and get it stuck in someone&#8217;s head.','Something will be funnier than it should be. Enjoy it.'];
+  function weatherKind(){
+    var o=null,c;try{o=JSON.parse(localStorage.getItem('family-weather')||'null')}catch(e){}
+    if(!o||!o.data||!o.data.current||new Date().getTime()-o.at>6*3600000)return null;
+    c=o.data.current.weather_code;
+    var k=c===0||c===1?'clear':c>=95?'stormy':(c>=51&&c<=67)||(c>=80&&c<=82)?'rainy':'cloudy';
+    if(o.data.current.wind_speed_10m>35)k='windy';
+    return {k:k,t:Math.round(o.data.current.temperature_2m)};
+  }
+  function pets(id){var o=null;try{o=JSON.parse(localStorage.getItem('family-pets@'+id)||'null')}catch(e){}var a=[],i;if(o){if(o.saved)for(i=0;i<o.saved.length;i++)if(o.saved[i].name)a.push(o.saved[i]);if(!a.length&&o.cur&&o.cur.name)a.push(o.cur)}return a}
+  function forecast(id){
+    var p=App.person(id),n=new Date(),r=rng(seedOf(p.name+'|'+key(n))),h=[],js=App.jobsOf?App.jobsOf(id,n):[],names=[],done=0,ticks=0,i,w,pt,k;
+    h.push('<p class="mdo">'+pick(r,OPEN)+'</p>');
+    for(i=0;i<js.length;i++){if(js[i].text==='Your day')continue;names.push(esc(js[i].text));if(js[i].c){ticks++;if(js[i].done)done++}}
+    if(names.length){
+      h.push('<p>'+pick(r,JOBS1)+'<b>'+(names.length>1?names.slice(0,-1).join('</b>, <b>')+'</b> and <b>'+names[names.length-1]:names[0])+'</b>. '
+        +(ticks&&done===ticks?pick(r,ALLDONE):done?pick(r,SOMEDONE):'You&#8217;ve got this.')+'</p>');
+    }else h.push('<p>'+pick(r,NONE)+'</p>');
+    w=weatherKind();if(w)h.push('<p>'+pick(r,WX[w.k]||WX.cloudy)+' (About '+w.t+'&#176; right now.)</p>');
+    if(App.kupuToday){k=App.kupuToday(n);h.push('<p>Your word of power today is <b>'+k[0]+'</b>, which means '+k[1]+'. Say it once and feel the magic.</p>')}
+    pt=pets(id);if(pt.length){var pp=pick(r,pt);h.push('<p><b>'+esc(pp.name)+'</b> has a message for you: '+(pp.k==='dog'?'&#8220;Woof! You are my favourite human.&#8221;':'&#8220;Meow. You may pat me now.&#8221;')+'</p>')}
+    h.push('<div class="mdl"><span>Lucky colour<b>'+pick(r,COLOURS)+'</b></span><span>Lucky number<b>'+(1+Math.floor(r()*99))+'</b></span></div>');
+    h.push('<p class="mds">&#10024; '+pick(r,SILLY)+'</p>');
+    return h.join('');
+  }
+  /* ---- tell my day ---- */
+  var MOODS=['happy','excited','calm','silly','tired','a bit grumpy','proud','curious'];
+  var BEST=['playing outside','seeing friends','something yummy','learning something new','a game','the pets','family time','a lazy rest','being creative','sport'];
+  var FUNNY=['a funny face','a joke that landed','a silly accident','a weird noise','a pet doing something odd','someone&#8217;s dance moves','nothing yet, but there&#8217;s still time'];
+  function story(nm,c,line,seed){
+    var r=rng(seed),m=c.mood||'happy',b=c.best||'a nice surprise',f=c.funny||'',s=[];
+    s.push(pick(r,['Once upon a today, ','In a house not far from the fridge, ','This is the true story of how ','Breaking news from the kitchen: '])+'<b>'+esc(nm)+'</b> '+pick(r,['woke up feeling ','started the day ','set off ','was having a day that felt '])+(m==='a bit grumpy'?'a bit grumpy (it happens to everyone)':m)+'.');
+    s.push(pick(r,['The best bit was ','Everything got better because of ','The highlight, the absolute top moment, was ','Nobody could have guessed the best part: '])+b+'.');
+    if(f===FUNNY[FUNNY.length-1])s.push('Nothing funny has happened yet, but there&#8217;s still time.');
+    else if(f){var st=pick(r,['Then came ','There was also ','The funniest moment? '])
+      s.push(st+(st.charAt(st.length-2)==='?'?f.charAt(0).toUpperCase()+f.slice(1):f)+pick(r,[', and the whole fridge giggled.','. It will go down in history.','. Classic.']))}
+    if(line)s.push(esc(nm)+' says: &#8220;'+esc(line.charAt(0).toUpperCase()+line.slice(1))+(/[.!?]$/.test(line)?'':'.')+'&#8221;');
+    s.push(pick(r,['The end. Tomorrow&#8217;s chapter starts at breakfast.','And that, friends, was a day well lived.','Stay tuned for the sequel.','The fridge gives this day a big gold star.']));
+    return s.join(' ');
+  }
+  function load(id){var o=null;try{o=JSON.parse(localStorage.getItem(MDK+id)||'null')}catch(e){}return o&&o.list?o:{list:[]}}
+  function keep(id,o){try{localStorage.setItem(MDK+id,JSON.stringify(o))}catch(e){}}
+
+  var M={id:null,tab:'f',pick:{},
+    open:function(id){if(!App.person(id))return;this.id=id;this.tab='f';this.pick={};$('myday').hidden=false;setClass(document.body,'mdopen',true);this.draw()},
+    close:function(){this.id=null;$('myday').hidden=true;setClass(document.body,'mdopen',false);try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}},
+    chips:function(k,list){var h='<div class="mdc">',i;for(i=0;i<list.length;i++)h+='<button type="button" class="wb'+(this.pick[k]===list[i]?' on':'')+'" data-md="pick" data-k="'+k+'" data-v="'+i+'">'+list[i]+'</button>';return h+'</div>'},
+    draw:function(){
+      var me=this,p=App.person(me.id),h,o,i;if(!p){me.close();return}
+      h='<div class="mdh" style="background:'+colorOf(p)+'"><h2>'+esc(p.name)+'&#8217;s day</h2><button type="button" class="wb" data-md="x">Close</button></div>';
+      h+='<div class="mdt"><button type="button" class="wb'+(me.tab==='f'?' on':'')+'" data-md="tf">My forecast</button><button type="button" class="wb'+(me.tab==='t'?' on':'')+'" data-md="tt">Tell my day</button></div>';
+      if(me.tab==='f')h+='<div class="mdb" id="mdtext">'+forecast(me.id)+'</div>'+(window.speechSynthesis?'<button type="button" class="wb wgo" data-md="say">Read it aloud</button>':'');
+      else{
+        h+='<div class="mdb"><div class="wl">How are you feeling?</div>'+me.chips('mood',MOODS)
+          +'<div class="wl">The best bit of today</div>'+me.chips('best',BEST)
+          +'<div class="wl">Something funny</div>'+me.chips('funny',FUNNY)
+          +'<div class="wl">Or add your own line (optional)</div><input type="text" id="mdline" maxlength="120" aria-label="Your own line" placeholder="Something about today" autocomplete="off">'
+          +'<p><button type="button" class="wb wgo" data-md="make">Make my story</button></p>';
+        o=load(me.id);
+        if(o.list.length){h+='<div class="wl">My stories</div>';for(i=0;i<o.list.length;i++)h+='<div class="mdst"><small>'+esc(o.list[i].d)+'</small><span>'+o.list[i].s+'</span>'+(window.speechSynthesis?' <button type="button" class="wb" data-md="sayi" data-i="'+i+'">Read aloud</button>':'')+'</div>'}
+        h+='</div>';
+      }
+      $('mdbox').innerHTML=h;
+    },
+    say:function(html){if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(strip(html).replace(/\s+/g,' '));u.lang='en-NZ';u.rate=0.98;u.pitch=1.15;speechSynthesis.speak(u)}catch(e){}},
+    act:function(a,b){
+      var me=this,o,line,p=App.person(me.id),n=new Date();
+      if(a==='x'){me.close();return}
+      if(a==='tf'){me.tab='f';me.draw();return}
+      if(a==='tt'){me.tab='t';me.draw();return}
+      if(a==='say'){me.say($('mdtext').innerHTML);return}
+      if(a==='pick'){var k=b.getAttribute('data-k'),L=k==='mood'?MOODS:k==='best'?BEST:FUNNY,v=L[+b.getAttribute('data-v')],sib=b.parentNode.childNodes,j;me.pick[k]=me.pick[k]===v?'':v;
+        for(j=0;j<sib.length;j++)setClass(sib[j],'on',sib[j]===b&&me.pick[k]===v);return}
+      if(a==='make'){line=$('mdline')?$('mdline').value.replace(/^\s+|\s+$/g,''):'';
+        o=load(me.id);o.list.unshift({d:LONGD[n.getDay()]+' '+n.getDate()+' '+MONTHS[n.getMonth()],s:story(p.name,me.pick,line,seedOf(p.name+n.getTime()))});
+        if(o.list.length>KEEP)o.list.length=KEEP;keep(me.id,o);me.pick={};me.draw();return}
+      if(a==='sayi'){o=load(me.id);var it=o.list[+b.getAttribute('data-i')];if(it)me.say(it.s);return}
+    }
+  };
+  App.add({
+    init:function(){
+      on($('myday'),'click',function(e){if(e.target===$('myday')){M.close();return}var b=up(e.target,'data-md',$('myday'));if(b)M.act(b.getAttribute('data-md'),b)});
+      on($('whod'),'click',function(e){var b=up(e.target,'data-mdo',$('whod'));if(!b)return;var id=b.getAttribute('data-mdo');$('whod').hidden=true;M.open(id)});
+      App.whoMore=function(id){return '<button type="button" class="wb wgo" data-mdo="'+esc(id)+'">My day</button>'};
+      App.mydayBusy=function(){return !$('myday').hidden};
+    }
+  });
+})();
 
 /* =====================================================================
    MODULE: Ted's walk alarm (optional, off until switched on under Edit).
@@ -2286,6 +2443,7 @@ App.add({
   ];
   function today(n){return KUPU[Math.floor(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/86400000)%KUPU.length]}
   App.homeBits=App.homeBits||[];
+  App.kupuToday=today; /* used by My day */
   App.homeBits.push(function(n){var k=today(n);return '<span class="hkupu"><span class="hkl">Word of the day</span><b>'+k[0]+'</b> '+k[1]+'</span>'});
   App.restBits=App.restBits||[];
   App.restBits.push(function(n){var k=today(n);return '<div class="rline rkupu">Word of the day: <b>'+k[0]+'</b>, '+k[1]+'</div>'});
