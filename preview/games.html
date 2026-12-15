@@ -360,6 +360,11 @@ html.fit #mlock a{font-size:42px;padding:28px 36px}
 #pen .pa1{background:#1e88e5}#pen .pa2{background:#e53935}#pen .pa3{background:#ff7043}#pen .pa4{background:#3949ab}#pen .pa5{background:#8e24aa}#pen .pa6{background:#00897b}#pen .pa7{background:#ffffff;color:#1d2633;border:2px solid #d8ccb9}
 #pen .pnote{text-align:center;font-size:18px;font-weight:700;color:#5b6673;margin:8px 0 0}
 html.fit .pen{height:900px}
+/* PEN TV: the pen alone for the We're eating page (remove with the PENTV lines) */
+body.tv{overflow:hidden;background:#8bc34a}
+body.tv #top,body.tv .pdc,body.tv .pacts,body.tv .pnote,body.tv #whochip,body.tv #tspage,body.tv #picker{display:none!important}
+body.tv .wrap{padding:0!important;max-width:none}
+body.tv .pen,html.fit body.tv .pen{height:100vh;margin:0;border:0;border-radius:0}
 html.fit #pen .pdc p{font-size:26px}
 html.fit #pen .pdc .big,html.fit #pen .pacts .big{font-size:26px;min-height:72px}
 
@@ -1470,7 +1475,9 @@ G.add({
    Only opacity and transform move. To remove: delete this game, the PET
    PEN CSS and 'pen' in the picker's Cats and dogs list.
    ===================================================================== */
-var PPW=110,PPH=136,PENMAX=16,PEDGE=38;/* PEDGE keeps name tags inside the fence */
+var PPW=110,PPH=136,PENMAX=16,PEDGE=38;
+/* TV: the pen on its own, no buttons, for the We're eating page (games.html?tv#pen). */
+var PENTV=/[?&]tv/.test(location.search);/* PEDGE keeps name tags inside the fence */
 var MEOWS=['Meow!','Mrrow?','Purrrr','Mew!','Meeeow!','Prrt?'],WOOFS=['Woof!','Ruff!','Woof woof!','Yip!','Arf!','Bork!'];
 var TEDNAMES=['Ted','Teddle','Woggly Boy','Wogs','Woggle'];
 var TEDPET={k:'dog',fur:'#e7c29b',eye:'#8d5a2b',pat:0,ear:0,hat:5,hc:0,tongue:true};
@@ -1589,6 +1596,7 @@ G.add({
   tick:function(){
     var me=this,n=me.now(),i,p,r,q,a;
     if(!$('pen')||$('pen').hidden||!$('penbox')){clearInterval(me.timer);me.timer=0;return}
+    if(PENTV&&me.ps.length&&me.busy<n){if(!me.tvAt)me.tvAt=n+me.rnd(25000,40000);else if(n>=me.tvAt){me.tvAt=n+me.rnd(35000,55000);me.act(['ball','party','ted','photo','dinner','ball','party'][Math.floor(Math.random()*7)])}}
     for(i=0;i<me.ps.length;i++){p=me.ps[i];
       if(p.walk&&n>=p.until){p.walk=false;cls(p.el,'walk',false);if(p.after){a=p.after;p.after=null;a()}}
       if(me.busy>n||n<p.next||p.walk)continue;
@@ -1852,7 +1860,8 @@ G.add({
   function route(){var id=location.hash.slice(1),k,f='';for(k=0;k<G.games.length;k++)if(G.games[k].id===id)f=id;G.show(f)}
   on(window,'hashchange',route);
   var ev=['touchstart','mousedown','keydown'];for(i=0;i<ev.length;i++)document.addEventListener(ev[i],poke,true);
-  setInterval(function(){if(new Date().getTime()-last>=IDLE_MIN*60000)location.href='./'},15000);
+  if(/[?&]tv/.test(location.search))document.body.className+=' tv';
+  else setInterval(function(){if(new Date().getTime()-last>=IDLE_MIN*60000)location.href='./'},15000);
   fit();on(window,'resize',fit);route();
 })();
 })();
