@@ -346,6 +346,7 @@ on($('play'),'click',function(e){
   if(a==='stop'){finish(false);return}
   if(a==='menu'){stopRound();micOff();menu();return}
   if(a==='j'){judged(+b.getAttribute('data-v'));return}
+  if(a==='as'){var t=R.target;newRound(b.getAttribute('data-m'));R.target=t;drawPlay();return}
 });
 function sing(){
   $('msg').innerHTML='';
@@ -357,8 +358,10 @@ function sing(){
 }
 function noMic(why){
   micOff();
-  $('msg').innerHTML='The microphone didn&#8217;t start ('+esc(why)+'). Try Family judges instead, or Watch the fridge do it.';
-  btns('heard');
+  var w=/NotFound|Devices/.test(why)?'no microphone was found':/NotAllowed|Security|Permission/.test(why)?'the fridge didn&#8217;t allow it':'it didn&#8217;t start';
+  $('say').innerHTML='No microphone this time.';
+  $('msg').innerHTML='The microphone didn&#8217;t work ('+w+'). Same note, without a microphone:';
+  $('btns').innerHTML='<button type="button" class="btn go" data-p="as" data-m="judge">Family judges</button><button type="button" class="btn" data-p="as" data-m="demo">Watch the fridge</button><button type="button" class="btn" data-p="menu">Back</button>';
 }
 function go(){
   btns('listen');R.t0=now();R.last=now();
