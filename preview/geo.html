@@ -291,10 +291,10 @@ function family(){
 }
 
 /* =====================================================================
-   SETTINGS (this screen only, 'geo-quest-settings'). Every number can be
+   SETTINGS (this screen only, 'geo-quest-settings-v2'; v2 so the new defaults of 3 lives and Fair pinning reach screens that saved the first version). Every number can be
    changed here; the defaults are in DEF.
    ===================================================================== */
-var SK='geo-quest-settings',DEF={lives:3,start:30,grow:12,extraFrom:3,pin:1},set=load(SK,{}),k0;
+var SK='geo-quest-settings-v2',DEF={lives:3,start:30,grow:12,extraFrom:3,pin:1},set=load(SK,{}),k0;
 for(k0 in DEF)if(DEF.hasOwnProperty(k0)&&typeof set[k0]!=='number')set[k0]=DEF[k0];
 var PINS=[['Generous',0.55,250,900],['Fair',0.35,150,600],['Tricky',0.2,80,350]];
 function paintSets(){
