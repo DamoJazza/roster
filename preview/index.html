@@ -762,6 +762,7 @@ html.fit #myday .wb{font-size:28px;min-height:72px}
   <div id="walbtns"><button type="button" class="btn walon" data-wa="on">I&#8217;m on it!</button><button type="button" class="btn walsn" data-wa="snooze">Snooze</button><button type="button" class="btn walq" data-wa="quiet">Quiet for today</button></div>
 </div></div>
 
+<script src="family.js"></script>
 <script>
 /* =====================================================================
    MAIN VOLUME AND MICROPHONE (the same block on every fridge page)
@@ -1271,7 +1272,8 @@ App.add({
     on($('copybk'),'click',function(){
       /* the quiz wish list rides along (read only for pasting here; Restore ignores it) */
       var o=App.S,w=null;try{w=JSON.parse(localStorage.getItem('family-quiz-wishes')||'null')}catch(e){}
-      if(w&&w.length){o=JSON.parse(JSON.stringify(App.S));o.quizWishes=w}
+      /* the Edit PIN (Dad's PIN) never goes in the backup, so it never reaches the website */
+      o=JSON.parse(JSON.stringify(App.S));delete o.pin;if(w&&w.length)o.quizWishes=w;
       var bk=$('bk');bk.value=JSON.stringify(o);bk.focus();bk.select();
       var ok=false;try{ok=document.execCommand('copy')}catch(e){}
       $('bkmsg').innerHTML=ok?'Copied.':'Select the text below and copy it.';
@@ -1870,7 +1872,7 @@ App.add({
   now:function(){return new Date().getTime()},
   data:function(){var o;try{o=JSON.parse(localStorage.getItem(WHOK)||'null')}catch(e){}if(!o||typeof o!=='object')o={};if(!o.pins)o.pins={};return o},
   keep:function(o){try{localStorage.setItem(WHOK,JSON.stringify(o))}catch(e){}},
-  cur:function(){var o;try{o=JSON.parse(localStorage.getItem(WHONOW)||'null')}catch(e){}return o&&o.id&&o.until>this.now()&&App.S.people[o.id]?o:null},
+  cur:function(){var o;try{o=JSON.parse(localStorage.getItem(WHONOW)||'null')}catch(e){}return o&&o.id&&o.until>this.now()&&(App.S.people[o.id]||o.guest)?o:null},
   grown:function(id){var p=App.S.people[id];return !!(p&&GROWN[p.name])},
   pinOf:function(id){var p=App.S.people[id],d=this.data();if(!p)return '';if(p.name==='Dad')return App.S.pin;if(d.pins[id])return d.pins[id];if(p.name==='Mum')return '1111';return ''},
   setPin:function(id,v){var p=App.S.people[id],d=this.data();if(p&&p.name==='Dad'){App.S.pin=v;App.save();return}d.pins[id]=v;this.keep(d)},
@@ -1879,7 +1881,7 @@ App.add({
     try{localStorage.setItem(WHONOW,JSON.stringify({id:id,name:p.name,color:colorOf(p),until:this.now()+WHO_MIN*60000}))}catch(e){}
     this.close();this.paint();if(App.homeToast)App.homeToast('Hi, '+esc(p.name)+'! Your games and pets are your own now.');
   },
-  out:function(){try{localStorage.removeItem(WHONOW)}catch(e){}this.close();this.paint()},
+  out:function(){var c=this.cur();if(c&&c.guest&&window.FamBar)FamBar.wipeGuest();try{localStorage.removeItem(WHONOW)}catch(e){}this.close();this.paint()},
   /* other pages read the names and colours from here (the pet pen's name tags) */
   share:function(){var d=this.data(),ps=list(App.S.people),i;d.people={};for(i=0;i<ps.length;i++)d.people[ps[i].id]={name:ps[i].name,color:colorOf(ps[i])};this.keep(d)},
   init:function(){
@@ -1887,6 +1889,8 @@ App.add({
     on($('who'),'click',function(e){
       var b=up(e.target,'data-who',$('who'));if(!b)return;var a=b.getAttribute('data-who');
       if(a==='me'){me.open('me',me.cur().id);return}
+      if(a==='guest'){if(window.FamBar)FamBar.guest();return}
+      if(a==='board'){if(window.FamBar)FamBar.board();return}
       if(a==='out'){me.out();return}
       me.open('pin',a);
     });
@@ -1906,12 +1910,15 @@ App.add({
   render:function(){this.share();this.paint()},
   paint:function(){
     var c=this.cur(),ps=list(App.S.people),h='',i,p;
-    if(c){p=App.S.people[c.id];
+    if(c&&c.guest){
+      h='<div class="wl">Playing</div><span class="whi" style="background:#52606d">Guest</span><button type="button" class="wb wo" data-who="out">Sign out</button>';
+    }else if(c){p=App.S.people[c.id];
       h='<div class="wl">Signed in</div><span class="whi" style="background:'+colorOf(p)+'">'+esc(p.name)+'</span>'
         +'<button type="button" class="wb" data-who="me">My stuff</button><button type="button" class="wb wo" data-who="out">Sign out</button>';
     }else{
       h='<div class="wl">Who&#8217;s here?</div>';
       for(i=0;i<ps.length;i++)h+='<button type="button" class="wp" data-who="'+esc(ps[i].id)+'" style="background:'+colorOf(ps[i])+'">'+esc(ps[i].name)+'</button>';
+      if(window.FamBar)h+='<button type="button" class="wp" data-who="guest" style="background:#52606d">Guest</button><button type="button" class="wb" data-who="board">Skill board</button>';
     }
     if($('who').innerHTML!==h)$('who').innerHTML=h;
   },
@@ -1972,7 +1979,7 @@ App.add({
     h+='<div class="wsec"><div class="wl">My settings</div><button type="button" class="wb" data-wa="pin">Change my PIN</button>'
       +(this.lastScores?'<button type="button" class="wb wgo" data-wa="back">Bring my scores back</button>':'<button type="button" class="wb" data-wa="scores">Clear my best scores</button>')+'</div>';
     if(this.grown(p.id)){
-      h+='<div class="wsec"><div class="wl">Grown-ups</div><button type="button" class="wb wgo" data-wa="edit">Open Edit</button>';
+      h+='<div class="wsec"><div class="wl">Grown-ups</div><button type="button" class="wb wgo" data-wa="edit">Open Edit</button>'+(window.FamBar?'<button type="button" class="wb" data-wa="ages">Ages and skill</button>':'');
       for(i=0;i<ps.length;i++)if(!this.grown(ps[i].id)&&d.pins[ps[i].id]){n++;h+='<button type="button" class="wb" data-wa="reset" data-id="'+esc(ps[i].id)+'">Reset '+esc(ps[i].name)+'&#8217;s PIN</button>'}
       if(!n)h+='<p class="hint">No kids&#8217; PINs to reset yet.</p>';
       h+='</div>';
@@ -1982,6 +1989,7 @@ App.add({
   act:function(a,b){
     var me=this,p=App.S.people[me.id],d,k,o;
     if(a==='x'){me.close();return}
+    if(a==='ages'){me.close();if(window.FamBar)FamBar.settings();return}
     if(!p)return;
     if(a==='col'){p.color=b.getAttribute('data-c');App.changed();var c=me.cur();if(c){c.color=p.color;try{localStorage.setItem(WHONOW,JSON.stringify(c))}catch(e){}}me.draw();me.paint();return}
     if(a==='pin'){me.mode='new';me.pinIn='';me.first='';me.msg='';me.draw();return}
