@@ -280,7 +280,7 @@ var SND={
 var JUDGES=[
   {name:'Ted',svg:'<svg viewBox="0 0 120 110" aria-hidden="true"><ellipse cx="60" cy="96" rx="40" ry="12" fill="#c49a6c"/><ellipse cx="60" cy="70" rx="32" ry="30" fill="#c49a6c"/><path d="M28 32 Q14 50 22 72 Q34 66 38 44z" fill="#7a5230"/><path d="M92 32 Q106 50 98 72 Q86 66 82 44z" fill="#7a5230"/><circle cx="60" cy="48" r="30" fill="#d9b48a"/><ellipse cx="60" cy="62" rx="16" ry="12" fill="#f1dcc0"/><ellipse cx="60" cy="56" rx="6" ry="4.5" fill="#2b1a10"/><path d="M60 60 v6 M52 68 q8 6 16 0" stroke="#2b1a10" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="48" cy="42" r="5" fill="#2b1a10"/><circle cx="72" cy="42" r="5" fill="#2b1a10"/><circle cx="49.5" cy="40.5" r="1.6" fill="#fff"/><circle cx="73.5" cy="40.5" r="1.6" fill="#fff"/><path d="M57 72 q3 10 6 0" fill="#e57373"/></svg>',
    say:{lo:['I&#8217;m not sure, but I still love you.','Good try. Can I have a biscuit?','Not my favourite, but my tail is still wagging.'],
-        mid:['Woof! That was good fun.','Ten out of ten tail wags. Well, seven.','I didn&#8217;t understand it, but I liked it.'],
+        mid:['Woof! That was good fun.','Lots of tail wags for that!','I didn&#8217;t understand it, but I liked it.'],
         hi:['Woof woof! I&#8217;d give you my last biscuit.','That deserves a belly rub.','Pawsome! Can we go for a walk now?']},
    sob:'I&#8217;m not crying. I&#8217;m drooling.'},
   {name:'Fridgey',svg:'<svg viewBox="0 0 120 110" aria-hidden="true"><rect x="28" y="4" width="64" height="104" rx="12" fill="#e3eef5" stroke="#90a4ae" stroke-width="3"/><path d="M28 40 h64" stroke="#90a4ae" stroke-width="3"/><rect x="80" y="14" width="5" height="18" rx="2" fill="#90a4ae"/><rect x="80" y="50" width="5" height="24" rx="2" fill="#90a4ae"/><circle cx="48" cy="22" r="5" fill="#263238"/><circle cx="68" cy="22" r="5" fill="#263238"/><circle cx="49.5" cy="20.5" r="1.6" fill="#fff"/><circle cx="69.5" cy="20.5" r="1.6" fill="#fff"/><path d="M50 30 q8 6 16 0" stroke="#263238" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="38" y="54" width="14" height="14" rx="2" fill="#ffd54f" transform="rotate(-8 45 61)"/><rect x="58" y="70" width="16" height="12" rx="2" fill="#f48fb1" transform="rotate(6 66 76)"/><circle cx="44" cy="88" r="5" fill="#81c784"/></svg>',
@@ -403,10 +403,10 @@ function grownPick(j){
 }
 function votes(){
   var a=cur(),h='<p class="tot">Family vote: tap the stars</p><div class="stars">',i;
-  for(i=1;i<=5;i++)h+='<button type="button" class="star'+(a.r.stars>=i?' on':'')+'" data-star="'+i+'" aria-label="'+i+' stars">&#9733;</button>';
+  for(i=1;i<=5;i++)h+='<button type="button" class="star'+(a.r.stars>=i?' on':'')+'" data-star="'+i+'" aria-label="'+i+(i===1?' star':' stars')+'">&#9733;</button>';
   h+='</div><p class="tot">Score: '+score(a)+'</p>';
   if(T.round==='heats'&&T.bones>0&&!a.bone)h+='<button type="button" class="big" style="background:#ffa000;color:#3e2723" data-s="bone">Ted&#8217;s Golden bone</button>';
-  h+=a.bone?BONE+'<p class="tot">Golden bone! Straight to the grand final!</p>':'';
+  h+=(a.bone&&T.round==='heats')?BONE+'<p class="tot">Golden bone! Straight to the grand final!</p>':'';
   h+='<button type="button" class="big alt" data-s="next">'+(T.at+1<list().length?'Next act':'See the scores')+'</button>';
   $('votes').innerHTML=h;
 }
@@ -457,7 +457,7 @@ function winner(l,key){
   for(i=0;i<w.length;i++){h+='<p class="tot" style="font-size:40px">'+esc(w[i].name)+'</p><p class="hint">'+esc(w[i].kind)+', '+best+' points</p>';S.hof.push({name:w[i].name,kind:w[i].kind,at:new Date().getTime()})}
   if(S.hof.length>30)S.hof=S.hof.slice(S.hof.length-30);save();
   h+='<p>Well done to every act tonight. That took courage!</p>'
-    +'<button type="button" class="big" data-e="again">Another show with the same acts</button><button type="button" class="big alt" data-e="menu">Back to the start</button></div>';
+    +'<button type="button" class="big" data-e="again">Another show, same acts</button><button type="button" class="big alt" data-e="menu">Back to the start</button></div>';
   $('end').innerHTML=h;show('end');SND.fanfare();confetti();
 }
 on($('end'),'click',function(e){
