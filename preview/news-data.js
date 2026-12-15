@@ -166,7 +166,7 @@ var LIST=[
   next:['Vote for the idea you like best','A card for the idea of the week']},
  {n:30,day:'2026-12-16',kind:'new',t:'Hold that note',c:'#00897b',i:NOTE,where:'Games, Hold that note',go:'note.html',idea:'Dad',
   what:'The fridge plays a note and you sing it back and hold it. A scale shows how close you are and how long you held it.',
-  how:['A grown-up switches on the microphone under Edit.','Tap Play the note, then Sing it and hold the note.','Watch your dot on the scale and keep it on the line.'],
+  how:['A grown-up switches on the microphone under Edit.','Tap Play the note, then Sing it and hold the note.','Keep your dot in the yellow band until the bar fills up.'],
   next:['Sing a little tune, note by note','A family choir round','Guess the note with no singing']},
  {n:31,day:'2026-12-14',kind:'design',t:'Full screen and background picture',c:'#455a64',i:SPARK,where:'Roster',go:'./#roster',idea:'Dad',
   notes:['A Full screen button on the top banner, beside Edit.','The roster can show a background picture picked under Edit. It stays on this screen only.']},
@@ -182,6 +182,9 @@ function who(){var o=null;try{o=JSON.parse(localStorage.getItem('family-who-now'
 /* each person has their own "seen up to" mark; nobody signed in uses the screen's own */
 function key(id){if(id===undefined){var w=who();id=w?w.id:''}return id?SK+'@'+id:SK}
 function seen(id){var v=0;try{v=+(localStorage.getItem(key(id))||0)||0}catch(e){}return v}
+/* single cards looked at above the "seen up to" mark (walking newest first) */
+function ids(id){var o=null;try{o=JSON.parse(localStorage.getItem(key(id)+'-ids')||'null')}catch(e){}return o&&o.length?o:[]}
+function isSeen(n,id){return n<=seen(id)||ids(id).indexOf(n)>-1}
 function last(){var m=0,i;for(i=0;i<LIST.length;i++)if(LIST[i].n>m)m=LIST[i].n;return m}
 function sets(){var o=null,d={ask:true,auto:0,order:'new'},k;try{o=JSON.parse(localStorage.getItem(SET)||'null')}catch(e){}if(o)for(k in d)if(o[k]!==undefined)d[k]=o[k];return d}
 return {
@@ -191,9 +194,20 @@ return {
   last:last,
   sets:sets,
   keepSets:function(o){try{localStorage.setItem(SET,JSON.stringify(o))}catch(e){}},
+  isSeen:isSeen,
   markSeen:function(n,id){if(n===undefined||n===null)n=last();if(n>seen(id))try{localStorage.setItem(key(id),String(n))}catch(e){}},
+  /* one card looked at: kept in a short list; once everything up to a
+     number has been seen (or is a design note) the list folds into the mark */
+  see:function(n,id){
+    var s=seen(id),l=ids(id),i,L=LIST.slice(0).sort(function(a,b){return a.n-b.n}),top=s,k=key(id);
+    if(n<=s)return;if(l.indexOf(n)<0)l.push(n);
+    for(i=0;i<L.length;i++){if(L[i].n<=s)continue;if(l.indexOf(L[i].n)>-1||L[i].kind==='design')top=L[i].n;else break}
+    var r=[];for(i=0;i<l.length;i++)if(l[i]>top)r.push(l[i]);
+    try{if(top>s)localStorage.setItem(k,String(top));localStorage.setItem(k+'-ids',JSON.stringify(r))}catch(e){}
+  },
+  clear:function(id){var k=key(id);try{localStorage.removeItem(k);localStorage.removeItem(k+'-ids')}catch(e){}},
   /* the new things and game changes not yet seen (design tidy-ups don't count) */
-  fresh:function(id){var s=seen(id),r=[],i;for(i=0;i<LIST.length;i++)if(LIST[i].n>s&&LIST[i].kind!=='design')r.push(LIST[i]);return r},
+  fresh:function(id){var r=[],i;for(i=0;i<LIST.length;i++)if(!isSeen(LIST[i].n,id)&&LIST[i].kind!=='design')r.push(LIST[i]);return r},
   unseen:function(id){return this.fresh(id).length}
 };
 })();

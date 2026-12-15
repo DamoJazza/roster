@@ -199,7 +199,7 @@ setInterval(function(){if(new Date().getTime()-lastT>=10*60000)location.href='./
      auto   turn to the next card by itself after this many seconds (0 = off)
      order  'new' newest first, or 'old' oldest first
    ===================================================================== */
-var showSets=false,S=News.sets(),me=News.who(),filter='fresh',walkList=[],at=0,viewed={},autoT=0,dir=1;
+var showSets=false,S=News.sets(),me=News.who(),filter='fresh',walkList=[],at=0,autoT=0,dir=1;
 function keepS(){News.keepSets(S)}
 
 /* =====================================================================
@@ -207,20 +207,16 @@ function keepS(){News.keepSets(S)}
    looked at, it moves up to the highest number with nothing unseen below
    it, so skipping out halfway still remembers what was seen.
    ===================================================================== */
-function saveSeen(){
-  var s=News.seen(),L=News.LIST.slice(0).sort(function(a,b){return a.n-b.n}),i,top=s;
-  for(i=0;i<L.length;i++){if(L[i].n<=s)continue;if(viewed[L[i].n]||L[i].kind==='design')top=L[i].n;else break}
-  if(top>s)News.markSeen(top);
-}
+
 
 /* =====================================================================
    THE LIST
    ===================================================================== */
 function pickList(f){
-  var L=News.LIST.slice(0),r=[],i,cut=ymd(new Date(new Date().getTime()-7*864e5)),s=News.seen();
+  var L=News.LIST.slice(0),r=[],i,cut=ymd(new Date(new Date().getTime()-7*864e5));
   for(i=0;i<L.length;i++){
     if(L[i].kind==='design')continue;
-    if(f==='fresh'&&L[i].n<=s)continue;
+    if(f==='fresh'&&News.isSeen(L[i].n))continue;
     if(f==='week'&&L[i].day<cut)continue;
     r.push(L[i])}
   r.sort(function(a,b){return S.order==='old'?a.n-b.n:b.n-a.n});
@@ -234,15 +230,15 @@ function menu(){
   h+='<div class="card hello pop"><h2>'+(nm?'Hi, '+nm+'!':'What&#8217;s new on the fridge')+'</h2>'
     +(fr?'<p><span class="count">'+fr+'</span> new '+(fr===1?'thing':'things')+' since '+(nm?'you':'this screen')+' last looked.</p>'
        :'<p>You&#8217;re all caught up. Here&#8217;s what arrived this week.</p>')
-    +'<p class="hint">New games come with how to play. Changed games come with patch notes and whose idea it was.'+(nm?'':' Sign in at the top so the fridge remembers what you&#8217;ve seen.')+'</p>'
+    +(nm?'':'<p class="hint">Sign in at the top so the fridge remembers what you&#8217;ve seen.</p>')
     +'<button type="button" class="btn go" data-m="go">'+(filter==='fresh'?'Show me what&#8217;s new':'Start the walk-through')+'</button>'
     +'<p>'+chip('fresh','New for '+(nm?'me':'this screen'),!fr)+chip('week','This week')+chip('all','Everything')+'</p>'
-    +'<p><button type="button" class="btn" data-m="log">Patch notes log</button> <span class="hint">Every change, including looks and layout.</span></p></div>';
+    +'<p><button type="button" class="btn" data-m="log">Patch notes log</button> </p></div>';
   for(i=0;i<L.length;i++){e=L[i];
     if(e.day!==lastDay){h+=(lastDay?'</div>':'')+'<div class="day">'+dayName(e.day)+'</div><div class="list">';lastDay=e.day}
     h+='<button type="button" class="row pop" data-i="'+i+'" style="border-left-color:'+e.c+'"><span class="ic" style="background:'+soft(e.c)+'">'+ico(e,e.c,40)+'</span>'
       +'<span class="tx"><b>'+esc(e.t)+'</b><span class="tag '+e.kind+'">'+(e.kind==='new'?'New':'Patch notes')+'</span></span>'
-      +(e.n>News.seen()?'<span class="dot" aria-label="Not seen yet"></span>':'')+'</button>';
+      +(!News.isSeen(e.n)?'<span class="dot" aria-label="Not seen yet"></span>':'')+'</button>';
   }
   if(lastDay)h+='</div>';
   if(!L.length)h+='<div class="card"><p>Nothing here yet.</p></div>';
@@ -266,7 +262,7 @@ on($('menu'),'click',function(e){
     if(a==='log'){log();return}
     if(a==='sets'){showSets=!showSets;menu();if(showSets)window.scrollTo(0,99999);return}
     if(a==='all-seen'){News.markSeen(News.last());filter='week';menu();return}
-    if(a==='reset'){try{localStorage.removeItem(me?'family-news-seen@'+me.id:'family-news-seen')}catch(x){}filter='fresh';menu();return}
+    if(a==='reset'){News.clear();filter='fresh';menu();return}
   }
   b=up(e.target,'data-f',$('menu'));if(b){filter=b.getAttribute('data-f');menu();return}
   b=up(e.target,'data-s',$('menu'));if(b){var k=b.getAttribute('data-s'),v=b.getAttribute('data-v');
@@ -282,9 +278,15 @@ function stopAuto(){clearTimeout(autoT);autoT=0}
 function startWalk(i){if(!walkList.length)return;at=Math.max(0,Math.min(walkList.length-1,i));dir=1;card()}
 function card(){
   stopAuto();
-  var e=walkList[at],n=walkList.length,h='',i;viewed[e.n]=true;saveSeen();
+  var e=walkList[at],n=walkList.length,h='',i,NAV;News.see(e.n);
+  NAV='<div class="nav"><button type="button" class="btn" data-w="back"'+(at?'':' disabled')+'>&#8249; Back</button>'
+    +(e.go?'<button type="button" class="btn" data-w="there">Take me there</button>':'')
+    +'<span class="sp"></span><button type="button" class="btn" data-w="list">List</button>'
+    +'<button type="button" class="btn go" data-w="next">'+(at<n-1?'Next &#8250;':'Finish')+'</button></div>';
+
+
   h+='<div class="bar"><i style="-webkit-transform:scaleX('+((at+1)/n).toFixed(3)+');transform:scaleX('+((at+1)/n).toFixed(3)+')"></i></div>'
-    +'<div class="ofn">'+(at+1)+' of '+n+'</div>'
+    +'<div class="ofn">'+(at+1)+' of '+n+'</div>'+NAV
     +'<div class="card wcard '+(dir>0?'slide':'slideb')+'" style="border-top-color:'+e.c+'">'
     +'<span class="big" style="background:'+soft(e.c)+'">'+ico(e,e.c,76)+'</span>'
     +'<span class="tag '+e.kind+'">'+(e.kind==='new'?'New':'Patch notes')+'</span> <span class="when">'+dayName(e.day)+'</span>'
@@ -294,10 +296,7 @@ function card(){
   if(e.notes&&e.notes.length){h+='<div class="sec" style="color:#ef6c00">Patch notes</div><ul class="notes">';for(i=0;i<e.notes.length;i++)h+='<li>'+esc(e.notes[i])+'</li>';h+='</ul>'}
   if(e.idea)h+='<div class="idea">Idea: '+esc(e.idea)+'</div>';
   if(e.next&&e.next.length){h+='<div class="sec" style="color:#6a1b9a">Could add next</div><div class="next">';for(i=0;i<e.next.length;i++)h+='<span>&#10022; '+esc(e.next[i])+'</span>';h+='</div><p class="hint">Got a better idea? Tell Dad, and it might be next.</p>'}
-  h+='</div><div class="nav"><button type="button" class="btn" data-w="back"'+(at?'':' disabled')+'>&#8249; Back</button>'
-    +(e.go?'<button type="button" class="btn" data-w="there">Take me there</button>':'')
-    +'<span class="sp"></span><button type="button" class="btn" data-w="list">List</button>'
-    +'<button type="button" class="btn go" data-w="next">'+(at<n-1?'Next &#8250;':'Finish')+'</button></div>';
+  h+='</div>';
   $('walk').innerHTML=h;show('walk');
   if(S.auto&&at<n-1)autoT=setTimeout(function(){go(1)},S.auto*1000);
 }
