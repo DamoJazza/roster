@@ -155,7 +155,7 @@ var FamSound={
   setMic:function(v){try{localStorage.setItem(this.KM,v?'on':'off')}catch(e){}}
 };</script>
 <script src="family.js?v=3"></script>
-<script src="birds-data.js?v=1"></script>
+<script src="birds-data.js?v=2"></script>
 <script>
 (function(){
 'use strict';
@@ -261,7 +261,7 @@ function state(s){
 }
 on($('bplay'),'click',function(){if(snd.a){stop();return}$('bmsg').innerHTML='Loading the call&#8230;';play(L[cur],S.secs,state)});
 on($('bmore'),'click',function(){if(!snd.a)return;clearInterval(snd.f);snd.f=null;try{snd.a.volume=window.FamSound?FamSound.level():1}catch(e){}
-  var a=snd.a;clearInterval(snd.t);snd.t=null;$('bmore').hidden=true;});
+  clearInterval(snd.t);snd.t=null;$('bmore').hidden=true;});
 on($('day'),'click',function(e){
   var b=up(e.target,'data-b',$('day')),k;if(!b)return;k=b.getAttribute('data-b');
   if(k==='prev'){cur=(cur+L.length-1)%L.length;paint()}
@@ -287,7 +287,7 @@ var G={
     h='<div class="gstat"><span>In a row: '+this.run+'</span><span>Best: '+S.best+'</span></div>'
       +'<div class="card"><p class="gq">Whose call is this?</p><div class="playrow"><button type="button" class="btn go big1" data-g="play" id="gplay">&#9654; Play the call</button></div><p class="hint" id="gmsg" style="text-align:center"></p>'
       +'<div class="gopts">';
-    for(i=0;i<n;i++)h+='<button type="button" class="gopt'+(n===2?' two':'')+'" data-g="o" data-i="'+i+'">'+Birds.svg(opts[i])+(opts[i].reo===opts[i].en?opts[i].en:opts[i].reo)+'</button>';
+    for(i=0;i<n;i++)h+='<button type="button" class="gopt'+(n===2||n===4?' two':'')+'" data-g="o" data-i="'+i+'">'+Birds.svg(opts[i],1)+(opts[i].reo===opts[i].en?opts[i].en:opts[i].reo)+'</button>';
     h+='</div><div id="gres"></div></div>'+(window.Skill?'<p style="text-align:center">'+Skill.badge('birds')+'</p>':'')
       +'<button type="button" class="mode" data-g="back"><b>Back to Bird of the day</b></button>';
     $('game').innerHTML=h;this.hear();

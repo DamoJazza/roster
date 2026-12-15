@@ -130,9 +130,11 @@ var Birds=(function(){
       +'<path d="M'+x1+' '+y1+' L'+(x1-2)+' '+y2+' M'+(x1-9)+' '+y2+' L'+(x1+6)+' '+y2+'"/>'
       +'<path d="M'+x2+' '+y1+' L'+(x2-2)+' '+y2+' M'+(x2-9)+' '+y2+' L'+(x2+6)+' '+y2+'"/></g>';
   }
-  function svg(b){
+  function plain(t){return String(t).replace(/&#(\d+);/g,function(m,n){return String.fromCharCode(+n)}).replace(/&[^;]+;/g,'')}
+  /* hide: 1 when a label beside the drawing already names the bird */
+  function svg(b,hide){
     var d=b.d,s=d.s||'perch',o='',w,i;
-    o+='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" role="img" aria-label="A drawing of a '+b.en.replace(/&[^;]+;/g,'')+'">';
+    o+='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" '+(hide?'aria-hidden="true"':'role="img" aria-label="A drawing of '+(b.reo===b.en?'a '+plain(b.en):'a '+plain(b.reo)+', or '+plain(b.en))+'"')+'>';
     if(s==='perch')o+='<path d="M4 134 Q100 124 196 136" stroke="#6d4c2f" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M150 131 q14 -14 30 -12 q-12 10 -30 12z" fill="#5b8f3a"/>';
     else if(s==='duck')o+='<path d="M0 122 q12 -6 25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 V160 H0z" fill="#4fa3d1" opacity=".85"/>';
     else o+='<path d="M0 146 Q100 138 200 148 V160 H0z" fill="#7a9a4a"/>';
@@ -192,7 +194,7 @@ var Birds=(function(){
     if(has(d,'brow'))o+='<path d="M'+(hx+3)+' '+(hy-9)+' q8 -4 16 0" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round"/>';
     if(has(d,'shield'))o+='<path d="M'+(hx+12)+' '+(hy-12)+' Q'+(hx+20)+' '+(hy-14)+' '+(hx+22)+' '+(hy-4)+' L'+(hx+14)+' '+(hy-2)+'z" fill="'+d.k+'"/>';
     w=has(d,'wattle');if(w)o+='<ellipse cx="'+(hx+19)+'" cy="'+(hy+11)+'" rx="5" ry="6.5" fill="'+w.split(':')[1]+'"/>';
-    if(has(d,'tufts'))o+='<path d="M'+(hx+4)+' '+(hy+18)+' q5 -6 10 0 q-5 6 -10 0z M'+(hx+4)+' '+(hy+24)+' q5 -6 10 0 q-5 6 -10 0z" fill="#ffffff" stroke="#dddddd" stroke-width=".6"/>';
+    if(has(d,'tufts'))o+='<path d="M'+(hx+2)+' '+(hy+19)+' q7 -8 14 0 q-7 8 -14 0z M'+(hx+2)+' '+(hy+27)+' q7 -8 14 0 q-7 8 -14 0z" fill="#ffffff" stroke="#cfcfcf" stroke-width=".8"/>';
     o+=beak(d,hx+18,hy+3);
     o+=eye(d,hx+8,hy-2);
     return o+'</svg>';
