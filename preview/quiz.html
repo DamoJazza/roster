@@ -466,10 +466,16 @@ var SCHOOL=[
    shown as plain text only, and skipped if any word isn't kid-friendly.
    ===================================================================== */
 var BADW=/\b(beer|wine|alcohol\w*|vodka|whisk\w*|rum|drunk\w*|drug\w*|cocaine|cannabis|marijuana|cigar\w*|smok\w*|sex\w*|nude|naked|kill\w*|murder\w*|dead\w*|death\w*|die|died|dies|dying|blood\w*|gun\w*|bomb\w*|war|wars|warfare|nazi\w*|hitler|terror\w*|suicid\w*|weapon\w*|slave\w*|prison\w*|hell|damn\w*|devil\w*|satan\w*|demon\w*|gore|horror|zombie\w*|gambl\w*|casino|bikini|playboy|stab\w*|shoot\w*|assassin\w*|execut\w*|genocide|porn\w*)\b/i;
-function otdb(cat,n,cb){
+/* Small topics have only a few easy questions, and the site answers
+   "too few" (code 1) when asked for more than it has, or "slow down"
+   (code 5) inside 5 seconds. So ask for what's needed, then wait and ask
+   for half as many, up to three tries. */
+function otdb(cat,n,cb,amt,tries){
+  amt=amt||Math.max(3,Math.min(50,n));tries=tries||1;
   var x,done=false;function fin(a){if(done)return;done=true;cb(a)}
-  try{x=new XMLHttpRequest();x.open('GET','https://opentdb.com/api.php?amount='+Math.min(50,n*2)+'&category='+cat+'&difficulty=easy&type=multiple&encode=url3986',true);
+  try{x=new XMLHttpRequest();x.open('GET','https://opentdb.com/api.php?amount='+amt+'&category='+cat+'&difficulty=easy&type=multiple&encode=url3986',true);
     x.onreadystatechange=function(){if(x.readyState!==4)return;var o=null,out=[],i,r,a;try{o=JSON.parse(x.responseText)}catch(e){}
+      if(o&&(o.response_code===1||o.response_code===5)&&tries<3&&!done){done=true;setTimeout(function(){otdb(cat,n,cb,o.response_code===1?Math.max(3,Math.floor(amt/2)):amt,tries+1)},5300);return}
       if(!o||o.response_code!==0||!o.results){fin([]);return}
       for(i=0;i<o.results.length&&out.length<n;i++){r=o.results[i];try{a=[decodeURIComponent(r.question),decodeURIComponent(r.correct_answer)];a.push(decodeURIComponent(r.incorrect_answers[0]),decodeURIComponent(r.incorrect_answers[1]),decodeURIComponent(r.incorrect_answers[2]))}catch(e){continue}
         if(BADW.test(a.join(' '))||a[0].length>200)continue;
@@ -493,7 +499,7 @@ function triviaPick(found,word){
     else h+='<div class="note">We don&#8217;t have questions on &#8220;'+esc(word)+'&#8221; yet. It&#8217;s on the wish list now, so it can be added later.</div>';
   }
   h+='</div><div class="sec">Topics</div><div class="tgrid">';
-  for(var j=0;j<D.packs.length;j++)h+=tbtn('data-pk',D.packs[j].id,D.packs[j].t,D.packs[j].c,D.packs[j].q.length+(S.net&&D.packs[j].o?'+ questions':' questions'));
+  for(var j=0;j<D.packs.length;j++)h+=tbtn('data-pk',D.packs[j].id,D.packs[j].t,D.packs[j].c,D.packs[j].q.length+' questions'+(S.net&&D.packs[j].o?', more online':''));
   h+=tbtn('data-x','mix','Mixed bag','#455a64','A bit of everything')+tbtn('data-x','caps','Capital cities','#0277bd','From all over the world')+tbtn('data-x','reo','Te reo Māori','#00897b','Words and numbers')+tbtn('data-x','tt','Times tables','#1e88e5','Quick-fire maths')+'</div>';
   if(S.net){h+='<div class="sec">From the internet</div><div class="tgrid">';for(var k=0;k<D.otdb.length;k++)h+=tbtn('data-ot',k,esc(D.otdb[k].t),'#9aa5b1','Needs the internet',1);h+='</div>'}
   h+='<button type="button" class="big alt" data-back="menu">Back</button>';
@@ -543,7 +549,7 @@ function fromGen(f,L,arg){return function(n,cb){var a=[],seen={},i,q,tries=0;whi
 function fromPack(p,withNet){return function(n,cb){
   var a=shuffle(p.q.slice()),out=[],i;for(i=0;i<a.length;i++)out.push(fromRow(a[i]));
   if(!(withNet&&S.net&&p.o)){cb(out.slice(0,n));return}
-  loading();otdb(p.o,n,function(net){var mix=[],i2=0,j=0;while(mix.length<n&&(i2<out.length||j<net.length)){if(i2<out.length&&(mix.length%2===0||j>=net.length))mix.push(out[i2++]);else if(j<net.length)mix.push(net[j++])}cb(mix)});
+  loading();otdb(p.o,Math.ceil(n/2)+2,function(net){var mix=[],i2=0,j=0;while(mix.length<n&&(i2<out.length||j<net.length)){if(i2<out.length&&(mix.length%2===0||j>=net.length))mix.push(out[i2++]);else if(j<net.length)mix.push(net[j++])}cb(mix)});
 }}
 function mixed(n,cb){var all=[],i,j;for(i=0;i<D.packs.length;i++)for(j=0;j<D.packs[i].q.length;j++)all.push(D.packs[i].q[j]);shuffle(all);var out=[];for(i=0;i<n&&i<all.length;i++)out.push(fromRow(all[i]));cb(out)}
 function reoMix(n,cb){var f=[REO.nums,function(){return REO.list('colours')},function(){return REO.list('greet')},function(){return REO.list('body')},function(){return REO.list('words')}],a=[],i;for(i=0;i<n;i++)a.push(pickOne(f)(ri(1,2)));cb(a)}
