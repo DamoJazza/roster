@@ -386,6 +386,57 @@ html.fit #pen .pdc .big,html.fit #pen .pacts .big{font-size:26px;min-height:72px
 #tspage{position:fixed;right:.4em;bottom:.6em;z-index:15;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
 #tspage button{width:2.9em;height:2.9em;margin-top:.35em;border-radius:50%;background:#233142;background:rgba(35,49,66,.82);color:#ffffff;font-size:1.15em;border:2px solid #ffffff;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25)}
 #tspage button[disabled]{opacity:.3}
+/* ===== MAKE A PET MORE WAYS (draw, describe, one question at a time, mix, ID cards, treats). Remove with its script block. ===== */
+#makepet .mwback{display:block;margin:0 0 12px;min-height:56px;font-size:22px}
+#makepet .mway{display:block;width:100%;text-align:left;border:0;border-left:16px solid #43a047;border-radius:24px;background:#ffffff;padding:20px 22px;margin:0 0 14px;box-shadow:0 8px 22px rgba(0,0,0,.18);-webkit-animation:rise .45s ease-out both;animation:rise .45s ease-out both}
+#makepet .mway b{display:block;font-size:34px;font-weight:900;color:#1d2633}
+#makepet .mway span{display:block;font-size:21px;font-weight:700;color:#4b5664;margin-top:4px}
+#makepet .mway.w2{border-left-color:#ff7043}
+#makepet .mway.w3{border-left-color:#7c4dff}
+#makepet .mway.w4{border-left-color:#00838f}
+#makepet .mway.w5{border-left-color:#ec407a}
+#makepet .mwq .q{margin:0}
+#makepet .pxg{display:block;width:100%;max-width:640px;margin:10px auto;border:3px solid #d8ccb9;border-radius:12px;background:#ffffff}
+#makepet .pxg rect{stroke:#e6e0d6;stroke-width:.4}
+#makepet .pxpal{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-justify-content:center;justify-content:center;margin:6px 0}
+#makepet .pxc{width:58px;height:58px;margin:4px;border-radius:50%;border:3px solid #ffffff;box-shadow:0 0 0 2px #d8ccb9;font-size:13px;font-weight:900}
+#makepet .pxc.on{box-shadow:0 0 0 6px #2e7d32}
+#makepet .pxe{background:#ffffff;color:#6b5a48;width:auto;border-radius:999px;padding:0 14px}
+#makepet [data-pt].on{background:#2e7d32;color:#ffffff;border-color:#2e7d32}
+#makepet .mwta{display:block;width:100%;font-family:inherit;font-size:26px;line-height:1.35;border:3px dashed #b39ddb;border-radius:18px;background:#faf7ff;padding:12px 14px;-webkit-appearance:none;resize:none}
+#makepet .mwta:focus,#makepet .mwin:focus{outline:0;border-style:solid;border-color:#7c4dff;background:#ffffff}
+#makepet .mwin{display:block;width:100%;font-family:inherit;font-size:26px;border:3px dashed #a5d6a7;border-radius:16px;background:#f9fff5;padding:10px 14px;margin:6px 0;-webkit-appearance:none}
+#makepet .mwchips{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:6px 0}
+#makepet .mwchip{display:inline-block;margin:4px;padding:6px 14px;border-radius:999px;background:#ede7f6;color:#4527a0;font-size:20px;font-weight:800;border:2px solid #d1c4e9}
+#makepet .mwchip.tap{min-height:56px;font-size:22px;background:#e0f2f1;color:#00695c;border-color:#b2dfdb}
+#makepet .mwscore{font-size:26px;font-weight:900;color:#2e7d32}
+#makepet .mwtip{font-size:22px;background:#fff8e1;border-left:8px solid #ffb300;border-radius:12px;padding:10px 14px}
+#makepet .mwbadge{display:inline-block;margin:4px;padding:6px 14px;border-radius:12px;background:#fff3e0;border:2px solid #ffb74d;color:#e65100;font-size:18px;font-weight:900}
+#makepet .mwbadge.new{background:#ffb300;color:#1d2633;border-color:#ff8f00}
+#makepet .mwfb{margin:8px 0;padding:10px 14px;border-radius:14px;background:#e8f5e9;font-size:24px;font-weight:800}
+#makepet .mwsm svg{width:44%;max-width:240px}
+#makepet .step{font-size:18px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#00838f}
+#makepet .mg.mwsel{border-color:#ec407a;box-shadow:0 0 0 4px #ec407a}
+.mwid{border:4px solid #43a047}
+.mwidh{font-size:18px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:#ffffff;background:#43a047;margin:-20px -24px 12px;padding:8px 24px;border-radius:20px 20px 0 0}
+.mwidr{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center}
+.mwidp{-webkit-flex:0 0 38%;flex:0 0 38%;position:relative}
+.mwidp svg{display:block;width:100%}
+.mwidt{-webkit-flex:1;flex:1;padding-left:14px}
+.mwidt b{display:block;font-size:32px;font-weight:900}
+.mwidt p{margin:4px 0;font-size:21px;font-weight:700}
+.mwidt i{display:block;font-style:normal;font-size:15px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;color:#6b5a48}
+#pen .ptreat{margin-top:12px;padding:12px 16px;font-size:20px}
+#pen .ptreat b{display:block;font-size:22px;margin-bottom:6px}
+#pen .ptr{min-height:56px;margin:4px;padding:6px 16px;border-radius:999px;border:4px solid #8d6e63;background:#ffffff;font-size:21px;font-weight:900}
+#pen .ptr[disabled]{opacity:.45}
+.ptreatfx{position:absolute;font-size:44px;z-index:900;-webkit-animation:pop .5s ease-out both;animation:pop .5s ease-out both}
+html.fit #makepet .mway b{font-size:46px}
+html.fit #makepet .mway span{font-size:28px}
+html.fit #makepet .pxc{width:78px;height:78px}
+html.fit #makepet .mwta,html.fit #makepet .mwin{font-size:34px}
+html.fit .mwidt b{font-size:42px}
+html.fit .mwidt p{font-size:28px}
 </style>
 </head>
 <body>
@@ -1423,7 +1474,7 @@ function playLoad(){var o;try{o=JSON.parse(localStorage.getItem(PLAYKEY)||'null'
 function playSave(o){try{localStorage.setItem(PLAYKEY,JSON.stringify(o))}catch(e){}}
 G.add({
   id:'makepet',name:'Make a pet',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#43a047" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-9.5A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 7 2.5C19 15.6 12 20 12 20z"/></svg>',color:'#43a047',
-  blurb:'Make your own cat or dog, dress it up and give it a name.',
+  blurb:'Build it, draw it or describe it, then give your pet a name and an ID card.',
   p:null,saved:[],
   newName:function(){return PETN1[Math.floor(Math.random()*PETN1.length)]+' '+PETN2[Math.floor(Math.random()*PETN2.length)]},
   load:function(){var o;try{o=JSON.parse(localStorage.getItem(PETKEY)||'null')}catch(e){}if(!o||!o.cur){o={cur:randPet('cat'),saved:o&&o.saved||[]};o.cur.name=this.newName()}this.p=o.cur;this.saved=o.saved||[]},
@@ -1554,7 +1605,7 @@ G.add({
     try{for(i=0;i<localStorage.length;i++){k=localStorage.key(i);
       if(k&&k.indexOf('family-pets')===0){
         o=JSON.parse(localStorage.getItem(k)||'null');id=k.split('@')[1]||'';who=id&&ppl[id]?ppl[id]:null;
-        if(o&&o.saved)for(j=o.saved.length-1;j>=0;j--)if(o.saved[j]&&o.saved[j].k)fam.push({o:o.saved[j],col:who&&who.color?who.color:'#8d6e63'});
+        if(o&&o.saved)for(j=o.saved.length-1;j>=0;j--)if(o.saved[j]&&o.saved[j].k)fam.push({o:o.saved[j],col:who&&who.color?who.color:'#8d6e63',who:id});/* MORE WAYS: who owns it, for treats */
       }}}catch(e){}
     if(pd.on){for(i=pd.pets.length-1;i>=0;i--)out.push({o:pd.pets[i],col:'#ec407a',play:true});if(this.famToo)out=out.concat(fam)}
     else out=fam;
@@ -1586,7 +1637,7 @@ G.add({
     for(i=0;i<list.length;i++){q=list[i];pitch=0.85+(me.hash(q.o.name||'')%35)/100;
       h+='<div class="pp" data-pp="'+i+'"><div class="pj"><div class="pt"><div class="pw">'+petSVG(q.o)+'</div></div></div>'
         +'<span class="pn"><b style="border-color:'+q.col+'">'+esc(q.o.name||'')+'</b></span><span class="pb"></span><span class="pz">z Z z</span><span class="ph">&#9829;</span></div>';
-      me.ps.push({o:q.o,cat:q.o.k==='cat',pitch:pitch,x:0,y:0,next:0,until:0,walk:false,nap:false,after:null})}
+      me.ps.push({o:q.o,who:q.who,play:!!q.play/* MORE WAYS */,cat:q.o.k==='cat',pitch:pitch,x:0,y:0,next:0,until:0,walk:false,nap:false,after:null})}
     if(!list.length)h+='<div class="pempty"><p>No pets in the pen yet.</p><button class="big" data-pd="make">Make a pet</button></div>';
     h+='<div class="pnight"><span class="pmoon"></span><i></i><i></i><i></i><i></i><i></i></div><div class="pfx" id="pfx"></div><div class="ptoast" id="ptoast" hidden></div></div>';
     h+='<div class="pacts">'
@@ -1629,7 +1680,7 @@ G.add({
       if(p.walk&&n>=p.until){p.walk=false;cls(p.el,'walk',false);if(p.after){a=p.after;p.after=null;a()}}
       if(me.busy>n||n<p.next||p.walk)continue;
       if(me.night){if(!p.nap)me.nap(p);p.next=n+4000;continue}
-      me.wake(p);r=Math.random();
+      me.wake(p);r=window.petMood?petMood(p.o,Math.random()):Math.random();/* MORE WAYS: personality */
       if(r<0.5){p.next=n+me.move(p,p.x+me.rnd(-260,260),p.y+me.rnd(-160,160),me.rnd(60,120))*1000+me.rnd(800,3500)}
       else if(r<0.62)p.next=n+me.rnd(2000,5000);
       else if(r<0.71){me.nap(p);p.next=n+me.rnd(5000,10000)}
@@ -1723,6 +1774,464 @@ G.add({
     });
   }
 });
+
+/* =====================================================================
+   MAKE A PET: MORE WAYS (Emi's ideas, with a few of ours)
+   Tapping Make a pet now asks how you'd like to make your pet:
+   - Tap to build: the dressing-up page, as before.
+   - Draw it: tap squares on a grid to paint any pet you like. (If the
+     fridge lets a finger slide, it paints as you slide too.)
+   - Describe it: type about your pet. It builds the pet from your words,
+     shows which words it understood, counts your describing words and
+     suggests one more thing to say. Badges for good describing.
+   - One question at a time: it asks one thing, you type the answer, and
+     the pet appears bit by bit.
+   - Mix two pets: two kept pets make a brand-new one, with a mixed name.
+   Every pet can have a personality (it changes how the pet acts in the
+   pen), a favourite food and a special skill, shown on its pet ID card.
+   Kept pets are saved in the same place as before, so they go to the pen.
+   Settings: none needed; the pen's treats come from roster ticks.
+   To remove: delete this block, the MAKE A PET MORE WAYS CSS and the three
+   small "MORE WAYS" lines in the Pet pen. Make a pet then opens straight
+   on the dressing-up page again.
+   ===================================================================== */
+var MW=(function(){
+  var MP=null,PEN=null,i;
+  for(i=0;i<G.games.length;i++){if(G.games[i].id==='makepet')MP=G.games[i];if(G.games[i].id==='pen')PEN=G.games[i]}
+  if(!MP)return null;
+  function el(){return $('makepet')}
+  function clone(o){return JSON.parse(JSON.stringify(o))}
+  function capw(s){return String(s).replace(/(^|[\s-])([a-z])/g,function(m,a,b){return a+b.toUpperCase()})}
+  function tidy(s,n){return String(s||'').replace(/[\r\n\t]+/g,' ').replace(/^\s+|\s+$/g,'').slice(0,n||30)}
+  function speak(t){try{var lv=window.FamSound?FamSound.level():1,u;if(!lv||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return false;u=new SpeechSynthesisUtterance(t);u.lang='en-NZ';u.rate=0.9;u.volume=Math.min(1,lv);speechSynthesis.cancel();speechSynthesis.speak(u);return true}catch(e){return false}}
+
+  /* ---------- DRAWN PETS AND EXTRAS: how they are drawn ---------- */
+  var PXNAMES=['Black','Orange','Brown','Dark brown','Cream','Grey','White','Pink','Red','Yellow','Green','Blue','Purple','Bright pink','Tan'];
+  var PXN=16,PXPAL=['#1d2633','#f4a340','#8d5a2b','#5d4037','#f5efe4','#a9b2bf','#ffffff','#f7a9b8','#e53935','#ffb300','#43a047','#1e88e5','#8e24aa','#ec407a','#e7c29b'];
+  /* starting shapes: each letter is a colour (see the maps after them) */
+  var PXCAT=['................','.oo..........oo.','.ofo........ofo.','.ofpo......opfo.','.ofpfoooooofpfo.','.offffffffffffo.','.offffffffffffo.','.ofeeffffffeefo.','.ofekffffffkefo.','.offffffffffffo.','.ofwfffnnfffwfo.','.offwwwoowwwffo.','..offwwwwwwffo..','...offffffffo...','....oooooooo....','................'];
+  var PXDOG=['................','....oooooooo....','...offffffffo...','.oooffffffffooo.','oddoffffffffoddo','oddfeeffffeefddo','oddfekffffkefddo','oddffffffffffddo','oddffffkkffffddo','.oddffwkkwffddo.','.oddfwwwwwwfddo.','..ooffwppwffoo..','....offppffo....','.....oooooo.....','................','................'];
+  function pxFrom(rows,map){var s='',r,c,ch;for(r=0;r<PXN;r++)for(c=0;c<PXN;c++){ch=rows[r].charAt(c);s+=map[ch]||'0'}return s}
+  var TPL={cat:pxFrom(PXCAT,{o:'1',f:'2',p:'8',e:'b',k:'1',w:'7',n:'8'}),dog:pxFrom(PXDOG,{o:'1',f:'f',d:'3',e:'7',k:'1',w:'5',p:'e'})};
+  var EMPTY=new Array(PXN*PXN+1).join('0');
+  function pixSVG(o,cls){
+    var s='<ellipse cx="100" cy="192" rx="58" ry="6" fill="rgba(60,40,20,.14)"/>',r,c,ch,st,w=180/PXN,px=String(o.px);
+    for(r=0;r<PXN;r++){c=0;while(c<PXN){ch=px.charAt(r*PXN+c);if(!ch||ch==='0'){c++;continue}st=c;while(c<PXN&&px.charAt(r*PXN+c)===ch)c++;
+      s+='<rect x="'+(10+st*w).toFixed(2)+'" y="'+(4+r*w).toFixed(2)+'" width="'+((c-st)*w+0.4).toFixed(2)+'" height="'+(w+0.4).toFixed(2)+'" fill="'+(PXPAL[parseInt(ch,16)-1]||'#1d2633')+'"/>'}}
+    return '<svg class="pet'+(cls?' '+cls:'')+'" viewBox="0 0 200 200" role="img" aria-label="A drawing of a pet">'+s+'</svg>';
+  }
+  var WING='M72 168 C40 172 10 150 8 116 C22 128 32 126 38 120 C32 136 44 146 58 146 C50 154 60 160 74 158 Z';
+  var PETSVG0=petSVG;
+  /* petSVG now also draws drawn pets, wings, a horn and the size */
+  petSVG=function(o,cls){
+    var s=o&&o.px?pixSVG(o,cls):PETSVG0(o,cls),a,b,pre='',post='',k,hy;
+    if(!o||!(o.wing||o.horn||o.sz==='s'||o.sz==='b'))return s;
+    if(o.wing)pre='<g fill="#ffffff" stroke="#9fb3c2" stroke-width="3" stroke-linejoin="round"><path d="'+WING+'"/><path transform="translate(200 0) scale(-1 1)" d="'+WING+'"/></g>';
+    if(o.horn){hy=o.px?34:o.k==='cat'?62:56;post='<path d="M90 '+hy+' L100 '+(hy-50)+' L110 '+hy+' Z" fill="#ffd54a" stroke="#c99400" stroke-width="2.5" stroke-linejoin="round"/><path d="M93 '+(hy-14)+' L107 '+(hy-20)+' M96 '+(hy-30)+' L104 '+(hy-34)+'" stroke="#c99400" stroke-width="2.5"/>'}
+    k=o.sz==='s'?0.78:o.sz==='b'?1.14:1;
+    a=s.indexOf('>')+1;b=s.lastIndexOf('</svg>');
+    return s.slice(0,a-1)+(k>1?' style="overflow:visible"':'')+'><g transform="translate(100 196) scale('+k+') translate(-100 -196)">'+pre+s.slice(a,b)+post+'</g></svg>';
+  };
+
+  /* ---------- WORDS: what the describing and the questions understand ---------- */
+  var FURW={orange:'#f4a340',ginger:'#f4a340',brown:'#8d5a2b',black:'#3b3b3b',white:'#f5efe4',cream:'#f5efe4',grey:'#a9b2bf',gray:'#a9b2bf',silver:'#a9b2bf',golden:'#e7c29b',gold:'#e7c29b',sandy:'#e7c29b',tan:'#e7c29b',beige:'#e7c29b',caramel:'#c9653a',red:'#c9653a',chocolate:'#5d4037',yellow:'#ffd54a',pink:'#f8a5c2',purple:'#b39ddb',blue:'#7fb3e6',green:'#9ccc65',teal:'#4db6ac',rainbow:'#b39ddb'};
+  var EYEW={green:'#5cb85c',yellow:'#ffb300',gold:'#ffb300',golden:'#ffb300',amber:'#ffb300',orange:'#ffb300',blue:'#42a5f5',brown:'#8d5a2b',black:'#3b3b3b',grey:'#a9b2bf',gray:'#a9b2bf',red:'#e53935',pink:'#ec407a',purple:'#8e24aa'};
+  var HCW={red:0,purple:1,blue:2,teal:2,yellow:3,gold:3,golden:3,orange:3,green:4,pink:5};
+  var ANIM={cat:'cat',cats:'cat',kitten:'cat',kitty:'cat',kittie:'cat',moggy:'cat',puss:'cat',pussycat:'cat',dog:'dog',dogs:'dog',puppy:'dog',pup:'dog',doggy:'dog',doggo:'dog',hound:'dog',pooch:'dog'};
+  /* animals it can't draw yet: the nearest it can, plus a part or two */
+  var OTHER={unicorn:['cat',{horn:true}],pegasus:['dog',{wing:true}],dragon:['cat',{wing:true,horn:true}],bird:['cat',{wing:true}],owl:['cat',{wing:true}],parrot:['cat',{wing:true}],bat:['cat',{wing:true}],fox:['dog',{}],wolf:['dog',{}],lion:['cat',{}],tiger:['cat',{pat:2}],leopard:['cat',{pat:1}],cheetah:['cat',{pat:1}],bear:['dog',{}],bunny:['cat',{}],rabbit:['cat',{}],hamster:['cat',{}],mouse:['cat',{}],horse:['dog',{}],pony:['dog',{}],monster:['dog',{horn:true}],dinosaur:['dog',{}]};
+  var PATW={spots:1,spot:1,spotty:1,spotted:1,dotty:1,dots:1,stripes:2,stripe:2,stripy:2,stripey:2,striped:2,tabby:2,patch:3,patches:3,patchy:3,plain:0};
+  var HATW={bow:1,ribbon:1,hat:2,crown:3,tiara:3,glasses:4,spectacles:4,sunglasses:4,collar:5,bandana:5,scarf:5};
+  var SIZEW={tiny:'s',little:'s',small:'s',mini:'s',teeny:'s',big:'b',huge:'b',giant:'b',enormous:'b',large:'b',massive:'b',medium:'m'};
+  var MOODS=[['sleepy','Sleepy'],['cheeky','Cheeky'],['brave','Brave'],['shy','Shy'],['zoomy','Zoomy'],['friendly','Friendly']];
+  var MOODW={sleepy:'sleepy',lazy:'sleepy',tired:'sleepy',dozy:'sleepy',snoozy:'sleepy',cheeky:'cheeky',naughty:'cheeky',silly:'cheeky',mischievous:'cheeky',funny:'cheeky',playful:'cheeky',brave:'brave',bold:'brave',strong:'brave',fearless:'brave',shy:'shy',quiet:'shy',timid:'shy',nervous:'shy',zoomy:'zoomy',fast:'zoomy',speedy:'zoomy',quick:'zoomy',hyper:'zoomy',energetic:'zoomy',bouncy:'zoomy',friendly:'friendly',kind:'friendly',happy:'friendly',cuddly:'friendly',loving:'friendly',gentle:'friendly',sweet:'friendly'};
+  var EARW={floppy:0,droopy:0,pointy:1,pointed:1,sharp:1};
+  /* other describing words that count towards your score */
+  var DESC=['fluffy','soft','fuzzy','furry','cute','shiny','sparkly','long','short','curly','smooth','spiky','round','chubby','skinny','tall','cuddly','silky','scruffy','messy','tidy','beautiful','pretty','handsome','cheerful','clever','smart','slow','loud','noisy','wiggly','wobbly','bright','dark','light','fat','thin','wet','muddy','stinky','smelly','clean','proud','grumpy','sneaky','magic','magical','glittery','spotless','bushy','stumpy','waggy','whiskery','sleek','huggable','adorable','gorgeous','wild','tame','old','young','baby','enormous'];
+  function words(t){return String(t).toLowerCase().replace(/[^a-z' ]+/g,' ').split(/\s+/)}
+  function has(o,k){return Object.prototype.hasOwnProperty.call(o,k)}
+
+  /* read a description into a pet. Returns {pet,got:[words understood],n:count of describing words} */
+  function parse(text,base){
+    var w=words(text),p=base?clone(base):{k:'cat',fur:'#f4a340',eye:'#5cb85c',pat:0,ear:0,hat:0,hc:0,tongue:false},got=[],desc={},seen={},i,x,j,nx,m,furSet=false,other=null;
+    function note(word,isDesc){if(!seen[word]){seen[word]=1;got.push(word)}if(isDesc)desc[word]=1}
+    for(i=0;i<w.length;i++){x=w[i];if(!x)continue;
+      if(has(ANIM,x)){p.k=ANIM[x];note(x)}
+      else if(has(OTHER,x)){other=x;p.like=x;p.k=OTHER[x][0];for(j in OTHER[x][1])if(has(OTHER[x][1],j))p[j]=OTHER[x][1][j];note(x)}
+      if(has(FURW,x)||has(EYEW,x)){
+        nx=w.slice(i+1,i+4).join(' ');
+        if(/^(\w+ )?eyes?\b/.test(nx)&&has(EYEW,x)){p.eye=EYEW[x];note(x+' eyes',true);desc[x]=1}
+        else if(/^(\w+ )?(bow|ribbon|hat|crown|tiara|glasses|spectacles|sunglasses|collar|bandana|scarf)\b/.test(nx)&&has(HCW,x)){p.hc=HCW[x];note(x,true)}
+        else if(has(FURW,x)&&!furSet){p.fur=FURW[x];furSet=true;note(x,true)}
+        else if(has(FURW,x))note(x,true);
+      }
+      if(has(PATW,x)){p.pat=PATW[x];note(x,true)}
+      if(has(HATW,x)){p.hat=HATW[x];note(x)}
+      if(x==='party'&&w[i+1]==='hat'){p.hat=2}
+      if(has(SIZEW,x)){p.sz=SIZEW[x]==='m'?'':SIZEW[x];note(x,true)}
+      if(has(MOODW,x)){p.mood=MOODW[x];note(x,true)}
+      if(has(EARW,x)){p.ear=EARW[x];note(x+' ears',true);desc[x]=1}
+      if(x==='tongue'||x==='licking'||x==='licks'){p.tongue=true;note('tongue')}
+      if(x==='wings'||x==='wing'||x==='winged'){p.wing=true;note('wings')}
+      if(x==='horn'||x==='horned'){p.horn=true;note('horn')}
+      if(DESC.indexOf(x)>-1){note(x,true)}
+    }
+    m=/\b(?:called|named|name is|names is|name's)\s+([a-z][a-z' -]{0,22}?)(?=[.,!?]|\s+(?:and|who|with|it|she|he|they|but)\b|$)/i.exec(text);
+    if(m&&tidy(m[1])){p.name=capw(tidy(m[1],24))}
+    m=/\b(?:likes|loves|eats)\s+(?:to eat\s+|eating\s+)?([a-z][a-z' -]{1,30}?)(?=[.,!?]|\s+(?:and|but|it|she|he|they)\b|$)/i.exec(text);
+    if(m){if(/ing\b/.test(m[1].split(' ')[0])&&!/^(pudding|icing|filling|stuffing|dumpling)/.test(m[1]))p.skill=p.skill||tidy(m[1]);else p.food=tidy(m[1])}
+    m=/\bcan\s+([a-z][a-z' -]{1,30}?)(?=[.,!?]|\s+(?:and|but|it|she|he|they)\b|$)/i.exec(text);
+    if(m)p.skill='Can '+tidy(m[1]);
+    var n=0;for(j in desc)if(has(desc,j))n++;
+    if(!other)delete p.like;
+    return {pet:p,got:got,n:n,other:other};
+  }
+  function suggestion(p,r){
+    var txt=r?' '+r.text.toLowerCase()+' ':'',d,i,l=[];
+    if(!r||!/\b(cat|dog|kitten|puppy|pup|kitty|doggy)\b/.test(txt)&&!r.other)l.push('Say what kind of animal it is, like a cat or a puppy.');
+    if(!r||!/(orange|ginger|brown|black|white|cream|grey|gray|silver|golden|gold|sandy|tan|beige|red|chocolate|yellow|pink|purple|blue|green|teal|rainbow|caramel)/.test(txt))l.push('Say what colour its fur is.');
+    if(!/eyes?\b/.test(txt))l.push('Say what colour its eyes are.');
+    if(!/(spot|stripe|patch|plain|dotty|tabby)/.test(txt))l.push('Does it have spots or stripes?');
+    if(!/(bow|hat|crown|glasses|collar|ribbon|scarf|bandana|tiara)/.test(txt))l.push('Is it wearing anything, like a bow or a crown?');
+    if(!p.mood)l.push('What is it like? Sleepy, cheeky, brave or shy?');
+    if(!/(tiny|little|small|big|huge|giant|large|medium|enormous)/.test(txt))l.push('Is it tiny or big?');
+    if(!/(called|named|name)/.test(txt))l.push('What is it called? Try writing “It is called …”.');
+    if(!p.food)l.push('What does it love to eat?');
+    if(!p.skill)l.push('What can it do? Try writing “It can …”.');
+    if(l.length)return l[0];
+    for(i=0;i<40;i++){d=DESC[Math.floor(Math.random()*DESC.length)];if(txt.indexOf(' '+d+' ')<0)return 'Can you fit in another describing word, like “'+d+'”?'}
+    return 'That&#8217;s a brilliant description!';
+  }
+
+  /* ---------- DESCRIBING BADGES (each person's own when signed in) ---------- */
+  var BADGES=[[3,'Good describer'],[6,'Great describer'],[10,'Word wizard'],[15,'Describing champion']];
+  function badgeKey(){return whoKey('family-describe')}
+  function bestN(n){var o={};try{o=JSON.parse(localStorage.getItem(badgeKey())||'{}')||{}}catch(e){}var old=o.best||0;if(n>old){o.best=n;try{localStorage.setItem(badgeKey(),JSON.stringify(o))}catch(e){}}return old}
+  function badgesHtml(best,old){var h='',i;for(i=0;i<BADGES.length;i++)if(best>=BADGES[i][0])h+='<span class="mwbadge'+(old<BADGES[i][0]?' new':'')+'">'+(old<BADGES[i][0]?'New! ':'')+BADGES[i][1]+'</span>';return h}
+
+  /* ---------- PERSONALITY in the pen: how often each pet walks, waits, naps,
+     talks, visits a friend, zooms or spins (the pen's own order) ---------- */
+  var BANDS=[0.5,0.12,0.09,0.09,0.10,0.06,0.04];
+  var MOODB={sleepy:[0.25,0.2,0.4,0.05,0.05,0.01,0.04],cheeky:[0.35,0.05,0.03,0.2,0.12,0.15,0.1],brave:[0.45,0.08,0.05,0.1,0.2,0.08,0.04],shy:[0.4,0.3,0.15,0.05,0.02,0.05,0.03],zoomy:[0.35,0.04,0.02,0.08,0.08,0.35,0.08],friendly:[0.4,0.08,0.06,0.12,0.28,0.03,0.03]};
+  window.petMood=function(o,r){
+    var w=o&&MOODB[o.mood],b=0,c=0,s=0,j;if(!w)return r;
+    for(j=0;j<w.length;j++){c+=w[j];if(r<c){b=j;break}b=j}
+    for(j=0;j<b;j++)s+=BANDS[j];
+    return s+BANDS[b]*Math.random()*0.999;
+  };
+  function moodName(m){for(var j=0;j<MOODS.length;j++)if(MOODS[j][0]===m)return MOODS[j][1];return ''}
+
+  /* ---------- KEEPING ---------- */
+  function keep(p){
+    var v=clone(p),pd=playLoad(),w=whoNow();
+    v.name=tidy(v.name,24)||MP.newName();if(w&&!v.by)v.by=w.name;
+    MP.load();
+    if(pd.on){pd.pets.push(v);if(pd.pets.length>PLAYMAX)pd.pets.shift();playSave(pd)}
+    else{MP.saved.push(v);if(MP.saved.length>PETMAX)MP.saved.shift()}
+    MP.p=clone(v);MP.save();return pd.on;
+  }
+  function kindOf(p){if(p.mix==='cog')return 'A cog (half cat, half dog)';if(p.mix==='dat')return 'A dat (half dog, half cat)';if(p.px)return 'A drawn '+(p.k==='dog'?'pet that woofs':'pet that meows');return (p.k==='dog'?'A dog':'A cat')+(p.like?' that wants to be '+(/^[aeiou]/.test(p.like)?'an ':'a ')+esc(p.like):'')}
+  function idCard(p){
+    var w=whoNow(),own=p.by||(w?w.name:'');
+    return '<div class="card mwid"><div class="mwidh">Pet ID card</div><div class="mwidr"><div class="mwidp">'+petSVG(p)+'</div><div class="mwidt">'
+      +'<b>'+esc(p.name||'No name yet')+'</b>'
+      +'<p><i>Type</i> '+kindOf(p)+'</p>'
+      +(own?'<p><i>Owner</i> '+esc(own)+'</p>':'')
+      +(p.mood?'<p><i>Personality</i> '+moodName(p.mood)+'</p>':'')
+      +(p.food?'<p><i>Favourite food</i> '+esc(p.food)+'</p>':'')
+      +(p.skill?'<p><i>Special skill</i> '+esc(p.skill)+'</p>':'')
+      +'</div></div></div>';
+  }
+
+  /* ---------- SCREENS ---------- */
+  var W={p:null,from:'',px:null,col:'2',tool:'pen',hist:[],qi:0,miss:0,desc:'',mix:[],look:-1};
+  function backBtn(){return '<button type="button" class="big mb2 mwback" data-mw="menu">&#8249; Ways to make a pet</button>'}
+  function menu(){
+    var h='',pd=playLoad(),k,wn=whoNow();MP.load();W.mix=[];
+    if(pd.on)h+='<div class="card pdban"><b>Play date is on!</b> Pets you keep now go to the play date pen.</div>';
+    h+='<div class="card mwq"><div class="q">How do you want to make your pet?</div></div>'
+      +'<button type="button" class="mway w1" data-mw="build"><b>Tap to build</b><span>Pick the fur, eyes, ears and something to wear.</span></button>'
+      +'<button type="button" class="mway w2" data-mw="draw"><b>Draw it</b><span>Tap squares to paint any pet you like.</span></button>'
+      +'<button type="button" class="mway w3" data-mw="describe"><b>Describe it</b><span>Write about your pet, and see how many describing words you can use.</span></button>'
+      +'<button type="button" class="mway w4" data-mw="ask"><b>One question at a time</b><span>I ask, you type, and your pet appears bit by bit.</span></button>';
+    if(MP.saved.length>1)h+='<button type="button" class="mway w5" data-mw="mix"><b>Mix two pets</b><span>Two of your pets make a brand-new one, with a mixed-up name.</span></button>';
+    if(MP.saved.length){h+='<div class="card mgal"><div class="ml">'+(wn?esc(wn.name)+'&#8217;s pets':'Your pets')+': tap one for its ID card</div><div class="mgrid">';
+      for(k=MP.saved.length-1;k>=0;k--)h+='<button type="button" class="mg" data-mwid="'+k+'">'+petSVG(MP.saved[k])+'<span>'+esc(MP.saved[k].name)+'</span></button>';
+      h+='</div></div>'}
+    h+='<div class="mbtns"><button type="button" class="big mpen" data-mw="pen">Go to the pen &#8250;</button></div>';
+    el().innerHTML=h;window.scrollTo(0,0);
+  }
+  /* the finishing screen: name, personality, food and skill, then keep */
+  function finish(p,from){
+    W.p=p;W.from=from;if(!p.name)p.name=MP.newName();
+    var pd=playLoad(),h=backBtn()+'<div class="card stage mk"><div class="mpet">'+petSVG(p,'bob')+'</div>'
+      +'<div class="mnw"><input type="text" id="mwname" class="mname" maxlength="24" autocomplete="off" value="'+esc(p.name)+'" placeholder="Type a name" aria-label="Your pet&#8217;s name"></div>'
+      +'<div class="mbtns"><button type="button" class="big mb2" data-mw="silly">Silly name</button></div></div>'
+      +'<div class="card mctl">';
+    if(p.px)h+='<div class="mrow"><div class="ml">It says</div><div class="mch"><button type="button" class="mc'+(p.k!=='dog'?' on':'')+'" data-mwk="cat">Meow</button><button type="button" class="mc'+(p.k==='dog'?' on':'')+'" data-mwk="dog">Woof</button></div></div>';
+    h+='<div class="mrow"><div class="ml">Personality</div><div class="mch">';
+    for(var j=0;j<MOODS.length;j++)h+='<button type="button" class="mc'+(p.mood===MOODS[j][0]?' on':'')+'" data-mwm="'+MOODS[j][0]+'">'+MOODS[j][1]+'</button>';
+    h+='</div><p class="hint">It changes how your pet acts in the pen.</p></div>'
+      +'<div class="mrow"><div class="ml">Favourite food</div><input type="text" id="mwfood" class="mwin" maxlength="30" autocomplete="off" value="'+esc(p.food||'')+'" placeholder="Fish and chips?" aria-label="Its favourite food"></div>'
+      +'<div class="mrow"><div class="ml">Special skill</div><input type="text" id="mwskill" class="mwin" maxlength="30" autocomplete="off" value="'+esc(p.skill||'')+'" placeholder="Juggling?" aria-label="Its special skill"></div>'
+      +'</div><div class="mbtns"><button type="button" class="big" data-mw="keep">'+(pd.on?'Send to the play date':'Keep this pet')+'</button></div>';
+    el().innerHTML=h;window.scrollTo(0,0);
+  }
+  function kept(){
+    var p=W.p,toPlay=keep(p);
+    el().innerHTML='<div class="card stage"><div class="q">'+esc(p.name)+(toPlay?' is off to the play date!':' is yours!')+'</div></div>'+idCard(p)
+      +'<div class="mbtns"><button type="button" class="big mpen" data-mw="pen">See '+esc(p.name)+' in the pen &#8250;</button><button type="button" class="big mb2" data-mw="menu">Make another pet</button></div>';
+    window.scrollTo(0,0);var g=el().querySelector('.mwidp');if(g)G.burst(g);
+  }
+  function readFinish(){var a=$('mwname'),f=$('mwfood'),s=$('mwskill');if(!W.p)return;if(a)W.p.name=tidy(a.value,24);if(f)W.p.food=tidy(f.value);if(s)W.p.skill=tidy(s.value)}
+
+  /* ---------- DRAW ---------- */
+  function draw(start){
+    W.px=(start||TPL.cat).split('');W.hist=[];W.tool='pen';
+    var h=backBtn()+'<div class="card stage"><div class="q">Draw your pet</div><p class="hint">Tap a colour, then tap the squares. Fill colours a whole area at once.</p>'
+      +'<svg id="pxg" class="pxg" viewBox="0 0 160 160" role="img" aria-label="Drawing grid">',r,c;
+    for(r=0;r<PXN;r++)for(c=0;c<PXN;c++)h+='<rect x="'+c*10+'" y="'+r*10+'" width="10" height="10"/>';
+    h+='</svg><div class="pxpal">';
+    for(c=0;c<PXPAL.length;c++)h+='<button type="button" class="pxc" data-pc="'+(c+1).toString(16)+'" style="background:'+PXPAL[c]+'" aria-label="'+PXNAMES[c]+'"></button>';
+    h+='<button type="button" class="pxc pxe" data-pc="0" aria-label="Rubber">Rubber</button></div>'
+      +'<div class="mbtns"><button type="button" class="big mb2" data-pt="pen">Pen</button><button type="button" class="big mb2" data-pt="fill">Fill</button><button type="button" class="big mb2" data-pu="1">Undo</button></div>'
+      +'<div class="mbtns"><button type="button" class="big mb2" data-pxs="cat">Start from a cat</button><button type="button" class="big mb2" data-pxs="dog">Start from a dog</button><button type="button" class="big mb2" data-pxs="blank">Blank</button></div>'
+      +'<div id="pxmsg"></div><div class="mbtns"><button type="button" class="big" data-mw="drawdone">My pet is finished</button></div></div>';
+    el().innerHTML=h;window.scrollTo(0,0);paintGrid();paintTools();wireGrid();
+  }
+  function paintGrid(){var g=$('pxg'),rs,k,ch;if(!g)return;rs=g.getElementsByTagName('rect');for(k=0;k<rs.length;k++){ch=W.px[k];rs[k].setAttribute('fill',ch==='0'?'#ffffff':PXPAL[parseInt(ch,16)-1])}}
+  function paintTools(){
+    var b=el().querySelectorAll('[data-pc],[data-pt]'),k,a;
+    for(k=0;k<b.length;k++){a=b[k].getAttribute('data-pc');if(a!==null)cls(b[k],'on',a===W.col);a=b[k].getAttribute('data-pt');if(a!==null)cls(b[k],'on',a===W.tool)}
+  }
+  function cellAt(x,y){var g=$('pxg'),r=g.getBoundingClientRect(),fx=(x-r.left)/r.width,fy=(y-r.top)/r.height;if(fx<0||fy<0||fx>=1||fy>=1)return -1;return Math.floor(fy*PXN)*PXN+Math.floor(fx*PXN)}
+  function flood(at,to){var from=W.px[at],st=[at],k,r,c;if(from===to)return;while(st.length){k=st.pop();if(k<0||k>=W.px.length||W.px[k]!==from)continue;W.px[k]=to;r=Math.floor(k/PXN);c=k%PXN;if(c>0)st.push(k-1);if(c<PXN-1)st.push(k+1);if(r>0)st.push(k-PXN);if(r<PXN-1)st.push(k+PXN)}}
+  function paintAt(k){if(k<0)return;if(W.tool==='fill'){flood(k,W.col);paintGrid()}else if(W.px[k]!==W.col){W.px[k]=W.col;var rs=$('pxg').getElementsByTagName('rect');rs[k].setAttribute('fill',W.col==='0'?'#ffffff':PXPAL[parseInt(W.col,16)-1])}}
+  function save1(){W.hist.push(W.px.join(''));if(W.hist.length>30)W.hist.shift()}
+  function wireGrid(){
+    var g=$('pxg'),down=false,touchAt=0;
+    function pt(e){var t=e.touches&&e.touches[0]||e.changedTouches&&e.changedTouches[0]||e;return [t.clientX,t.clientY]}
+    g.addEventListener('touchstart',function(e){var p=pt(e);touchAt=new Date().getTime();down=true;save1();paintAt(cellAt(p[0],p[1]));if(e.preventDefault)e.preventDefault()},false);
+    g.addEventListener('touchmove',function(e){if(!down)return;var p=pt(e);if(W.tool==='pen')paintAt(cellAt(p[0],p[1]));if(e.preventDefault)e.preventDefault()},false);
+    g.addEventListener('touchend',function(){down=false},false);
+    g.addEventListener('mousedown',function(e){if(new Date().getTime()-touchAt<1200)return;down=true;save1();paintAt(cellAt(e.clientX,e.clientY))},false);
+    g.addEventListener('mousemove',function(e){if(down&&W.tool==='pen')paintAt(cellAt(e.clientX,e.clientY))},false);
+    document.addEventListener('mouseup',function(){down=false},false);
+  }
+
+  /* ---------- DESCRIBE ---------- */
+  function describe(){
+    var h=backBtn()+'<div class="card stage"><div class="q">Describe your pet</div>'
+      +'<p class="hint">Write as much as you can: what animal it is, its colours, its eyes and ears, what it wears, what it is like, its name, its favourite food and what it can do.</p>'
+      +'<textarea id="mwdesc" class="mwta" rows="4" maxlength="400" aria-label="Describe your pet" placeholder="My pet is a fluffy orange cat with green eyes…">'+esc(W.desc)+'</textarea>'
+      +'<div class="mbtns"><button type="button" class="big" data-mw="descgo">Make my pet</button><button type="button" class="big mb2" data-mw="readback">Read it back to me</button></div></div><div id="mwres"></div>';
+    el().innerHTML=h;window.scrollTo(0,0);
+  }
+  function descGo(){
+    var t=$('mwdesc'),r,h,i,old,best,n;W.desc=t?tidy(t.value,400):W.desc;
+    if(!W.desc){$('mwres').innerHTML='<div class="card"><p>Write a few words about your pet first.</p></div>';return}
+    r=parse(W.desc);r.text=W.desc;n=r.n;W.p=r.pet;W.p.made='describe';
+    old=bestN(n);best=Math.max(old,n);
+    h='<div class="card stage"><div class="mpet">'+petSVG(W.p,'bob')+'</div>';
+    if(r.other)h+='<p>I can&#8217;t draw a '+esc(r.other)+' yet, so here&#8217;s the closest I can do!</p>';
+    h+='<div class="ml">Words I understood</div><div class="mwchips">';
+    for(i=0;i<r.got.length;i++)h+='<span class="mwchip">'+esc(r.got[i])+'</span>';
+    if(!r.got.length)h+='<span class="hint">None yet. Try words like orange, spotty, floppy or crown.</span>';
+    h+='</div><p class="mwscore">You used <b>'+n+'</b> describing word'+(n===1?'':'s')+'! '+(n>=10?'Amazing describing!':n>=6?'Great describing!':n>=3?'Good describing!':'Nice start!')+'</p>'
+      +'<p class="mwtip"><b>Try this:</b> '+suggestion(W.p,r)+'</p>'
+      +(best>=3?'<div class="mwbadges">'+badgesHtml(best,old)+'</div>':'')
+      +'<div class="mbtns"><button type="button" class="big mb2" data-mw="desctry">Add more words</button><button type="button" class="big" data-mw="descuse">Use this pet</button></div></div>';
+    $('mwres').innerHTML=h;
+    setTimeout(function(){var x=$('mwres');if(x&&x.scrollIntoView)x.scrollIntoView(true)},150);
+  }
+
+  /* ---------- ONE QUESTION AT A TIME ---------- */
+  var QS=[
+    {q:'Is your pet a cat or a dog?',c:'animal',hint:['cat','dog','kitten','puppy','dragon']},
+    {q:'What colour is its fur?',c:'fur',hint:['orange','brown','black','white','grey','golden','pink']},
+    {q:'Does it have spots, stripes, a patch or plain fur?',c:'pat',hint:['spots','stripes','a patch','plain']},
+    {q:'What colour are its eyes?',c:'eye',hint:['green','blue','yellow','brown']},
+    {q:'Are its ears floppy or pointy?',c:'ear',dog:true,hint:['floppy','pointy']},
+    {q:'Does it stick its tongue out?',c:'tongue',dog:true,hint:['yes','no']},
+    {q:'What is it wearing?',c:'hat',hint:['nothing','a red bow','a party hat','a crown','glasses','a blue collar']},
+    {q:'Is it tiny, medium or big?',c:'size',hint:['tiny','medium','big']},
+    {q:'What is it like? For example: sleepy, cheeky, brave or shy.',c:'mood',hint:['sleepy','cheeky','brave','shy','zoomy','friendly']},
+    {q:'Does it have anything magic, like wings or a horn?',c:'extra',hint:['wings','a horn','both','no']},
+    {q:'What is its name?',c:'name'},
+    {q:'What is its favourite food?',c:'food'},
+    {q:'What is its special skill?',c:'skill'}
+  ];
+  function ask(){W.p={k:'cat',fur:'#f5efe4',eye:'#8d5a2b',pat:0,ear:0,hat:0,hc:0,tongue:false,made:'ask'};W.qi=0;W.miss=0;askPaint('')}
+  function curQ(){while(W.qi<QS.length&&QS[W.qi].dog&&W.p.k!=='dog')W.qi++;return QS[W.qi]}
+  function askPaint(msg){
+    var q=curQ(),h,i;
+    if(!q){finish(W.p,'ask');return}
+    h=backBtn()+'<div class="card stage"><div class="mpet mwsm">'+petSVG(W.p,'bob')+'</div>'
+      +'<div class="step">Question '+(W.qi+1)+' of '+QS.length+'</div><div class="q">'+q.q+'</div>'
+      +'<input type="text" id="mwans" class="mwin" maxlength="40" autocomplete="off" aria-label="'+esc(q.q)+'" placeholder="Type your answer">'
+      +'<div class="mbtns"><button type="button" class="big" data-mw="askok">OK</button><button type="button" class="big mb2" data-mw="askskip">Skip this one</button></div>'
+      +(msg?'<div class="mwfb">'+msg+'</div>':'');
+    if(W.miss&&q.hint){h+='<div class="mwchips">';for(i=0;i<q.hint.length;i++)h+='<button type="button" class="mwchip tap" data-mwa="'+esc(q.hint[i])+'">'+esc(q.hint[i])+'</button>';h+='</div>'}
+    h+='</div>';
+    el().innerHTML=h;
+  }
+  /* returns a reply if the answer fits the question, or '' if not understood */
+  function askTake(a){
+    var q=curQ(),p=W.p,w=words(a),t=' '+w.join(' ')+' ',x,i,r;
+    if(!q)return '';
+    if(q.c==='name'){if(!tidy(a))return '';p.name=capw(tidy(a,24));return 'Hello, '+esc(p.name)+'!'}
+    if(q.c==='food'){if(!tidy(a))return '';p.food=tidy(a);return 'Yum!'}
+    if(q.c==='skill'){if(!tidy(a))return '';p.skill=tidy(a);return 'Wow!'}
+    if(q.c==='tongue'){if(/ yes | yep | yeah | sure | out /.test(t)){p.tongue=true;return 'Blep!'}if(/ no | nope | in /.test(t)){p.tongue=false;return 'Okay, tongue in.'}return ''}
+    if(q.c==='extra'){if(/ both /.test(t)){p.wing=true;p.horn=true;return 'Wings and a horn. Magic!'}r='';if(/ wings? /.test(t)){p.wing=true;r='Wings!'}if(/ horns? /.test(t)){p.horn=true;r=r?'Wings and a horn. Magic!':'A horn!'}if(r)return r;if(/ no | nope | nothing | none /.test(t))return 'Just a normal pet, then.';return ''}
+    if(q.c==='pat'&&/ (no|none|plain|nothing) /.test(t)){p.pat=0;return 'Plain fur it is.'}
+    if(q.c==='hat'&&/ (no|none|nothing|naked) /.test(t)){p.hat=0;return 'Nothing at all!'}
+    if(q.c==='size'&&/ (medium|normal|middle) /.test(t)){p.sz='';return 'Just right.'}
+    r=parse(a,p);
+    for(i=0;i<w.length;i++){x=w[i];
+      if(q.c==='animal'&&(has(ANIM,x)||has(OTHER,x))){W.p=r.pet;return has(OTHER,x)?'I can&#8217;t draw a '+esc(x)+' yet, so here&#8217;s the closest I can do!':(r.pet.k==='dog'?'A dog! Woof!':'A cat! Meow!')}
+      if(q.c==='fur'&&(has(FURW,x)||has(PATW,x))){if(has(FURW,x))p.fur=FURW[x];if(has(PATW,x))p.pat=PATW[x];return 'Lovely!'}
+      if(q.c==='pat'&&has(PATW,x)){p.pat=PATW[x];return 'Nice!'}
+      if(q.c==='eye'&&has(EYEW,x)){p.eye=EYEW[x];return 'Beautiful eyes!'}
+      if(q.c==='ear'&&has(EARW,x)){p.ear=EARW[x];return 'Good ears!'}
+      if(q.c==='hat'&&(has(HATW,x)||x==='party')){W.p=r.pet;if(x==='party')W.p.hat=2;return 'Very smart!'}
+      if(q.c==='size'&&has(SIZEW,x)){p.sz=SIZEW[x]==='m'?'':SIZEW[x];return p.sz==='s'?'Aww, tiny!':p.sz==='b'?'Whoa, big!':'Just right.'}
+      if(q.c==='mood'&&has(MOODW,x)){p.mood=MOODW[x];return moodName(p.mood)+'. Got it!'}
+    }
+    return '';
+  }
+  function askOk(a){
+    var r=askTake(a);
+    if(r){W.qi++;W.miss=0;askPaint(r)}
+    else{W.miss++;askPaint('I didn&#8217;t understand that. '+(curQ().hint?'You could try one of these:':'Try typing something.'))}
+    var i=$('mwans');if(i&&r)try{i.focus()}catch(e){}
+  }
+
+  /* ---------- MIX TWO PETS ---------- */
+  function mixPaint(msg){
+    var h=backBtn()+'<div class="card stage"><div class="q">Pick two pets to mix</div>'+(msg?'<p>'+msg+'</p>':'')+'<div class="mgrid">',k;
+    for(k=MP.saved.length-1;k>=0;k--)h+='<button type="button" class="mg'+(W.mix.indexOf(k)>-1?' mwsel':'')+'" data-mwx="'+k+'">'+petSVG(MP.saved[k])+'<span>'+esc(MP.saved[k].name)+'</span></button>';
+    h+='</div><button type="button" class="big" data-mw="mixgo"'+(W.mix.length<2?' disabled':'')+'>Mix them!</button></div>';
+    el().innerHTML=h;
+  }
+  function half(n,first){var w=String(n||'Pet').split(' '),s=w[w.length-1]||'Pet',m=Math.ceil(s.length/2);return first?s.slice(0,m):s.slice(m)}
+  function pick(a,b){return Math.random()<0.5?a:b}
+  function mixGo(){
+    var A=MP.saved[W.mix[0]],B=MP.saved[W.mix[1]],p,r,c,ka,kb;
+    if(!A||!B)return;
+    if(!!A.px!==!!B.px){mixPaint('A drawn pet can only mix with another drawn pet. Pick two of the same kind.');return}
+    if(A.px){p={k:pick(A.k,B.k),px:'',fur:A.fur,eye:A.eye,pat:0,ear:0,hat:0,hc:0};for(r=0;r<PXN;r++)for(c=0;c<PXN;c++)p.px+=(c<PXN/2?A:B).px.charAt(r*PXN+c)}
+    else{p={k:pick(A.k,B.k),fur:A.fur,eye:B.eye,pat:B.pat,ear:A.ear,hat:B.hat,hc:A.hc,tongue:pick(A.tongue,B.tongue)};if(A.k!==B.k)p.mix=p.k==='cat'?'cog':'dat'}
+    p.wing=!!(A.wing||B.wing);p.horn=!!(A.horn&&B.horn||pick(A.horn,B.horn));p.sz=pick(A.sz,B.sz)||'';p.mood=pick(A.mood,B.mood)||'';p.food=pick(A.food,B.food)||'';p.skill=pick(B.skill,A.skill)||'';
+    ka=half(A.name,true);kb=half(B.name,false);p.name=capw((ka+kb).toLowerCase());p.made='mix';
+    finish(p,'mix');
+  }
+
+  /* ---------- ID CARD of a kept pet ---------- */
+  function look(k){
+    var p=MP.saved[k];if(!p)return;W.look=k;
+    el().innerHTML=backBtn()+idCard(p)+'<div class="mbtns"><button type="button" class="big mb2" data-mw="relook">Change its looks</button><button type="button" class="big mb2" data-mw="reid">Change its ID card</button></div>';
+    window.scrollTo(0,0);
+  }
+
+  /* ---------- TAPS ---------- */
+  function tap(e){
+    var b=up(e.target,'data-mw',el()),a,k;
+    if(b){a=b.getAttribute('data-mw');
+      if(a==='menu'){menu();return}
+      if(a==='pen'){location.hash='pen';return}
+      if(a==='build'){MP.start0();return}
+      if(a==='draw'){draw();return}
+      if(a==='describe'){W.desc='';describe();return}
+      if(a==='ask'){ask();return}
+      if(a==='mix'){W.mix=[];mixPaint('');return}
+      if(a==='mixgo'){mixGo();return}
+      if(a==='silly'){readFinish();W.p.name=MP.newName();var n=$('mwname');if(n)n.value=W.p.name;return}
+      if(a==='keep'){readFinish();kept();return}
+      if(a==='drawdone'){if(W.px.join('')===EMPTY){$('pxmsg').innerHTML='<p>Paint a few squares first!</p>';return}finish({k:'cat',px:W.px.join(''),fur:'#f4a340',eye:'#5cb85c',pat:0,ear:0,hat:0,hc:0,made:'draw'},'draw');return}
+      if(a==='descgo'){descGo();return}
+      if(a==='desctry'){var t=$('mwdesc');window.scrollTo(0,0);if(t)try{t.focus()}catch(x){}return}
+      if(a==='descuse'){finish(W.p,'describe');return}
+      if(a==='readback'){var d=$('mwdesc');if(d&&tidy(d.value))speak(d.value);return}
+      if(a==='askok'){askOk(($('mwans')||{}).value||'');return}
+      if(a==='askskip'){W.qi++;W.miss=0;askPaint('');return}
+      if(a==='relook'){var p=MP.saved[W.look];if(!p)return;if(p.px){draw(p.px);return}MP.load();MP.p=clone(p);MP.save();MP.start0();return}
+      if(a==='reid'){var q=MP.saved[W.look];if(!q)return;MP.saved.splice(W.look,1);MP.save();finish(clone(q),'edit');return}
+      return}
+    b=up(e.target,'data-mwid',el());if(b){look(+b.getAttribute('data-mwid'));return}
+    b=up(e.target,'data-mwx',el());if(b){k=+b.getAttribute('data-mwx');a=W.mix.indexOf(k);if(a>-1)W.mix.splice(a,1);else{W.mix.push(k);if(W.mix.length>2)W.mix.shift()}mixPaint('');return}
+    b=up(e.target,'data-mwa',el());if(b){askOk(b.getAttribute('data-mwa'));return}
+    b=up(e.target,'data-mwk',el());if(b){readFinish();W.p.k=b.getAttribute('data-mwk');finish(W.p,W.from);return}
+    b=up(e.target,'data-mwm',el());if(b){readFinish();k=b.getAttribute('data-mwm');W.p.mood=W.p.mood===k?'':k;finish(W.p,W.from);return}
+    b=up(e.target,'data-pc',el());if(b){W.col=b.getAttribute('data-pc');if(W.tool!=='fill')W.tool='pen';paintTools();return}
+    b=up(e.target,'data-pt',el());if(b){W.tool=b.getAttribute('data-pt');paintTools();return}
+    b=up(e.target,'data-pu',el());if(b){if(W.hist.length){W.px=W.hist.pop().split('');paintGrid()}return}
+    b=up(e.target,'data-pxs',el());if(b){save1();a=b.getAttribute('data-pxs');W.px=(a==='blank'?EMPTY:TPL[a]).split('');paintGrid();return}
+  }
+
+  /* hook into Make a pet: it opens on the choice of ways; the build page
+     gets a button back to the choice */
+  MP.start0=function(){MP.load();MP.paint0();};
+  MP.paint0=MP.paint;
+  MP.paint=function(){MP.paint0();el().insertAdjacentHTML('afterbegin',backBtn())};
+  MP.start=function(){menu()};
+  var init0=MP.init;
+  MP.init=function(){
+    init0.call(MP);
+    on(el(),'click',tap);
+    on(el(),'keydown',function(e){var k=e.keyCode===13||e.key==='Enter';if(!k||!e.target)return;
+      if(e.target.id==='mwans'){e.preventDefault();askOk(e.target.value||'')}
+      else if(e.target.id==='mwname'||e.target.id==='mwfood'||e.target.id==='mwskill'){e.preventDefault();e.target.blur()}});
+  };
+
+  /* ---------- TREATS FROM JOBS (Pet pen) ----------
+     Every roster job ticked this week earns its person one treat for their
+     pets. Treats used are kept on this screen ('family-pet-treats'). */
+  function mondayKey(){var d=new Date(),x=new Date(d.getFullYear(),d.getMonth(),d.getDate()),p=function(n){return (n<10?'0':'')+n};x.setDate(x.getDate()-(x.getDay()+6)%7);return x.getFullYear()+'-'+p(x.getMonth()+1)+'-'+p(x.getDate())}
+  function treatList(){
+    var S=null,wk=mondayKey(),out=[],ppl=PEN?PEN.people():{},u,id,c,d,n,k;
+    try{S=JSON.parse(localStorage.getItem('family-roster-v2')||'null')}catch(e){}
+    try{u=JSON.parse(localStorage.getItem('family-pet-treats')||'null')}catch(e){}
+    if(!u||u.wk!==wk)u={wk:wk,used:{}};
+    if(!S||!S.chores||!S.ticks)return {list:out,used:u};
+    for(id in ppl)if(has(ppl,id)){n=0;
+      for(k in S.chores)if(has(S.chores,k)){c=S.chores[k];for(d=0;d<7;d++)if(c&&c.days&&c.days[d]===id&&S.ticks[wk+'_'+k+'_'+d])n++}
+      if(n)out.push({id:id,name:ppl[id].name,color:ppl[id].color||'#8d6e63',left:Math.max(0,n-(u.used[id]||0)),earned:n})}
+    return {list:out,used:u};
+  }
+  function treatRow(){
+    var t=treatList(),h='<div class="card ptreat"><b>Treats from jobs</b> ',i;
+    if(!t.list.length)return h+'<span>Tick off your jobs on the roster this week to earn treats for your pets.</span></div>';
+    for(i=0;i<t.list.length;i++)h+='<button type="button" class="ptr" data-ptr="'+t.list[i].id+'" style="border-color:'+t.list[i].color+'"'+(t.list[i].left?'':' disabled')+'>'+esc(t.list[i].name)+': '+t.list[i].left+' treat'+(t.list[i].left===1?'':'s')+'</button>';
+    return h+'</div>';
+  }
+  if(PEN){
+    var penPaint0=PEN.paint;
+    PEN.paint=function(){penPaint0.call(PEN);var a=$('pen').querySelector('.pacts');if(a&&!PENTV)a.insertAdjacentHTML('afterend',treatRow())};
+    var penInit0=PEN.init;
+    PEN.init=function(){
+      if(penInit0)penInit0.call(PEN);
+      on($('pen'),'click',function(e){
+        var b=up(e.target,'data-ptr',$('pen')),id,t,i,mine=[],me=PEN,bx,cx,cy;if(!b)return;id=b.getAttribute('data-ptr');
+        if(me.night){me.toast('Shh, they&#8217;re asleep. Tap Good morning! first.');return}
+        t=treatList();var who=null,shared=false;for(i=0;i<t.list.length;i++)if(t.list[i].id===id)who=t.list[i];
+        if(!who||!who.left)return;
+        for(i=0;i<me.ps.length;i++)if(me.ps[i].who===id||(me.ps[i].o.by&&me.ps[i].o.by===who.name))mine.push(me.ps[i]);
+        /* no pets of their own: the family's shared pets get the treat instead */
+        if(!mine.length){for(i=0;i<me.ps.length;i++)if(!me.ps[i].who&&!me.ps[i].play)mine.push(me.ps[i]);shared=mine.length>0}
+        if(!mine.length){me.toast(esc(who.name)+' has no pets in the pen yet. Make one first!',3000);return}
+        if(shared)me.toast(esc(who.name)+' shares a treat with the family pets.',2600);
+        t.used.used[id]=(t.used.used[id]||0)+1;try{localStorage.setItem('family-pet-treats',JSON.stringify(t.used))}catch(x){}
+        cx=me.W/2-PPW/2;cy=me.H-PPH-30;
+        me.fx('<span class="ptreatfx" style="left:'+Math.round(me.W/2-24)+'px;top:'+Math.round(me.H-56)+'px">&#129460;</span>');
+        var tt=0;for(i=0;i<mine.length;i++)(function(p,j){var s=me.move(p,cx+(j-(mine.length-1)/2)*80,cy,170);tt=Math.max(tt,s);p.after=function(){me.say(p,j?'Yum!':'A treat!',true);me.heart(p)}})(mine[i],i);
+        me.hold(tt*1000+3000);me.toast('A treat from '+esc(who.name)+'&#8217;s jobs!');
+        setTimeout(function(){me.fx('');var r=$('pen').querySelector('.ptreat');if(r)r.outerHTML=treatRow()},tt*1000+3000);
+      });
+    };
+  }
+  return {parse:parse,TPL:TPL};
+})();
 
 /* =====================================================================
    GAME: World woofs
@@ -1892,6 +2401,24 @@ G.add({
   else setInterval(function(){if(new Date().getTime()-last>=IDLE_MIN*60000)location.href='./'},15000);
   fit();on(window,'resize',fit);route();
 })();
+})();
+</script>
+<script>
+/* =====================================================================
+   LINK: Geography quest. Puts a card for geo.html (its own page) in the
+   picker where Where in the world? was, and hides that older game's card,
+   since the quest goes deeper (Where in the world? stopped after one
+   country). Remove this block to bring the old card back and take the
+   quest card away; geo.html itself still works on its own.
+   ===================================================================== */
+(function(){
+  var pk=document.getElementById('picker'),g,a;if(!pk)return;
+  g=pk.querySelector('[data-g="geo"]');
+  a=document.createElement('a');a.className='card pick';a.href='geo.html';
+  a.style.borderTopColor='#01796f';a.style.textDecoration='none';a.style.color='inherit';
+  a.innerHTML='<i><svg viewBox="0 0 24 24" fill="none" stroke="#01796f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.6-6-10a6 6 0 0 1 12 0c0 4.4-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg></i><b>Geography quest</b><span>Shape, capital, pin it on the map, then deeper and deeper. Play alone, take turns, or have a challenge.</span>';
+  if(g&&g.nextSibling)pk.insertBefore(a,g.nextSibling);else pk.appendChild(a);
+  if(g)g.hidden=true;
 })();
 </script>
 <script>
