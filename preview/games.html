@@ -415,6 +415,31 @@ html.fit #pen .pdc .big,html.fit #pen .pacts .big{font-size:26px;min-height:72px
   <div id="games"></div>
 </div>
 <script>
+/* =====================================================================
+   MAIN VOLUME AND MICROPHONE (the same block on every fridge page)
+   One volume for every sound the pages make: games, Backwards talk,
+   Read aloud and the sound checks. It is kept on this screen in
+   'family-volume' (0 to 100 in steps of 10; 0 means sound off), and the
+   loudness is squared, so each step is easy to hear. Ted's walk alarm keeps
+   its own volume, so turning the games down doesn't quiet it.
+   'family-mic' is the microphone switch: 'on' lets Backwards talk ask for
+   the microphone; anything else (including never set) keeps it off.
+   Both are changed under Edit on the roster page; volume also on Home.
+   To remove: delete this block. Pages then play at full volume and treat
+   the microphone as switched off.
+   ===================================================================== */
+var FamSound={
+  KV:'family-volume',KM:'family-mic',DEF:70,
+  vol:function(){var v=this.DEF,s;try{s=localStorage.getItem(this.KV);if(s!==null&&s!==''&&!isNaN(+s))v=Math.max(0,Math.min(100,Math.round(+s/10)*10))}catch(e){}return v},
+  setVol:function(v){v=Math.max(0,Math.min(100,Math.round(v/10)*10));try{localStorage.setItem(this.KV,String(v))}catch(e){}return v},
+  step:function(d){return this.setVol(this.vol()+d*10)},
+  level:function(){var v=this.vol()/100;return v*v},
+  label:function(){var v=this.vol();return v?v+'%':'Sound off'},
+  micOn:function(){try{return localStorage.getItem(this.KM)==='on'}catch(e){return false}},
+  setMic:function(v){try{localStorage.setItem(this.KM,v?'on':'off')}catch(e){}}
+};
+</script>
+<script>
 /* MODULE: on-screen error log. Only runs when the address has ?debug in it,
    so the fridge can show its own errors (it has no developer tools).
    Remove this whole script block to take it out. */
@@ -1486,11 +1511,14 @@ var TEDPET={k:'dog',fur:'#e7c29b',eye:'#8d5a2b',pat:0,ear:0,hat:5,hc:0,tongue:tr
 var SND={ac:null,on:true,
   ctx:function(){if(this.ac)return this.ac;var A=window.AudioContext||window.webkitAudioContext;if(!A)return null;try{this.ac=new A()}catch(e){this.ac=null}return this.ac},
   gain:function(ac){return ac.createGain?ac.createGain():ac.createGainNode()},
+  /* every sound goes through one main-volume node (the MAIN VOLUME block) */
+  lv:function(){return window.FamSound?FamSound.level():1},
+  out:function(ac){if(!this.m){this.m=this.gain(ac);this.m.connect(ac.destination)}this.m.gain.value=this.lv();return this.m},
   wave:function(o,name,num){try{o.type=name}catch(e){}if(o.type!==name&&typeof o.SINE==='number')o.type=num},
   go:function(n,t){if(n.start)n.start(t);else n.noteOn(t)},
   end:function(n,t){if(n.stop)n.stop(t);else n.noteOff(t)},
   play:function(kind,p){
-    if(!this.on)return;var ac=this.ctx(),t,o,g,f,i,s;if(!ac)return;p=p||1;
+    if(!this.on||!this.lv())return;var ac=this.ctx(),t,o,g,f,i,s;if(!ac)return;p=p||1;
     try{
       if(ac.resume&&ac.state==='suspended')ac.resume();
       t=ac.currentTime+0.03;
@@ -1499,13 +1527,13 @@ var SND={ac:null,on:true,
         o.frequency.setValueAtTime(520*p,t);o.frequency.linearRampToValueAtTime(860*p,t+0.18);o.frequency.linearRampToValueAtTime(580*p,t+0.55);
         f.frequency.setValueAtTime(900,t);f.frequency.linearRampToValueAtTime(2400,t+0.2);f.frequency.linearRampToValueAtTime(1000,t+0.55);
         g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(0.22,t+0.06);g.gain.linearRampToValueAtTime(0.16,t+0.4);g.gain.linearRampToValueAtTime(0.0001,t+0.6);
-        o.connect(f);f.connect(g);g.connect(ac.destination);this.go(o,t);this.end(o,t+0.65);
+        o.connect(f);f.connect(g);g.connect(this.out(ac));this.go(o,t);this.end(o,t+0.65);
       }else{
         for(i=0;i<2;i++){s=t+i*0.24;
           o=ac.createOscillator();g=this.gain(ac);f=ac.createBiquadFilter();this.wave(o,'square',1);f.frequency.value=1000;
           o.frequency.setValueAtTime(300*p,s);o.frequency.exponentialRampToValueAtTime(120*p,s+0.14);
           g.gain.setValueAtTime(0.0001,s);g.gain.linearRampToValueAtTime(0.28,s+0.015);g.gain.exponentialRampToValueAtTime(0.001,s+0.16);
-          o.connect(f);f.connect(g);g.connect(ac.destination);this.go(o,s);this.end(o,s+0.2);}
+          o.connect(f);f.connect(g);g.connect(this.out(ac));this.go(o,s);this.end(o,s+0.2);}
       }
     }catch(e){}
   }

@@ -20,7 +20,10 @@
   ('family-who'); nothing about the family is written in this file.
   Self-contained, ES5 only, taps only.
   To remove: delete this file and the "Backwards talk" tile in index.html.
-  Blocks below: MIC, SOUND, MATCH, GAME, SETTINGS.
+  The volume is the fridge's main volume (MAIN VOLUME block), and the
+  microphone can only be asked for when it is switched on under Edit on the
+  roster page. It is switched off again straight after each recording.
+  Blocks below: MAIN VOLUME, MIC, SOUND, MATCH, GAME, SETTINGS.
 -->
 <style>
 [hidden]{display:none!important}
@@ -53,6 +56,9 @@ button,a{font-family:inherit;color:inherit;cursor:pointer}
 #stars .btn.sel{background:#ffb300;border-color:#ffb300;color:#ffffff}
 #msg{font-weight:800;color:#b71c1c}
 .hint{font-size:18px;color:#5b6673}
+#vol{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+#vol b{display:inline-block;min-width:7.4em;text-align:center;font-size:28px;font-weight:900}
+#vol .btn{min-width:90px;font-size:40px;line-height:1}
 .wave{display:block;width:100%;height:70px;margin:6px 0;border-radius:12px;background:#f6f3ff}
 /* fridge fit: the same rule as the other pages */
 html.fit .btn{font-size:30px;min-height:84px}
@@ -66,6 +72,13 @@ html.fit #top h1{font-size:56px}
 <div class="wrap">
   <div id="top"><a class="hb" href="./">Home</a><h1>Backwards talk</h1></div>
 
+  <div class="card" id="volcard"><div id="vol"></div></div>
+
+  <div class="card" id="micoff" hidden>
+    <h2>The microphone is switched off</h2>
+    <p>A grown-up can switch it on: on the roster page, tap Edit, then Microphone in the Sound and microphone box.</p>
+  </div>
+
   <div class="card" id="nomic" hidden>
     <h2>No microphone here</h2>
     <p id="nomicwhy"></p>
@@ -75,7 +88,7 @@ html.fit #top h1{font-size:56px}
   <div class="card" id="intro">
     <h2>Say it backwards!</h2>
     <p>One person says a word and the fridge plays it backwards. The other person copies that funny backwards sound. Then the fridge flips the copy, and it should sound like the first word again.</p>
-    <p class="hint">The microphone is only on while this page is open. Nothing is saved or sent anywhere.</p>
+    <p class="hint">The microphone is only on while someone is recording, and it switches off straight after. Nothing is saved or sent anywhere.</p>
     <div id="players"></div>
   </div>
 
@@ -127,6 +140,31 @@ html.fit #top h1{font-size:56px}
   </div>
 </div>
 <script>
+/* =====================================================================
+   MAIN VOLUME AND MICROPHONE (the same block on every fridge page)
+   One volume for every sound the pages make: games, Backwards talk,
+   Read aloud and the sound checks. It is kept on this screen in
+   'family-volume' (0 to 100 in steps of 10; 0 means sound off), and the
+   loudness is squared, so each step is easy to hear. Ted's walk alarm keeps
+   its own volume, so turning the games down doesn't quiet it.
+   'family-mic' is the microphone switch: 'on' lets Backwards talk ask for
+   the microphone; anything else (including never set) keeps it off.
+   Both are changed under Edit on the roster page; volume also on Home.
+   To remove: delete this block. Pages then play at full volume and treat
+   the microphone as switched off.
+   ===================================================================== */
+var FamSound={
+  KV:'family-volume',KM:'family-mic',DEF:70,
+  vol:function(){var v=this.DEF,s;try{s=localStorage.getItem(this.KV);if(s!==null&&s!==''&&!isNaN(+s))v=Math.max(0,Math.min(100,Math.round(+s/10)*10))}catch(e){}return v},
+  setVol:function(v){v=Math.max(0,Math.min(100,Math.round(v/10)*10));try{localStorage.setItem(this.KV,String(v))}catch(e){}return v},
+  step:function(d){return this.setVol(this.vol()+d*10)},
+  level:function(){var v=this.vol()/100;return v*v},
+  label:function(){var v=this.vol();return v?v+'%':'Sound off'},
+  micOn:function(){try{return localStorage.getItem(this.KM)==='on'}catch(e){return false}},
+  setMic:function(v){try{localStorage.setItem(this.KM,v?'on':'off')}catch(e){}}
+};
+</script>
+<script>
 (function(){
 function $(id){return document.getElementById(id)}
 function on(el,ev,fn){el.addEventListener(ev,fn,false)}
@@ -144,21 +182,32 @@ fit();on(window,'resize',fit);
 /* =====================================================================
    SETTINGS: kept on this screen only ('backwards-settings').
    ===================================================================== */
-var SK='backwards-settings',set={len:3,speed:100,vol:100};
-try{var so=JSON.parse(localStorage.getItem(SK)||'null');if(so){if(so.len)set.len=so.len;if(so.speed)set.speed=so.speed;if(so.vol)set.vol=so.vol}}catch(e){}
+var SK='backwards-settings',set={len:3,speed:100};
+try{var so=JSON.parse(localStorage.getItem(SK)||'null');if(so){if(so.len)set.len=so.len;if(so.speed)set.speed=so.speed}}catch(e){}
 function keepSet(){try{localStorage.setItem(SK,JSON.stringify(set))}catch(e){}}
 function paintSet(){
   function row(lbl,k,val){return '<p>'+lbl+' <button type="button" class="btn" data-s="'+k+'-" aria-label="Less">&#8722;</button><b>'+val+'</b> <button type="button" class="btn" data-s="'+k+'+" aria-label="More">+</button></p>'}
-  $('sets').innerHTML=row('Longest recording','len',set.len+' seconds')+row('Playback speed','speed',set.speed+'%')+row('Volume','vol',set.vol+'%');
+  $('sets').innerHTML=row('Longest recording','len',set.len+' seconds')+row('Playback speed','speed',set.speed+'%');
 }
 on($('sets'),'click',function(e){
   var b=up(e.target,'data-s');if(!b)return;var a=b.getAttribute('data-s'),l=function(v,lo,hi){return Math.max(lo,Math.min(hi,v))};
   if(a==='len-')set.len=l(set.len-1,1,8);if(a==='len+')set.len=l(set.len+1,1,8);
   if(a==='speed-')set.speed=l(set.speed-10,50,150);if(a==='speed+')set.speed=l(set.speed+10,50,150);
-  if(a==='vol-')set.vol=l(set.vol-10,10,100);if(a==='vol+')set.vol=l(set.vol+10,10,100);
   keepSet();paintSet();
 });
 paintSet();
+
+/* MAIN VOLUME on this page: the same volume as Home and Edit. */
+function lv(){return window.FamSound?FamSound.level():1}
+function paintVol(){
+  if(!window.FamSound){$('volcard').hidden=true;return}
+  $('vol').innerHTML='<button type="button" class="btn" data-v="-" aria-label="Quieter">&#8722;</button><b>Volume '+FamSound.label()+'</b><button type="button" class="btn" data-v="+" aria-label="Louder">+</button>';
+}
+on($('vol'),'click',function(e){
+  var b=up(e.target,'data-v');if(!b||!window.FamSound)return;FamSound.step(b.getAttribute('data-v')==='+'?1:-1);paintVol();
+  beep();
+});
+paintVol();
 
 /* =====================================================================
    SOUND: one audio context, made on the first tap (old browsers need that).
@@ -168,12 +217,23 @@ function ctx(){if(!ac&&AC){try{ac=new AC()}catch(e){ac=null}}if(ac&&ac.resume&&a
 function stopPlay(){queue=[];if(playing){try{playing.onended=null;if(playing.stop)playing.stop(0);else playing.noteOff(0)}catch(e){}playing=null}}
 function play(buf,then){
   var a=ctx(),s,g;if(!a||!buf){if(then)then();return}
-  s=a.createBufferSource();s.buffer=buf;try{s.playbackRate.value=set.speed/100}catch(e){}
-  g=a.createGain?a.createGain():a.createGainNode();g.gain.value=set.vol/100;s.connect(g);g.connect(a.destination);
+  if(!lv()){if(then)then();return}
+  s=a.createBufferSource();s.buffer=louder(buf,lv());try{s.playbackRate.value=set.speed/100}catch(e){}
+  s.connect(a.destination);
   s.onended=function(){if(playing===s)playing=null;if(then)then()};
   playing=s;if(s.start)s.start(0);else s.noteOn(0);
   /* some old browsers never fire onended, so a timer backs it up */
   setTimeout(function(){if(playing===s){playing=null;if(then)then()}},Math.round(buf.duration*100000/set.speed)+400);
+}
+/* a copy at the main volume: the samples themselves are made quieter */
+function louder(buf,v){
+  if(v>=1)return buf;var a=ctx(),n=buf.length,r=a.createBuffer(1,n,buf.sampleRate),src=buf.getChannelData(0),dst=r.getChannelData(0),i;
+  for(i=0;i<n;i++)dst[i]=src[i]*v;return r;
+}
+function beep(){
+  var a=ctx(),n,b,d,i,v=lv();if(!a||!v)return;n=Math.round(a.sampleRate*0.2);b=a.createBuffer(1,n,a.sampleRate);d=b.getChannelData(0);
+  for(i=0;i<n;i++)d[i]=0.35*Math.sin(2*Math.PI*740*i/a.sampleRate)*Math.min(1,i/400,(n-i)/400);
+  play(b);
 }
 function playList(list){stopPlay();queue=list.slice();(function nx(){var b=queue.shift();if(b)play(b,function(){setTimeout(nx,600)})})()}
 function reverse(buf){
@@ -182,10 +242,11 @@ function reverse(buf){
 }
 
 /* =====================================================================
-   MIC: asks once when the first Record is tapped, keeps the microphone open
-   while this page is in use, and switches it off after 3 quiet minutes or
-   when the page is left. Records raw sound through Web Audio, which older
-   browsers have, rather than MediaRecorder, which they often don't.
+   MIC: only asked for when Record is tapped, and only if the microphone is
+   switched on under Edit. Every microphone track is stopped straight after
+   each recording, and when the page is hidden or left, so it is never held
+   open. Records raw sound through Web Audio, which older browsers have,
+   rather than MediaRecorder, which they often don't.
    ===================================================================== */
 var stream=null,srcNode=null,proc=null,mute=null,rec=null,idleT=0;
 function getMic(ok,bad){
@@ -202,8 +263,11 @@ function micOff(){
   try{if(proc)proc.disconnect();if(srcNode)srcNode.disconnect()}catch(e){}proc=srcNode=null;
   if(stream){var t=stream.getTracks?stream.getTracks():[],i;for(i=0;i<t.length;i++)t[i].stop();stream=null}
 }
-function poke(){clearTimeout(idleT);idleT=setTimeout(micOff,180000)}
-on(window,'pagehide',micOff);on(window,'beforeunload',micOff);
+function poke(){} /* the microphone is no longer kept open between recordings */
+function leave(){if(rec)stopRec();micOff()}
+on(window,'pagehide',leave);on(window,'beforeunload',leave);on(window,'unload',leave);
+on(document,'visibilitychange',function(){if(document.hidden||document.webkitHidden)leave()});
+on(document,'webkitvisibilitychange',function(){if(document.webkitHidden)leave()});
 function startRec(meter,done){
   var a=ctx();if(!a||!stream){done(null);return}
   srcNode=a.createMediaStreamSource(stream);
@@ -222,6 +286,7 @@ function startRec(meter,done){
 function stopRec(){
   if(!rec)return;var r=rec;rec=null;
   try{proc.disconnect();srcNode.disconnect()}catch(e){}
+  micOff();
   r.meter.style.webkitTransform=r.meter.style.transform='scaleX(0)';
   var all=new Float32Array(r.len),o=0,i;for(i=0;i<r.chunks.length;i++){all.set(r.chunks[i],o);o+=r.chunks[i].length}
   /* trim the quiet bits at each end */
@@ -282,6 +347,7 @@ on($('players'),'click',function(e){
   paintPlayers();
 });
 paintPlayers();
+if(!window.FamSound||!FamSound.micOn())$('micoff').hidden=false;
 
 function noMic(why){
   $('nomic').hidden=false;
@@ -293,12 +359,14 @@ function noMic(why){
 function recordInto(btn,meter,done){
   $('msg').innerHTML='';
   if(rec){stopRec();return}
+  if(!window.FamSound||!FamSound.micOn()){$('micoff').hidden=false;try{$('micoff').scrollIntoView(true)}catch(e){}return}
   if(!AC){noMic('none');return}
   ctx();stopPlay();
   getMic(function(){
     poke();btn.className='rec on';var old=btn.innerHTML;btn.innerHTML='&#9632; Stop';
     startRec(meter,function(buf,pk){
       btn.className='rec';btn.innerHTML=old;
+      micOff();
       if(!buf){$('msg').innerHTML=pk<0.01?'I didn&#8217;t hear anything. Get closer and try again.':'That was very short. Try again.';return}
       done(buf);
     });

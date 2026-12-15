@@ -57,6 +57,7 @@ td:first-child{width:42%;font-weight:800}
     <div class="btns">
       <button id="tSpeed">Speed test</button>
       <button id="tBeep">Play a beep</button>
+      <button id="tSteps">Volume steps</button>
       <button id="tSay">Say hello</button>
       <button id="tMic">Ask for the microphone</button>
       <button id="tStore">Measure storage</button>
@@ -82,6 +83,31 @@ td:first-child{width:42%;font-weight:800}
   </div>
 </div>
 <div id="tprev" hidden><small>You are typing</small><span id="tptext"></span></div>
+<script>
+/* =====================================================================
+   MAIN VOLUME AND MICROPHONE (the same block on every fridge page)
+   One volume for every sound the pages make: games, Backwards talk,
+   Read aloud and the sound checks. It is kept on this screen in
+   'family-volume' (0 to 100 in steps of 10; 0 means sound off), and the
+   loudness is squared, so each step is easy to hear. Ted's walk alarm keeps
+   its own volume, so turning the games down doesn't quiet it.
+   'family-mic' is the microphone switch: 'on' lets Backwards talk ask for
+   the microphone; anything else (including never set) keeps it off.
+   Both are changed under Edit on the roster page; volume also on Home.
+   To remove: delete this block. Pages then play at full volume and treat
+   the microphone as switched off.
+   ===================================================================== */
+var FamSound={
+  KV:'family-volume',KM:'family-mic',DEF:70,
+  vol:function(){var v=this.DEF,s;try{s=localStorage.getItem(this.KV);if(s!==null&&s!==''&&!isNaN(+s))v=Math.max(0,Math.min(100,Math.round(+s/10)*10))}catch(e){}return v},
+  setVol:function(v){v=Math.max(0,Math.min(100,Math.round(v/10)*10));try{localStorage.setItem(this.KV,String(v))}catch(e){}return v},
+  step:function(d){return this.setVol(this.vol()+d*10)},
+  level:function(){var v=this.vol()/100;return v*v},
+  label:function(){var v=this.vol();return v?v+'%':'Sound off'},
+  micOn:function(){try{return localStorage.getItem(this.KM)==='on'}catch(e){return false}},
+  setMic:function(v){try{localStorage.setItem(this.KM,v?'on':'off')}catch(e){}}
+};
+</script>
 <script>
 (function(){
 function $(id){return document.getElementById(id)}
@@ -190,14 +216,27 @@ on('tSpeed',function(){
 });
 on('tBeep',function(){
   if(!AC){test('Beep (Web Audio)','no Web Audio')}else
-  try{var ac=new AC(),o=ac.createOscillator(),g=ac.createGain();o.frequency.value=660;g.gain.value=0.15;o.connect(g);g.connect(ac.destination);o.start(0);o.stop(ac.currentTime+0.4);test('Beep (Web Audio)','played (did you hear it?)')}catch(e){test('Beep (Web Audio)','failed: '+e.message)}
-  setTimeout(function(){try{var au=new Audio(wavBeep());var pr=au.play();test('Beep (audio player)','played (did you hear a second beep?)');if(pr&&pr.then)pr.then(null,function(e){test('Beep (audio player)','blocked: '+(e.name||e))})}catch(e){test('Beep (audio player)','failed: '+e.message)}},700);
+  try{var ac=new AC(),o=ac.createOscillator(),g=ac.createGain();o.frequency.value=660;g.gain.value=0.15*(window.FamSound?FamSound.level():1);o.connect(g);g.connect(ac.destination);o.start(0);o.stop(ac.currentTime+0.4);test('Beep (Web Audio)','played at the main volume, '+(window.FamSound?FamSound.label():'100%')+' (did you hear it?)')}catch(e){test('Beep (Web Audio)','failed: '+e.message)}
+  setTimeout(function(){try{var au=new Audio(wavBeep());try{au.volume=window.FamSound?FamSound.level():1}catch(e){}var pr=au.play();test('Beep (audio player)','played (did you hear a second beep?)');if(pr&&pr.then)pr.then(null,function(e){test('Beep (audio player)','blocked: '+(e.name||e))})}catch(e){test('Beep (audio player)','failed: '+e.message)}},700);
+});
+/* volume steps: three beeps at 100%, 50% and 20% of full loudness, made two ways:
+   with a volume node, then with quieter sound itself. If the first three don't
+   get quieter but the second three do, this browser ignores volume nodes. */
+on('tSteps',function(){
+  if(!AC){test('Volume steps','no Web Audio');return}
+  try{var ac=new AC(),lv=[1,0.25,0.04],t=ac.currentTime+0.1,i,o,g,b,d,n,j,sr=ac.sampleRate,s;
+    for(i=0;i<3;i++){o=ac.createOscillator();g=ac.createGain?ac.createGain():ac.createGainNode();o.frequency.value=660;g.gain.value=0.3*lv[i];o.connect(g);g.connect(ac.destination);if(o.start){o.start(t);o.stop(t+0.3)}else{o.noteOn(t);o.noteOff(t+0.3)}t+=0.6}
+    t+=0.6;n=Math.round(sr*0.3);
+    for(i=0;i<3;i++){b=ac.createBuffer(1,n,sr);d=b.getChannelData(0);for(j=0;j<n;j++)d[j]=0.3*lv[i]*Math.sin(2*Math.PI*880*j/sr);s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);if(s.start)s.start(t);else s.noteOn(t);t+=0.6}
+    test('Volume steps','played two sets of three beeps, each set loud to quiet. Did both sets get quieter? If only the second did, tell Claude.')
+  }catch(e){test('Volume steps','failed: '+e.message)}
 });
 on('tSay',function(){
   var s=window.speechSynthesis;if(!s){test('Say hello','no voice support');return}
-  try{var u=new SpeechSynthesisUtterance('Hello from the fridge');u.onend=function(){test('Say hello','played (did you hear it?) '+(s.getVoices?s.getVoices().length:0)+' voices')};u.onerror=function(e){test('Say hello','failed: '+(e.error||'error'))};s.speak(u);test('Say hello','speaking…')}catch(e){test('Say hello','failed: '+e.message)}
+  try{var u=new SpeechSynthesisUtterance('Hello from the fridge');u.volume=window.FamSound?Math.max(0.05,FamSound.level()):1;u.onend=function(){test('Say hello','played (did you hear it?) '+(s.getVoices?s.getVoices().length:0)+' voices')};u.onerror=function(e){test('Say hello','failed: '+(e.error||'error'))};s.speak(u);test('Say hello','speaking…')}catch(e){test('Say hello','failed: '+e.message)}
 });
 on('tMic',function(){
+  if(!window.FamSound||!FamSound.micOn()){test('Microphone','switched off on this screen. To test it, switch it on under Edit on the roster page (Sound and microphone).');return}
   if(!window.confirm('This asks the fridge for the microphone, listens for 4 seconds to check it hears you, then switches it off. Nothing is kept or sent. Go ahead?'))return;
   /* allowed: listen for 4 seconds to see if any sound comes in, then switch it off. Nothing is kept. */
   function ok(st){
