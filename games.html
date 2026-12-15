@@ -2476,6 +2476,20 @@ G.add({
 </script>
 <script>
 /* =====================================================================
+   LINK: Great Minds. A card for minds.html (its own page: guess what the
+   family said). Remove this block to take the card away; minds.html still
+   works on its own.
+   ===================================================================== */
+(function(){
+  var pk=document.getElementById('picker'),a;if(!pk)return;
+  a=document.createElement('a');a.className='card pick';a.href='minds.html';
+  a.style.borderTopColor='#e53935';a.style.textDecoration='none';a.style.color='inherit';
+  a.innerHTML='<i><svg viewBox="0 0 24 24" fill="none" stroke="#e53935" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="9" r="4"/><circle cx="16" cy="9" r="4"/><path d="M3 20c1-3 3-5 5-5s4 2 4 5"/><path d="M12 20c1-3 3-5 4-5 2 0 4 2 5 5"/></svg></i><b>Great Minds</b><span>Everyone answers fun prompts, then teams guess what the family said.</span>';
+  pk.appendChild(a);
+})();
+</script>
+<script>
+/* =====================================================================
    TAP SCROLL: the fridge doesn't pass on swipes, so anything that scrolls
    gets arrow buttons. A strip (left/right or up/down) goes under a box that
    scrolls, and two round buttons at the bottom right move the whole page

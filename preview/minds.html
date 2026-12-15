@@ -438,7 +438,7 @@ function ansStart(who,name){
 }
 function ansQ(){
   var o=data(),h,p=null,i;
-  if(A.i>=A.list.length){h='<div class="card"><h2>All done, '+esc(A.name)+'!</h2><p>'+(A.saved?'Your answers are saved and hidden. ':'')+(A.done+A.saved?'You&#8217;ve answered '+(A.done+A.saved)+' prompts.':'')+' Pass it on to the next person, or start a game.</p>'+(A.done?'<button type="button" class="btn" id="aredo">Change my answers</button>':'')+'</div><button type="button" class="big" data-back="menu">Back to Great Minds</button>';$('ans').innerHTML=h;return}
+  if(A.i>=A.list.length){h='<div class="card"><h2>All done, '+esc(A.name)+'!</h2><p>'+(A.saved?'Your answers are saved and hidden. ':'')+(A.done+A.saved?'You&#8217;ve answered '+(A.done+A.saved)+(A.done+A.saved===1?' prompt. ':' prompts. '):'')+'Pass it on to the next person, or start a game.</p>'+(A.done?'<button type="button" class="btn" id="aredo">Change my answers</button>':'')+'</div><button type="button" class="big" data-back="menu">Back to Great Minds</button>';$('ans').innerHTML=h;return}
   for(i=0;i<o.p.length;i++)if(o.p[i].id===A.list[A.i])p=o.p[i];
   if(!p){A.i++;ansQ();return}
   h='<div class="card"><p class="step">'+esc(A.name)+': '+(A.i+1)+' of '+A.list.length+'</p><h2>'+esc(p.t)+'</h2><p class="hint">Say the first thing that pops into your head. Keep it short.</p><input type="text" class="nin wide" id="ain" maxlength="40" autocomplete="off" aria-label="'+esc(p.t)+'" placeholder="Your answer"><div id="aim"></div>'
@@ -554,14 +554,13 @@ function nextTeam(){var n=teams.length,i,k;for(i=1;i<=n;i++){k=(G.ti+i)%n;if(inP
 function guess(g){
   var B=G.bs[G.r],x=nrm(g),i,t=teams[G.ti],hit=-1;
   if(x)for(i=0;i<B.b.length;i++)if(!G.open[i]&&hits(x,B.b[i].keys)){hit=i;break}
-  if(hit<0&&x)for(i=0;i<B.b.length;i++)if(G.open[i]&&hits(x,B.b[i].keys)){G.msg='&#8220;'+esc(g)+'&#8221; is already up there. Have another go, '+esc(t.name)+'.';paint();focusG();return}
+  if(hit<0&&x)for(i=0;i<B.b.length;i++)if(G.open[i]&&hits(x,B.b[i].keys)){G.msg='&#8220;'+esc(g)+'&#8221; is already up there. Have another go, '+esc(t.name)+'.';paint();return}
   if(hit>=0){G.open[hit]=1;var p=B.b[hit].pts*mult();t.s+=p;G.msg=pickOne(['Great minds!','Yes!','Up it goes!','Nice one!'])+' &#8220;'+B.b[hit].label+'&#8221; is worth '+p+' to '+esc(t.name)+'.';ding(1)}
   else{G.ice[G.ti]--;G.msg=(x?'&#8220;'+esc(g)+'&#8221; isn&#8217;t on the board. ':'')+'One ice cube melts for '+esc(t.name)+'.'+(G.ice[G.ti]?'':' That&#8217;s them out of this round.');ding(0)}
   if(roundOver())reveal();else G.ti=nextTeam();
-  paint();if(!roundOver())focusG();
+  paint();
 }
 function reveal(){var i;for(i=0;i<G.open.length;i++)G.open[i]=1;G.msg=(G.msg?G.msg+' ':'')+'Round over. Here&#8217;s the whole board.';ding(2)}
-function focusG(){setTimeout(function(){var g=$('gin');if(g)try{g.focus()}catch(e){}},60)}
 on($('play'),'click',function(e){
   var t=e.target;
   if(t.id==='glk'){var v=trim($('gin').value);if(!v)return;guess(v.slice(0,40));return}

@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Great Minds</title>
+<!--
+  GREAT MINDS: guess what the family said. Our own family game.
+  ADD OUR ANSWERS: each person answers fun prompts on their own ("Name
+  something Ted steals"). Answers are hidden and kept on this screen only,
+  in 'family-minds' (never in the public site or Copy backup).
+  PLAY: 2 to 4 teams take turns, one typed guess each, then Lock it in. A
+  guess that matches an answer flips its magnet and scores the share of
+  people who said it; a miss melts one of the team's ice cubes. Pick the
+  Starter set (ready-made answers), Our family's answers (prompts that
+  enough people have answered), or a mix. No buzzers, no racing.
+  OUR PROMPTS: add your own prompts; grown-ups can remove one or wipe its
+  answers (two taps). Settings are kept in 'family-minds-settings'.
+  Taps only. Self-contained ES5. Blocks: MAIN VOLUME, STARTER SET, FAMILY
+  PROMPTS, HELPERS, SETTINGS, FAMILY DATA, MATCHING, BOARDS, ADD OUR
+  ANSWERS, OUR PROMPTS, TEAMS, PLAY, END, MENU, SOUND, TYPING PREVIEW,
+  TAP SCROLL.
+-->
+<style>
+[hidden]{display:none!important}
+*{-webkit-box-sizing:border-box;box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#0b4f6c;background:-webkit-linear-gradient(160deg,#0b4f6c 0%,#01796f 60%,#2a9d8f 100%);background:linear-gradient(160deg,#0b4f6c 0%,#01796f 60%,#2a9d8f 100%);color:#1d2633;font-family:"SamsungOne","Samsung Sans",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:22px;font-weight:600;min-height:100vh}
+button,a{font-family:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+#top{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:12px}
+#top h1{margin:0 0 0 14px;font-size:40px;font-weight:900;color:#ffffff;-webkit-flex:1;flex:1}
+.hb{display:inline-block;background:#ffffff;border:0;color:#0b4f6c;border-radius:16px;min-height:60px;padding:14px 20px;font-weight:900;font-size:22px;text-decoration:none;margin-right:8px}
+.card{background:#ffffff;border-radius:28px;box-shadow:0 10px 28px rgba(0,0,0,.3);padding:20px 22px;margin:0 0 16px}
+.card h2{margin:0 0 8px;font-size:32px;font-weight:900}
+.card p{margin:6px 0;line-height:1.35}
+.hint{font-size:18px;color:#5b6673}
+.btn{display:inline-block;border:3px solid #cfe8e4;border-radius:18px;min-height:64px;padding:10px 20px;margin:6px 8px 6px 0;font-size:24px;font-weight:900;background:#eef8f6;color:#0b4f6c}
+.btn:active{-webkit-transform:scale(.96);transform:scale(.96)}
+.btn.go{background:#01796f;border-color:#01796f;color:#ffffff}
+.btn.sel{background:#0b4f6c;border-color:#0b4f6c;color:#ffffff}
+.btn[disabled]{opacity:.4}
+.mode{display:block;width:100%;text-align:left;border:0;border-top:12px solid #01796f;border-radius:28px;background:#ffffff;padding:22px;margin:0 0 16px;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+.mode b{display:block;font-size:36px;font-weight:900;color:#0b4f6c}
+.mode span{display:block;font-size:20px;color:#4b5664;margin-top:4px}
+.mode.soon{opacity:.75;border-top-color:#9aa5b1}
+/* players and settings */
+.mode.w2{border-top-color:#ef6c00}.mode.w3{border-top-color:#8e24aa}
+.nrow{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin:8px 0}
+.ndot{width:22px;height:22px;border-radius:50%;margin-right:10px;-webkit-flex:0 0 22px;flex:0 0 22px}
+.nin{-webkit-flex:1;flex:1;min-width:0;font-family:inherit;font-size:26px;font-weight:800;border:3px solid #cfe8e4;border-radius:16px;padding:10px 14px;background:#f4fbfa;color:#1d2633;-webkit-appearance:none}
+.nin:focus{outline:0;border-color:#01796f;background:#ffffff}
+.nrow .btn{margin:0 0 0 8px;min-height:58px;font-size:20px;padding:6px 14px}
+.gain{margin:0 0 10px;padding:10px 16px;border-radius:16px;background:#fff3e0;border-left:10px solid #ef6c00;font-size:24px;font-weight:900;-webkit-animation:pop .5s ease-out both;animation:pop .5s ease-out both}
+@-webkit-keyframes pop{from{opacity:0;-webkit-transform:scale(.94)}to{opacity:1;-webkit-transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+html.fit .nin{font-size:34px}
+/* ===== TYPING PREVIEW (a big copy of what you type, pinned to the top, above the on-screen keyboard) ===== */
+#tp{position:fixed;top:0;left:0;right:0;z-index:50;background:#1f2a3a;color:#ffffff;padding:12px 16px 14px;box-shadow:0 6px 18px rgba(0,0,0,.4);border-bottom:4px solid #ff5a36}
+#tp .tph{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:8px}
+#tpl{-webkit-flex:1;flex:1;font-size:18px;font-weight:800;color:#ffd7cc;text-transform:uppercase;letter-spacing:.04em}
+#tpdone{background:#ff5a36;color:#ffffff;border:0;border-radius:10px;font-size:20px;font-weight:800;padding:8px 22px;min-height:48px}
+#tpt{position:relative;background:#ffffff;color:#1f2a3a;border-radius:12px;padding:10px 14px;font-size:30px;line-height:1.3;min-height:56px;max-height:300px;overflow:hidden;white-space:pre-wrap;word-wrap:break-word}
+#tpt i{display:inline-block;width:3px;height:1.1em;vertical-align:-.15em;background:#ff5a36;margin-left:2px}
+#tpt.empty{color:#8a94a3}
+.prow .btn{min-width:110px}
+.srow{margin:10px 0;font-weight:800}
+.srow .lbl{display:block;margin-bottom:2px}
+/* ===== QUIZ: menu, topic grid, play ===== */
+body{background:#4a148c;background:-webkit-linear-gradient(160deg,#4a148c 0%,#6a1b9a 45%,#1565c0 100%);background:linear-gradient(160deg,#4a148c 0%,#6a1b9a 45%,#1565c0 100%)}
+#top h1{color:#ffffff}
+.hb{color:#4a148c}
+.mode{border-top-color:#8e24aa}
+.mode b{color:#4a148c}
+.mode.sch{border-top-color:#1565c0}
+.tgrid{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -6px}
+.tb{width:46%;width:calc(50% - 12px);margin:6px;min-height:96px;border:0;border-left:14px solid #8e24aa;border-radius:20px;background:#ffffff;font-size:26px;font-weight:900;color:#1d2633;text-align:left;padding:10px 16px;box-shadow:0 6px 16px rgba(0,0,0,.22)}
+.tb small{display:block;font-size:16px;font-weight:700;color:#5b6673;margin-top:2px}
+.tb:active,.opt:active,.kp button:active{-webkit-transform:scale(.96);transform:scale(.96)}
+.tb.net{border-left-color:#9aa5b1}
+.find{display:-webkit-flex;display:flex;margin:6px 0}
+.find .nin{margin-right:8px}
+.sec{color:#ffffff;font-size:20px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;margin:16px 4px 4px}
+.lv .btn{min-width:84px}
+.turn{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between;color:#ffffff;font-weight:900;font-size:24px;margin:0 0 10px}
+.who{display:inline-block;padding:4px 16px;border-radius:14px;color:#ffffff;background:#4a148c;border:3px solid rgba(255,255,255,.8)}
+.step{font-size:18px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#8e24aa}
+.q{font-size:32px;font-weight:900;margin:4px 0 12px;line-height:1.25}
+.q .blank{display:inline-block;min-width:3em;border-bottom:4px solid #8e24aa;margin:0 .15em}
+.pic{display:block;margin:0 auto 10px;max-width:100%}
+.passage{background:#fff8e1;border-left:10px solid #ffb300;border-radius:16px;padding:12px 16px;margin:0 0 12px;font-size:22px;font-weight:600;line-height:1.45}
+.passage b{display:block;font-size:24px;margin-bottom:4px}
+.opts{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -6px}
+.opt{width:46%;width:calc(50% - 12px);min-height:88px;margin:6px;border:3px solid #e1d5ef;border-radius:20px;background:#f7f2fc;font-size:26px;font-weight:900;color:#1d2633;padding:8px 10px}
+.opt.right{background:#2e7d32;border-color:#2e7d32;color:#ffffff}
+.opt.wrong{background:#c62828;border-color:#c62828;color:#ffffff}
+.opt.dim{opacity:.45}
+.fr{display:inline-block;vertical-align:middle;text-align:center;line-height:1;margin:0 .1em}
+.fr i{display:block;font-style:normal;padding:0 .15em}
+.fr i+i{border-top:3px solid currentColor}
+.kpv{min-height:76px;border:3px solid #e1d5ef;border-radius:18px;background:#ffffff;font-size:40px;font-weight:900;padding:8px 16px;margin:0 0 8px;text-align:right}
+.kpv.empty{color:#9aa5b1}
+.kp{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -5px}
+.kp button{width:30%;width:calc(33.33% - 10px);margin:5px;min-height:80px;border:0;border-radius:18px;background:#ede7f6;font-size:34px;font-weight:900;color:#4a148c}
+.kp button.ok{background:#2e7d32;color:#ffffff}
+.res{margin-top:12px;padding:12px 16px;border-radius:18px;background:#e8f5e9;border-left:10px solid #2e7d32;font-size:24px;-webkit-animation:pop .4s ease-out both;animation:pop .4s ease-out both}
+.res.no{border-left-color:#e53935;background:#fdeceb}
+.res b{display:block;font-size:28px}
+.res .why{display:block;margin-top:6px;font-weight:600}
+.big{display:block;width:100%;min-height:90px;margin:12px 0 0;border:0;border-radius:24px;background:#8e24aa;color:#ffffff;font-size:34px;font-weight:900;box-shadow:0 6px 16px rgba(74,20,140,.4)}
+.big.alt{background:#ffffff;color:#4a148c;border:3px solid #e1d5ef;box-shadow:none}
+.board{width:100%;border-collapse:collapse;font-size:24px}
+.board td{padding:8px 6px;border-top:2px solid #eef2f0}
+.board .n{text-align:right;font-weight:900}
+.stars{font-size:54px;letter-spacing:.1em;color:#ffb300;text-align:center}
+.miss{margin:6px 0;padding:8px 12px;border-radius:14px;background:#f7f2fc;font-size:21px}
+.wish{display:inline-block;margin:4px;padding:6px 14px;border-radius:999px;background:#ede7f6;font-size:19px}
+.note{margin:8px 0;padding:10px 14px;border-radius:16px;background:#fff3e0;border-left:8px solid #ef6c00;font-size:21px}
+.src{font-size:16px;color:#e1d5ef}
+.src a{color:#ffffff}
+.load{text-align:center;font-size:28px;padding:30px 0}
+.load i{display:inline-block;width:18px;height:18px;margin:0 6px;border-radius:50%;background:#8e24aa;-webkit-animation:bob 1s ease-in-out infinite;animation:bob 1s ease-in-out infinite}
+.load i+i{-webkit-animation-delay:.15s;animation-delay:.15s}
+.load i+i+i{-webkit-animation-delay:.3s;animation-delay:.3s}
+@-webkit-keyframes bob{0%,100%{-webkit-transform:translateY(0)}50%{-webkit-transform:translateY(-12px)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+/* fridge fit */
+html.fit body{font-size:28px}
+html.fit #top h1{font-size:56px}
+html.fit .card h2{font-size:42px}
+html.fit .btn{font-size:30px;min-height:84px}
+html.fit .q{font-size:44px}
+html.fit .opt{font-size:34px;min-height:116px}
+html.fit .tb{font-size:34px;min-height:120px}
+html.fit .tb small{font-size:22px}
+html.fit .passage{font-size:30px}
+html.fit .res{font-size:30px}
+html.fit .res b{font-size:36px}
+html.fit .big{min-height:120px;font-size:44px}
+html.fit .mode b{font-size:48px}
+html.fit .mode span{font-size:26px}
+html.fit .kp button{min-height:110px;font-size:44px}
+html.fit .kpv{font-size:52px}
+html.fit .miss{font-size:28px}
+html.fit .sec{font-size:26px}
+html.fit .hint{font-size:24px}
+/* ===== TAP SCROLL: arrow buttons for anything that scrolls (the fridge doesn't pass on swipes). Remove with its script block. ===== */
+.tsbar{display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center;margin:.3em 0}
+.tsbar button{min-width:3.4em;min-height:2.6em;margin:0 .3em;border-radius:.7em;background:#233142;color:#ffffff;font-weight:900;font-size:1.05em;border:0;cursor:pointer}
+#tspage{position:fixed;right:.4em;bottom:.6em;z-index:15;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
+#tspage button{width:2.9em;height:2.9em;margin-top:.35em;border-radius:50%;background:#233142;background:rgba(35,49,66,.82);color:#ffffff;font-size:1.15em;border:2px solid #ffffff;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#tspage button[disabled]{opacity:.3}
+/* ===== TRIVIA PLUS: clock, Lock it in, lives, wisdom age, boards ===== */
+.turn{-webkit-flex-wrap:wrap;flex-wrap:wrap}
+.tclk{display:inline-block;min-width:96px;padding:2px 12px;border-radius:14px;background:rgba(255,255,255,.22);text-align:center}
+.tclk.low{background:#e53935;-webkit-animation:pop .5s ease-out infinite alternate;animation:pop .5s ease-out infinite alternate}
+.lives{color:#ffcdd2;letter-spacing:.1em}
+.wchip{display:inline-block;padding:2px 12px;border-radius:14px;background:#ffb300;color:#3e2723;font-size:20px}
+.opt.pick{background:#e1bee7;border-color:#8e24aa;-webkit-transform:scale(1.03);transform:scale(1.03)}
+.big.lock{background:#2e7d32;box-shadow:0 6px 16px rgba(27,94,32,.4)}
+.res .tm{display:block;margin-top:4px;font-size:20px;color:#455a64}
+.res .board{margin-top:8px;font-size:22px}
+.mdesc{font-size:21px;font-weight:600;line-height:1.35;margin:6px 0 10px;padding:8px 12px;border-radius:14px;background:#f7f2fc}
+.agn{color:#c62828;font-weight:800}
+.board td small{display:block;font-size:16px;color:#5b6673;font-weight:600}
+.board tr.mine td{background:#fff8e1}
+.board tr.th td{font-size:16px;color:#5b6673;border-top:0}
+.tmline{text-align:center;font-size:21px;font-weight:700}
+.wis1{margin:12px 0;padding:12px 16px;border-radius:18px;background:#fff8e1;border-left:10px solid #ffb300;font-size:22px}
+.wis1 b{display:block;font-size:26px}
+.wis1 span{display:block;margin-top:4px;font-weight:600}
+html.fit .tclk,html.fit .wchip{font-size:28px}
+html.fit .mdesc,html.fit .wis1,html.fit .tmline{font-size:28px}
+html.fit .wis1 b{font-size:34px}
+
+/* ===== GREAT MINDS: board magnets, teams, ice cubes ===== */
+.mode.w4{border-top-color:#e53935}
+.pr{text-align:center;font-size:36px;margin:0 0 12px}
+.board{background:#fffaf0;border:6px solid #ffffff}
+.mags{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -6px}
+.mag{position:relative;-webkit-flex:1 0 45%;flex:1 0 45%;margin:6px;min-height:84px;border-radius:18px;background:#0b4f6c;color:#ffffff;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;padding:10px 14px 10px 58px;box-shadow:0 5px 0 #06344a,0 8px 14px rgba(0,0,0,.25)}
+.mag .no{position:absolute;left:12px;top:50%;margin-top:-17px;width:34px;height:34px;line-height:34px;border-radius:50%;background:#ffd54f;color:#0b4f6c;text-align:center;font-size:20px;font-weight:900}
+.mag b{-webkit-flex:1;flex:1;font-size:26px;font-weight:900}
+.mag b.q{font-size:34px;opacity:.45}
+.mag .pt{font-size:30px;font-weight:900;color:#ffd54f;margin-left:10px}
+.mag small{position:absolute;right:16px;bottom:4px;font-size:14px;opacity:.8}
+.mag.open{background:#fff3c4;color:#4a2c00;box-shadow:0 5px 0 #e0b84a,0 8px 14px rgba(0,0,0,.2);-webkit-animation:flip .45s ease-out both;animation:flip .45s ease-out both}
+.mag.open .pt{color:#c62828}.mag.open .no{background:#0b4f6c;color:#ffffff}
+@-webkit-keyframes flip{from{opacity:.3;-webkit-transform:scaleY(.1)}to{opacity:1;-webkit-transform:none}}
+@keyframes flip{from{opacity:.3;transform:scaleY(.1)}to{opacity:1;transform:none}}
+.teams{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -6px 10px}
+.team{-webkit-flex:1 0 40%;flex:1 0 40%;margin:6px;background:#ffffff;border-radius:20px;border:0 solid #ccc;border-left-width:12px;padding:10px 14px;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.team b{display:block;font-size:22px}
+.team .sc{display:block;font-size:40px;font-weight:900}
+.team.now{-webkit-transform:scale(1.04);transform:scale(1.04);box-shadow:0 0 0 5px #ffd54f,0 8px 20px rgba(0,0,0,.3)}
+.team.out{opacity:.55}
+.cube{display:inline-block;width:26px;height:26px;margin-right:6px;border-radius:7px;background:#b3e5fc;border:3px solid #4fc3f7;-webkit-transition:opacity .6s,-webkit-transform .6s;transition:opacity .6s,transform .6s}
+.cube.melt{opacity:.2;-webkit-transform:scale(.5,.25) translateY(20px);transform:scale(.5,.25) translateY(20px)}
+.ask p{font-size:26px}
+.wide{display:block;width:100%;margin:8px 0}
+.dbl{font-style:normal;color:#ffd54f}
+.prm{padding:10px 0;border-bottom:2px solid #eef2f5}
+.prm b{display:block;font-size:22px}.prm span{display:block;font-size:18px;color:#5b6673}
+.btn.sm{min-height:52px;font-size:18px;padding:6px 14px}
+.btn.sure{background:#c62828;border-color:#c62828;color:#ffffff}
+.tbl{width:100%;border-collapse:collapse;font-size:26px;margin:8px 0}.tbl td{padding:8px 6px;border-bottom:2px solid #eef2f5}.tbl td.n{text-align:right;font-weight:900}
+html.fit .mag{min-height:110px}html.fit .mag b{font-size:34px}html.fit .pr{font-size:46px}html.fit .team .sc{font-size:52px}
+</style>
+</head>
+<body>
+<!-- ===== TYPING PREVIEW (shows what you type, above the keyboard) ===== -->
+<div id="tp" hidden aria-hidden="true"><div class="tph"><span id="tpl"></span><button type="button" id="tpdone">Done</button></div><div id="tpt"></div></div>
+<div class="wrap">
+  <div id="top"><a class="hb" href="./">Home</a><a class="hb" href="games.html">Games</a><h1 id="ttl">Great Minds</h1></div>
+
+  <!-- ===== MENU ===== -->
+  <div id="menu">
+    <div class="card"><h2>Guess what the family said</h2><p>Everyone answers some fun prompts on their own. Then teams take turns guessing the answers. The more people who said it, the more points it&#8217;s worth.</p><p class="hint" id="mstat"></p></div>
+    <button type="button" class="mode w4" data-go="play"><b>Play</b><span>2 to 4 teams. Use the Starter set, our family&#8217;s answers, or a mix.</span></button>
+    <button type="button" class="mode" data-go="ans"><b>Add our answers</b><span>Answer the family prompts on your own. Nobody sees them until they show up in a game.</span></button>
+    <button type="button" class="mode w2" data-go="own"><b>Our prompts</b><span>See the prompts, how many people have answered, and add your own.</span></button>
+    <div class="card"><h2>Settings</h2><div id="sets"></div><p class="hint">Saved on this screen.</p></div>
+  </div>
+  <div id="ans" hidden></div>
+  <div id="own" hidden></div>
+  <div id="setup" hidden></div>
+  <div id="play" hidden></div>
+  <div id="end" hidden></div>
+</div>
+<script>
+/* =====================================================================
+   MAIN VOLUME AND MICROPHONE (the same block on every fridge page)
+   One volume for every sound the pages make: games, Backwards talk,
+   Read aloud and the sound checks. It is kept on this screen in
+   'family-volume' (0 to 100 in steps of 10; 0 means sound off), and the
+   loudness is squared, so each step is easy to hear. Ted's walk alarm keeps
+   its own volume, so turning the games down doesn't quiet it.
+   'family-mic' is the microphone switch: 'on' lets Backwards talk ask for
+   the microphone; anything else (including never set) keeps it off.
+   Both are changed under Edit on the roster page; volume also on Home.
+   To remove: delete this block. Pages then play at full volume and treat
+   the microphone as switched off.
+   ===================================================================== */
+var FamSound={
+  KV:'family-volume',KM:'family-mic',DEF:70,
+  vol:function(){var v=this.DEF,s;try{s=localStorage.getItem(this.KV);if(s!==null&&s!==''&&!isNaN(+s))v=Math.max(0,Math.min(100,Math.round(+s/10)*10))}catch(e){}return v},
+  setVol:function(v){v=Math.max(0,Math.min(100,Math.round(v/10)*10));try{localStorage.setItem(this.KV,String(v))}catch(e){}return v},
+  step:function(d){return this.setVol(this.vol()+d*10)},
+  level:function(){var v=this.vol()/100;return v*v},
+  label:function(){var v=this.vol();return v?v+'%':'Sound off'},
+  micOn:function(){try{return localStorage.getItem(this.KM)==='on'}catch(e){return false}},
+  setMic:function(v){try{localStorage.setItem(this.KM,v?'on':'off')}catch(e){}}
+};</script>
+<script src="family.js?v=3"></script>
+<script>
+/* =====================================================================
+   STARTER SET: ready-made prompts with answers, so the game works before
+   the family has answered anything. Written for this page, kid-friendly,
+   NZ spelling. Each answer: [shown answer, points, other ways to say it
+   separated by |]. Points add up to about 100.
+   ===================================================================== */
+var STARTER=[
+ {t:'Name something you find in a lunchbox',a:[['Sandwich',30,'sammie|sarnie|roll|wrap'],['Fruit',25,'apple|banana|orange|mandarin|grapes'],['Muesli bar',15,'bar|snack bar|granola bar'],['Chippies',12,'chips|crisps'],['Yoghurt',8,'yogurt'],['Crackers',6,'rice crackers']]},
+ {t:'Name something a dog might chew',a:[['Shoe',30,'slipper|jandal|boot'],['Bone',22,''],['Ball',14,'tennis ball'],['Stick',12,''],['Toy',10,'teddy|soft toy|chew toy'],['Sock',8,'']]},
+ {t:'Name something you do at the beach',a:[['Swim',32,'swimming|go for a swim'],['Build a sandcastle',22,'sandcastle|sand castle|dig|digging'],['Eat an ice cream',14,'ice cream|icecream'],['Surf',12,'surfing|boogie board|bodyboard'],['Sunbathe',10,'tan|sunbathing|lie in the sun'],['Look for shells',6,'shells|collect shells']]},
+ {t:'Name an animal you see on a farm',a:[['Cow',30,'cattle|calf'],['Sheep',28,'lamb'],['Horse',14,'pony'],['Pig',12,'piglet'],['Chicken',10,'hen|chook|rooster'],['Goat',6,'']]},
+ {t:'Name something that is yellow',a:[['Banana',30,''],['The sun',24,'sun'],['Lemon',14,''],['Cheese',10,''],['Duck',8,'duckling|rubber duck'],['School bus',6,'bus']]},
+ {t:'Name something you take camping',a:[['Tent',34,''],['Sleeping bag',22,'sleepingbag'],['Torch',14,'flashlight|headlamp|head torch'],['Marshmallows',10,'marshmallow'],['Food',8,'snacks'],['Pillow',6,'']]},
+ {t:'Name a pizza topping',a:[['Cheese',26,''],['Pepperoni',22,'salami'],['Ham',16,''],['Pineapple',14,''],['Mushrooms',10,'mushroom'],['Olives',6,'olive']]},
+ {t:'Name something you see in a classroom',a:[['Desk',24,'table'],['Whiteboard',20,'board|blackboard'],['Teacher',18,''],['Chair',14,''],['Pencil',12,'pen'],['Books',8,'book']]},
+ {t:'Name something kids do on a rainy day',a:[['Watch TV',28,'tv|telly|movie|watch a movie'],['Play games',18,'board games|games'],['Jump in puddles',14,'puddles'],['Read',12,'reading|read a book'],['Draw',10,'drawing|colouring|art'],['Build a hut',8,'fort|hut|blanket fort']]},
+ {t:'Name something that has wheels',a:[['Car',32,''],['Bike',22,'bicycle'],['Bus',14,''],['Skateboard',12,'skate board'],['Truck',10,'lorry'],['Scooter',8,'']]},
+ {t:'Name something you find in the fridge',a:[['Milk',30,''],['Cheese',18,''],['Butter',14,''],['Eggs',12,'egg'],['Leftovers',10,''],['Juice',8,'orange juice']]},
+ {t:'Name a word that describes summer',a:[['Hot',34,'warm'],['Holidays',20,'holiday'],['Beach',16,''],['Sunny',12,'sun'],['Fun',10,''],['Ice blocks',8,'ice block|iceblock|popsicle']]},
+ {t:'Name something you need for a birthday party',a:[['Cake',36,'birthday cake'],['Balloons',20,''],['Presents',16,'gifts'],['Candles',12,''],['Friends',8,'guests|people'],['Party hats',6,'hats']]},
+ {t:'Name something you brush',a:[['Teeth',44,'tooth'],['Hair',30,''],['The dog',10,'dog|pet'],['Shoes',8,''],['A horse',8,'horse']]},
+ {t:'Name an animal you see at the zoo',a:[['Lion',26,''],['Elephant',20,''],['Giraffe',18,''],['Monkey',16,'ape'],['Penguin',10,''],['Tiger',8,'']]},
+ {t:'Name something that is cold',a:[['Ice',30,'ice cube'],['Ice cream',22,'icecream'],['Snow',18,''],['The freezer',12,'freezer|fridge'],['Antarctica',10,'south pole|north pole'],['Winter',8,'']]},
+ {t:'Name something people say when they wake up',a:[['Good morning',34,'morning|morena|mōrena'],['Five more minutes',20,'5 more minutes|more sleep'],['I&#8217;m hungry',12,'hungry|breakfast'],['Ugh',10,'groan'],['What time is it',8,'time'],['Yawn',6,'']]},
+ {t:'Name something you put in a sandwich',a:[['Cheese',22,''],['Ham',20,''],['Butter',16,''],['Lettuce',14,''],['Tomato',12,''],['Peanut butter',10,'pb']]},
+ {t:'Name a sport played with a ball',a:[['Rugby',34,''],['Football',22,'soccer'],['Netball',16,''],['Cricket',12,''],['Basketball',10,''],['Tennis',6,'']]},
+ {t:'Name something people do in the car',a:[['Sing',26,'singing|music|listen to music'],['Sleep',20,''],['Talk',16,'chat'],['Play I spy',12,'i spy|eye spy|games'],['Eat snacks',10,'eat|snacks'],['Ask &#8220;are we there yet?&#8221;',8,'are we there yet']]},
+ {t:'Name something you plant in a garden',a:[['Flowers',30,'flower|roses'],['Vegetables',22,'veggies|vege'],['Tomatoes',16,'tomato'],['Trees',12,'tree'],['Seeds',10,''],['Herbs',6,'']]},
+ {t:'Name something that flies',a:[['Bird',34,''],['Plane',30,'aeroplane|airplane|jet'],['Butterfly',12,''],['Helicopter',10,''],['Kite',8,''],['Bee',6,'']]},
+ {t:'Name something you find in a bathroom',a:[['Toilet',30,'loo'],['Toothbrush',22,''],['Bath',14,'bathtub|shower'],['Towel',12,''],['Soap',12,''],['Sink',10,'basin']]},
+ {t:'Name something that is sticky',a:[['Honey',28,''],['Glue',24,''],['Tape',16,'sellotape|sticky tape'],['Lollies',12,'lolly|candy'],['Jam',10,''],['Slime',10,'']]},
+ {t:'Name a food people eat at Christmas',a:[['Ham',26,''],['Pavlova',22,'pav'],['Turkey',18,''],['Roast',12,'roast lamb|roast chicken'],['Trifle',10,''],['Christmas pudding',8,'pudding']]},
+ {t:'Name something with stripes',a:[['Zebra',38,''],['Tiger',24,''],['Bee',12,''],['Candy cane',10,''],['Flag',8,''],['Pyjamas',8,'pajamas|pjs']]},
+ {t:'Name something you do before bed',a:[['Brush your teeth',40,'brush teeth|teeth'],['Read a book',20,'read|story'],['Put on pyjamas',14,'pyjamas|pjs|pajamas'],['Have a shower',12,'shower|bath'],['Say goodnight',8,'goodnight|hugs'],['Go to the toilet',6,'toilet']]},
+ {t:'Name a colour of the rainbow',a:[['Red',26,''],['Blue',22,''],['Yellow',16,''],['Green',16,''],['Orange',10,''],['Purple',10,'violet|indigo']]},
+ {t:'Name something you find at a playground',a:[['Swings',26,'swing'],['Slide',22,''],['Trees',16,'tree'],['Dogs',12,'dog'],['Grass',12,''],['Bench',12,'seat']]},
+ {t:'Name something that makes a loud noise',a:[['Thunder',26,''],['Drums',20,'drum'],['Fire alarm',14,'alarm|smoke alarm'],['Barking dog',14,'dog|bark|barking'],['Crying baby',14,'baby|crying'],['Fireworks',12,'']]}
+];
+
+</script>
+<script>
+/* =====================================================================
+   FAMILY PROMPTS (our defaults layer): the prompts the family answers
+   for themselves. Change this list for another household; prompts added
+   on the page are kept on this screen in 'family-minds' and don't need
+   this list. Removing a prompt here doesn't touch answers already saved.
+   ===================================================================== */
+var FAMILY_PROMPTS=[
+ 'Name something Ted steals',
+ 'Best pizza topping',
+ 'Favourite dinner',
+ 'Best animal',
+ 'Best thing about summer holidays',
+ 'Something you\u2019d take to a desert island',
+ 'Name a word Dad says a lot',
+ 'Name a word Mum says a lot',
+ 'Best place to go on a weekend',
+ 'Best ice cream flavour',
+ 'Something that makes you laugh',
+ 'Name a good name for a goldfish',
+ 'Best thing to do on a rainy day',
+ 'Name a job you\u2019d like to try for one day',
+ 'Best snack after school',
+ 'Name something Ted is scared of',
+ 'Best movie to watch together',
+ 'If you had a superpower, what would it be?',
+ 'Name a sound Ted makes',
+ 'Best breakfast'
+];
+</script>
+<script>
+(function(){
+'use strict';
+/* =====================================================================
+   HELPERS
+   ===================================================================== */
+function $(id){return document.getElementById(id)}
+function on(el,ev,fn){el.addEventListener(ev,fn,false)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function up(el,attr,stop){while(el&&el!==stop&&el.nodeType===1){if(el.getAttribute(attr)!==null)return el;el=el.parentNode}return null}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function pickOne(a){return a[Math.floor(Math.random()*a.length)]}
+function cap1(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+function trim(s){return String(s).replace(/\s+/g,' ').replace(/^\s|\s$/g,'')}
+function load(k,d){try{var o=JSON.parse(localStorage.getItem(k)||'null');return o===null?d:o}catch(e){return d}}
+function keep(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function fit(){
+  var w=window.innerWidth,h=window.innerHeight,f=h>w*1.2&&w>=700,z=f?Math.max(0.8,Math.min(2.4,w/1080)):1;
+  document.documentElement.className=f?'fit':'';document.body.style.zoom=f?String(z):'';
+}
+fit();on(window,'resize',fit);
+var IDLE_MIN=5,last=new Date().getTime();
+function poke(){last=new Date().getTime()}
+(function(){var ev=['touchstart','mousedown','keydown'],i;for(i=0;i<ev.length;i++)document.addEventListener(ev[i],poke,true)})();
+setInterval(function(){if(new Date().getTime()-last>=IDLE_MIN*60000)location.href='./'},15000);
+var VIEWS=['menu','ans','own','setup','play','end'];
+function show(v){for(var i=0;i<VIEWS.length;i++)$(VIEWS[i]).hidden=VIEWS[i]!==v;window.scrollTo(0,0)}
+/* words that aren't kid-friendly are turned away from typed prompts, answers and team names */
+var BADW=/\b(sex\w*|nude|naked|porn\w*|drug\w*|cocaine|kill\w*|murder\w*|gun\w*|bomb\w*|nazi\w*|hitler|suicid\w*|shit\w*|fuck\w*|bitch\w*|bastard\w*|dick|cock|cunt\w*|arse\w*|ass|asshole\w*|piss\w*|wank\w*|slut\w*|whore\w*|crap)\b/i;
+function rude(s){return BADW.test(String(s))}
+
+/* =====================================================================
+   SETTINGS (adjustable on the menu; saved on this screen)
+   ===================================================================== */
+var SKEY='family-minds-settings',SDEF={rounds:3,teams:2,misses:3,tiles:6,min:3,dbl:1,snd:1,src:'starter'};
+var S=load(SKEY,{}),k;if(!S||typeof S!=='object')S={};for(k in SDEF)if(S[k]===undefined)S[k]=SDEF[k];
+function saveS(){keep(SKEY,S)}
+function pick(key,label,vals,names,hint){var h='<div class="srow"><span class="lbl">'+label+'</span><div class="prow">',i;for(i=0;i<vals.length;i++)h+='<button type="button" class="btn'+(S[key]===vals[i]?' sel':'')+'" data-set="'+key+'" data-v="'+vals[i]+'">'+names[i]+'</button>';return h+'</div></div>'+(hint?'<p class="hint">'+hint+'</p>':'')}
+function sets(){
+  var h='';
+  h+=pick('rounds','Rounds in a game',[3,5,7],['3','5','7']);
+  h+=pick('misses','Ice cubes for each team in a round',[2,3,4],['2','3','4'],'A wrong guess melts one ice cube. When a team&#8217;s ice cubes are gone, they sit out the rest of that round.');
+  h+=pick('tiles','Answers on the board',[4,5,6],['Top 4','Top 5','Top 6']);
+  h+=pick('min','Family answers needed before a prompt is ready',[2,3,4],['2 people','3 people','4 people']);
+  h+=pick('dbl','Last round',[1,0],['Double points','Normal points']);
+  h+=pick('snd','Sounds',[1,0],['On','Off'],'The volume is the main volume on the Home page.');
+  $('sets').innerHTML=h;
+}
+on($('sets'),'click',function(e){var b=up(e.target,'data-set',this);if(!b)return;S[b.getAttribute('data-set')]=+b.getAttribute('data-v');saveS();sets()});
+
+/* =====================================================================
+   FAMILY DATA: the family's own prompts and everyone's answers, kept on
+   this screen only ('family-minds'): {p:[{id, t}], a:{promptId:{who:
+   answer}}}. who is 'p:<family id>' or 'n:<name>' for someone else.
+   Nobody's answer is shown until it turns up on the board in a game.
+   ===================================================================== */
+var DKEY='family-minds';
+function data(){var o=load(DKEY,null);if(!o||typeof o!=='object')o={};if(!o.p||o.p.length===undefined){o.p=[];for(var i=0;i<FAMILY_PROMPTS.length;i++)o.p.push({id:'f'+i,t:FAMILY_PROMPTS[i]})}if(!o.a||typeof o.a!=='object')o.a={};return o}
+function saveD(o){keep(DKEY,o)}
+function people(){var w=load('family-who',{}),P=w&&w.people||{},out=[],k;for(k in P)if(P.hasOwnProperty(k))out.push({id:'p:'+k,name:P[k].name,color:P[k].color||'#455a64'});return out}
+function nameOf(who){var p=people(),i;for(i=0;i<p.length;i++)if(p[i].id===who)return p[i].name;return who.slice(2)}
+function count(o,pid){var a=o.a[pid]||{},n=0,k;for(k in a)if(a.hasOwnProperty(k)&&a[k])n++;return n}
+
+/* =====================================================================
+   MATCHING: a guess counts when it means the same answer: small spelling
+   slips, plurals, "a" or "the" in front, and other ways of saying it.
+   ===================================================================== */
+var MAC={'ā':'a','ē':'e','ī':'i','ō':'o','ū':'u','Ā':'a','Ē':'e','Ī':'i','Ō':'o','Ū':'u'};
+function nrm(s){
+  s=String(s).replace(/&#8217;|&#39;|['’]/g,'').replace(/&#\d+;|&\w+;/g,' ').replace(/[āēīōūĀĒĪŌŪ]/g,function(c){return MAC[c]}).toLowerCase().replace(/[^a-z0-9 ]+/g,' ');
+  var w=trim(s).split(' '),out=[],i,x;
+  for(i=0;i<w.length;i++){x=w[i];if(!x)continue;if(!out.length&&/^(a|an|the|some|my|your|our|his|her|their)$/.test(x)&&w.length>1)continue;
+    if(x.length>4&&/ies$/.test(x))x=x.slice(0,-3)+'y';else if(x.length>4&&/(ches|shes|xes|oes)$/.test(x))x=x.slice(0,-2);else if(x.length>3&&/s$/.test(x)&&!/ss$/.test(x))x=x.slice(0,-1);out.push(x)}
+  return out.join(' ');
+}
+function lev(a,b){if(a===b)return 0;var m=a.length,n=b.length,i,j,p,c,t,row=[];if(!m)return n;if(!n)return m;for(j=0;j<=n;j++)row[j]=j;
+  for(i=1;i<=m;i++){p=row[0];row[0]=i;for(j=1;j<=n;j++){t=row[j];c=a.charAt(i-1)===b.charAt(j-1)?0:1;row[j]=Math.min(row[j]+1,row[j-1]+1,p+c);p=t}}return row[n]}
+function close(a,b){if(!a||!b)return false;if(a===b)return true;var L=Math.min(a.length,b.length),d=lev(a,b);if(L>=7)return d<=2;if(L>=4)return d<=1;return false}
+/* does guess g (normalised) match one of the keys? whole-word containment counts too ("red shoe" for "shoe") */
+function hits(g,keys){var i,k;for(i=0;i<keys.length;i++){k=keys[i];if(close(g,k))return true;if(k.length>=3&&(' '+g+' ').indexOf(' '+k+' ')>=0)return true;if(g.length>=4&&(' '+k+' ').indexOf(' '+g+' ')>=0&&g.length*2>=k.length)return true}return false}
+
+/* =====================================================================
+   BOARDS: the answers for one prompt, top first. A starter prompt has
+   its own answers; a family prompt counts everyone's answers, joins up
+   ones that mean the same, and scores each as the share of the family
+   who said it.
+   ===================================================================== */
+function starterBoard(sp){var b=[],i,a,keys;for(i=0;i<sp.a.length&&b.length<S.tiles;i++){a=sp.a[i];keys=[nrm(a[0])];if(a[2]){var o=a[2].split('|');for(var j=0;j<o.length;j++)keys.push(nrm(o[j]))}b.push({label:a[0],pts:a[1],keys:keys,n:0})}return b}
+function familyBoard(o,pid){
+  var a=o.a[pid]||{},g=[],k,x,i,tot=0,b=[];
+  for(k in a)if(a.hasOwnProperty(k)&&a[k]){tot++;x=nrm(a[k]);for(i=0;i<g.length;i++)if(hits(x,g[i].keys)){g[i].n++;g[i].raw.push(a[k]);if(g[i].keys.indexOf(x)<0)g[i].keys.push(x);break}if(i>=g.length)g.push({n:1,raw:[a[k]],keys:[x]})}
+  g.sort(function(p,q){return q.n-p.n});
+  for(i=0;i<g.length&&b.length<S.tiles;i++)b.push({label:esc(cap1(trim(g[i].raw[0]))),pts:Math.round(100*g[i].n/tot),keys:g[i].keys,n:g[i].n});
+  return b;
+}
+
+/* =====================================================================
+   ADD OUR ANSWERS: one person at a time answers the family prompts on
+   their own. Their answers are hidden straight after they're saved.
+   ===================================================================== */
+var A=null; /* {who, name, list:[prompt ids], i} */
+function ansWho(){
+  var ps=people(),h='<div class="card"><h2>Add our answers</h2><p>Answer on your own, then pass it on. Nobody sees the answers until they show up in a game.</p><p class="hint">Who&#8217;s answering?</p><div class="prow">',i,me=window.Skill?Skill.who():null;
+  for(i=0;i<ps.length;i++)h+='<button type="button" class="btn'+(me&&'p:'+me.id===ps[i].id?' sel':'')+'" data-aw="'+esc(ps[i].id)+'" style="border-left:10px solid '+ps[i].color+'">'+esc(ps[i].name)+'</button>';
+  h+='</div><p class="hint">Someone else? Type a name.</p><div class="find"><input type="text" class="nin" id="awn" maxlength="24" autocomplete="off" aria-label="Your name" placeholder="Your name"><button type="button" class="btn go" id="awgo">Go</button></div><div id="awm"></div></div><button type="button" class="big alt" data-back="menu">Back</button>';
+  $('ans').innerHTML=h;show('ans');
+}
+function ansStart(who,name){
+  var o=data(),i,list=[],done=0;
+  for(i=0;i<o.p.length;i++){if((o.a[o.p[i].id]||{})[who])done++;else list.push(o.p[i].id)}
+  A={who:who,name:name,list:list,i:0,saved:0,done:done};ansQ();
+}
+function ansQ(){
+  var o=data(),h,p=null,i;
+  if(A.i>=A.list.length){h='<div class="card"><h2>All done, '+esc(A.name)+'!</h2><p>'+(A.saved?'Your answers are saved and hidden. ':'')+(A.done+A.saved?'You&#8217;ve answered '+(A.done+A.saved)+(A.done+A.saved===1?' prompt. ':' prompts. '):'')+'Pass it on to the next person, or start a game.</p>'+(A.done?'<button type="button" class="btn" id="aredo">Change my answers</button>':'')+'</div><button type="button" class="big" data-back="menu">Back to Great Minds</button>';$('ans').innerHTML=h;return}
+  for(i=0;i<o.p.length;i++)if(o.p[i].id===A.list[A.i])p=o.p[i];
+  if(!p){A.i++;ansQ();return}
+  h='<div class="card"><p class="step">'+esc(A.name)+': '+(A.i+1)+' of '+A.list.length+'</p><h2>'+esc(p.t)+'</h2><p class="hint">Say the first thing that pops into your head. Keep it short.</p><input type="text" class="nin wide" id="ain" maxlength="40" autocomplete="off" aria-label="'+esc(p.t)+'" placeholder="Your answer"><div id="aim"></div>'
+   +'<button type="button" class="big" id="asave">Save, then next</button><button type="button" class="big alt" id="askip">Skip this one</button><button type="button" class="big alt" id="afin">I&#8217;m done for now</button></div>';
+  $('ans').innerHTML=h;
+}
+on($('ans'),'click',function(e){
+  var t=e.target,b=up(t,'data-aw',this);
+  if(b){ansStart(b.getAttribute('data-aw'),b.textContent);return}
+  if(t.id==='awgo'){var n=trim($('awn').value).slice(0,24);if(!n)return;if(rude(n)){$('awm').innerHTML='<div class="note">Let&#8217;s pick another name.</div>';return}ansStart('n:'+n,n);return}
+  if(t.id==='asave'){var v=trim($('ain').value).slice(0,40);if(!v){$('aim').innerHTML='<div class="note">Type an answer, or tap Skip.</div>';return}if(rude(v)){$('aim').innerHTML='<div class="note">Let&#8217;s pick a different word.</div>';return}
+    var o=data(),pid=A.list[A.i];if(!o.a[pid])o.a[pid]={};o.a[pid][A.who]=v;saveD(o);A.saved++;A.i++;ding(1);ansQ();return}
+  if(t.id==='askip'){A.i++;ansQ();return}
+  if(t.id==='afin'){A.i=A.list.length;ansQ();return}
+  if(t.id==='aredo'){var o2=data(),i;A.list=[];for(i=0;i<o2.p.length;i++)A.list.push(o2.p[i].id);A.i=0;A.done=0;A.saved=0;ansQ();return}
+  b=up(t,'data-back',this);if(b)back();
+});
+on($('ans'),'keydown',function(e){if((e.keyCode||e.which)!==13)return;if(e.target.id==='ain')$('asave').click();else if(e.target.id==='awn')$('awgo').click()});
+
+/* =====================================================================
+   OUR PROMPTS: add your own, see how many people have answered each, and
+   (grown-ups, when the family box is there) remove one or wipe its answers.
+   ===================================================================== */
+function grown(){if(!window.Skill)return true;var w=Skill.who();return !!w.grown}
+function ownPaint(msg){
+  var o=data(),h='<div class="card"><h2>Our prompts</h2><p class="hint">A prompt is ready for a game once '+S.min+' people have answered it.</p>',i,n;
+  for(i=0;i<o.p.length;i++){n=count(o,o.p[i].id);h+='<div class="prm"><b>'+esc(o.p[i].t)+'</b><span>'+(n?n+(n===1?' answer':' answers'):'No answers yet')+(n>=S.min?', ready':'')+'</span>'+(grown()?'<button type="button" class="btn sm" data-wipe="'+i+'">Wipe answers</button><button type="button" class="btn sm" data-del="'+i+'">Remove</button>':'')+'</div>'}
+  h+='<p class="hint" style="margin-top:14px">Add a prompt, like &#8220;Name something&#8230;&#8221; or &#8220;Best&#8230;&#8221;</p><div class="find"><input type="text" class="nin" id="pnew" maxlength="70" autocomplete="off" aria-label="A new prompt" placeholder="Name something that&#8230;"><button type="button" class="btn go" id="padd">Add</button></div>'+(msg?'<div class="note">'+msg+'</div>':'')+'</div><button type="button" class="big alt" data-back="menu">Back</button>';
+  $('own').innerHTML=h;show('own');
+}
+on($('own'),'click',function(e){
+  var t=e.target,b,o=data(),i;
+  if(t.id==='padd'){var v=trim($('pnew').value).slice(0,70);if(!v)return;if(rude(v)){ownPaint('Let&#8217;s try a different prompt.');return}o.p.push({id:'u'+new Date().getTime(),t:cap1(v)});saveD(o);ownPaint('Added. Tap Add our answers on the menu to answer it.');return}
+  b=up(t,'data-del',this)||up(t,'data-wipe',this);
+  if(b){if(b.className.indexOf('sure')<0){b.className+=' sure';b.innerHTML='Tap again';return}
+    i=+(b.getAttribute('data-del')||b.getAttribute('data-wipe'));var p=o.p[i];if(!p)return;delete o.a[p.id];if(b.getAttribute('data-del')!==null)o.p.splice(i,1);saveD(o);ownPaint();return}
+  b=up(t,'data-back',this);if(b)back();
+});
+on($('own'),'keydown',function(e){if((e.keyCode||e.which)===13&&e.target.id==='pnew')$('padd').click()});
+
+/* =====================================================================
+   TEAMS: 2 to 4 teams with fun names (only for this game)
+   ===================================================================== */
+var TCOL=['#e53935','#1e88e5','#43a047','#8e24aa'];
+var TFUN=['Team Kūmara','Team Jandal','Team Pavlova','Team Kiwi','Team Lamington','Team Pōhutukawa','Team Hokey Pokey','Team Tuatara','Team Pineapple Lump','Team Fish and Chips','Team Sausage Sizzle','Team Weka'];
+var TN=[],teams=[];
+function freshName(){var a=shuffle(TFUN.slice()),i;for(i=0;i<a.length;i++)if(TN.indexOf(a[i])<0)return a[i];return a[0]}
+function setup(){
+  while(TN.length<S.teams)TN.push(freshName());TN=TN.slice(0,S.teams);
+  var o=data(),ready=0,i,h='<div class="card"><h2>New game</h2><p class="hint">Which answers?</p><div class="prow">';
+  for(i=0;i<o.p.length;i++)if(count(o,o.p[i].id)>=S.min)ready++;
+  h+='<button type="button" class="btn'+(S.src==='starter'?' sel':'')+'" data-src="starter">Starter set</button><button type="button" class="btn'+(S.src==='family'?' sel':'')+'" data-src="family">Our family&#8217;s answers ('+ready+' ready)</button><button type="button" class="btn'+(S.src==='mix'?' sel':'')+'" data-src="mix">A mix</button></div>';
+  if(S.src!=='starter'&&!ready)h+='<div class="note">No family prompts are ready yet. Each one needs '+S.min+' people&#8217;s answers. Tap Add our answers on the menu first, or play the Starter set.</div>';
+  h+='<p class="hint">How many teams?</p><div class="prow">';for(i=2;i<=4;i++)h+='<button type="button" class="btn'+(S.teams===i?' sel':'')+'" data-nt="'+i+'">'+i+'</button>';h+='</div><p class="hint">Team names are only for this game.</p>';
+  for(i=0;i<TN.length;i++)h+='<div class="nrow"><span class="ndot" style="background:'+TCOL[i]+'"></span><input type="text" class="nin" maxlength="24" autocomplete="off" value="'+esc(TN[i])+'" aria-label="Team '+(i+1)+'&#8217;s name"><button type="button" class="btn" data-tf="'+i+'">Fun name</button></div>';
+  h+='<div id="sm"></div><button type="button" class="big" id="go">Start</button></div><button type="button" class="big alt" data-back="menu">Back</button>';
+  $('setup').innerHTML=h;show('setup');
+}
+function readTeams(){var ins=$('setup').getElementsByTagName('input'),i;for(i=0;i<ins.length;i++)TN[i]=trim(ins[i].value).slice(0,24)}
+on($('setup'),'click',function(e){
+  var t=e.target,b=up(t,'data-src',this);if(b){readTeams();S.src=b.getAttribute('data-src');saveS();setup();return}
+  b=up(t,'data-nt',this);if(b){readTeams();S.teams=+b.getAttribute('data-nt');saveS();setup();return}
+  b=up(t,'data-tf',this);if(b){readTeams();TN[+b.getAttribute('data-tf')]=freshName();setup();return}
+  if(t.id==='go'){readTeams();var i;for(i=0;i<TN.length;i++){if(!TN[i])TN[i]=freshName();if(rude(TN[i])){$('sm').innerHTML='<div class="note">Let&#8217;s pick another team name.</div>';return}}
+    var bs=boards();if(!bs.length){$('sm').innerHTML='<div class="note">There aren&#8217;t any prompts ready for that choice yet.</div>';return}
+    teams=[];for(i=0;i<TN.length;i++)teams.push({name:TN[i],color:TCOL[i],s:0});begin(bs);return}
+  b=up(t,'data-back',this);if(b)back();
+});
+/* pick this game's prompts: ones played lately go to the back of the queue */
+var RKEY='family-minds-recent';
+function boards(){
+  var o=data(),fam=[],st=[],out=[],i,rec=load(RKEY,[]),fresh=function(a){var f=[],old=[],j;for(j=0;j<a.length;j++)(rec.indexOf(a[j].key)>=0?old:f).push(a[j]);return shuffle(f).concat(shuffle(old))};
+  if(!rec||rec.length===undefined)rec=[];
+  for(i=0;i<o.p.length;i++)if(count(o,o.p[i].id)>=S.min)fam.push({key:o.p[i].id,t:o.p[i].t,b:familyBoard(o,o.p[i].id),fam:1});
+  for(i=0;i<STARTER.length;i++)st.push({key:'s'+i,t:STARTER[i].t,b:starterBoard(STARTER[i])});
+  fam=fresh(fam);st=fresh(st);
+  if(S.src==='family')out=fam.slice(0,S.rounds);
+  else if(S.src==='mix'){while(out.length<S.rounds&&(fam.length||st.length))out.push((out.length%2===0&&fam.length)||!st.length?fam.shift():st.shift())}
+  else out=st.slice(0,S.rounds);
+  for(i=0;i<out.length;i++){rec.push(out[i].key)}if(rec.length>40)rec=rec.slice(rec.length-40);keep(RKEY,rec);
+  return out;
+}
+
+/* =====================================================================
+   PLAY: the prompt and its answers on hidden magnets. Teams take turns,
+   one guess each: type it, then Lock it in. A right guess flips that
+   magnet and the team gets its points. A wrong one melts an ice cube.
+   The round ends when every magnet is flipped or every team is out of
+   ice cubes; then the rest flip over. No buzzers, no racing.
+   ===================================================================== */
+var G=null; /* {bs, r, ti, open:[], ice:[], log} */
+function begin(bs){G={bs:bs,r:0};startRound()}
+function mult(){return S.dbl&&G.bs.length>1&&G.r===G.bs.length-1?2:1}
+function startRound(){var i;G.open=[];G.ice=[];G.ti=G.r%teams.length;G.msg='';for(i=0;i<G.bs[G.r].b.length;i++)G.open.push(0);for(i=0;i<teams.length;i++)G.ice.push(S.misses);paint();show('play')}
+function inPlay(i){return G.ice[i]>0}
+function roundOver(){var i,any=false;for(i=0;i<G.open.length;i++)if(!G.open[i])any=true;if(!any)return true;for(i=0;i<teams.length;i++)if(inPlay(i))return false;return true}
+function paint(){
+  var B=G.bs[G.r],h='',i,t=teams[G.ti],over=roundOver();
+  h+='<div class="turn"><span>Round '+(G.r+1)+' of '+G.bs.length+(mult()>1?' <em class="dbl">Double points!</em>':'')+'</span><span>'+(B.fam?'Our family':'Starter set')+'</span></div>';
+  h+='<div class="card board"><h2 class="pr">'+esc(B.t)+'</h2><div class="mags">';
+  for(i=0;i<B.b.length;i++)h+='<div class="mag'+(G.open[i]?' open':'')+'"><span class="no">'+(i+1)+'</span>'+(G.open[i]?'<b>'+B.b[i].label+'</b><span class="pt">'+B.b[i].pts*mult()+'</span>'+(B.fam?'<small>'+B.b[i].n+(B.b[i].n===1?' person':' people')+'</small>':''):'<b class="q">?</b>')+'</div>';
+  h+='</div></div><div class="teams">';
+  for(i=0;i<teams.length;i++)h+='<div class="team'+(i===G.ti&&!over?' now':'')+(inPlay(i)?'':' out')+'" style="border-color:'+teams[i].color+'"><b style="color:'+teams[i].color+'">'+esc(teams[i].name)+'</b><span class="sc">'+teams[i].s+'</span><span class="ice">'+icecubes(G.ice[i])+'</span></div>';
+  h+='</div>';
+  if(G.msg)h+='<div class="note pop">'+G.msg+'</div>';
+  if(!over)h+='<div class="card ask" style="border-top-color:'+t.color+'"><p><b style="color:'+t.color+'">'+esc(t.name)+'</b>, what did people say?</p><input type="text" class="nin wide" id="gin" maxlength="40" autocomplete="off" aria-label="'+esc(t.name)+'&#8217;s guess" placeholder="Your guess"><button type="button" class="big lock" id="glk">Lock it in</button><button type="button" class="big alt" id="gpass">Pass (melts an ice cube)</button></div>';
+  else h+='<button type="button" class="big" id="gnext">'+(G.r+1<G.bs.length?'Next round':'See who won')+'</button>';
+  h+='<button type="button" class="big alt" id="gquit">'+(over?'End the game here':'Show the answers and end the round')+'</button>';
+  $('play').innerHTML=h;
+}
+function icecubes(n){var h='',i;for(i=0;i<S.misses;i++)h+='<i class="cube'+(i<n?'':' melt')+'"></i>';return h}
+function nextTeam(){var n=teams.length,i,k;for(i=1;i<=n;i++){k=(G.ti+i)%n;if(inPlay(k))return k}return G.ti}
+function guess(g){
+  var B=G.bs[G.r],x=nrm(g),i,t=teams[G.ti],hit=-1;
+  if(x)for(i=0;i<B.b.length;i++)if(!G.open[i]&&hits(x,B.b[i].keys)){hit=i;break}
+  if(hit<0&&x)for(i=0;i<B.b.length;i++)if(G.open[i]&&hits(x,B.b[i].keys)){G.msg='&#8220;'+esc(g)+'&#8221; is already up there. Have another go, '+esc(t.name)+'.';paint();return}
+  if(hit>=0){G.open[hit]=1;var p=B.b[hit].pts*mult();t.s+=p;G.msg=pickOne(['Great minds!','Yes!','Up it goes!','Nice one!'])+' &#8220;'+B.b[hit].label+'&#8221; is worth '+p+' to '+esc(t.name)+'.';ding(1)}
+  else{G.ice[G.ti]--;G.msg=(x?'&#8220;'+esc(g)+'&#8221; isn&#8217;t on the board. ':'')+'One ice cube melts for '+esc(t.name)+'.'+(G.ice[G.ti]?'':' That&#8217;s them out of this round.');ding(0)}
+  if(roundOver())reveal();else G.ti=nextTeam();
+  paint();
+}
+function reveal(){var i;for(i=0;i<G.open.length;i++)G.open[i]=1;G.msg=(G.msg?G.msg+' ':'')+'Round over. Here&#8217;s the whole board.';ding(2)}
+on($('play'),'click',function(e){
+  var t=e.target;
+  if(t.id==='glk'){var v=trim($('gin').value);if(!v)return;guess(v.slice(0,40));return}
+  if(t.id==='gpass'){guess('');return}
+  if(t.id==='gnext'){G.r++;if(G.r<G.bs.length)startRound();else end();return}
+  if(t.id==='gquit'){if(roundOver()){end();return}reveal();paint();return}
+});
+on($('play'),'keydown',function(e){if((e.keyCode||e.which)===13&&e.target.id==='gin'){var b=$('glk');if(b)b.click()}});
+
+/* =====================================================================
+   END: the scores, the winner, and play again
+   ===================================================================== */
+function end(){
+  var b=teams.slice().sort(function(p,q){return q.s-p.s}),h='<div class="card"><h2>'+(b.length>1&&b[0].s===b[1].s?'It&#8217;s a tie!':esc(b[0].name)+' win!')+'</h2><table class="tbl">',i,M=['1st','2nd','3rd','4th'];
+  for(i=0;i<b.length;i++)h+='<tr><td>'+M[i]+'</td><td><span class="ndot" style="display:inline-block;vertical-align:middle;background:'+b[i].color+'"></span> '+esc(b[i].name)+'</td><td class="n">'+b[i].s+'</td></tr>';
+  h+='</table><p class="hint">Great minds think alike.</p></div><button type="button" class="big" id="eagain">Play again</button><button type="button" class="big alt" data-back="menu">Great Minds menu</button>';
+  $('end').innerHTML=h;show('end');ding(2);
+}
+on($('end'),'click',function(e){if(e.target.id==='eagain'){setup();return}if(up(e.target,'data-back',this))back()});
+
+/* =====================================================================
+   MENU and NAVIGATION
+   ===================================================================== */
+function back(){paintMenu();show('menu')}
+function paintMenu(){var o=data(),ready=0,ans=0,i;for(i=0;i<o.p.length;i++){var n=count(o,o.p[i].id);if(n>=S.min)ready++;ans+=n}
+  $('mstat').innerHTML=ready?ready+(ready===1?' family prompt is':' family prompts are')+' ready to play.':ans?'Family answers so far: '+ans+'. A prompt is ready once '+S.min+' people have answered it.':'No family answers yet. Add yours to play with them.'}
+on($('menu'),'click',function(e){var b=up(e.target,'data-go',this);if(!b)return;var g=b.getAttribute('data-go');if(g==='play')setup();else if(g==='ans')ansWho();else if(g==='own')ownPaint()});
+
+/* =====================================================================
+   SOUND (soft tones; follows the main volume; Sounds setting turns off)
+   ===================================================================== */
+var AC=null;
+function ding(kind){
+  if(!S.snd)return;var A2=window.AudioContext||window.webkitAudioContext,v=0.22*(window.FamSound?FamSound.level():1),t,i,N=[[[523,0,.12],[784,.12,.22]],[[294,0,.18],[247,.18,.28]],[[392,0,.14],[523,.15,.14],[659,.3,.14],[784,.45,.3]]][kind===1?0:kind===0?1:2];
+  if(!A2||!v)return;try{if(!AC)AC=new A2();if(AC.resume&&AC.state==='suspended')AC.resume();t=AC.currentTime+.03;
+    for(i=0;i<N.length;i++){var o=AC.createOscillator(),g=AC.createGain?AC.createGain():AC.createGainNode(),s0=t+N[i][1],s1=s0+N[i][2];o.frequency.value=N[i][0];g.gain.setValueAtTime(0.0001,s0);g.gain.linearRampToValueAtTime(v,s0+.02);g.gain.linearRampToValueAtTime(0.0001,s1);o.connect(g);g.connect(AC.destination);if(o.start){o.start(s0);o.stop(s1+.05)}else{o.noteOn(s0);o.noteOff(s1+.05)}}}catch(e){}
+}
+
+window.__MINDS={nrm:nrm,hits:hits,starterBoard:starterBoard,familyBoard:familyBoard,STARTER:STARTER};
+sets();paintMenu();
+})();
+</script>
+
+<script>
+/* =====================================================================
+   TYPING PREVIEW: when a text box is in use, a big copy of what you type
+   sits at the top of the screen, so the fridge keyboard can't hide it.
+   The same as the other pages'. Remove this block, its CSS and the #tp HTML.
+   ===================================================================== */
+(function(){
+  var el=null,timer=null,d=document;
+  function $(id){return d.getElementById(id)}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+  function wants(t){if(!t||!t.tagName)return false;var g=t.tagName,ty=(t.getAttribute('type')||'text').toLowerCase();if(g==='TEXTAREA')return true;return g==='INPUT'&&(ty==='text'||ty==='search'||ty==='')}
+  function draw(){
+    var box=$('tpt'),v,at,c=d.createElement('i');if(!el)return;v=el.value||'';
+    at=typeof el.selectionStart==='number'?el.selectionStart:v.length;if(at>v.length)at=v.length;
+    box.innerHTML='';
+    if(v){box.appendChild(d.createTextNode(v.slice(0,at)));box.appendChild(c);box.appendChild(d.createTextNode(v.slice(at)));box.className=''}
+    else{box.appendChild(c);box.appendChild(d.createTextNode(el.getAttribute('placeholder')||'Start typing'));box.className='empty'}
+  }
+  function show(t){el=t;$('tpl').innerHTML=esc(t.getAttribute('aria-label')||t.getAttribute('placeholder')||'Typing').replace(/&amp;#8217;/g,'&#8217;');draw();$('tp').hidden=false;
+    clearInterval(timer);timer=setInterval(function(){if(d.activeElement!==el)hide();else draw()},400)}
+  function hide(){clearInterval(timer);timer=null;el=null;$('tp').hidden=true}
+  function inn(e){var t=e.target;if(wants(t)&&el!==t)show(t)}
+  function out(e){if(e.target===el)setTimeout(function(){if(d.activeElement!==el)hide()},50)}
+  d.addEventListener('focus',inn,true);d.addEventListener('focusin',inn,false);
+  d.addEventListener('blur',out,true);d.addEventListener('focusout',out,false);
+  function typed(e){if(e.target===el)draw()}
+  d.addEventListener('input',typed,false);d.addEventListener('keyup',typed,false);
+  $('tp').addEventListener('mousedown',function(e){e.preventDefault()},false);
+  $('tp').addEventListener('click',function(){var t=el;hide();if(t&&t.blur)t.blur()},false);
+})();
+</script>
+<script>
+/* =====================================================================
+   TAP SCROLL: the fridge doesn't pass on swipes, so two round buttons at
+   the bottom right move the page when it is taller than the screen.
+   Remove this script block and the TAP SCROLL CSS block to take it away.
+   ===================================================================== */
+(function(){
+  'use strict';
+  var pb=null;
+  function top(){return window.pageYOffset||document.documentElement.scrollTop||document.body.scrollTop||0}
+  function check(){
+    var h=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight),v=window.innerHeight,t=top(),j;
+    if(!pb){pb=document.createElement('div');pb.id='tspage';pb.innerHTML='<button type="button" data-tp="-1" aria-label="Page up">&#9650;</button><button type="button" data-tp="1" aria-label="Page down">&#9660;</button>';document.body.appendChild(pb)}
+    pb.hidden=!(h>v+8);j=pb.getElementsByTagName('button');j[0].disabled=t<4;j[1].disabled=t+v>=h-4;
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target;while(b&&b.nodeType===1&&!b.getAttribute('data-tp'))b=b.parentNode;
+    if(!b||b.nodeType!==1)return;window.scrollBy(0,Math.round(window.innerHeight*0.7)*(+b.getAttribute('data-tp')));setTimeout(check,350);
+  },false);
+  window.addEventListener('resize',check,false);window.addEventListener('scroll',check,false);
+  setInterval(check,1500);setTimeout(check,300);
+})();
+</script>
+</body>
+</html>
