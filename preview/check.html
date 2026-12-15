@@ -198,8 +198,20 @@ on('tSay',function(){
   try{var u=new SpeechSynthesisUtterance('Hello from the fridge');u.onend=function(){test('Say hello','played (did you hear it?) '+(s.getVoices?s.getVoices().length:0)+' voices')};u.onerror=function(e){test('Say hello','failed: '+(e.error||'error'))};s.speak(u);test('Say hello','speaking…')}catch(e){test('Say hello','failed: '+e.message)}
 });
 on('tMic',function(){
-  if(!window.confirm('This asks the fridge for the microphone, then switches it off straight away. Nothing is recorded or sent. Go ahead?'))return;
-  function ok(st){var tr=st.getTracks?st.getTracks():[],i;for(i=0;i<tr.length;i++)tr[i].stop();test('Microphone','allowed (it was switched off straight away)')}
+  if(!window.confirm('This asks the fridge for the microphone, listens for 4 seconds to check it hears you, then switches it off. Nothing is kept or sent. Go ahead?'))return;
+  /* allowed: listen for 4 seconds to see if any sound comes in, then switch it off. Nothing is kept. */
+  function ok(st){
+    var tr=st.getTracks?st.getTracks():[],i,pk=0,a=null,src,pr,mu;
+    function off(){try{if(pr)pr.disconnect();if(src)src.disconnect()}catch(e){}for(i=0;i<tr.length;i++)tr[i].stop()}
+    test('Microphone','allowed, listening for 4 seconds: say something!');
+    test('Microphone recording (for Backwards talk)',window.MediaRecorder?'MediaRecorder: yes':'MediaRecorder: no (Backwards talk does not need it)');
+    try{a=AC?new AC():null}catch(e){a=null}
+    if(!a||!a.createMediaStreamSource){off();test('Microphone','allowed, but this browser cannot listen to it (no Web Audio input)');return}
+    try{src=a.createMediaStreamSource(st);pr=(a.createScriptProcessor||a.createJavaScriptNode).call(a,4096,1,1);mu=a.createGain();mu.gain.value=0;
+      pr.onaudioprocess=function(ev){var d=ev.inputBuffer.getChannelData(0),j;for(j=0;j<d.length;j++)if(Math.abs(d[j])>pk)pk=Math.abs(d[j])};
+      src.connect(pr);pr.connect(mu);mu.connect(a.destination)}catch(e){off();test('Microphone','allowed, but listening failed: '+e.message);return}
+    setTimeout(function(){off();test('Microphone',pk>0.02?'works: heard sound (loudest about '+Math.round(pk*100)+'%). Backwards talk should work here.':'allowed, but heard nothing. The fridge may not have a microphone the browser can use.')},4000);
+  }
   function no(e){test('Microphone','blocked or not there: '+((e&&(e.name||e.message))||'unknown'))}
   try{
     if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){test('Microphone','asking…');navigator.mediaDevices.getUserMedia({audio:true}).then(ok,no)}
