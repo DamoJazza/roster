@@ -1955,7 +1955,7 @@ var MW=(function(){
       +'<button type="button" class="mway w1" data-mw="build"><b>Tap to build</b><span>Pick the fur, eyes, ears and something to wear.</span></button>'
       +'<button type="button" class="mway w2" data-mw="draw"><b>Draw it</b><span>Tap squares to paint any pet you like.</span></button>'
       +'<button type="button" class="mway w3" data-mw="describe"><b>Describe it</b><span>Write about your pet, and see how many describing words you can use.</span></button>'
-      +'<button type="button" class="mway w4" data-mw="ask"><b>One question at a time</b><span>I ask, you type, and your pet appears bit by bit.</span></button>';
+      +'<button type="button" class="mway w4" data-mw="ask"><b>One question at a time</b><span>I ask, you tap or type, and your pet appears bit by bit.</span></button>';
     if(MP.saved.length>1)h+='<button type="button" class="mway w5" data-mw="mix"><b>Mix two pets</b><span>Two of your pets make a brand-new one, with a mixed-up name.</span></button>';
     if(MP.saved.length){h+='<div class="card mgal"><div class="ml">'+(wn?esc(wn.name)+'&#8217;s pets':'Your pets')+': tap one for its ID card</div><div class="mgrid">';
       for(k=MP.saved.length-1;k>=0;k--)h+='<button type="button" class="mg" data-mwid="'+k+'">'+petSVG(MP.saved[k])+'<span>'+esc(MP.saved[k].name)+'</span></button>';
@@ -2057,7 +2057,7 @@ var MW=(function(){
 
   /* ---------- ONE QUESTION AT A TIME ---------- */
   var QS=[
-    {q:'Is your pet a cat or a dog?',c:'animal',hint:['cat','dog','kitten','puppy','bunny','fox','lion','tiger','owl','unicorn','dragon','pegasus']},
+    {q:'What kind of animal is your pet?',c:'animal',hint:['cat','dog','kitten','puppy','bunny','fox','lion','tiger','owl','unicorn','dragon','pegasus']},
     {q:'What colour is its fur?',c:'fur',sw:'FURW',hint:['orange','brown','chocolate','black','white','grey','golden','yellow','pink','purple','blue','green','rainbow']},
     {q:'Does it have spots, stripes, a patch or plain fur?',c:'pat',hint:['spots','stripes','a patch','plain']},
     {q:'What colour are its eyes?',c:'eye',sw:'EYEW',hint:['green','blue','yellow','brown','black','grey','red','pink','purple']},
@@ -2117,7 +2117,7 @@ var MW=(function(){
     var r=askTake(a);
     if(r){W.qi++;W.miss=0;askPaint(r)}
     else{W.miss++;askPaint('I didn&#8217;t understand that. '+(curQ().hint?'Tap one of the options, or try other words.':'Try typing something.'))}
-    var i=$('mwans');if(i&&r)try{i.focus()}catch(e){}
+    var i=$('mwans'),cq=curQ();if(i&&r&&!(cq&&cq.hint))try{i.focus()}catch(e){} /* no keyboard pop-up when there are options to tap */
   }
 
   /* ---------- MIX TWO PETS ---------- */

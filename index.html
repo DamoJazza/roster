@@ -1269,7 +1269,10 @@ function maxOrder(m){var a=list(m),x=0,i;for(i=0;i<a.length;i++)x=Math.max(x,a[i
 App.add({
   init:function(){
     on($('copybk'),'click',function(){
-      var bk=$('bk');bk.value=JSON.stringify(App.S);bk.focus();bk.select();
+      /* the quiz wish list rides along (read only for pasting here; Restore ignores it) */
+      var o=App.S,w=null;try{w=JSON.parse(localStorage.getItem('family-quiz-wishes')||'null')}catch(e){}
+      if(w&&w.length){o=JSON.parse(JSON.stringify(App.S));o.quizWishes=w}
+      var bk=$('bk');bk.value=JSON.stringify(o);bk.focus();bk.select();
       var ok=false;try{ok=document.execCommand('copy')}catch(e){}
       $('bkmsg').innerHTML=ok?'Copied.':'Select the text below and copy it.';
     });
@@ -1278,7 +1281,7 @@ App.add({
       if(!valid(o)){$('bkmsg').innerHTML='That doesn&#8217;t look like a roster backup.';return}
       if(!hasClass(b,'sure')){setClass(b,'sure',true);b.innerHTML='Tap again to replace this screen&#8217;s roster';return}
       setClass(b,'sure',false);b.innerHTML='Restore from pasted text';
-      var pin=App.S.pin;App.S=tidy(o);App.S.pin=pin;$('bk').value='';$('bkmsg').innerHTML='Restored.';App.changed();
+      delete o.quizWishes;var pin=App.S.pin;App.S=tidy(o);App.S.pin=pin;$('bk').value='';$('bkmsg').innerHTML='Restored.';App.changed();
     });
   }
 });
