@@ -510,6 +510,29 @@ body.homing>#awv,body.resting>#awv{visibility:visible}
    through the clear top of the resting screen. These win over them. */
 body.resting>*{visibility:hidden!important}
 body.resting>#rest,body.resting>#bgl,body.resting>#awv{visibility:visible!important}
+/* WALK ALARM */
+body.homing>#walkal{visibility:visible}
+body.resting>#walkal{visibility:visible!important}
+#walkal{position:fixed;left:0;top:0;right:0;bottom:0;z-index:60;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;padding:24px;background:rgba(20,30,48,.82)}
+#walkal .walbox{width:100%;max-width:900px;background:#ffffff;border-radius:34px;border-top:16px solid #ff7043;padding:24px 26px 26px;text-align:center;box-shadow:0 16px 44px rgba(0,0,0,.4)}
+#walkal .walic{font-size:80px;line-height:1;-webkit-animation:walbob 1s ease-in-out infinite alternate;animation:walbob 1s ease-in-out infinite alternate}
+@-webkit-keyframes walbob{from{-webkit-transform:translateY(0) rotate(-6deg)}to{-webkit-transform:translateY(-10px) rotate(6deg)}}
+@keyframes walbob{from{transform:translateY(0) rotate(-6deg)}to{transform:translateY(-10px) rotate(6deg)}}
+#walkal h2{margin:8px 0 6px;font-size:40px;font-weight:900}
+#walt{min-height:2.6em;font-size:44px;font-weight:900;color:#c2185b;line-height:1.25;margin:6px 0 18px}
+#walt.pop{-webkit-animation:walpop .5s ease-out;animation:walpop .5s ease-out}
+@-webkit-keyframes walpop{from{opacity:0;-webkit-transform:scale(.85)}to{opacity:1;-webkit-transform:scale(1)}}
+@keyframes walpop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+#walkal .btn{margin:6px}
+#walkal .walon{display:block;width:100%;min-height:110px;font-size:44px;font-weight:900;background:#2e7d32;color:#ffffff;border-color:#2e7d32;border-radius:24px;margin:0 0 12px}
+#walkal .walsn,#walkal .walq{font-size:20px;background:#f3f5f8;color:#5b6673}
+#walkalsec .btn.on,#walkalsec .btn.aw.on{background:#2e7d32;color:#ffffff;border-color:#2e7d32}
+#walkalsec .awh{display:inline-block;margin:6px 14px 6px 0;font-weight:800}
+#walkalsec .awh b{display:inline-block;min-width:6.4em;text-align:center}
+#walkalsec .wwarn{color:#b71c1c;font-weight:800}
+html.fit #walkal h2{font-size:56px}
+html.fit #walt{font-size:64px}
+html.fit #walkal .walon{min-height:150px;font-size:60px}
 /* ===== TAP SCROLL: arrow buttons for anything that scrolls (the fridge doesn't pass on swipes). Remove with its script block. ===== */
 .tsbar{display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center;margin:.3em 0}
 .tsbar button{min-width:3.4em;min-height:2.6em;margin:0 .3em;border-radius:.7em;background:#233142;color:#ffffff;font-weight:900;font-size:1.05em;border:0;cursor:pointer}
@@ -568,6 +591,11 @@ body.homing>#tspage{visibility:visible}
     <div id="awakesec"><h2>Keep the screen awake</h2>
       <p class="hint">Off unless you switch it on. Between these hours the page asks the fridge to keep its screen on while the roster is open. Outside them the screen sleeps as normal, which is kinder to an older screen. Fridge check shows which way works.</p>
       <div id="awui"></div>
+    </div>
+    <!-- ===== TED'S WALK ALARM: settings (this screen only) ===== -->
+    <div id="walkalsec"><h2>Ted&#8217;s walk alarm</h2>
+      <p class="hint">Off unless you switch it on. If the walk isn&#8217;t ticked by the start time, the fridge sounds one short klaxon, then calls the walker by name with a fun &#8220;walk Ted&#8221; now and then, until they tap &#8220;I&#8217;m on it&#8221; or tick the walk. It needs Keep awake on at that time.</p>
+      <div id="walui"></div>
     </div>
     <!-- ===== FUN NAMES: daily names for any chore ===== -->
     <div id="funsec"><h2>Fun names</h2>
@@ -679,6 +707,13 @@ body.homing>#tspage{visibility:visible}
 
 <!-- ===== RESTING SCREEN: shown after a few quiet minutes; a tap wakes it ===== -->
 <div id="rest" hidden aria-label="Tap to wake"><div class="rg"></div><div class="rcard" id="rcard"></div><div class="rhint">Tap anywhere to wake</div></div>
+<!-- ===== TED'S WALK ALARM: the call to action ===== -->
+<div id="walkal" hidden role="alertdialog" aria-labelledby="walw"><div class="walbox">
+  <div class="walic">&#128021;</div>
+  <h2 id="walw"></h2>
+  <div id="walt"></div>
+  <div id="walbtns"><button type="button" class="btn walon" data-wa="on">I&#8217;m on it!</button><button type="button" class="btn walsn" data-wa="snooze">Snooze</button><button type="button" class="btn walq" data-wa="quiet">Quiet for today</button></div>
+</div></div>
 
 <script>
 /* MODULE: on-screen error log. Only runs when the address has ?debug in it,
@@ -1251,6 +1286,7 @@ App.add({
   init:function(){
     var me=this;
     App.funName=function(id,d,plain){return me.name(id,d,plain)};
+    App.funLists=function(id){var f=me.all()[id];return f?{words:me.lines(f.words),things:me.lines(f.things)}:null};
     me.upgrade();
     on($('funpick'),'change',function(){me.sel=this.value;me.fill(true)});
     function save(k,el){
@@ -1884,6 +1920,163 @@ App.add({
 });
 
 /* =====================================================================
+   MODULE: Ted's walk alarm (optional, off until switched on under Edit).
+   At the set time (5:30pm to start with), if today's walk isn't ticked,
+   the fridge plays one short klaxon, then every so often calls the walker
+   by name with a random fun version of "walk Ted" ("Eggy! Stroll with
+   Woggly Boy!"), until they tap "I'm on it", someone ticks the walk, an
+   adult taps Snooze, or the time limit runs out. Every number is set under
+   Edit. Words are spoken if the browser can talk, and always shown big.
+   The page must be open and awake at that time, so it needs Keep awake on.
+   Settings stay on this screen ('family-walkalarm'), never in the backup.
+   To remove: delete this module, the WALK ALARM CSS, the #walkalsec box in
+   the Edit panel and the #walkal box after #rest.
+   ===================================================================== */
+var WAK='family-walkalarm';
+App.add({
+  cfg:null,ac:null,state:'',endAt:0,nextAt:0,snoozeTo:0,shown:0,timer:0,lastSaid:'',
+  load:function(){
+    var o,d={on:false,at:1050,gap:25,cap:10,snooze:5,vol:70,klax:true,voice:true,muted:'',handled:''};
+    try{o=JSON.parse(localStorage.getItem(WAK)||'null')}catch(e){}
+    if(!o||typeof o!=='object')o={};for(var k in d)if(d.hasOwnProperty(k)&&typeof o[k]!==typeof d[k])o[k]=d[k];
+    this.cfg=o;
+  },
+  keep:function(){try{localStorage.setItem(WAK,JSON.stringify(this.cfg))}catch(e){}},
+  today:function(){return key(new Date())},
+  walk:function(){
+    var n=new Date(),r=App.rotDay?App.rotDay(n):null,i,du=null;if(!r)return null;
+    for(i=0;i<r.duties.length;i++)if(r.duties[i].id==='walk')du=r.duties[i];if(!du)return null;
+    return {who:du.who,name:App.rotName?App.rotName(du.who):'',done:!!App.S.ticks[key(mondayOf(n))+'_walk_'+((n.getDay()+6)%7)]};
+  },
+  /* ---- sound: made by the browser, no files ---- */
+  ctx:function(){if(this.ac)return this.ac;var A=window.AudioContext||window.webkitAudioContext;if(!A)return null;try{this.ac=new A()}catch(e){this.ac=null}return this.ac},
+  gain:function(ac){return ac.createGain?ac.createGain():ac.createGainNode()},
+  tone:function(type,f1,f2,t,len,v){
+    var ac=this.ctx(),o,g;if(!ac)return;
+    try{o=ac.createOscillator();g=this.gain(ac);try{o.type=type}catch(e){}
+      o.frequency.setValueAtTime(f1,t);o.frequency.linearRampToValueAtTime(f2,t+len);
+      g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v,t+0.04);g.gain.setValueAtTime(v,t+len-0.06);g.gain.linearRampToValueAtTime(0.0001,t+len);
+      o.connect(g);g.connect(ac.destination);if(o.start)o.start(t);else o.noteOn(t);if(o.stop)o.stop(t+len+0.02);else o.noteOff(t+len+0.02)}catch(e){}
+  },
+  klaxon:function(){ /* one short "aa-OO-ga", twice, about 2 seconds */
+    var ac=this.ctx(),t,v=0.3*this.cfg.vol/100,i;if(!ac)return;if(ac.resume&&ac.state==='suspended')ac.resume();
+    t=ac.currentTime+0.05;for(i=0;i<2;i++){this.tone('square',220,330,t,0.35,v);this.tone('square',330,300,t+0.35,0.5,v);t+=1.0}
+  },
+  chime:function(){var ac=this.ctx(),t,v=0.35*this.cfg.vol/100;if(!ac)return;if(ac.resume&&ac.state==='suspended')ac.resume();t=ac.currentTime+0.05;this.tone('sine',880,880,t,0.25,v);this.tone('sine',660,660,t+0.28,0.4,v)},
+  /* ---- the words ---- */
+  cap1:function(s){return s.charAt(0).toUpperCase()+s.slice(1)},
+  line:function(nm){
+    var L=App.funLists?App.funLists('walk'):null,w=(L&&L.words.length)?L.words:['Walk'],t=(L&&L.things.length)?L.things:['Ted'],s,i=0;
+    do{
+      var W=w[Math.floor(Math.random()*w.length)],T=t[Math.floor(Math.random()*t.length)],lw=W.charAt(0).toLowerCase()+W.slice(1),n=Math.floor(Math.random()*7);
+      s=n===0?nm+'! '+W+' '+T+'!'
+       :n===1?nm+', it’s time to '+lw+' '+T+'!'
+       :n===2?this.cap1(T)+' is waiting for you, '+nm+'!'
+       :n===3?'Calling '+nm+'! '+W+' '+T+', please!'
+       :n===4?nm+', '+T+' needs a walk!'
+       :n===5?W+' '+T+', '+nm+'! Off you go!'
+       :'Paging '+nm+'! '+this.cap1(T)+' is doing the waiting dance!';
+    }while(s===this.lastSaid&&++i<5);
+    this.lastSaid=s;return s;
+  },
+  say:function(s){
+    var me=this,u;$('walt').innerHTML=esc(s);setClass($('walt'),'pop',false);void $('walt').offsetWidth;setClass($('walt'),'pop',true);
+    if(me.cfg.voice&&window.speechSynthesis&&window.SpeechSynthesisUtterance){
+      try{speechSynthesis.cancel();u=new SpeechSynthesisUtterance(s);u.lang='en-NZ';u.rate=1.05;u.pitch=1.35;u.volume=Math.max(0.1,me.cfg.vol/100);speechSynthesis.speak(u);return}catch(e){}
+    }
+    me.chime();
+  },
+  /* ---- running ---- */
+  init:function(){
+    var me=this;me.load();
+    /* old browsers only allow sound after a tap, so any tap wakes the sound up */
+    document.addEventListener('touchstart',function(){me.unlock()},true);
+    document.addEventListener('mousedown',function(){me.unlock()},true);
+    on($('walbtns'),'click',function(e){var b=up(e.target,'data-wa',$('walbtns'));if(b)me.press(b.getAttribute('data-wa'))});
+    on($('walui'),'click',function(e){var b=up(e.target,'data-wu',$('walui'));if(b)me.set(b.getAttribute('data-wu'))});
+    App.walkBusy=function(){return me.state==='on'};
+    me.timer=setInterval(function(){me.tick()},1000);
+    me.paint();
+  },
+  unlock:function(){var ac=this.ctx();if(ac&&ac.resume&&ac.state==='suspended')try{ac.resume()}catch(e){}if(!this.unl){this.unl=1;try{var b=ac.createBuffer(1,1,22050),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);if(s.start)s.start(0);else s.noteOn(0)}catch(e){}}},
+  due:function(){
+    var c=this.cfg,n=new Date(),m=n.getHours()*60+n.getMinutes(),w,d=this.today();
+    if(!c.on||c.muted===d||c.handled===d||document.hidden)return false;
+    if(m<c.at||m>=c.at+120)return false;            /* only in the two hours after the set time */
+    w=this.walk();return !!(w&&!w.done&&w.name);
+  },
+  tick:function(){
+    var me=this,t=new Date().getTime(),w;
+    if(me.state===''){if(me.due())me.start(false);return}
+    if(me.state==='snooze'){if(t>=me.snoozeTo){if(me.due()||me.test)me.start(true);else me.stop('')}return}
+    w=me.walk();
+    if(!me.test&&w&&w.done){me.stop('done');return}
+    if(t>=me.endAt){me.stop('cap');return}
+    if(t>=me.nextAt){me.say(me.line(me.who()));me.plan()}
+  },
+  who:function(){var w=this.walk();return w&&w.name?w.name:'Hey you'},
+  plan:function(){ /* the gap shrinks a little after three minutes, never below 10 seconds */
+    var g=this.cfg.gap,ran=new Date().getTime()-this.began;if(ran>180000)g=Math.max(10,Math.round(g*0.75));
+    this.nextAt=new Date().getTime()+Math.round(g*(0.85+Math.random()*0.3))*1000;
+  },
+  start:function(again){
+    var me=this,t=new Date().getTime();
+    if(!again){me.began=t;me.endAt=t+me.cfg.cap*60000}else me.endAt+=t-me.pausedAt;
+    me.state='on';$('walkal').hidden=false;setClass(document.body,'walking',true);
+    $('walw').innerHTML=esc(me.who())+', it&#8217;s walk time!';
+    if(App.restWake)App.restWake();
+    if(!again&&me.cfg.klax){me.klaxon();me.nextAt=t+2600}else me.nextAt=t+400;
+  },
+  stop:function(why){
+    var me=this,wasTest=me.test;me.state='';me.test=false;$('walkal').hidden=true;setClass(document.body,'walking',false);
+    try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}
+    if(!wasTest&&(why==='on'||why==='done'||why==='cap')){me.cfg.handled=me.today();me.keep()}
+    if(why==='on'&&App.homeToast)App.homeToast('Off you go! Tick the walk when you&#8217;re back.');
+    me.paint();
+  },
+  press:function(a){
+    var me=this;
+    if(a==='on')me.stop(me.test?'':'on');
+    else if(a==='snooze'){me.state='snooze';me.pausedAt=new Date().getTime();me.snoozeTo=me.pausedAt+me.cfg.snooze*60000;$('walkal').hidden=true;setClass(document.body,'walking',false);try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}}
+    else if(a==='quiet'){me.cfg.muted=me.today();me.keep();me.stop('')}
+  },
+  /* ---- settings under Edit ---- */
+  set:function(a){
+    var c=this.cfg,lim=function(v,lo,hi){return Math.max(lo,Math.min(hi,v))};
+    if(a==='on')c.on=!c.on;
+    if(a==='at-')c.at=(c.at+1425)%1440;if(a==='at+')c.at=(c.at+15)%1440;
+    if(a==='gap-')c.gap=lim(c.gap-5,10,120);if(a==='gap+')c.gap=lim(c.gap+5,10,120);
+    if(a==='cap-')c.cap=lim(c.cap-1,1,20);if(a==='cap+')c.cap=lim(c.cap+1,1,20);
+    if(a==='sn-')c.snooze=lim(c.snooze-1,1,30);if(a==='sn+')c.snooze=lim(c.snooze+1,1,30);
+    if(a==='vol-')c.vol=lim(c.vol-10,10,100);if(a==='vol+')c.vol=lim(c.vol+10,10,100);
+    if(a==='klax')c.klax=!c.klax;if(a==='voice')c.voice=!c.voice;
+    if(a==='mute')c.muted=c.muted===this.today()?'':this.today();
+    if(a==='test'){this.unlock();this.test=true;this.state='';this.began=new Date().getTime();this.endAt=this.began+60000;this.state='on';$('walkal').hidden=false;setClass(document.body,'walking',true);$('walw').innerHTML=esc(this.who())+', it&#8217;s walk time! (test)';if(c.klax){this.klaxon();this.nextAt=this.began+2600}else this.nextAt=this.began+300}
+    this.keep();this.paint();
+  },
+  hm:function(m){var h=Math.floor(m/60),mm=m%60;return (h%12||12)+':'+pad(mm)+(h<12?'am':'pm')},
+  render:function(){this.paint()},
+  paint:function(){
+    var c=this.cfg,el=$('walui'),aw,warn='',h,row;if(!el||!c)return;
+    try{aw=JSON.parse(localStorage.getItem('family-awake')||'null')}catch(e){}
+    if(c.on){
+      if(!aw||!aw.on)warn='Keep awake is off, so the screen may be asleep at '+this.hm(c.at)+'. Switch it on above.';
+      else{var a=aw.from,b=aw.to,m=c.at,inn=a<=b?m>=a&&m<b:(m>=a||m<b);if(!inn)warn='Keep awake doesn&#8217;t cover '+this.hm(c.at)+'. Change its hours above.'}
+    }
+    row=function(lbl,k,val){return '<div class="awh"><span>'+lbl+'</span><button type="button" class="btn" data-wu="'+k+'-" aria-label="Less">&#8722;</button><b>'+val+'</b><button type="button" class="btn" data-wu="'+k+'+" aria-label="More">+</button></div>'};
+    h='<button type="button" class="btn aw'+(c.on?' on':'')+'" data-wu="on">Walk alarm: '+(c.on?'on':'off')+'</button>'
+      +row('Starts at','at',this.hm(c.at))+row('Calls every','gap',c.gap+' seconds')+row('Stops after','cap',c.cap+' minute'+(c.cap>1?'s':''))
+      +row('Snooze','sn',c.snooze+' minute'+(c.snooze>1?'s':''))+row('Volume','vol',c.vol+'%')
+      +'<div><button type="button" class="btn'+(c.klax?' on':'')+'" data-wu="klax">Klaxon at the start: '+(c.klax?'on':'off')+'</button>'
+      +'<button type="button" class="btn'+(c.voice?' on':'')+'" data-wu="voice">Say it out loud: '+(c.voice?'on':'off')+'</button></div>'
+      +'<div><button type="button" class="btn" data-wu="mute">'+(c.muted===this.today()?'Quiet today: on (tap to undo)':'Quiet for today')+'</button>'
+      +'<button type="button" class="btn" data-wu="test">Test it now (1 minute)</button></div>'
+      +(warn?'<p class="hint wwarn">'+warn+'</p>':'')
+      +'<p class="hint">It only runs if the walk isn&#8217;t ticked. Ticking the walk or tapping &#8220;I&#8217;m on it&#8221; stops it for the day.'+(window.speechSynthesis?'':' This browser can&#8217;t talk, so it chimes and shows the words instead.')+'</p>';
+    if(el.innerHTML!==h)el.innerHTML=h;
+  }
+});
+/* =====================================================================
    MODULE: keep awake (optional, and off until it is switched on under Edit).
    Between the hours set, the page asks the fridge to keep its screen on
    while the roster is open: the browser's Screen Wake Lock if it has one,
@@ -1983,10 +2176,11 @@ App.add({
     setInterval(function(){me.tick()},10000);
     if($('hfoot'))$('hfoot').innerHTML='The screen rests after '+REST_MIN+' quiet minutes. Tap it to wake.<a class="hchk" href="check.html">Fridge check</a>';
     App.restNow=function(){me.sleep()};
+    App.restWake=function(){me.wake()};
   },
   busy:function(){
     var a=document.activeElement,t=a&&a.tagName;
-    return App.edit||(App.noRest&&App.noRest())||t==='INPUT'||t==='TEXTAREA'||t==='SELECT'||!$('pick').hidden||!$('lock').hidden||($('medit')&&!$('medit').hidden)||(App.whoBusy&&App.whoBusy());
+    return App.edit||(App.noRest&&App.noRest())||t==='INPUT'||t==='TEXTAREA'||t==='SELECT'||!$('pick').hidden||!$('lock').hidden||($('medit')&&!$('medit').hidden)||(App.whoBusy&&App.whoBusy())||(App.walkBusy&&App.walkBusy());
   },
   tick:function(){
     if(this.on){if(App.noRest&&App.noRest())this.wake();else this.paint();return}
