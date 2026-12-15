@@ -2001,7 +2001,7 @@ var MW=(function(){
       +'<div id="pxmsg"></div><div class="mbtns"><button type="button" class="big" data-mw="drawdone">My pet is finished</button></div></div>';
     el().innerHTML=h;paintGrid();paintTools();wireGrid();
     /* keep the grid in view: scroll so it sits near the top of the screen */
-    setTimeout(function(){var g=$('pxg'),y=0,n=g;while(n){y+=n.offsetTop||0;n=n.offsetParent}window.scrollTo(0,Math.max(0,y-140))},60);
+    setTimeout(function(){var g=$('pxg');if(g&&g.scrollIntoView){g.scrollIntoView(true);window.scrollBy(0,-110)}},150);
   }
   function paintGrid(){var g=$('pxg'),rs,k,ch;if(!g)return;rs=g.getElementsByTagName('rect');for(k=0;k<rs.length;k++){ch=W.px[k];rs[k].setAttribute('fill',ch==='0'?'#ffffff':PXPAL[parseInt(ch,16)-1])}}
   function paintTools(){
