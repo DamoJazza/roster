@@ -380,6 +380,14 @@ html.fit #pen .pdc .big,html.fit #pen .pacts .big{font-size:26px;min-height:72px
 #tpt i{display:inline-block;width:3px;height:1.1em;vertical-align:-.15em;background:#ff5a36;margin-left:2px}
 #tpt.empty{color:#8a94a3}
 
+/* ===== FIT SCREEN GRID: while Fit screen is on (fit.js), the games sit three to a row with just their names, so they all fit. Remove this block to keep one long list. ===== */
+html[data-fitscreen] #picker{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-justify-content:space-between;justify-content:space-between}
+html[data-fitscreen] #picker .sech{width:100%;margin:14px 4px 8px}
+html[data-fitscreen] #picker .pick{width:32%;margin:0 0 12px;padding:14px 16px;border-top-width:10px;box-sizing:border-box;-webkit-animation:none;animation:none}
+html[data-fitscreen] #picker .pick span{display:none}
+html[data-fitscreen] #picker .pick b{font-size:28px}
+html[data-fitscreen] #picker .pick i{float:none;display:block;width:64px;height:64px;margin:0 0 8px;padding:10px}
+html[data-fitscreen] #picker:after{content:"";width:32%}
 /* ===== TAP SCROLL: arrow buttons for anything that scrolls (the fridge doesn't pass on swipes). Remove with its script block. ===== */
 .tsbar{display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center;margin:.3em 0}
 .tsbar button{min-width:3.4em;min-height:2.6em;margin:0 .3em;border-radius:.7em;background:#233142;color:#ffffff;font-weight:900;font-size:1.05em;border:0;cursor:pointer}
@@ -468,6 +476,7 @@ html.fit .mwidt p{font-size:28px}
   <div id="games"></div>
 </div>
 <script src="family.js?v=3"></script>
+<script src="fit.js?v=2"></script>
 <script>
 /* =====================================================================
    MAIN VOLUME AND MICROPHONE (the same block on every fridge page)
