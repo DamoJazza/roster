@@ -392,17 +392,17 @@ on($('end'),'click',function(e){
   var C='#c8925a',D='#7a4a22',L='#e9c9a0';
   var SVG='<svg viewBox="0 0 500 470" aria-label="Ted the dog">'+
     '<g class="whole">'+
-    '<g class="tail zone" data-z="tail"><path d="M380 300 Q470 250 450 160" fill="none" stroke="'+C+'" stroke-width="34" stroke-linecap="round"/><path d="M380 300 Q470 250 450 160" fill="none" stroke="'+L+'" stroke-width="10" stroke-linecap="round" opacity=".5"/></g>'+
-    '<g class="zone" data-z="body"><ellipse cx="250" cy="330" rx="165" ry="105" fill="'+C+'"/><ellipse cx="250" cy="355" rx="95" ry="65" fill="'+L+'"/>'+
+    '<g class="tail zone" data-z="tail" role="button" aria-label="Pat his tail"><path d="M380 300 Q470 250 450 160" fill="none" stroke="'+C+'" stroke-width="34" stroke-linecap="round"/><path d="M380 300 Q470 250 450 160" fill="none" stroke="'+L+'" stroke-width="10" stroke-linecap="round" opacity=".5"/></g>'+
+    '<g class="zone" data-z="body" role="button" aria-label="Pat his back"><ellipse cx="250" cy="330" rx="165" ry="105" fill="'+C+'"/><ellipse cx="250" cy="355" rx="95" ry="65" fill="'+L+'"/>'+
     '<rect x="135" y="380" width="50" height="75" rx="24" fill="'+C+'"/><rect x="315" y="380" width="50" height="75" rx="24" fill="'+C+'"/>'+
     '<ellipse cx="160" cy="452" rx="34" ry="16" fill="'+L+'"/><ellipse cx="340" cy="452" rx="34" ry="16" fill="'+L+'"/></g>'+
-    '<g class="zone" data-z="head"><circle cx="250" cy="175" r="110" fill="'+C+'"/><ellipse cx="250" cy="225" rx="62" ry="48" fill="'+L+'"/>'+
+    '<g class="zone" data-z="head" role="button" aria-label="Pat his head"><circle cx="250" cy="175" r="110" fill="'+C+'"/><ellipse cx="250" cy="225" rx="62" ry="48" fill="'+L+'"/>'+
     '<circle cx="208" cy="160" r="13" fill="#2b1a0e"/><circle cx="292" cy="160" r="13" fill="#2b1a0e"/><circle cx="212" cy="155" r="4" fill="#ffffff"/><circle cx="296" cy="155" r="4" fill="#ffffff"/>'+
     '<ellipse cx="250" cy="205" rx="22" ry="15" fill="#2b1a0e"/><path d="M225 235 Q250 255 275 235" fill="none" stroke="#2b1a0e" stroke-width="6" stroke-linecap="round"/>'+
     '<path class="tongue" d="M240 242 Q250 285 262 242 Z" fill="#ef5f7a"/>'+
     '<path d="M150 272 Q250 312 350 272" fill="none" stroke="#e53935" stroke-width="16" stroke-linecap="round"/><circle cx="250" cy="300" r="13" fill="#ffd54f"/></g>'+
-    '<g class="earl zone" data-z="ears"><path d="M170 105 Q105 120 120 230 Q160 215 190 120 Z" fill="'+D+'"/></g>'+
-    '<g class="earr zone" data-z="ears"><path d="M330 105 Q395 120 380 230 Q340 215 310 120 Z" fill="'+D+'"/></g>'+
+    '<g class="earl zone" data-z="ears" role="button" aria-label="Rub his left ear"><path d="M170 105 Q105 120 120 230 Q160 215 190 120 Z" fill="'+D+'"/></g>'+
+    '<g class="earr zone" data-z="ears" role="button" aria-label="Rub his right ear"><path d="M330 105 Q395 120 380 230 Q340 215 310 120 Z" fill="'+D+'"/></g>'+
     '</g>'+
     '<g class="blanket"><path d="M40 470 Q30 160 250 110 Q470 160 460 470 Z" fill="#7e57c2"/><path d="M80 470 Q75 230 250 180 Q425 230 420 470" fill="none" stroke="#b39ddb" stroke-width="14" stroke-dasharray="26 18"/>'+
     '<circle cx="215" cy="300" r="9" fill="#2b1a0e"/><circle cx="285" cy="300" r="9" fill="#2b1a0e"/><ellipse cx="250" cy="460" rx="160" ry="12" fill="#5e35b1"/></g>'+
