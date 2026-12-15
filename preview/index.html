@@ -505,6 +505,11 @@ html.fit #who .wp,html.fit #who .whi,html.fit #who .wb{font-size:28px;min-height
 #awakesec .awh b{display:inline-block;min-width:5.2em;text-align:center}
 #awv{position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:1}
 body.homing>#awv,body.resting>#awv{visibility:visible}
+/* RESTING FIX (Dec 15): the home page's own "visible" rules beat the resting
+   screen's "hide everything", so with a background photo the home page showed
+   through the clear top of the resting screen. These win over them. */
+body.resting>*{visibility:hidden!important}
+body.resting>#rest,body.resting>#bgl,body.resting>#awv{visibility:visible!important}
 /* ===== TAP SCROLL: arrow buttons for anything that scrolls (the fridge doesn't pass on swipes). Remove with its script block. ===== */
 .tsbar{display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center;margin:.3em 0}
 .tsbar button{min-width:3.4em;min-height:2.6em;margin:0 .3em;border-radius:.7em;background:#233142;color:#ffffff;font-weight:900;font-size:1.05em;border:0;cursor:pointer}
