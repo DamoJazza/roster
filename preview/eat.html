@@ -454,7 +454,7 @@ function paintES(){
     +two('noise','Noise meter','Off','On');
   if(ES.noise){
     h+=row('limit','Too loud at',ES.limit+' of 10')+row('hold','Loud for',ES.hold+' seconds')+row('rest','Dark for',ES.rest+' seconds');
-    h+=micReady()?'<div class="r"><button type="button" class="btn" id="ntb">'+(NZ.testing?'Stop the test':'Test the meter')+'</button></div><div id="nmeter"'+(NZ.testing?'':' hidden')+'><i id="nmi"></i><u style="left:'+(ES.limit*10)+'%"></u></div>'
+    h+=micReady()?'<div class="r"><button type="button" class="btn" id="ntb">'+(NZ.testing?'Stop the test':'Test the meter')+'</button></div>'+(NZ.err?'<p class="hint">'+NZ.err+'</p>':'')+'<div id="nmeter"'+(NZ.testing?'':' hidden')+'><i id="nmi" style="-webkit-transform:scaleX(0);transform:scaleX(0)"></i><u style="left:'+(ES.limit*10)+'%"></u></div>'
       :'<p class="hint">The noise meter needs the Microphone switch on (Edit, then Sound and microphone).</p>';
     h+='<p class="hint">It measures how loud the room is and nothing else. Nothing is recorded, kept or sent, and the microphone is let go when dinner ends. It&#8217;s relative loudness, not real decibels, so use Test the meter to set the line.</p>';
   }
@@ -481,18 +481,18 @@ on($('start'),'click',function(e){
    analyser isn't connected to the speakers. close() stops the microphone.
    Scale: 10 is very loud (about -10 dB from the top), each step 5 dB.
    ===================================================================== */
-var NZ={st:null,ac:null,src:null,an:null,buf:null,t:0,want:0,testing:false,loud:0,dark:false,dT:0,
+var NZ={err:'',st:null,ac:null,src:null,an:null,buf:null,t:0,want:0,testing:false,loud:0,dark:false,dT:0,
   can:function(){return micReady()&&!!(window.AudioContext||window.webkitAudioContext)&&!!((navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)||navigator.webkitGetUserMedia||navigator.getUserMedia)},
-  open:function(each){
-    var me=this,tok,c;me.close();if(!me.can())return;tok=++me.want;
+  open:function(each,fail){
+    var me=this,tok,c;me.close();if(!me.can()){if(fail)fail();return}tok=++me.want;
     function got(st){
       var A=window.AudioContext||window.webkitAudioContext;
       if(tok!==me.want){me.stopTracks(st);return}
       me.st=st;
-      try{me.ac=new A();me.src=me.ac.createMediaStreamSource(st);me.an=me.ac.createAnalyser();me.an.fftSize=1024;me.buf=new Uint8Array(me.an.fftSize);me.src.connect(me.an)}catch(e){me.close();return}
+      try{me.ac=new A();me.src=me.ac.createMediaStreamSource(st);me.an=me.ac.createAnalyser();me.an.fftSize=1024;me.buf=new Uint8Array(me.an.fftSize);me.src.connect(me.an)}catch(e){me.close();if(fail)fail();return}
       $('nbadge').hidden=false;me.t=setInterval(function(){each(me.level())},200);
     }
-    function no(){if(tok===me.want)me.close()}
+    function no(){if(tok===me.want){me.close();if(fail)fail()}}
     try{
       if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false}).then(got,no);
       else (navigator.webkitGetUserMedia||navigator.getUserMedia).call(navigator,{audio:true,video:false},got,no);
@@ -514,12 +514,12 @@ var NZ={st:null,ac:null,src:null,an:null,buf:null,t:0,want:0,testing:false,loud:
     me.st=me.ac=me.src=me.an=me.buf=null;$('nbadge').hidden=true;me.calm(true);
   },
   test:function(){
-    var me=this,until=now()+20000;
+    var me=this,until=now()+20000;me.err='';
     me.open(function(lv){
       var i=$('nmi'),v='scaleX('+(lv/10).toFixed(3)+')';
       if(i){i.style.webkitTransform=v;i.style.transform=v;i.className=lv>=ES.limit?'hot':''}
       if(now()>until){me.close();paintES()}
-    });
+    },function(){me.err='The microphone didn&#8217;t start here, so the noise meter can&#8217;t work on this screen (no microphone found, or the browser said no).';me.testing=false;paintES()});
     me.testing=true;
   },
   dinner:function(){
