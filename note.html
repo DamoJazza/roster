@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Hold that note</title>
+<!--
+  HOLD THAT NOTE: the fridge plays a note, you sing it back and hold it.
+  A scale shows the note names, with a yellow band for the note and a dot
+  for your voice; the bar fills while you hold it. Afterwards a line shows
+  how your voice moved, how close you were and how long you held it.
+  Three ways to play: Hold that note (needs the microphone), Family judges
+  (no microphone: the family decides) and Watch the fridge do it (the
+  fridge sings by itself, to show how it works).
+  The microphone is only asked for when someone taps Sing it, only if it
+  is switched on under Edit on the roster page, and it is switched off
+  straight after. The note is worked out on the spot (no speech
+  recognition); nothing is recorded, kept or sent anywhere.
+  Settings in 'family-note' on this screen. Skill age: 'note'.
+  Taps only. Self-contained ES5. Blocks: MAIN VOLUME, HELPERS, SETTINGS,
+  NOTES, PLAYERS, SOUND, PITCH, MIC, DEMO, THE ROUND, FAMILY JUDGES,
+  SCOREBOARD, START SCREEN, TAP SCROLL.
+  To remove: delete this page and the Hold that note card in games.html.
+-->
+<style>
+[hidden]{display:none!important}
+*{-webkit-box-sizing:border-box;box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#0b4f6c;background:-webkit-linear-gradient(160deg,#0b4f6c 0%,#01796f 60%,#2a9d8f 100%);background:linear-gradient(160deg,#0b4f6c 0%,#01796f 60%,#2a9d8f 100%);color:#1d2633;font-family:"SamsungOne","Samsung Sans",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:22px;font-weight:600;min-height:100vh}
+button,a{font-family:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+#top{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:12px}
+#top h1{margin:0 0 0 14px;font-size:40px;font-weight:900;color:#ffffff;-webkit-flex:1;flex:1}
+.hb{display:inline-block;background:#ffffff;border:0;color:#0b4f6c;border-radius:16px;min-height:60px;padding:14px 20px;font-weight:900;font-size:22px;text-decoration:none;margin-right:8px}
+.card{background:#ffffff;border-radius:28px;box-shadow:0 10px 28px rgba(0,0,0,.3);padding:20px 22px;margin:0 0 16px}
+.card h2{margin:0 0 8px;font-size:32px;font-weight:900}
+.card p{margin:6px 0;line-height:1.35}
+.hint{font-size:18px;color:#5b6673}
+.btn{display:inline-block;border:3px solid #cfe8e4;border-radius:18px;min-height:64px;padding:10px 20px;margin:6px 8px 6px 0;font-size:24px;font-weight:900;background:#eef8f6;color:#0b4f6c}
+.btn:active{-webkit-transform:scale(.96);transform:scale(.96)}
+.btn.go{background:#01796f;border-color:#01796f;color:#ffffff}
+.btn.sel{background:#0b4f6c;border-color:#0b4f6c;color:#ffffff}
+.btn[disabled]{opacity:.4}
+.mode{display:block;width:100%;text-align:left;border:0;border-top:12px solid #01796f;border-radius:28px;background:#ffffff;padding:22px;margin:0 0 16px;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+.mode b{display:block;font-size:36px;font-weight:900;color:#0b4f6c}
+.mode span{display:block;font-size:20px;color:#4b5664;margin-top:4px}
+.mode.soon{opacity:.75;border-top-color:#9aa5b1}
+@-webkit-keyframes pop{from{opacity:0;-webkit-transform:scale(.94)}to{opacity:1;-webkit-transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+body{background:#004d40;background:-webkit-linear-gradient(160deg,#00897b 0%,#00695c 50%,#1a237e 100%);background:linear-gradient(160deg,#00897b 0%,#00695c 50%,#1a237e 100%)}
+.hb{color:#004d40}
+.btn{border-color:#cdeae6;background:#eef8f6;color:#004d40}
+.btn.go{background:#00897b;border-color:#00897b;color:#ffffff}
+.btn.sel{background:#004d40;border-color:#004d40;color:#ffffff}
+.pop{-webkit-animation:pop .35s ease-out both;animation:pop .35s ease-out both}
+.mode{border-top-color:#00897b}
+.mode b{color:#004d40}
+.who .btn{min-width:110px}
+#msg{color:#b71c1c;font-weight:800}
+/* ===== THE SCALE: note names up the side, a band for the target, a dot for you ===== */
+.game{display:-webkit-flex;display:flex;-webkit-align-items:flex-start;align-items:flex-start}
+.scale{position:relative;-webkit-flex:none;flex:none;width:250px;border-radius:22px;background:#f1f8f7;overflow:hidden;margin-right:18px}
+.scale .r{height:34px;line-height:34px;padding-left:14px;font-size:20px;font-weight:900;color:#5b6673;border-top:1px solid #dcebe8}
+.scale .r.sh{color:#9aa5b1;font-size:16px;background:#e6f1ef}
+.scale .r.tg{background:#ffe082;color:#5d4037}
+.scale .band{position:absolute;left:0;right:0;background:rgba(255,179,0,.35);border-top:3px solid #ffb300;border-bottom:3px solid #ffb300}
+.scale .me{position:absolute;right:22px;top:0;width:44px;height:44px;margin-top:-22px;border-radius:50%;background:#e53935;border:4px solid #ffffff;box-shadow:0 3px 10px rgba(0,0,0,.35);-webkit-transition:-webkit-transform .12s linear;transition:transform .12s linear;opacity:0}
+.scale .me.on{opacity:1}
+.scale .me.ok{background:#43a047}
+.scale .hint2{position:absolute;left:0;right:0;text-align:center;font-weight:900;color:#e53935;font-size:20px}
+.info{-webkit-flex:1;flex:1;min-width:0}
+.info h2{font-size:34px;margin:0 0 6px}
+.say{font-size:26px;font-weight:900;min-height:1.4em;margin:6px 0}
+.hold{height:34px;border-radius:17px;background:#e0efec;overflow:hidden;margin:8px 0;position:relative}
+.hold i{position:absolute;left:0;top:0;bottom:0;width:100%;background:#43a047;-webkit-transform-origin:0 50%;transform-origin:0 50%;-webkit-transform:scaleX(0);transform:scaleX(0)}
+.hold b{position:relative;display:block;text-align:center;line-height:34px;font-size:20px;color:#1d2633}
+.left{height:12px;border-radius:6px;background:#e0efec;overflow:hidden;margin:4px 0 10px}
+.left i{display:block;height:12px;width:100%;background:#1a237e;-webkit-transform-origin:0 50%;transform-origin:0 50%}
+.trace{display:block;width:100%;height:170px;border-radius:14px;background:#f1f8f7;margin:8px 0}
+.big{font-size:64px;font-weight:900;line-height:1;margin:6px 0}
+.stars{font-size:54px;color:#ffb300;letter-spacing:6px}
+.stars s{color:#d7dee0;text-decoration:none}
+.board{width:100%;border-collapse:collapse;font-size:22px}
+.board td{padding:8px 6px;border-top:1px solid #e0efec}
+.judge .btn{min-width:200px}
+.ring{display:inline-block;font-size:72px;font-weight:900;color:#00897b}
+.sing{-webkit-animation:sing .6s ease-in-out infinite alternate;animation:sing .6s ease-in-out infinite alternate}
+@-webkit-keyframes sing{to{-webkit-transform:scale(1.08)}}
+@keyframes sing{to{transform:scale(1.08)}}
+.setrow{margin:8px 0}
+.setrow b{display:block}
+/* fridge fit */
+html.fit body{font-size:28px}
+html.fit #top h1{font-size:56px}
+html.fit .btn{font-size:30px;min-height:84px}
+html.fit .scale{width:300px}
+html.fit .scale .r{height:44px;line-height:44px;font-size:26px}
+html.fit .scale .r.sh{font-size:20px}
+html.fit .info h2{font-size:44px}
+html.fit .say{font-size:34px}
+html.fit .card p{font-size:30px}
+html.fit .hint{font-size:24px}
+html.fit .board{font-size:30px}
+/* ===== TAP SCROLL: arrow buttons for anything that scrolls (the fridge doesn't pass on swipes). Remove with its script block. ===== */
+.tsbar{display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center;margin:.3em 0}
+.tsbar button{min-width:3.4em;min-height:2.6em;margin:0 .3em;border-radius:.7em;background:#233142;color:#ffffff;font-weight:900;font-size:1.05em;border:0;cursor:pointer}
+#tspage{position:fixed;right:.4em;bottom:.6em;z-index:15;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
+#tspage button{width:2.9em;height:2.9em;margin-top:.35em;border-radius:50%;background:#233142;background:rgba(35,49,66,.82);color:#ffffff;font-size:1.15em;border:2px solid #ffffff;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#tspage button[disabled]{opacity:.3}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="top"><a class="hb" href="./">Home</a><a class="hb" href="games.html">Games</a><h1>Hold that note</h1></div>
+  <div id="menu"></div>
+  <div id="play" hidden></div>
+  <div id="done" hidden></div>
+</div>
+<script>
+/* =====================================================================
+   MAIN VOLUME AND MICROPHONE (the same block on every fridge page)
+   One volume for every sound the pages make: games, Backwards talk,
+   Read aloud and the sound checks. It is kept on this screen in
+   'family-volume' (0 to 100 in steps of 10; 0 means sound off), and the
+   loudness is squared, so each step is easy to hear. Ted's walk alarm keeps
+   its own volume, so turning the games down doesn't quiet it.
+   'family-mic' is the microphone switch: 'on' lets Backwards talk ask for
+   the microphone; anything else (including never set) keeps it off.
+   Both are changed under Edit on the roster page; volume also on Home.
+   To remove: delete this block. Pages then play at full volume and treat
+   the microphone as switched off.
+   ===================================================================== */
+var FamSound={
+  KV:'family-volume',KM:'family-mic',DEF:70,
+  vol:function(){var v=this.DEF,s;try{s=localStorage.getItem(this.KV);if(s!==null&&s!==''&&!isNaN(+s))v=Math.max(0,Math.min(100,Math.round(+s/10)*10))}catch(e){}return v},
+  setVol:function(v){v=Math.max(0,Math.min(100,Math.round(v/10)*10));try{localStorage.setItem(this.KV,String(v))}catch(e){}return v},
+  step:function(d){return this.setVol(this.vol()+d*10)},
+  level:function(){var v=this.vol()/100;return v*v},
+  label:function(){var v=this.vol();return v?v+'%':'Sound off'},
+  micOn:function(){try{return localStorage.getItem(this.KM)==='on'}catch(e){return false}},
+  setMic:function(v){try{localStorage.setItem(this.KM,v?'on':'off')}catch(e){}}
+};</script>
+<script src="family.js?v=3"></script>
+<script>
+(function(){
+'use strict';
+/* =====================================================================
+   HELPERS
+   ===================================================================== */
+function $(id){return document.getElementById(id)}
+function on(el,ev,fn){el.addEventListener(ev,fn,false)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function up(el,attr,stop){while(el&&el!==stop&&el.nodeType===1){if(el.getAttribute(attr)!==null)return el;el=el.parentNode}return null}
+function now(){return new Date().getTime()}
+function load(k,d){try{var o=JSON.parse(localStorage.getItem(k)||'null');return o===null?d:o}catch(e){return d}}
+function keep(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function tf(el,t){el.style.webkitTransform=el.style.transform=t}
+function fit(){
+  var w=window.innerWidth,h=window.innerHeight,f=h>w*1.2&&w>=700,z=f?Math.max(0.8,Math.min(2.4,w/1080)):1;
+  document.documentElement.className=f?'fit':'';document.body.style.zoom=f?String(z):'';
+}
+fit();on(window,'resize',fit);
+var VIEWS=['menu','play','done'];
+function show(v){for(var i=0;i<VIEWS.length;i++)$(VIEWS[i]).hidden=VIEWS[i]!==v;window.scrollTo(0,0)}
+var lastT=now();
+(function(){var ev=['touchstart','mousedown','keydown'],i;for(i=0;i<ev.length;i++)document.addEventListener(ev[i],function(){lastT=now()},true)})();
+setInterval(function(){if($('play').hidden&&now()-lastT>=10*60000)location.href='./'},15000);
+
+/* =====================================================================
+   SETTINGS ('family-note' on this screen). Every one can be changed on
+   the start screen.
+     hold    seconds to hold the note to win (2, 3, 5 or 8)
+     tol     how close counts: 'skill' (from the player's skill age),
+             80 easy, 50 normal, 25 tricky (cents: 100 cents = one note)
+     listen  seconds the fridge listens for (6, 10 or 15)
+     voice   'auto' (low notes for Dad, high for everyone else), 'high', 'low'
+     oct     true: singing the same note higher or lower still counts
+     len     seconds the fridge plays the note for (1, 2 or 3)
+   ===================================================================== */
+var SK='family-note',DEF={hold:3,tol:'skill',listen:10,voice:'auto',oct:true,len:2};
+var S=(function(){var o=load(SK,{}),k,r={};for(k in DEF)r[k]=o[k]!==undefined?o[k]:DEF[k];return r})();
+function keepS(){keep(SK,S)}
+
+/* =====================================================================
+   NOTES: names, frequencies and the notes each voice gets.
+   ===================================================================== */
+var NAMES=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+function nm(m){return NAMES[((m%12)+12)%12]}
+function hz(m){return 440*Math.pow(2,(m-69)/12)}
+function midiOf(f){return 69+12*Math.log(f/440)/Math.LN2}
+var HIGH=[60,62,64,65,67,69,71,72],LOW=[48,50,52,53,55,57,59,60];
+function isSharp(m){return [1,3,6,8,10].indexOf(((m%12)+12)%12)>-1}
+
+/* =====================================================================
+   PLAYERS: names come from the home page ('family-who'); nothing about
+   the family is written in this file.
+   ===================================================================== */
+function people(){var d=load('family-who',{}),p=d.people||{},r=[],k;for(k in p)if(p[k]&&p[k].name)r.push({id:k,name:p[k].name,color:p[k].color||'#00897b'});return r}
+var who=null,scores={};
+(function(){var o=load('family-who-now',null);if(o&&o.id&&!o.guest&&o.until>now()){var ps=people(),i;for(i=0;i<ps.length;i++)if(ps[i].id===o.id)who=ps[i]}})();
+function voiceFor(p){if(S.voice!=='auto')return S.voice;return p&&p.name==='Dad'?'low':'high'}
+function tolFor(){
+  if(S.tol!=='skill')return +S.tol;
+  var b=window.Skill&&Skill.band?Skill.band('note',3):2;return b===1?80:b===2?50:25;
+}
+
+/* =====================================================================
+   SOUND: one audio context, made on the first tap, at the main volume.
+   ===================================================================== */
+var AC=window.AudioContext||window.webkitAudioContext,ac=null;
+function ctx(){if(!ac&&AC){try{ac=new AC()}catch(e){ac=null}}if(ac&&ac.resume&&ac.state==='suspended')try{ac.resume()}catch(e){}return ac}
+function lv(){return window.FamSound?FamSound.level():1}
+function tone(f,secs,vol,type){
+  var a=ctx(),v=lv()*(vol||0.5),t,o,o2,g;if(!a||!v)return;t=a.currentTime;
+  o=a.createOscillator();o2=a.createOscillator();g=a.createGain?a.createGain():a.createGainNode();
+  o.type=type||'triangle';o.frequency.value=f;o2.type='sine';o2.frequency.value=f*2;
+  var g2=a.createGain?a.createGain():a.createGainNode();g2.gain.value=0.25;
+  g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v,t+0.04);g.gain.setValueAtTime(v,t+Math.max(0.05,secs-0.3));g.gain.linearRampToValueAtTime(0.0001,t+secs);
+  o.connect(g);o2.connect(g2);g2.connect(g);g.connect(a.destination);
+  if(o.start){o.start(t);o2.start(t);o.stop(t+secs+0.05);o2.stop(t+secs+0.05)}else{o.noteOn(t);o2.noteOn(t);o.noteOff(t+secs+0.05);o2.noteOff(t+secs+0.05)}
+}
+function chime(ok){var a=ctx();if(!a)return;var f=ok?[523,659,784,1047]:[330,262],i;for(i=0;i<f.length;i++)(function(x,d){setTimeout(function(){tone(x,0.25,0.35,'sine')},d)})(f[i],i*120)}
+
+/* =====================================================================
+   PITCH: finds the main note in a short slice of sound (autocorrelation,
+   no speech recognition). Returns the frequency in Hz, or 0 when it's too
+   quiet or not a clear note. Looks between 70 Hz and 1100 Hz. The sound is
+   halved in rate first, so the old fridge can keep up.
+   ===================================================================== */
+function detect(d,rate){
+  var n=d.length,i,j,rms=0,mean=0;
+  for(i=0;i<n;i++)mean+=d[i];mean/=n;
+  for(i=0;i<n;i++){var v=d[i]-mean;rms+=v*v}rms=Math.sqrt(rms/n);
+  if(rms<0.01)return 0;
+  var minL=Math.floor(rate/1100),maxL=Math.min(Math.floor(rate/70),Math.floor(n/2)),bestL=-1,c=new Array(maxL+2),e0=0;
+  for(i=0;i<n-maxL;i++)e0+=(d[i]-mean)*(d[i]-mean);
+  for(j=minL;j<=maxL+1;j++){var s=0,e1=0;for(i=0;i<n-maxL;i++){var a=d[i]-mean,b=d[i+j]-mean;s+=a*b;e1+=b*b}c[j]=s/Math.sqrt(e0*e1||1)}
+  var top=-1;for(j=minL+1;j<=maxL;j++)if(c[j]>top)top=c[j];
+  if(top<0.5)return 0;
+  for(j=minL+1;j<=maxL;j++)if(c[j]>c[j-1]&&c[j]>=c[j+1]&&c[j]>=top*0.9){bestL=j;break}
+  if(bestL<0)return 0;
+  var y0=c[bestL-1],y1=c[bestL],y2=c[bestL+1],den=y0-2*y1+y2,sh=den?0.5*(y0-y2)/den:0;
+  return rate/(bestL+sh);
+}
+function half(d){var n=d.length>>1,o=new Float32Array(n),i;for(i=0;i<n;i++)o[i]=(d[2*i]+d[2*i+1])/2;return o}
+
+/* =====================================================================
+   MIC: only asked for when Sing is tapped, and only if the microphone is
+   switched on under Edit. It listens for a few seconds, works out the
+   note as it goes, and is switched off straight after. Nothing is
+   recorded, kept or sent anywhere.
+   ===================================================================== */
+var stream=null,srcNode=null,proc=null,mute=null;
+function getMic(ok,bad){
+  function got(s){stream=s;ok()}
+  function no(e){bad((e&&(e.name||e.message))||'unknown')}
+  try{
+    if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)navigator.mediaDevices.getUserMedia({audio:true}).then(got,no);
+    else if(navigator.webkitGetUserMedia)navigator.webkitGetUserMedia({audio:true},got,no);
+    else bad('none');
+  }catch(e){no(e)}
+}
+function micOff(){
+  try{if(proc){proc.onaudioprocess=null;proc.disconnect()}if(srcNode)srcNode.disconnect();if(mute)mute.disconnect()}catch(e){}proc=srcNode=mute=null;
+  if(stream){var t=stream.getTracks?stream.getTracks():[],i;for(i=0;i<t.length;i++)t[i].stop();stream=null}
+}
+function listenMic(feed){
+  var a=ctx();if(!a||!stream)return false;
+  srcNode=a.createMediaStreamSource(stream);
+  proc=(a.createScriptProcessor||a.createJavaScriptNode).call(a,2048,1,1);
+  mute=a.createGain?a.createGain():a.createGainNode();mute.gain.value=0;
+  var slow=0;
+  proc.onaudioprocess=function(ev){
+    var t0=now(),d=ev.inputBuffer.getChannelData(0);
+    if(slow>0){slow--;return}                 /* skips a slice if the fridge is falling behind */
+    feed(detect(half(d),a.sampleRate/2),d);
+    if(now()-t0>35)slow=1;
+  };
+  srcNode.connect(proc);proc.connect(mute);mute.connect(a.destination);
+  return true;
+}
+function leave(){stopRound();micOff()}
+on(window,'pagehide',leave);on(window,'beforeunload',leave);
+on(document,'visibilitychange',function(){if(document.hidden||document.webkitHidden)leave()});
+on(document,'webkitvisibilitychange',function(){if(document.webkitHidden)leave()});
+
+/* DEMO: the fridge "sings" by itself (a made-up wobbly voice, sliding in
+   from a bit flat), so the family can see how the scale works with no
+   microphone at all. It goes through the same note finder. */
+var demoT=0;
+function listenDemo(target,feed){
+  var rate=22050,n=1024,step=n/rate,t=0,ph=0;
+  demoT=setInterval(function(){
+    var d=new Float32Array(n),i,k,off=t<1.5?-70*(1-t/1.5):0,vib=Math.sin(t*2*Math.PI*5)*12,f=hz(target+(off+vib)/100);
+    for(i=0;i<n;i++){ph+=2*Math.PI*f/rate;var s=0;for(k=1;k<=5;k++)s+=Math.sin(ph*k)/(k*k*0.7+0.3)*(k===1?0.6:1);d[i]=0.15*s}
+    t+=step;feed(detect(d,rate),d);
+  },Math.round(step*1000));
+}
+
+/* =====================================================================
+   THE ROUND: play the note, then listen. The dot shows where you are on
+   the scale; it turns green when you're close enough, and the bar fills
+   while you hold it. Short breaths (under a quarter of a second) don't
+   break a hold.
+   ===================================================================== */
+var R=null;
+function stopRound(){if(R){clearTimeout(R.endT);clearInterval(R.tick)}clearInterval(demoT);demoT=0}
+function newRound(mode){
+  var notes=voiceFor(who)==='low'?LOW:HIGH,prev=R&&R.target,t;
+  do{t=pick(notes)}while(t===prev&&notes.length>1);
+  stopRound();
+  R={mode:mode,target:t,tol:tolFor(),trace:[],hold:0,best:0,gap:0,state:'ready',sum:0,cnt:0,won:false,lastF:0};
+  drawPlay();
+}
+var ROWS=6; /* notes shown above and below the target */
+function drawPlay(){
+  var h='',i,m,t=R.target,rows='',demo=R.mode==='demo',judge=R.mode==='judge';
+  for(m=t+ROWS;m>=t-ROWS;m--)rows+='<div class="r'+(m===t?' tg':'')+(isSharp(m)?' sh':'')+'">'+nm(m)+(m===t?' &#9668; the note':'')+'</div>';
+  h+='<div class="card"><div class="game">'
+    +(judge?'':'<div class="scale" id="scale">'+rows+'<div class="band" id="band"></div><div class="me" id="me"></div><div class="hint2" id="hint2"></div></div>')
+    +'<div class="info"><h2>'+(who?esc(who.name)+'&#8217;s turn':demo?'Watch the fridge':'Your turn')+'</h2>'
+    +'<p>The note is <b style="font-size:1.3em">'+nm(t)+'</b>. '+(judge?'Sing it and hold it for '+S.hold+' seconds, then the family decides.':'Hold it for '+S.hold+' seconds to win.')+'</p>'
+    +'<div class="say" id="say">Tap Play the note to hear it.</div>'
+    +(judge?'<div class="ring" id="ring"></div>':'<div class="hold"><i id="holdb"></i><b id="holdt">Held 0.0 of '+S.hold+' seconds</b></div><div class="left"><i id="leftb"></i></div>')
+    +'<div id="btns"></div><p id="msg"></p></div></div>'
+    +(judge?'':'<canvas class="trace" id="trace" width="900" height="170" hidden></canvas>')+'</div>';
+  $('play').innerHTML=h;show('play');
+  if(!judge){var sc=$('scale'),rh=sc.getElementsByTagName('div')[0].offsetHeight,band=$('band');R.rh=rh;
+    var cy=ROWS*rh+rh/2,half=R.tol/100*rh;band.style.top=(cy-half)+'px';band.style.height=(2*half)+'px';R.cy=cy}
+  btns('start');
+}
+function btns(st){
+  var h='';R.state=st;
+  if(st==='start')h='<button type="button" class="btn go" data-p="note">&#9835; Play the note</button>';
+  else if(st==='heard')h='<button type="button" class="btn go" data-p="sing">'+(R.mode==='demo'?'Watch the fridge sing':R.mode==='judge'?'Start singing':'&#127908; Sing it')+'</button><button type="button" class="btn" data-p="note">Hear it again</button>';
+  else if(st==='listen')h='<button type="button" class="btn" data-p="stop">Stop</button>';
+  h+='<button type="button" class="btn" data-p="menu">Back</button>';
+  $('btns').innerHTML=h;
+}
+on($('play'),'click',function(e){
+  var b=up(e.target,'data-p',$('play'));if(!b)return;var a=b.getAttribute('data-p');
+  if(a==='note'){ctx();tone(hz(R.target),S.len);$('say').innerHTML='Listen&#8230; that&#8217;s '+nm(R.target)+'.';setTimeout(function(){if(R&&R.state!=='listen')btns('heard')},S.len*1000);btns('wait');return}
+  if(a==='sing'){sing();return}
+  if(a==='stop'){finish(false);return}
+  if(a==='menu'){stopRound();micOff();menu();return}
+  if(a==='j'){judged(+b.getAttribute('data-v'));return}
+  if(a==='as'){var t=R.target;newRound(b.getAttribute('data-m'));R.target=t;drawPlay();return}
+});
+function sing(){
+  $('msg').innerHTML='';
+  if(R.mode==='judge'){judgeCount();return}
+  if(R.mode==='demo'){go();listenDemo(R.target,feed);return}
+  if(!window.FamSound||!FamSound.micOn()){menu();return}
+  $('say').innerHTML='Asking for the microphone&#8230;';
+  getMic(function(){if(!listenMic(feed)){micOff();noMic('no-audio');return}go()},function(why){noMic(why)});
+}
+function noMic(why){
+  micOff();
+  var w=/NotFound|Devices/.test(why)?'no microphone was found':/NotAllowed|Security|Permission/.test(why)?'the fridge didn&#8217;t allow it':'it didn&#8217;t start';
+  $('say').innerHTML='No microphone this time.';
+  $('msg').innerHTML='The microphone didn&#8217;t work ('+w+'). Same note, without a microphone:';
+  $('btns').innerHTML='<button type="button" class="btn go" data-p="as" data-m="judge">Family judges</button><button type="button" class="btn" data-p="as" data-m="demo">Watch the fridge</button><button type="button" class="btn" data-p="menu">Back</button>';
+}
+function go(){
+  btns('listen');R.t0=now();R.last=now();
+  $('say').innerHTML='Sing <b>'+nm(R.target)+'</b> now and hold it!';
+  var lb=$('leftb');lb.style.webkitTransition=lb.style.transition='none';tf(lb,'scaleX(1)');void lb.offsetWidth;
+  lb.style.webkitTransition='-webkit-transform '+S.listen+'s linear';lb.style.transition='transform '+S.listen+'s linear';tf(lb,'scaleX(0)');
+  R.endT=setTimeout(function(){finish(false)},S.listen*1000);
+}
+function feed(f){
+  if(!R||R.state!=='listen')return;
+  var t=now(),dt=Math.min(0.2,(t-R.last)/1000),me=$('me'),h2=$('hint2');R.last=t;
+  if(!me)return;
+  if(f>0){
+    var d=(midiOf(f)-R.target)*100;               /* cents away from the note */
+    if(S.oct)d=d-1200*Math.round(d/1200);          /* same note, any octave */
+    var ok=Math.abs(d)<=R.tol;
+    R.trace.push([(t-R.t0)/1000,d]);R.sum+=Math.abs(d);R.cnt++;
+    var y=R.cy-d/100*R.rh,maxY=R.rh*(2*ROWS+1)-4;
+    h2.innerHTML='';if(y<4){y=4;h2.style.top='6px';h2.innerHTML='&#9650; too high'}if(y>maxY){y=maxY;h2.style.top=(maxY-60)+'px';h2.innerHTML='too low &#9660;'}
+    tf(me,'translateY('+y.toFixed(0)+'px)');me.className='me on'+(ok?' ok':'');
+    if(ok){R.hold+=dt;R.gap=0}else{R.gap+=dt;if(R.gap>0.25)R.hold=0}
+    $('say').innerHTML=ok?pick(['Yes! Hold it&#8230;','That&#8217;s it! Keep going&#8230;','Lovely. Hold it&#8230;']):d>0?'A little high. Come down a bit.':'A little low. Go up a bit.';
+  }else{
+    R.gap+=dt;if(R.gap>0.25)R.hold=0;me.className='me'+(R.cnt?' on':'');
+    if(!R.cnt)$('say').innerHTML='Sing <b>'+nm(R.target)+'</b> now and hold it!';
+  }
+  if(R.hold>R.best)R.best=R.hold;
+  tf($('holdb'),'scaleX('+Math.min(1,R.hold/S.hold).toFixed(3)+')');
+  $('holdt').innerHTML='Held '+Math.min(R.hold,S.hold).toFixed(1)+' of '+S.hold+' seconds';
+  if(R.hold>=S.hold)finish(true);
+}
+function finish(won){
+  if(!R||R.state==='done')return;
+  stopRound();micOff();R.state='done';R.won=won||R.best>=S.hold;
+  var avg=R.cnt?R.sum/R.cnt:999,acc=R.cnt?Math.max(0,Math.round(100-avg)):0,stars=R.won?(avg<20?3:avg<40?2:1):(R.best>=S.hold/2?1:0);
+  if(R.mode==='mic'&&window.Skill&&Skill.result)Skill.result('note',R.won);
+  if(R.mode!=='demo')addScore(stars);
+  chime(R.won);
+  var h='<div class="card pop"><h2>'+(R.won?(stars>2?pick(['Spot on!','What a singer!']):stars>1?pick(['You held it!','Nicely held!']):'You held it, just!'):R.cnt?'Nice try!':'The fridge didn&#8217;t hear a note')+'</h2>'
+    +'<div class="stars">'+starStr(stars)+'</div>'
+    +(R.cnt?'<p>The note was <b>'+nm(R.target)+'</b>. You held it for <b>'+Math.min(R.best,S.hold).toFixed(1)+' seconds</b>, and on average you were '+words(R.trace)+'.</p><p class="big">'+acc+'% close</p>'
+      :'<p>Try singing a little louder, close to the fridge, with an &#8220;ooo&#8221; or &#8220;laaa&#8221;.</p>')
+    +'<canvas class="trace" id="trace2" width="900" height="170"></canvas><p class="hint">The line is your voice; the yellow band is the note. Inside the band counts as close.</p>'
+    +'<button type="button" class="btn go" data-d="again">Next note</button><button type="button" class="btn" data-d="same">Same note again</button><button type="button" class="btn" data-d="menu">Back</button></div>'
+    +boardCard();
+  $('done').innerHTML=h;show('done');drawTrace($('trace2'));
+}
+function words(tr){
+  var s=0,i,n=tr.length;if(!n)return '';for(i=0;i<n;i++)s+=tr[i][1];s/=n;
+  var a=Math.abs(s);if(a<15)return 'right on the note';var how=a<35?'a tiny bit':a<70?'a little':'quite a bit';return how+' '+(s>0?'high (sharp)':'low (flat)');
+}
+function starStr(n){var s='',i;for(i=0;i<3;i++)s+=i<n?'&#9733;':'<s>&#9733;</s>';return s}
+function drawTrace(cv){
+  var x=cv&&cv.getContext&&cv.getContext('2d');if(!x||!R)return;
+  var w=cv.width,h=cv.height,span=Math.max(1,R.trace.length?R.trace[R.trace.length-1][0]+0.3:1),i,cy=h/2,sc=h/2/200,tol=R.tol*sc;
+  x.clearRect(0,0,w,h);x.fillStyle='rgba(255,179,0,.35)';x.fillRect(0,cy-tol,w,2*tol);
+  x.strokeStyle='#ffb300';x.lineWidth=3;x.beginPath();x.moveTo(0,cy);x.lineTo(w,cy);x.stroke();
+  x.strokeStyle='#e53935';x.lineWidth=4;x.beginPath();var st=false,p;
+  for(i=0;i<R.trace.length;i++){p=R.trace[i];var px=p[0]/span*w,py=cy-Math.max(-200,Math.min(200,p[1]))*sc;
+    if(!st||(i&&p[0]-R.trace[i-1][0]>0.3)){x.moveTo(px,py);st=true}else x.lineTo(px,py)}
+  x.stroke();x.fillStyle='#5b6673';x.font='bold 18px sans-serif';x.fillText('higher',8,22);x.fillText('lower',8,h-10);
+}
+on($('done'),'click',function(e){
+  var b=up(e.target,'data-d',$('done'));if(!b)return;var a=b.getAttribute('data-d');
+  if(a==='again')newRound(R.mode);
+  else if(a==='same'){var t=R.target,m=R.mode;newRound(m);R.target=t;drawPlay()}
+  else if(a==='menu')menu();
+  else if(a==='who'){pickWho(b.getAttribute('data-id'));newRound(R.mode)}
+});
+
+/* FAMILY JUDGES: no microphone needed. The fridge plays the note, the
+   singer holds it while the clock counts down, then the family decides. */
+function judgeCount(){
+  btns('listen');var left=S.hold,ring=$('ring');
+  $('say').innerHTML='Sing <b>'+nm(R.target)+'</b> and hold it!';ring.className='ring sing';ring.innerHTML=left;
+  R.tick=setInterval(function(){left--;if(left>0){ring.innerHTML=left;return}
+    clearInterval(R.tick);ring.className='ring';ring.innerHTML='&#10003;';
+    $('say').innerHTML='Family, how close was that?';
+    $('btns').innerHTML='<div class="judge"><button type="button" class="btn go" data-p="j" data-v="3">Spot on</button><button type="button" class="btn" data-p="j" data-v="2">Close</button><button type="button" class="btn" data-p="j" data-v="1">A bit wobbly</button><button type="button" class="btn" data-p="j" data-v="0">Not quite</button></div>';
+  },1000);
+}
+function judged(v){
+  stopRound();R.state='done';addScore(v);chime(v>=2);
+  $('done').innerHTML='<div class="card pop"><h2>'+(v===3?'Spot on!':v===2?'So close!':v===1?'Nice wobble!':'Have another go!')+'</h2><div class="stars">'+starStr(v)+'</div>'
+    +'<button type="button" class="btn go" data-d="again">Next note</button><button type="button" class="btn" data-d="same">Same note again</button><button type="button" class="btn" data-d="menu">Back</button></div>'+boardCard();
+  show('done');
+}
+
+/* SCOREBOARD for this sitting (stars), plus quick switching of singer */
+function addScore(n){var k=who?who.name:'Singer';scores[k]=(scores[k]||0)+n}
+function boardCard(){
+  var h='',k,ps=people(),i;
+  for(k in scores)h+='<tr><td>'+esc(k)+'</td><td>'+scores[k]+' &#9733;</td></tr>';
+  var sw='';for(i=0;i<ps.length;i++)sw+='<button type="button" class="btn'+(who&&who.id===ps[i].id?' sel':'')+'" data-d="who" data-id="'+esc(ps[i].id)+'">'+esc(ps[i].name)+'</button>';
+  return '<div class="card"><h2>Stars tonight</h2>'+(h?'<table class="board">'+h+'</table>':'<p>No stars yet.</p>')+(sw?'<p>Next singer:</p><div class="who">'+sw+'</div>':'')+'</div>';
+}
+function pickWho(id){var ps=people(),i;who=null;for(i=0;i<ps.length;i++)if(ps[i].id===id)who=ps[i]}
+
+/* =====================================================================
+   START SCREEN: who's singing, the three ways to play, and settings.
+   ===================================================================== */
+var showSets=false;
+function menu(){
+  stopRound();
+  var mic=window.FamSound&&FamSound.micOn(),ps=people(),h='',i;
+  h+='<div class="card pop"><h2>Who&#8217;s singing?</h2><div class="who">';
+  for(i=0;i<ps.length;i++)h+='<button type="button" class="btn'+(who&&who.id===ps[i].id?' sel':'')+'" data-m="who" data-id="'+esc(ps[i].id)+'">'+esc(ps[i].name)+'</button>';
+  h+='<button type="button" class="btn'+(!who?' sel':'')+'" data-m="who" data-id="">Someone else</button></div></div>';
+  h+='<button type="button" class="mode pop" data-m="mic"'+(mic?'':' style="opacity:.6"')+'><b>&#127908; Hold that note</b><span>'+(mic?'The fridge plays a note. Sing it back and hold it while the dot stays in the yellow band.':'Needs the microphone. A grown-up can switch it on: Roster, then Edit, then Microphone.')+'</span></button>'
+    +'<button type="button" class="mode pop" data-m="judge" style="border-top-color:#ef6c00"><b>&#128101; Family judges</b><span>No microphone needed. Sing the note and the family decides how close it was.</span></button>'
+    +'<button type="button" class="mode pop" data-m="demo" style="border-top-color:#1a237e"><b>&#128064; Watch the fridge do it</b><span>The fridge sings a note itself, so you can see how the scale and the hold bar work.</span></button>'
+    +'<p class="hint" style="color:#ffffff">The microphone is only on while you sing, and it switches off straight after. Nothing is recorded or sent anywhere.</p>'
+    +'<p><button type="button" class="btn" data-m="sets" style="background:#ffffff">'+(showSets?'Hide settings':'Settings')+'</button></p>'+(showSets?setsCard():'');
+  $('menu').innerHTML=h;show('menu');
+}
+function setsCard(){
+  function b(k,v,l){return '<button type="button" class="btn'+(S[k]===v?' sel':'')+'" data-s="'+k+'" data-v="'+v+'">'+l+'</button>'}
+  return '<div class="card"><h2>Settings</h2>'
+    +'<div class="setrow"><b>Hold the note for</b>'+b('hold',2,'2 s')+b('hold',3,'3 s')+b('hold',5,'5 s')+b('hold',8,'8 s')+'</div>'
+    +'<div class="setrow"><b>How close counts</b>'+b('tol','skill','By skill age')+b('tol',80,'Easy')+b('tol',50,'Normal')+b('tol',25,'Tricky')+'</div>'
+    +'<div class="setrow"><b>Listen for</b>'+b('listen',6,'6 s')+b('listen',10,'10 s')+b('listen',15,'15 s')+'</div>'
+    +'<div class="setrow"><b>Notes</b>'+b('voice','auto','By person')+b('voice','high','Higher')+b('voice','low','Lower')+'</div>'
+    +'<div class="setrow"><b>Higher or lower octave counts</b>'+b('oct',true,'Yes')+b('oct',false,'No')+'</div>'
+    +'<div class="setrow"><b>Play the note for</b>'+b('len',1,'1 s')+b('len',2,'2 s')+b('len',3,'3 s')+'</div></div>';
+}
+on($('menu'),'click',function(e){
+  var b=up(e.target,'data-s',$('menu')),a;
+  if(b){var k=b.getAttribute('data-s'),v=b.getAttribute('data-v');S[k]=v==='true'?true:v==='false'?false:isNaN(+v)?v:+v;keepS();
+    var y=window.pageYOffset||document.documentElement.scrollTop||0;menu();window.scrollTo(0,y);return}
+  b=up(e.target,'data-m',$('menu'));if(!b)return;a=b.getAttribute('data-m');ctx();
+  if(a==='who'){pickWho(b.getAttribute('data-id'));menu();return}
+  if(a==='sets'){showSets=!showSets;menu();if(showSets)window.scrollTo(0,99999);return}
+  if(a==='mic'&&!(window.FamSound&&FamSound.micOn()))return;
+  newRound(a);
+});
+menu();
+})();
+</script>
+<script>
+/* =====================================================================
+   TAP SCROLL: the fridge doesn't pass on swipes, so two round buttons at
+   the bottom right move the page when it is taller than the screen.
+   Remove this script block and the TAP SCROLL CSS block to take it away.
+   ===================================================================== */
+(function(){
+  'use strict';
+  var pb=null;
+  function top(){return window.pageYOffset||document.documentElement.scrollTop||document.body.scrollTop||0}
+  function check(){
+    var h=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight),v=window.innerHeight,t=top(),j;
+    if(!pb){pb=document.createElement('div');pb.id='tspage';pb.innerHTML='<button type="button" data-tp="-1" aria-label="Page up">&#9650;</button><button type="button" data-tp="1" aria-label="Page down">&#9660;</button>';document.body.appendChild(pb)}
+    pb.hidden=!(h>v+8);j=pb.getElementsByTagName('button');j[0].disabled=t<4;j[1].disabled=t+v>=h-4;
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target;while(b&&b.nodeType===1&&!b.getAttribute('data-tp'))b=b.parentNode;
+    if(!b||b.nodeType!==1)return;window.scrollBy(0,Math.round(window.innerHeight*0.7)*(+b.getAttribute('data-tp')));setTimeout(check,350);
+  },false);
+  window.addEventListener('resize',check,false);window.addEventListener('scroll',check,false);
+  setInterval(check,1500);setTimeout(check,300);
+})();
+</script>
+</body>
+</html>

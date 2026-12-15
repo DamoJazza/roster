@@ -764,6 +764,7 @@ html.fit #myday .wb{font-size:28px;min-height:72px}
 
 <script src="family.js?v=3"></script>
 <script src="birds-data.js?v=2"></script>
+<script src="news-data.js?v=2"></script>
 <script>
 /* =====================================================================
    MAIN VOLUME AND MICROPHONE (the same block on every fridge page)
@@ -1772,6 +1773,7 @@ var ICON={
   weather:'<circle cx="9" cy="8" r="3"/><path d="M9 2.5v1M3.5 8h1M5 4l.8.8M13 4l-.8.8"/><path d="M8 20h9a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6 1.5A3 3 0 0 0 8 20z"/>',
   whiteboard:'<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16l-3 5M12 16l3 5M7 10c2-2.5 3 2.5 5 0s3-2.5 5 0"/>',
   todo:'<path d="M11 7h9M11 12h9M11 17h9M4 7l1.5 1.5L8 6M4 12l1.5 1.5L8 11"/><rect x="4" y="15.5" width="3.5" height="3.5" rx=".8"/>',
+  news:'<path d="M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M15 15l3 3M6 18l3-3M15 9l3-3"/>',
   bird:'<path d="M4 14c2 4 7 6 12 4l4-2-2-1c1-3 0-6-3-7-2-1-4 0-5 2L4 14z"/><circle cx="14.5" cy="9.5" r=".8" fill="#fff"/><path d="M18 8.5l2.5 .5-2.3 1.2M9 19l-1 2.5M12 19.5l.5 2"/>',
   games:'<rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.2" fill="#fff"/><circle cx="15" cy="15" r="1.2" fill="#fff"/><circle cx="12" cy="12" r="1.2" fill="#fff"/><circle cx="15" cy="9" r="1.2" fill="#fff"/><circle cx="9" cy="15" r="1.2" fill="#fff"/>'
 };
@@ -1781,9 +1783,11 @@ var TILES=[
   {id:'weather',name:'Weather',color:'#f29d12',go:'weather.html',sub:'Today, tomorrow and what to wear'},
   {id:'whiteboard',name:'Whiteboard',color:'#00838f',go:'board.html',sub:'Draw, colour in, dot to dot and pixel art'},
   {id:'todo',name:'To-do',color:'#2e7d32',soon:'Lists to tick off'},
-  {id:'games',name:'Games',color:'#7c4dff',go:'games.html',sub:'19 games and a pet pen'},
+  {id:'games',name:'Games',color:'#7c4dff',go:'games.html',sub:'20 games and a pet pen'},
   {id:'eat',name:'We\u2019re eating',color:'#0277bd',go:'eat.html',sub:'Fish, pets and Dad jokes for 10, 20 or 30 minutes'},
   {id:'back',name:'Backwards talk',color:'#5e35b1',go:'backwards.html',sub:'Say a word, hear it backwards, then copy it'},
+  /* WHAT'S NEW tile (new.html and news-data.js). Remove this line, the news-data.js script line and the WHAT'S NEW ON SIGN-IN block to take it away. */
+  {id:'news',name:'What\u2019s new',color:'#ff6f00',go:'new.html',sub:(window.News?(function(n){return n?n+' new '+(n===1?'thing':'things')+' to see, with how to play and patch notes':'All caught up. Tap to look back at what arrived'})(News.unseen()):'New games and patch notes')},
   /* BIRD OF THE DAY tile (bird.html and birds-data.js). Remove this line and the birds-data.js script line to take it away. */
   {id:'bird',name:'Bird of the day',color:'#2e7d32',go:'bird.html',sub:(window.Birds?(function(b){return (b.reo===b.en?b.en:b.reo+' ('+b.en+')')+'. Tap to hear its call'})(Birds.today()):'A native bird and its call')}
 ];
@@ -1884,6 +1888,7 @@ App.add({
     var p=App.S.people[id];if(!p)return;
     try{localStorage.setItem(WHONOW,JSON.stringify({id:id,name:p.name,color:colorOf(p),until:this.now()+WHO_MIN*60000}))}catch(e){}
     this.close();this.paint();if(App.homeToast)App.homeToast('Hi, '+esc(p.name)+'! Your games and pets are your own now.');
+    if(window.newsOffer)window.newsOffer(id,p.name); /* WHAT'S NEW ON SIGN-IN */
   },
   out:function(){var c=this.cur();if(c&&c.guest&&window.FamBar)FamBar.wipeGuest();try{localStorage.removeItem(WHONOW)}catch(e){}this.close();this.paint()},
   /* other pages read the names and colours from here (the pet pen's name tags) */
@@ -2760,7 +2765,7 @@ App.add({
   paint:function(tapped){
     var el=$('hmorn'),n=new Date(),lv=this.leaveAt(n),c=this.cfg(),p,col,nm,jobs,dn,need=0,left,i,h,sc,cls,msg,x,bl='',all=true,tot=0;
     var gs=$('tsub_games');
-    if(gs)gs.innerHTML=(lv&&this.gameLeft(n)<=0)?'Game time is over until after school':'19 games and a pet pen';
+    if(gs)gs.innerHTML=(lv&&this.gameLeft(n)<=0)?'Game time is over until after school':'20 games and a pet pen';
     if(!lv){if(!el.hidden){el.hidden=true}$('mpop').hidden=true;this.popping=false;return}
     p=App.person(c.who);col=p?colorOf(p):'#00838f';nm=p?(App.rotName?App.rotName(c.who):p.name):'You';
     jobs=this.jobs();dn=this.done(n);
@@ -2899,6 +2904,54 @@ status();
   window.addEventListener('resize',check,false);
   window.addEventListener('scroll',check,false);
   setInterval(check,1500);setTimeout(check,300);
+})();
+</script>
+<script>
+/* =====================================================================
+   WHAT'S NEW ON SIGN-IN: when someone signs in on Home (Who's here), this
+   offers the new things they haven't seen yet: Show me (opens What's new),
+   Not now (asks again next time they sign in) or Skip these (marks them
+   seen). Only for family members, not Guest. Switched off under What's
+   new, Settings, "Ask when someone signs in".
+   To remove: delete this block and the window.newsOffer line in the who's
+   here module. The What's new page still works on its own.
+   ===================================================================== */
+(function(){
+  if(!window.News)return;
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+  var box=null;
+  function close(){if(box)box.style.display='none'}
+  window.newsOffer=function(id,name){
+    if(!News.sets().ask)return;
+    var f=News.fresh(id),h='',i,n=f.length,SHOW=4;
+    if(!n)return;
+    f.sort(function(a,b){return b.n-a.n});
+    if(!box){
+      box=document.createElement('div');box.id='newsd';
+      box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');
+      box.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:30;visibility:visible;background:rgba(20,26,36,.6);display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;padding:16px';
+      document.body.appendChild(box);
+      box.addEventListener('click',function(e){
+        var b=e.target;while(b&&b!==box&&!(b.getAttribute&&b.getAttribute('data-nw')))b=b.parentNode;
+        if(!b||b===box){if(e.target===box)close();return}
+        var a=b.getAttribute('data-nw'),who=b.getAttribute('data-id');
+        if(a==='show'){close();location.href='new.html?walk';return}
+        if(a==='skip')News.markSeen(News.last(),who);
+        close();
+      },false);
+    }
+    h='<div style="background:#ffffff;border-radius:28px;border-top:14px solid #ff6f00;max-width:760px;width:100%;padding:22px 24px;font-size:24px;line-height:1.4;color:#1d2633;box-shadow:0 14px 40px rgba(0,0,0,.4);-webkit-animation:pop .35s ease-out both;animation:pop .35s ease-out both">'
+      +'<h2 style="margin:0 0 6px;font-size:1.6em">What&#8217;s new, '+esc(name)+'?</h2>'
+      +'<p style="margin:0 0 10px">'+n+' new '+(n===1?'thing':'things')+' since you last looked:</p><ul style="margin:0 0 10px;padding-left:1.2em;line-height:1.5">';
+    for(i=0;i<n&&i<SHOW;i++)h+='<li><b>'+esc(f[i].t)+'</b> <span style="color:#fff;background:'+(f[i].kind==='new'?'#2e7d32':'#ef6c00')+';border-radius:10px;padding:1px 10px;font-size:.7em;font-weight:900;text-transform:uppercase">'+(f[i].kind==='new'?'New':'Patch notes')+'</span></li>';
+    if(n>SHOW)h+='<li>and '+(n-SHOW)+' more</li>';
+    h+='</ul><div>'
+      +'<button type="button" data-nw="show" style="border:0;border-radius:18px;min-height:64px;padding:10px 22px;margin:6px 8px 6px 0;font-size:1.1em;font-weight:900;background:#c2185b;color:#ffffff">Show me</button>'
+      +'<button type="button" data-nw="later" style="border:3px solid #f3d9e6;border-radius:18px;min-height:64px;padding:10px 22px;margin:6px 8px 6px 0;font-size:1.1em;font-weight:900;background:#fff4f8;color:#3b1f6e">Not now</button>'
+      +'<button type="button" data-nw="skip" data-id="'+esc(id)+'" style="border:3px solid #f3d9e6;border-radius:18px;min-height:64px;padding:10px 22px;margin:6px 8px 6px 0;font-size:1.1em;font-weight:900;background:#fff4f8;color:#3b1f6e">Skip these</button>'
+      +'</div><p style="margin:8px 0 0;font-size:.8em;color:#5b6673">Not now asks again next time you sign in. Skip these marks them as seen.</p></div>';
+    box.innerHTML=h;box.style.display='-webkit-flex';box.style.display='flex';
+  };
 })();
 </script>
 </body>
