@@ -155,6 +155,28 @@ html.fit .hint{font-size:24px}
 #tspage{position:fixed;right:.4em;bottom:.6em;z-index:15;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
 #tspage button{width:2.9em;height:2.9em;margin-top:.35em;border-radius:50%;background:#233142;background:rgba(35,49,66,.82);color:#ffffff;font-size:1.15em;border:2px solid #ffffff;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25)}
 #tspage button[disabled]{opacity:.3}
+/* ===== TRIVIA PLUS: clock, Lock it in, lives, wisdom age, boards ===== */
+.turn{-webkit-flex-wrap:wrap;flex-wrap:wrap}
+.tclk{display:inline-block;min-width:96px;padding:2px 12px;border-radius:14px;background:rgba(255,255,255,.22);text-align:center}
+.tclk.low{background:#e53935;-webkit-animation:pop .5s ease-out infinite alternate;animation:pop .5s ease-out infinite alternate}
+.lives{color:#ffcdd2;letter-spacing:.1em}
+.wchip{display:inline-block;padding:2px 12px;border-radius:14px;background:#ffb300;color:#3e2723;font-size:20px}
+.opt.pick{background:#e1bee7;border-color:#8e24aa;-webkit-transform:scale(1.03);transform:scale(1.03)}
+.big.lock{background:#2e7d32;box-shadow:0 6px 16px rgba(27,94,32,.4)}
+.res .tm{display:block;margin-top:4px;font-size:20px;color:#455a64}
+.res .board{margin-top:8px;font-size:22px}
+.mdesc{font-size:21px;font-weight:600;line-height:1.35;margin:6px 0 10px;padding:8px 12px;border-radius:14px;background:#f7f2fc}
+.agn{color:#c62828;font-weight:800}
+.board td small{display:block;font-size:16px;color:#5b6673;font-weight:600}
+.board tr.mine td{background:#fff8e1}
+.board tr.th td{font-size:16px;color:#5b6673;border-top:0}
+.tmline{text-align:center;font-size:21px;font-weight:700}
+.wis1{margin:12px 0;padding:12px 16px;border-radius:18px;background:#fff8e1;border-left:10px solid #ffb300;font-size:22px}
+.wis1 b{display:block;font-size:26px}
+.wis1 span{display:block;margin-top:4px;font-weight:600}
+html.fit .tclk,html.fit .wchip{font-size:28px}
+html.fit .mdesc,html.fit .wis1,html.fit .tmline{font-size:28px}
+html.fit .wis1 b{font-size:34px}
 </style>
 </head>
 <body>
@@ -254,7 +276,7 @@ function funName(used){var a=shuffle(FUN.slice()),i;for(i=0;i<a.length;i++)if(us
    SETTINGS (every one adjustable on the menu; saved on this screen)
    ===================================================================== */
 var SKEY='family-quiz-settings';
-var SDEF={n:10,why:1,net:1,keypad:0,snd:1,lv:{},players:1};
+var SDEF={n:10,why:1,net:1,keypad:0,snd:1,lv:{},players:1,mode:'classic',timer:1,lock:1,wrate:1,speed:60,lives:1,again:1,cache:2500};
 var S=load(SKEY,{}),k;for(k in SDEF)if(S[k]===undefined)S[k]=SDEF[k];
 if(typeof S.lv!=='object'||!S.lv)S.lv={};
 function saveS(){keep(SKEY,S)}
@@ -268,13 +290,25 @@ function sets(){
   h+=onoff('net','Extra questions from the internet','On','Off')+'<p class="hint">Questions from the Open Trivia Database, for topics it has: easy, medium or hard to match the player&#8217;s skill age. They are checked for words that aren&#8217;t kid-friendly first. Needs the internet; if it isn&#8217;t there, the built-in questions are used.</p>';
   h+=onoff('keypad','Maths answers','Type on a keypad','Tap a choice',1);
   h+=onoff('snd','Sounds','On','Off')+'<p class="hint">The volume is the main volume on the Home page.</p>';
+  /* TRIVIA PLUS settings */
+  h+='<p class="ml2" style="margin-top:14px">Topic trivia</p>';
+  h+=onoff('timer','Clock on each question','Show it','Hide it')+'<p class="hint">Shows how long each answer takes, and everyone&#8217;s usual speed at the end.</p>';
+  h+=onoff('lock','Answering','Tap, then Lock it in','One tap')+'<p class="hint">Lock it in stops the clock, so a quick slap doesn&#8217;t win. Speed rounds always use one tap.</p>';
+  h+=pick('wrate','Wisdom age grows',[0,1,2,3],RATEN)+'<p class="hint">Every right answer adds to a signed-in player&#8217;s wisdom age, more for harder questions, quick answers and runs. On Normal, about ten hours of right answers makes 1,000 years. Guest doesn&#8217;t keep one.</p>';
+  h+=pick('speed','Speed round',[30,60,90,120],['30 s','60 s','90 s','2 min']);
+  h+=pick('lives','Sudden death lives',[1,2,3],['1','2','3']);
+  h+=onoff('again','Missed questions come back later (Again pile)','On','Off');
+  h+=pick('cache','Internet questions kept on this screen',[1000,2500,4000],['1,000','2,500','4,000'])+'<p class="hint">'+num(cacheCount())+' kept now. They make the pool bigger and still work when the internet is down.</p><button type="button" class="btn" id="cclr">Forget the kept questions</button>';
   $('sets').innerHTML=h;
 }
+function pick(key,label,vals,names){var h='<div class="srow"><span class="lbl">'+label+'</span><div class="prow">',i;for(i=0;i<vals.length;i++)h+='<button type="button" class="btn'+(S[key]===vals[i]?' sel':'')+'" data-set="'+key+'" data-v="'+vals[i]+'">'+names[i]+'</button>';return h+'</div></div>'}
 function onoff(key,label,a,b,flip){
   var v=S[key]?1:0;
   return '<div class="srow"><span class="lbl">'+label+'</span><div class="prow"><button type="button" class="btn'+(flip?(!v?' sel':''):(v?' sel':''))+'" data-set="'+key+'" data-v="'+(flip?0:1)+'">'+(flip?b:a)+'</button><button type="button" class="btn'+(flip?(v?' sel':''):(!v?' sel':''))+'" data-set="'+key+'" data-v="'+(flip?1:0)+'">'+(flip?a:b)+'</button></div></div>';
 }
-on($('sets'),'click',function(e){var b=up(e.target,'data-set',this);if(!b)return;S[b.getAttribute('data-set')]=+b.getAttribute('data-v');saveS();sets()});
+on($('sets'),'click',function(e){
+  if(e.target.id==='cclr'){var c=e.target;if(c.className.indexOf('sure')<0){c.className+=' sure';c.innerHTML='Tap again to forget them';return}CACHE={};cacheSave();sets();return}
+  var b=up(e.target,'data-set',this);if(!b)return;var k=b.getAttribute('data-set');S[k]=+b.getAttribute('data-v');saveS();if(k==='cache'){cacheTrim(S.cache);cacheSave()}sets()});
 
 /* =====================================================================
    WISHES: topics we don't have yet. Kept on this screen and carried by
@@ -469,22 +503,131 @@ var SCHOOL=[
 var BADW=/\b(beer|wine|alcohol\w*|vodka|whisk\w*|rum|drunk\w*|drug\w*|cocaine|cannabis|marijuana|cigar\w*|smok\w*|sex\w*|nude|naked|kill\w*|murder\w*|dead\w*|death\w*|die|died|dies|dying|blood\w*|gun\w*|bomb\w*|war|wars|warfare|nazi\w*|hitler|terror\w*|suicid\w*|weapon\w*|slave\w*|prison\w*|hell|damn\w*|devil\w*|satan\w*|demon\w*|gore|horror|zombie\w*|gambl\w*|casino|bikini|playboy|stab\w*|shoot\w*|assassin\w*|execut\w*|genocide|porn\w*)\b/i;
 /* Small topics have only a few easy questions, and the site answers
    "too few" (code 1) when asked for more than it has, or "slow down"
-   (code 5) inside 5 seconds. So ask for what's needed, then wait and ask
-   for half as many, up to three tries. */
-function otdb(cat,n,cb,amt,tries){
-  amt=amt||Math.max(3,Math.min(50,n));tries=tries||1;
+   (code 5) inside 5 seconds. So ask, then wait and ask for half as many,
+   up to three tries. Gives back plain rows [question, answer, wrong x3,
+   difficulty], already checked for words that aren't kid-friendly. */
+function otdbRaw(cat,diff,amt,cb,tries){
+  tries=tries||1;amt=Math.max(3,Math.min(50,amt));
   var x,done=false;function fin(a){if(done)return;done=true;cb(a)}
-  try{x=new XMLHttpRequest();x.open('GET','https://opentdb.com/api.php?amount='+amt+'&category='+cat+'&difficulty='+otdbDiff()+'&type=multiple&encode=url3986',true);
+  try{x=new XMLHttpRequest();x.open('GET','https://opentdb.com/api.php?amount='+amt+'&category='+cat+'&difficulty='+diff+'&type=multiple&encode=url3986',true);
     x.onreadystatechange=function(){if(x.readyState!==4)return;var o=null,out=[],i,r,a;try{o=JSON.parse(x.responseText)}catch(e){}
-      if(o&&(o.response_code===1||o.response_code===5)&&tries<3&&!done){done=true;setTimeout(function(){otdb(cat,n,cb,o.response_code===1?Math.max(3,Math.floor(amt/2)):amt,tries+1)},5300);return}
+      if(o&&(o.response_code===1||o.response_code===5)&&tries<3&&!done){done=true;setTimeout(function(){otdbRaw(cat,diff,o.response_code===1?Math.floor(amt/2):amt,cb,tries+1)},5300);return}
       if(!o||o.response_code!==0||!o.results){fin([]);return}
-      for(i=0;i<o.results.length&&out.length<n;i++){r=o.results[i];try{a=[decodeURIComponent(r.question),decodeURIComponent(r.correct_answer)];a.push(decodeURIComponent(r.incorrect_answers[0]),decodeURIComponent(r.incorrect_answers[1]),decodeURIComponent(r.incorrect_answers[2]))}catch(e){continue}
-        if(BADW.test(a.join(' '))||a[0].length>200)continue;
-        out.push(mk(esc(a[0]),esc(a[1]),[esc(a[2]),esc(a[3]),esc(a[4])],'',{net:1}))}
+      for(i=0;i<o.results.length;i++){r=o.results[i];try{a=[decodeURIComponent(r.question),decodeURIComponent(r.correct_answer)];a.push(decodeURIComponent(r.incorrect_answers[0]),decodeURIComponent(r.incorrect_answers[1]),decodeURIComponent(r.incorrect_answers[2]))}catch(e){continue}
+        if(BADW.test(a.join(' '))||a[0].length>200)continue;a.push(diff);out.push(a)}
       fin(out)};
     x.onerror=function(){fin([])};x.send();setTimeout(function(){try{x.abort()}catch(e){}fin([])},8000);
   }catch(e){fin([])}
 }
+/* Internet questions for a round: fetch a batch at the player's level, keep
+   the whole batch on this screen (TRIVIA PLUS: saved questions), then serve
+   ones not seen lately. With no internet, the saved ones are used. */
+var DIFFS=['easy','medium','hard'];
+function harder(d){var i=DIFFS.indexOf(d);return i>=0&&i<2?DIFFS[i+1]:''}
+function otdb(cat,n,cb){
+  var diff=otdbDiff(),c=cache()[cat]||[],have=0,up=harder(diff),hu=0,i;
+  for(i=0;i<c.length;i++){if(c[i][5]===diff)have++;else if(c[i][5]===up)hu++}
+  function serve(){cb(pickNet(cat,n,diff))}
+  if(!S.net){cb([]);return}
+  otdbRaw(cat,diff,have<120?20:n+5,function(rows){
+    if(rows.length)cacheAdd(cat,rows);serve();
+    /* quietly fetch some of the next level up, ready for a run of right answers */
+    if(up&&hu<40)setTimeout(function(){otdbRaw(cat,up,15,function(r2){if(r2.length)cacheAdd(cat,r2)})},5600);
+  });
+}
+
+/* =====================================================================
+   TRIVIA PLUS (Topic trivia only; School mode doesn't use it)
+   - Wisdom age: each family member's trivia age keeps growing with right
+     answers, with fun titles on the way. Kept on this screen in
+     'family-trivia-life@<id>'. Guest and Everyone don't keep one.
+   - Seen questions: the last 500 are remembered, so new ones come first.
+   - Again pile: missed questions come back in later rounds until they're
+     answered right (up to 60 for each person).
+   - Weak topics: Mixed bag picks more from topics a person finds tricky.
+   - Saved questions: internet questions are kept on this screen
+     ('family-trivia-cache'), so the pool grows and works offline.
+   - Daily 10 and best scores ('family-trivia-daily', 'family-trivia-best').
+   Remove this block and the calls marked PLUS to go back to plain rounds.
+   ===================================================================== */
+function hshN(s){var h=5381,i;s=String(s);for(i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))%2147483647;return h<0?-h:h}
+function hsh(s){return hshN(s).toString(36)}
+function now(){return new Date().getTime()}
+function secs(ms){return (Math.round(ms/100)/10).toFixed(1)}
+function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+
+/* --- wisdom age --- */
+var RATES=[0.5,1,2,5],RATEN=['Slow','Normal','Fast','Rocket'];
+var TITLES=[[0,'Fresh egg'],[1,'Little hatchling'],[3,'Sprout'],[6,'Curious kid'],[12,'Know-a-bit'],[20,'Bright spark'],[35,'Quiz whiz'],[55,'Wise owl'],[80,'Clever kererū'],[100,'Centenarian'],[150,'Grand sage'],[250,'Ancient oak'],[400,'Walking encyclopedia'],[600,'Mountain of facts'],[800,'Legend of the fridge'],[1000,'Millennium mind'],[2000,'Dinosaur brain'],[5000,'Living fossil'],[10000,'Cosmic oracle']];
+function titleOf(w){var t=TITLES[0][1],i;for(i=0;i<TITLES.length;i++)if(w>=TITLES[i][0])t=TITLES[i][1];return t}
+function nextTitle(w){for(var i=0;i<TITLES.length;i++)if(w<TITLES[i][0])return TITLES[i];return null}
+function yrs(w){return (w<10?(Math.floor(w*10)/10).toFixed(1):num(Math.floor(w)))+' years'}
+/* About ten hours of mostly right answers on Normal makes 1,000 years:
+   0.2 a right answer, up to double for hard ones, up to half again for a
+   quick one, and a bit more during a run. */
+function gain(q,dt,streak){var m=q.d==='hard'?2:q.d==='medium'?1.5:1,sp=dt<4000?1.5:dt<8000?1.2:1,st=1+0.1*Math.min(5,Math.floor(streak/3));return 0.2*m*sp*st*RATES[S.wrate]}
+var LKEY='family-trivia-life',LIFE=null;
+function me(){if(!SK)return null;var w=SK.who();return w.everyone||w.guest?null:w}
+function lifeOf(id){var o=load(LKEY+'@'+id,null);if(!o||typeof o!=='object')o={};var d={w:0,r:0,n:0,tr:0,bs:0},k;for(k in d)if(typeof o[k]!=='number')o[k]=d[k];if(!o.top||typeof o.top!=='object')o.top={};if(!o.ag||o.ag.length===undefined)o.ag=[];if(!o.seen||o.seen.length===undefined)o.seen=[];return o}
+function life(){var m=me();if(!m)return null;if(!LIFE||LIFE.id!==m.id){LIFE=lifeOf(m.id);LIFE.id=m.id}return LIFE}
+function saveLife(){if(LIFE&&LIFE.id)keep(LKEY+'@'+LIFE.id,LIFE)}
+
+/* --- seen questions --- */
+var SEENK='family-trivia-seen',SEEN0=null;
+function seenList(){var L=life();if(L)return L.seen;if(!SEEN0){SEEN0=load(SEENK,[]);if(!SEEN0||SEEN0.length===undefined)SEEN0=[]}return SEEN0}
+function isSeen(q,s){return (s||seenList()).indexOf(hsh(q.q))>=0}
+function markSeen(q){var s=seenList(),h=hsh(q.q);if(s.indexOf(h)<0){s.push(h);if(s.length>500)s.splice(0,s.length-500)}if(!life())keep(SEENK,s)}
+function freshFirst(a){var s=seenList(),f=[],o=[],i;for(i=0;i<a.length;i++)(isSeen(a[i],s)?o:f).push(a[i]);return f.concat(o)}
+
+/* --- topics and the Again pile --- */
+function tally(tk,ok){var L=life();if(!L||!tk)return;var t=L.top[tk]||(L.top[tk]={r:0,n:0});t.n++;if(ok)t.r++}
+function weakW(tk){var L=life(),t=L&&L.top[tk];if(!t)return 1;return 1+2*(1-(t.r+1)/(t.n+2))}
+function againAdd(q){var L=life(),i,w=[];if(!L||!S.again||q.pic||q.passage)return false;for(i=0;i<L.ag.length;i++)if(L.ag[i].q===q.q)return true;for(i=0;i<q.opts.length;i++)if(q.opts[i]!==q.a)w.push(q.opts[i]);L.ag.push({q:q.q,a:q.a,w:w,y:q.why||'',k:q.tk||'',d:q.d||''});if(L.ag.length>60)L.ag.shift();return true}
+function againDrop(q){var L=life(),i;if(!L)return false;for(i=0;i<L.ag.length;i++)if(L.ag[i].q===q.q){L.ag.splice(i,1);return true}return false}
+function againQs(tk,n){var L=life(),out=[],a,i;if(!L)return out;a=shuffle(L.ag.slice());for(i=0;i<a.length&&out.length<n;i++)if(!tk||a[i].k===tk)out.push(mk(a[i].q,a[i].a,a[i].w,a[i].y,{tk:a[i].k,d:a[i].d,ag:1}));return out}
+/* weave up to two Again pile questions into a new round (not first up) */
+function weave(qs){if(!S.again||!CUR||CUR.fixed||qs.length<5)return qs;var tk=CUR.tk==='mix'?'':CUR.tk,a=againQs(tk,2),i,p,h={};if(!a.length)return qs;for(i=0;i<qs.length;i++)h[qs[i].q]=1;for(i=0;i<a.length;i++){if(h[a[i].q])continue;p=ri(2,qs.length-1);qs[p]=a[i]}return qs}
+
+/* --- saved internet questions --- */
+var CKEY='family-trivia-cache',CACHE=null;
+function cache(){if(!CACHE){CACHE=load(CKEY,{});if(!CACHE||typeof CACHE!=='object')CACHE={}}return CACHE}
+function cacheCount(){var c=cache(),n=0,k;for(k in c)if(c.hasOwnProperty(k))n+=c[k].length;return n}
+function cacheTrim(max){var c=cache(),n=cacheCount(),k,big;while(n>max){big='';for(k in c)if(c.hasOwnProperty(k)&&(!big||c[k].length>c[big].length))big=k;if(!big||!c[big].length)break;c[big].shift();n--}}
+function cacheSave(){var c=cache(),t;for(t=0;t<5;t++){try{localStorage.setItem(CKEY,JSON.stringify(c));return}catch(e){cacheTrim(Math.floor(cacheCount()*0.6))}}}
+function cacheAdd(cat,rows){var c=cache(),L=c[cat]||(c[cat]=[]),have={},i;for(i=0;i<L.length;i++)have[L[i][0]]=1;for(i=0;i<rows.length;i++)if(!have[rows[i][0]]){have[rows[i][0]]=1;L.push(rows[i])}cacheTrim(S.cache);cacheSave()}
+function rowQ(r,cat){return mk(esc(r[0]),esc(r[1]),[esc(r[2]),esc(r[3]),esc(r[4])],'',{net:1,d:r[5]||'easy',tk:'ot'+cat,cat:cat})}
+function pickNet(cat,n,diff){var c=cache()[cat]||[],s=seenList(),a=[],b=[],o=[],i,q;for(i=0;i<c.length;i++){q=rowQ(c[i],cat);if(isSeen(q,s))o.push(q);else if(q.d===diff)a.push(q);else b.push(q)}return shuffle(a).concat(shuffle(b),shuffle(o)).slice(0,n)}
+/* a harder question for after a run of right answers, if one is saved */
+function harderNet(cat,d,inR){var up=harder(d),c=cache()[cat]||[],s=seenList(),i,q,a=[];if(!up)return null;for(i=0;i<c.length;i++)if(c[i][5]===up){q=rowQ(c[i],cat);if(!inR[q.q]&&!isSeen(q,s))a.push(q)}return a.length?pickOne(a):null}
+
+/* --- Daily 10: the same ten questions for everyone today --- */
+var DKEY='family-trivia-daily';
+function seeded(seed){var a=seed%2147483646+1;return function(){a=(a*16807)%2147483647;return (a-1)/2147483646}}
+function sshuffle(a,r){for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function dailyQs(n,cb){var all=[],i,j,r=seeded(hshN('daily '+today())),out=[],q;for(i=0;i<D.packs.length;i++)for(j=0;j<D.packs[i].q.length;j++)all.push([D.packs[i].q[j],D.packs[i].id]);sshuffle(all,r);
+  for(i=0;i<10&&i<all.length;i++){q=fromRow(all[i][0]);q.tk=all[i][1];q.opts.sort();sshuffle(q.opts,r);out.push(q)}cb(out)}
+function daily(){var o=load(DKEY,null);if(!o||o.d!==today())o={d:today(),s:[]};return o}
+function dailyAdd(name,s,t){var o=daily(),i;for(i=0;i<o.s.length;i++)if(o.s[i].n===name)return false;o.s.push({n:name,s:s,t:t});keep(DKEY,o);return true}
+
+/* --- best scores for each mode and topic --- */
+var BKEY='family-trivia-best';
+function bests(){var o=load(BKEY,{});return o&&typeof o==='object'?o:{}}
+function bestAdd(key,name,s,t){if(!s)return -1;var o=bests(),L=o[key]||[],i,e={n:name,s:s,t:t,d:today()},k,n=0;L.push(e);L.sort(function(a,b){return b.s-a.s||a.t-b.t});L=L.slice(0,5);o[key]=L;for(k in o)if(o.hasOwnProperty(k))n++;if(n>60)for(k in o)if(o.hasOwnProperty(k)&&k!==key){delete o[k];break}keep(BKEY,o);for(i=0;i<L.length;i++)if(L[i]===e)return i;return -1}
+
+/* --- the wisdom board on the topics screen --- */
+function wisdomCard(){
+  if(!SK)return '';
+  var who=load('family-who',{}),P=who&&who.people||{},k,L,rows=[],h,i,m=me(),wk,t;
+  for(k in P)if(P.hasOwnProperty(k)){L=load(LKEY+'@'+k,null);if(L&&L.n)rows.push({n:P[k].name,c:P[k].color||'#455a64',w:L.w||0,a:L.r?L.tr/L.r:0,id:k})}
+  rows.sort(function(a,b){return b.w-a.w});
+  h='<div class="card wis"><h2>Wisdom ages</h2>';
+  if(!rows.length)h+='<p class="hint">Sign in with the family box and play trivia to grow a wisdom age. Every right answer makes you a little older and wiser.</p>';
+  else{h+='<table class="board">';for(i=0;i<rows.length;i++)h+='<tr'+(m&&rows[i].id===m.id?' class="mine"':'')+'><td><span class="ndot" style="display:inline-block;vertical-align:middle;background:'+rows[i].c+'"></span> '+esc(rows[i].n)+'</td><td>'+yrs(rows[i].w)+'<small>'+titleOf(rows[i].w)+'</small></td><td class="n">'+(rows[i].a?secs(rows[i].a)+' s<small>usual answer</small>':'')+'</td></tr>';h+='</table>'}
+  L=life();if(L){wk=null;for(k in L.top)if(L.top.hasOwnProperty(k)&&L.top[k].n>=5&&(!wk||L.top[k].r/L.top[k].n<L.top[wk].r/L.top[wk].n))wk=k;
+    if(wk&&L.top[wk].r/L.top[wk].n<0.7){t=topicName(wk);if(t)h+='<p class="hint">Your trickiest topic so far: '+esc(t)+' ('+L.top[wk].r+' right out of '+L.top[wk].n+'). Mixed bag gives you a few more of those.</p>'}}
+  return h+'</div>';
+}
+function topicName(tk){var p=packById(tk),i;if(p)return p.t;for(i=0;i<D.otdb.length;i++)if('ot'+D.otdb[i].o===tk)return D.otdb[i].t;return {caps:'Capital cities',reo:'Te reo Māori',tt:'Times tables'}[tk]||''}
 
 /* =====================================================================
    PICKING: trivia topics (with search and wishes), school subjects,
@@ -507,7 +650,13 @@ function triviaPick(found,word){
     if(found.length){h+='<p class="hint">Found '+found.length+' for &#8220;'+esc(word)+'&#8221;:</p><div class="tgrid">';for(var i=0;i<found.length;i++)h+=found[i];h+='</div><p class="hint">Not the one you wanted?</p><button type="button" class="btn" data-wish="'+esc(word)+'">Wish for &#8220;'+esc(word)+'&#8221;</button>'}
     else h+='<div class="note">We don&#8217;t have questions on &#8220;'+esc(word)+'&#8221; yet. It&#8217;s on the wish list now, so it can be added later.</div>';
   }
-  h+='</div><div class="sec">Topics</div><div class="tgrid">';
+  h+='</div>';
+  /* PLUS: Daily 10, the Again pile and the wisdom board */
+  var Lf=life(),dn=daily().s.length;
+  h+='<div class="sec">Every day</div><div class="tgrid">'+tbtn('data-x','daily','Daily 10','#f9a825','Same ten for everyone today'+(dn?', '+dn+' played':''));
+  if(Lf)h+=tbtn('data-x','again','Again pile','#c62828',Lf.ag.length?Lf.ag.length+' to try again':'Empty right now');
+  h+='</div>'+wisdomCard();
+  h+='<div class="sec">Topics</div><div class="tgrid">';
   for(var j=0;j<D.packs.length;j++)h+=tbtn('data-pk',D.packs[j].id,D.packs[j].t,D.packs[j].c,D.packs[j].q.length+' questions'+(S.net&&D.packs[j].o?', more online':''));
   h+=tbtn('data-x','mix','Mixed bag','#455a64','A bit of everything')+tbtn('data-x','caps','Capital cities','#0277bd','From all over the world')+tbtn('data-x','reo','Te reo Māori','#00897b','Words and numbers')+tbtn('data-x','tt','Times tables','#1e88e5','Quick-fire maths')+'</div>';
   if(S.net){h+='<div class="sec">From the internet</div><div class="tgrid">';for(var k=0;k<D.otdb.length;k++)h+=tbtn('data-ot',k,esc(D.otdb[k].t),'#9aa5b1','Needs the internet',1);h+='</div>'}
@@ -557,98 +706,243 @@ function lvHint(sid,tid,L){var a=LVH[tid];return a&&a[L-1]?'Level '+L+': '+a[L-1
 /* building a round */
 function fromGen(f,L,arg){return function(n,cb){var a=[],seen={},i,q,tries=0;while(a.length<n&&tries<n*20){tries++;q=f(L,arg);if(seen[q.q+'|'+q.a]&&tries<n*10)continue;seen[q.q+'|'+q.a]=1;a.push(q)}cb(a)}}
 function fromPack(p,withNet){return function(n,cb){
-  var a=shuffle(p.q.slice()),out=[],i;for(i=0;i<a.length;i++)out.push(fromRow(a[i]));
+  var a=shuffle(p.q.slice()),out=[],i;for(i=0;i<a.length;i++){out.push(fromRow(a[i]));out[i].tk=p.id}
+  out=freshFirst(out); /* PLUS */
   if(!(withNet&&S.net&&p.o)){cb(out.slice(0,n));return}
-  loading();otdb(p.o,Math.ceil(n/2)+2,function(net){var mix=[],i2=0,j=0;while(mix.length<n&&(i2<out.length||j<net.length)){if(i2<out.length&&(mix.length%2===0||j>=net.length))mix.push(out[i2++]);else if(j<net.length)mix.push(net[j++])}cb(mix)});
+  loading();otdb(p.o,Math.ceil(n/2)+2,function(net){for(var t=0;t<net.length;t++)net[t].tk=p.id;var mix=[],i2=0,j=0;while(mix.length<n&&(i2<out.length||j<net.length)){if(i2<out.length&&(mix.length%2===0||j>=net.length))mix.push(out[i2++]);else if(j<net.length)mix.push(net[j++])}cb(mix)});
 }}
-function mixed(n,cb){var all=[],i,j;for(i=0;i<D.packs.length;i++)for(j=0;j<D.packs[i].q.length;j++)all.push(D.packs[i].q[j]);shuffle(all);var out=[];for(i=0;i<n&&i<all.length;i++)out.push(fromRow(all[i]));cb(out)}
+/* Mixed bag: a bit of every pack, more from the topics a person finds
+   tricky (PLUS), and questions not seen lately first */
+function mixed(n,cb){
+  var P=[],W=[],i,j,a,out=[],tot,r,k;
+  for(i=0;i<D.packs.length;i++){a=[];for(j=0;j<D.packs[i].q.length;j++){a.push(fromRow(D.packs[i].q[j]));a[j].tk=D.packs[i].id}P.push(freshFirst(shuffle(a)));W.push(weakW(D.packs[i].id))}
+  while(out.length<n){tot=0;for(i=0;i<P.length;i++)if(P[i].length)tot+=W[i];if(!tot)break;r=Math.random()*tot;for(k=0;k<P.length;k++){if(!P[k].length)continue;r-=W[k];if(r<=0)break}if(k>=P.length)for(k=P.length-1;k>0&&!P[k].length;k--);out.push(P[k].shift())}
+  cb(shuffle(out));
+}
 function reoMix(n,cb){var f=[REO.nums,function(){return REO.list('colours')},function(){return REO.list('greet')},function(){return REO.list('body')},function(){return REO.list('words')}],a=[],i;for(i=0;i<n;i++)a.push(pickOne(f)(ri(1,2)));cb(a)}
-function loading(){$('turn').innerHTML='';$('stage').innerHTML='<div class="load">Getting questions<br><i></i><i></i><i></i></div>';show('play')}
+function loading(){if(R&&R.fill&&!R.over)return;$('turn').innerHTML='';$('stage').innerHTML='<div class="load">Getting questions<br><i></i><i></i><i></i></div>';show('play')}
 
 /* =====================================================================
-   PLAYERS (trivia): 1 to 6, a typed name or a fun one, not saved
+   PLAYERS and MODE (trivia): 1 to 6, a typed name or a fun one, not saved.
+   Modes: Classic, Speed round, Sudden death, Marathon, Head to head.
+   Daily 10 and the Again pile set their own mode and one player.
    ===================================================================== */
+var MODES=[
+  {id:'classic',t:'Classic',s:'A round of questions. Take turns with up to six players.'},
+  {id:'speed',t:'Speed round',s:'As many as you can before the clock runs out. One player at a time, and the best scores are kept.',solo:1},
+  {id:'sudden',t:'Sudden death',s:'Keep going until wrong answers knock you out. With more players, the last one in wins.'},
+  {id:'marathon',t:'Marathon',s:'No end. Keep going for as long as you like, then tap Stop.'},
+  {id:'h2h',t:'Head to head',s:'Two players answer the same question. A right answer wins a point, and the faster right answer wins a bonus point.',two:1}
+];
+function modeOf(id){for(var i=0;i<MODES.length;i++)if(MODES[i].id===id)return MODES[i];return MODES[0]}
 var NAMES=[],players=[];
 function setup(){
+  var m=modeOf(CUR.fixed?'classic':S.mode),i,h='',L;
+  if(CUR.fixed||m.solo)S.players=1;else if(m.two)S.players=2;else if(S.players<1)S.players=1;
   if(!NAMES.length)NAMES=[SK&&!SK.who().everyone?SK.who().name:''];while(NAMES.length<S.players)NAMES.push('');NAMES=NAMES.slice(0,S.players);
-  var h='<h2>'+esc(CUR.name)+': who&#8217;s playing?</h2><p class="hint">How many players?</p><div class="prow">',i;
-  for(i=1;i<=6;i++)h+='<button type="button" class="btn'+(S.players===i?' sel':'')+'" data-np="'+i+'">'+i+'</button>';
-  h+='</div><p class="hint">Type a name, or tap Fun name. Names are only for this game.</p>';
+  h+='<h2>'+esc(CUR.name)+'</h2>';
+  if(!CUR.fixed){
+    h+='<p class="hint">How do you want to play?</p><div class="prow">';
+    for(i=0;i<MODES.length;i++)h+='<button type="button" class="btn'+(m.id===MODES[i].id?' sel':'')+'" data-md="'+MODES[i].id+'">'+MODES[i].t+'</button>';
+    h+='</div><p class="mdesc">'+(m.id==='speed'?m.s.replace('the clock runs out','the clock runs out ('+S.speed+' seconds)'):m.id==='sudden'?m.s+' '+(S.lives===1?'One wrong answer and you&#8217;re out.':S.lives+' lives each.'):m.s)+'</p>';
+  }else h+='<p class="mdesc">'+(CUR.daily?'The same ten questions for everyone today. Your first go goes on today&#8217;s board.':'Questions you missed before. Get one right and it comes off the pile.')+'</p>';
+  if(!CUR.fixed&&!m.solo&&!m.two){h+='<p class="hint">How many players?</p><div class="prow">';for(i=1;i<=6;i++)h+='<button type="button" class="btn'+(S.players===i?' sel':'')+'" data-np="'+i+'">'+i+'</button>';h+='</div>'}
+  h+='<p class="hint">Type a name, or tap Fun name. Names are only for this game.</p>';
   for(i=0;i<NAMES.length;i++)h+='<div class="nrow"><span class="ndot" style="background:'+PCOL[i]+'"></span><input type="text" class="nin" maxlength="24" autocomplete="off" value="'+esc(NAMES[i])+'" aria-label="Player '+(i+1)+'&#8217;s name" placeholder="Player '+(i+1)+'"><button type="button" class="btn" data-fun="'+i+'">Fun name</button></div>';
+  L=life();if(L)h+='<p class="hint">'+esc(me().name)+'&#8217;s wisdom age: '+yrs(L.w)+', '+titleOf(L.w)+'.'+(NAMES[0]===me().name?'':' Keep '+esc(me().name)+' as a player&#8217;s name to grow it.')+'</p>';
+  else if(SK)h+='<p class="hint">Sign in with the family box at the top to grow a wisdom age.</p>';
   h+='<button type="button" class="big" id="pgo">Start</button><button type="button" class="big alt" data-back="trivia">Back to topics</button>';
   $('setc').innerHTML=h;show('setup');
 }
 function readNames(){var ins=$('setc').getElementsByTagName('input'),i;for(i=0;i<ins.length;i++)NAMES[i]=ins[i].value.replace(/^\s+|\s+$/g,'').slice(0,24)}
 on($('setc'),'click',function(e){
-  var b=up(e.target,'data-np',this);if(b){readNames();S.players=+b.getAttribute('data-np');saveS();setup();return}
+  var b=up(e.target,'data-md',this);if(b){readNames();S.mode=b.getAttribute('data-md');var m=modeOf(S.mode);if(!m.solo&&!m.two&&S.players<1)S.players=1;saveS();setup();return}
+  b=up(e.target,'data-np',this);if(b){readNames();S.players=+b.getAttribute('data-np');saveS();setup();return}
   b=up(e.target,'data-fun',this);if(b){readNames();var i=+b.getAttribute('data-fun');NAMES[i]=funName(NAMES);setup();return}
-  if(e.target.id==='pgo'){readNames();players=[];for(var j=0;j<NAMES.length;j++){if(!NAMES[j])NAMES[j]=S.players===1?'You':funName(NAMES);players.push({name:NAMES[j],color:PCOL[j],s:0})}start()}
-});
-
-/* =====================================================================
-   PLAY: one question at a time, no timers. Tap a choice (or the keypad
-   for maths when that setting is on), see right or wrong and why, then Next.
-   ===================================================================== */
-var R=null; /* {qs, i, done, miss:[], right, pi} */
-function start(qs){
-  if(qs){go(qs);return}
-  loading();CUR.make(S.n,function(a){if(!a.length){$('stage').innerHTML='<div class="note">The questions didn&#8217;t arrive. The internet may be down, or the question bank is busy.</div><button type="button" class="big" data-back="'+MODE+'">Choose another topic</button>';return}go(a)});
-}
-function go(qs){R={qs:qs,i:0,done:false,miss:[],right:0,pi:0,kv:''};if(MODE==='school'||!players.length)players=[{name:'You',color:PCOL[1],s:0}];for(var i=0;i<players.length;i++)players[i].s=0;paintQ();show('play')}
-function paintTurn(){
-  var p=players[R.pi],h=players.length>1?'<span class="who" style="background:'+p.color+'">'+esc(p.name)+'&#8217;s go</span>':'<span>'+esc(CUR.name)+'</span>';
-  h+='<span>Question '+(R.i+1)+' of '+R.qs.length+'</span><span>Score '+(players.length>1?p.s:R.right)+'</span>';
-  if(SK&&CUR.key&&players.length<2)h+=SK.badge(CUR.key);
-  $('turn').innerHTML=h;
-}
-function paintQ(){
-  var q=R.qs[R.i],h='',i;R.done=false;R.kv='';R.pi=players.length?R.i%players.length:0;paintTurn();
-  if(q.passage)h+='<div class="passage"><b>'+q.passage.t+'</b>'+q.passage.p+'</div>';
-  h+='<div class="q">'+q.q+'</div>'+(q.pic||'');
-  if(q.key&&S.keypad){h+='<div class="kpv empty" id="kpv">Type your answer</div><div class="kp">';var K=['7','8','9','4','5','6','1','2','3','.','0','⌫'];if(/\//.test(q.a))K[9]='/';for(i=0;i<K.length;i++)h+='<button type="button" data-k="'+K[i]+'">'+K[i]+'</button>';h+='</div><button type="button" class="big" data-kok="1">Check</button>'}
-  else{h+='<div class="opts">';for(i=0;i<q.opts.length;i++)h+='<button type="button" class="opt" data-o="'+i+'">'+disp(q.opts[i])+'</button>';h+='</div>'}
-  h+='<div id="res"></div>';$('stage').innerHTML=h;
-}
-function norm(s){return String(s).replace(/[,\s]/g,'').replace(/^0+(?=\d)/,'').replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'')}
-function answer(given,btn){
-  if(R.done)return;R.done=true;var q=R.qs[R.i],ok=norm(given)===norm(q.a),bs=$('stage').getElementsByTagName('button'),i,p=players[R.pi];
-  for(i=0;i<bs.length;i++){var o=bs[i].getAttribute('data-o');if(o===null)continue;var v=q.opts[+o];if(v===q.a)bs[i].className+=' right';else if(bs[i]===btn)bs[i].className+=' wrong';else bs[i].className+=' dim'}
-  if(ok){R.right++;p.s++}else R.miss.push(q);
-  var lvmsg='';
-  if(SK&&CUR.key&&players.length<2&&!R.practice){var rs=SK.result(CUR.key,ok),g=CUR.gen,nl,j;
-    if(g&&g.auto&&(rs.up||rs.down)){nl=SK.band(CUR.key,g.n);
-      if(nl!==g.L){g.L=nl;for(j=R.i+1;j<R.qs.length;j++)R.qs[j]=g.f(nl,g.arg);CUR.name=g.base+' (level '+nl+')';if(rs.up)lvmsg='<span class="why">Level '+nl+' from the next question. Here we go!</span>'}}}
-  var h='<div class="res'+(ok?'':' no')+'"><b>'+(ok?pickOne(['Right!','Yes!','Nailed it!','Correct!','Spot on!']):'Not quite.')+'</b>';
-  if(!ok)h+='The answer is <b style="display:inline">'+disp(q.a)+'</b>.';
-  if(!ok&&S.why&&q.why)h+='<span class="why">'+q.why+'</span>';else if(ok&&q.why&&MODE==='school'&&S.why&&Math.random()<.3)h+='<span class="why">'+q.why+'</span>';
-  h+=lvmsg+'</div><button type="button" class="big" id="nx">'+(R.i+1<R.qs.length?'Next question':(players.length>1?'See the scores':'See how you did'))+'</button>';
-  $('res').innerHTML=h;paintTurn();SND.play(ok?TUNE.yes:TUNE.no);
-  setTimeout(function(){var n=$('nx');if(n&&n.scrollIntoView)try{n.scrollIntoView(false)}catch(e){}},50);
-}
-on($('stage'),'click',function(e){
-  var b=up(e.target,'data-o',this);if(b){answer(R.qs[R.i].opts[+b.getAttribute('data-o')],b);return}
-  b=up(e.target,'data-k',this);if(b&&!R.done){var k2=b.getAttribute('data-k');if(k2==='⌫')R.kv=R.kv.slice(0,-1);else if(R.kv.length<12)R.kv+=k2;var v=$('kpv');v.innerHTML=R.kv?disp(R.kv):'Type your answer';v.className='kpv'+(R.kv?'':' empty');return}
-  if(up(e.target,'data-kok',this)){if(!R.done&&R.kv){var kv=R.kv,q=R.qs[R.i];if(norm(kv)!==norm(q.a))kv=kv;answer(kv,null);var vv=$('kpv');if(vv)vv.className+=norm(kv)===norm(q.a)?'':' wrong'}return}
-  if(e.target.id==='nx'){R.i++;if(R.i<R.qs.length){paintQ();window.scrollTo(0,0)}else end();return}
+  if(e.target.id==='pgo'){readNames();players=[];var w=me(),mine=false;
+    for(var j=0;j<NAMES.length;j++){if(!NAMES[j])NAMES[j]=NAMES.length===1?'You':funName(NAMES);var p={name:NAMES[j],color:PCOL[j]};if(w&&!mine&&NAMES[j]===w.name){p.me=1;mine=true}players.push(p)}
+    CUR.mode=CUR.fixed?'classic':S.mode;start()}
   b=up(e.target,'data-back',this);if(b)back(b.getAttribute('data-back'));
 });
 
 /* =====================================================================
-   END: scores for trivia; for school, how you did, the ones you missed,
-   and Practise the ones I missed
+   PLAY: one question at a time. Tap a choice (then Lock it in, if that
+   setting is on), or use the keypad for maths when that setting is on.
+   The clock shows how long each answer takes (Timer setting). Right or
+   wrong and why shows, then Next.
    ===================================================================== */
+var R=null; /* {qs, i, done, miss:[], right, pi, mode, streak, t0, sel, inR} */
+function endless(){return R&&(R.mode==='speed'||R.mode==='sudden'||R.mode==='marathon')}
+function plus(){return MODE==='trivia'}
+function lockOn(){return plus()&&S.lock&&!(R&&R.mode==='speed'&&!S.lockfast)}
+function firstN(){var m=CUR.mode||'classic';return m==='speed'||m==='sudden'||m==='marathon'?15:S.n}
+function start(qs){
+  if(R)R.over=true; /* stops the last round's clock and timers */
+  if(qs){go(qs);return}
+  loading();CUR.make(firstN(),function(a){if(!a.length){$('stage').innerHTML='<div class="note">'+(CUR.again?'The Again pile is empty. Nice work!':'The questions didn&#8217;t arrive. The internet may be down, or the question bank is busy.')+'</div><button type="button" class="big" data-back="'+MODE+'">Choose another topic</button>';return}
+    if(plus()&&(CUR.mode==='classic'||CUR.mode==='marathon'))a=weave(a); /* PLUS */
+    go(a)});
+}
+function go(qs){
+  var L=plus()?life():null,i;
+  R={qs:qs,i:0,done:false,miss:[],right:0,pi:0,kv:'',mode:MODE==='trivia'?(CUR.mode||'classic'):'classic',streak:0,inR:{},sel:-1,w0:L?L.w:0,usual:L&&L.r?L.tr/L.r:0,over:false,ags:0};
+  for(i=0;i<qs.length;i++)R.inR[qs[i].q]=1;
+  if(MODE==='school'||!players.length)players=[{name:'You',color:PCOL[1]}];
+  for(i=0;i<players.length;i++){var p=players[i];p.s=0;p.nr=0;p.n=0;p.tr=0;p.fast=0;p.out=0;p.lives=S.lives}
+  paintQ();show('play');
+}
+function paintTurn(){
+  var p=players[R.pi],h=players.length>1?'<span class="who" style="background:'+p.color+'">'+esc(p.name)+'&#8217;s go</span>':'<span>'+esc(CUR.name)+'</span>',L;
+  h+='<span>Question '+(R.i+1)+(endless()?'':' of '+R.qs.length)+'</span><span>Score '+(players.length>1?p.s:R.right)+'</span>';
+  if(R.mode==='sudden')h+='<span class="lives">'+Array(p.lives+1).join('&#9829;')+'</span>';
+  if(plus()&&(S.timer||R.mode==='speed'))h+='<span class="tclk" id="tclk"></span>';
+  if(SK&&CUR.key&&players.length<2)h+=SK.badge(CUR.key);
+  if(plus()&&p.me&&(L=life()))h+='<span class="wchip">Wisdom '+yrs(L.w)+'</span>';
+  $('turn').innerHTML=h;tick();
+}
+function paintQ(){
+  var q=R.qs[R.i],h='',i;R.done=false;R.kv='';R.sel=-1;R.t0=now();if(R.mode==='speed'&&!R.until)R.until=R.t0+S.speed*1000;paintTurn();
+  if(R.mode==='h2h'&&players.length>1)h+='<div class="note">'+esc(players[R.pi].name)+'&#8217;s turn. '+esc(players[1-R.pi].name)+', no peeking!</div>';
+  if(q.passage)h+='<div class="passage"><b>'+q.passage.t+'</b>'+q.passage.p+'</div>';
+  h+='<div class="q">'+q.q+'</div>'+(q.pic||'');
+  if(q.ag&&plus())h+='<p class="hint agn">From the Again pile</p>';
+  if(q.key&&S.keypad){h+='<div class="kpv empty" id="kpv">Type your answer</div><div class="kp">';var K=['7','8','9','4','5','6','1','2','3','.','0','⌫'];if(/\//.test(q.a))K[9]='/';for(i=0;i<K.length;i++)h+='<button type="button" data-k="'+K[i]+'">'+K[i]+'</button>';h+='</div><button type="button" class="big" data-kok="1">Check</button>'}
+  else{h+='<div class="opts">';for(i=0;i<q.opts.length;i++)h+='<button type="button" class="opt" data-o="'+i+'">'+disp(q.opts[i])+'</button>';h+='</div>';if(lockOn())h+='<button type="button" class="big lock" id="lk" hidden>Lock it in</button>'}
+  h+='<div id="res"></div>';$('stage').innerHTML=h;
+}
+/* the clock: time on this question, or time left in a Speed round */
+function tick(){
+  var c=$('tclk');if(!R||!c)return;
+  if(R.mode==='speed'){var left=Math.max(0,R.until-now());c.innerHTML=Math.ceil(left/1000)+' s left';c.className='tclk'+(left<10000?' low':'');if(left<=0&&!R.over)end();return}
+  if(!R.done)c.innerHTML=secs(now()-R.t0)+' s';
+}
+setInterval(function(){if(R&&!$('play').hidden)tick()},250);
+function optBtn(i){var bs=$('stage').getElementsByTagName('button'),k;for(k=0;k<bs.length;k++)if(bs[k].getAttribute('data-o')===String(i))return bs[k];return null}
+function selOpt(i){var bs=$('stage').getElementsByTagName('button'),k,o;R.sel=i;for(k=0;k<bs.length;k++){o=bs[k].getAttribute('data-o');if(o===null)continue;bs[k].className='opt'+(+o===i?' pick':'')}var lk=$('lk');if(lk){lk.hidden=false;setTimeout(function(){if(lk.scrollIntoView)try{lk.scrollIntoView(false)}catch(e){}},30)}}
+function norm(s){return String(s).replace(/[,\s]/g,'').replace(/^0+(?=\d)/,'').replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'')}
+function marks(q,picks){var bs=$('stage').getElementsByTagName('button'),i,o,v;for(i=0;i<bs.length;i++){o=bs[i].getAttribute('data-o');if(o===null)continue;v=q.opts[+o];bs[i].className='opt'+(v===q.a?' right':picks.indexOf(v)>=0?' wrong':' dim')}var lk=$('lk');if(lk)lk.hidden=true}
+/* the score, speed, wisdom, Again pile and seen list for one answer */
+function score(p,q,ok,dt){
+  p.n++;if(ok){p.s++;p.nr++;p.tr+=dt;if(!p.fast||dt<p.fast)p.fast=dt}
+  if(!plus())return '';
+  var L=p.me?life():null,msg='';markSeen(q);
+  if(L){L.n++;tally(q.tk||CUR.tk,ok);
+    if(ok){L.r++;L.tr+=dt;L.w+=gain(q,dt,R.streak);if(R.streak>L.bs)L.bs=R.streak;if(againDrop(q)){R.ags++;msg='Off the Again pile!'}}
+    else if(!CUR.again&&againAdd(q))msg='It goes on your Again pile, so it comes back later.';
+    saveLife()}
+  return msg;
+}
+function answer(given,btn){
+  if(R.done||R.over)return;R.done=true;var q=R.qs[R.i],ok=norm(given)===norm(q.a),p=players[R.pi],dt=now()-R.t0,i,h,note='',lvmsg='';
+  /* Head to head: the first answer is hidden until both are in */
+  if(R.mode==='h2h'&&players.length>1&&!R.h2){R.h2={g:given,dt:dt,ok:ok,p:R.pi};var nx=players[1-R.pi];
+    $('stage').innerHTML='<div class="res"><b>Locked in!</b>Now pass to '+esc(nx.name)+'. No peeking at the answer.</div><button type="button" class="big" id="hb" style="background:'+nx.color+'">'+esc(nx.name)+' is ready</button>';return}
+  if(R.mode==='h2h'&&R.h2){var A=R.h2,pa=players[A.p],pb=players[1-A.p],bon='';R.h2=null;
+    note+=score(pa,q,A.ok,A.dt);score(pb,q,ok,dt);
+    if(A.ok&&ok){if(A.dt<dt){pa.s++;bon=pa.name}else if(dt<A.dt){pb.s++;bon=pb.name}}
+    if(A.ok||ok)R.right++;else R.miss.push(q);
+    marks(q,[A.g,given]);
+    h='<div class="res'+(A.ok||ok?'':' no')+'"><b>The answer is '+disp(q.a)+'</b><table class="board">';
+    h+='<tr><td>'+esc(pa.name)+'</td><td>'+(A.ok?'Right':'Not quite')+'</td><td class="n">'+secs(A.dt)+' s</td></tr><tr><td>'+esc(pb.name)+'</td><td>'+(ok?'Right':'Not quite')+'</td><td class="n">'+secs(dt)+' s</td></tr></table>';
+    if(bon)h+='<span class="why">'+esc(bon)+' was faster, so they get a bonus point!</span>';
+    if(!A.ok&&!ok&&S.why&&q.why)h+='<span class="why">'+q.why+'</span>';
+    if(note)h+='<span class="why">'+note+'</span>';
+    h+='</div>'+nextBtn();$('res').innerHTML=h;R.pi=A.p;paintTurn();var c0=$('tclk');if(c0)c0.style.display='none';SND.play(A.ok||ok?TUNE.yes:TUNE.no);showNx();return}
+  marks(q,[given]);
+  if(ok){R.right++;R.streak++}else{R.miss.push(q);R.streak=0}
+  note=score(p,q,ok,dt);
+  if(SK&&CUR.key&&players.length<2&&!R.practice){var rs=SK.result(CUR.key,ok),g=CUR.gen,nl,j;
+    if(g&&g.auto&&(rs.up||rs.down)){nl=SK.band(CUR.key,g.n);
+      if(nl!==g.L){g.L=nl;for(j=R.i+1;j<R.qs.length;j++)R.qs[j]=g.f(nl,g.arg);CUR.name=g.base+' (level '+nl+')';if(rs.up)lvmsg='<span class="why">Level '+nl+' from the next question. Here we go!</span>'}}}
+  /* PLUS: three right in a row brings a harder internet question, if one is saved */
+  if(plus()&&ok&&R.streak>=3&&R.streak%3===0&&R.i+1<R.qs.length){var hq=harderNet(q.cat||CUR.cat,q.d||otdbDiff(),R.inR);if(q.net&&hq){R.qs[R.i+1]=hq;R.inR[hq.q]=1;lvmsg+='<span class="why">'+R.streak+' in a row! A harder one is next.</span>'}}
+  if(R.mode==='sudden'&&!ok){p.lives--;if(p.lives<=0){p.out=1;lvmsg+='<span class="why">'+(players.length>1?esc(p.name)+' is out!':'That&#8217;s you out!')+'</span>'}else lvmsg+='<span class="why">'+p.lives+(p.lives===1?' life':' lives')+' left.</span>'}
+  if(R.mode==='marathon'&&ok&&R.right%10===0)lvmsg+='<span class="why">'+R.right+' right so far. Keep going!</span>';
+  h='<div class="res'+(ok?'':' no')+'"><b>'+(ok?pickOne(['Right!','Yes!','Nailed it!','Correct!','Spot on!']):'Not quite.')+'</b>';
+  if(!ok)h+='The answer is <b style="display:inline">'+disp(q.a)+'</b>.';
+  if(plus()&&S.timer)h+='<span class="tm">'+secs(dt)+' seconds</span>';
+  if(R.mode!=='speed'){if(!ok&&S.why&&q.why)h+='<span class="why">'+q.why+'</span>';else if(ok&&q.why&&MODE==='school'&&S.why&&Math.random()<.3)h+='<span class="why">'+q.why+'</span>'}
+  if(note)h+='<span class="why">'+note+'</span>';
+  h+=lvmsg+'</div>'+nextBtn();
+  $('res').innerHTML=h;paintTurn();var c=$('tclk');if(c&&R.mode!=='speed')c.innerHTML=secs(dt)+' s';SND.play(ok?TUNE.yes:TUNE.no);
+  if(R.mode==='speed'){var rr=R,ii=R.i;setTimeout(function(){if(R===rr&&R.i===ii&&!R.over)nextQ()},ok?700:1500);return}
+  showNx();
+}
+function finished(){
+  if(R.mode==='sudden'){var left=0,i;for(i=0;i<players.length;i++)if(!players[i].out)left++;return players.length>1?left<=1:left===0}
+  return !endless()&&R.i+1>=R.qs.length;
+}
+function nextBtn(){var h='<button type="button" class="big" id="nx">'+(finished()?(players.length>1?'See the scores':'See how you did'):'Next question')+'</button>';if(R.mode==='marathon'&&!finished())h+='<button type="button" class="big alt" id="stop">Stop and see how I did</button>';return h}
+function showNx(){setTimeout(function(){var n=$('nx');if(n&&n.scrollIntoView)try{n.scrollIntoView(false)}catch(e){}},50)}
+function nextPi(){var n=players.length,i,k;if(R.mode==='h2h')return R.i%2;for(i=1;i<=n;i++){k=(R.pi+i)%n;if(!players[k].out)return k}return R.pi}
+/* endless modes top up the questions before they run out */
+function refill(){
+  if(R.fill||R.dry)return;R.fill=1;var rr=R;
+  CUR.make(10,function(a){if(R!==rr)return;R.fill=0;var n=0,i;for(i=0;i<a.length;i++)if(!R.inR[a[i].q]){R.inR[a[i].q]=1;R.qs.push(a[i]);n++}if(!n)R.dry=1;if(R.wait){R.wait=0;nextQ()}});
+}
+function nextQ(){
+  if(R.over)return;
+  if(finished()||(R.mode==='speed'&&now()>=R.until)){end();return}
+  if(endless()&&R.i+4>=R.qs.length)refill();
+  if(R.i+1>=R.qs.length){if(R.dry){R.dry=2;end();return}R.wait=1;$('stage').innerHTML='<div class="load">More questions coming<br><i></i><i></i><i></i></div>';return}
+  R.i++;R.pi=nextPi();paintQ();window.scrollTo(0,0);
+}
+on($('stage'),'click',function(e){
+  var t=e.target,b=up(t,'data-o',this);
+  if(b){if(R.done||R.over)return;var oi=+b.getAttribute('data-o');if(lockOn()){selOpt(oi);return}answer(R.qs[R.i].opts[oi],b);return}
+  if(t.id==='lk'){if(!R.done&&R.sel>=0)answer(R.qs[R.i].opts[R.sel],optBtn(R.sel));return}
+  if(t.id==='hb'){R.pi=1-R.pi;R.done=false;paintQ();return}
+  b=up(t,'data-k',this);if(b&&!R.done){var k2=b.getAttribute('data-k');if(k2==='⌫')R.kv=R.kv.slice(0,-1);else if(R.kv.length<12)R.kv+=k2;var v=$('kpv');v.innerHTML=R.kv?disp(R.kv):'Type your answer';v.className='kpv'+(R.kv?'':' empty');return}
+  if(up(t,'data-kok',this)){if(!R.done&&R.kv){var kv=R.kv,q=R.qs[R.i];answer(kv,null);var vv=$('kpv');if(vv)vv.className+=norm(kv)===norm(q.a)?'':' wrong'}return}
+  if(t.id==='nx'){nextQ();return}
+  if(t.id==='stop'){end();return}
+  b=up(t,'data-back',this);if(b)back(b.getAttribute('data-back'));
+});
+
+/* =====================================================================
+   END: scores and speeds for trivia, wisdom age, best scores and today's
+   board; for school, how you did. Then the ones you missed, and
+   Practise the ones I missed
+   ===================================================================== */
+function avgOf(p){return p.nr?p.tr/p.nr:0}
 function end(){
-  var h='',i,n=R.qs.length;
-  if(players.length>1){var b=players.slice().sort(function(a,c){return c.s-a.s}),M=['1st','2nd','3rd'];h+='<h2>Scores</h2><table class="board">';for(i=0;i<b.length;i++)h+='<tr><td>'+(M[i]||'')+'</td><td><span class="ndot" style="display:inline-block;vertical-align:middle;background:'+b[i].color+'"></span> '+esc(b[i].name)+'</td><td class="n">'+b[i].s+'</td></tr>';h+='</table>'}
-  else{var st=R.right/n,s3=st>=.9?3:st>=.6?2:st>0?1:0;h+='<h2>You got '+R.right+' out of '+n+'</h2><div class="stars">'+'★★★'.slice(0,s3)+'<span style="color:#e1d5ef">'+'★★★'.slice(0,3-s3)+'</span></div><p style="text-align:center">'+(st===1?'Perfect round!':st>=.8?'Brilliant work!':st>=.5?'Good going. Practise makes it stick.':'Keep at it. Every try helps your brain grow.')+'</p>'}
+  if(R.over)return;R.over=true;
+  var h='',i,n=R.qs.length,solo=players.length<2,p0=players[0],L=plus()?life():null,M=['1st','2nd','3rd'],tm=plus()&&(S.timer||R.mode==='speed'),bkey,pos;
+  if(R.mode!=='classic'||R.i+1<n)n=R.i+(R.done?1:0); /* questions actually answered */
+  if(!solo){var b=players.slice().sort(function(a,c){return (a.out||0)-(c.out||0)||c.s-a.s||avgOf(a)-avgOf(c)});
+    var lastIn=null;if(R.mode==='sudden')for(i=0;i<b.length;i++)if(!b[i].out)lastIn=lastIn?'':b[i];
+    h+='<h2>'+(lastIn?esc(lastIn.name)+' is the last one in!':'Scores')+'</h2><table class="board">'+(tm?'<tr class="th"><td></td><td></td><td class="n">Score</td><td class="n">Usual answer</td><td class="n">Fastest</td></tr>':'');
+    for(i=0;i<b.length;i++)h+='<tr><td>'+(M[i]||'')+'</td><td><span class="ndot" style="display:inline-block;vertical-align:middle;background:'+b[i].color+'"></span> '+esc(b[i].name)+'</td><td class="n">'+b[i].s+'</td>'+(tm?'<td class="n">'+(b[i].nr?secs(avgOf(b[i]))+' s':'')+'</td><td class="n">'+(b[i].fast?secs(b[i].fast)+' s':'')+'</td>':'')+'</tr>';
+    h+='</table>';if(tm)h+='<p class="hint">Usual answer is the average time for a right answer.</p>'}
+  else if(R.mode==='speed')h+='<h2>'+R.right+' right in '+S.speed+' seconds</h2><p style="text-align:center">'+(R.right>=20?'Lightning fast!':R.right>=10?'Speedy work!':'Every go gets quicker.')+'</p>';
+  else if(R.mode==='sudden')h+='<h2>'+R.right+' right before you went out</h2><p style="text-align:center">'+(R.right>=20?'Unstoppable!':R.right>=10?'What a run!':'Have another go and beat it.')+'</p>';
+  else if(R.mode==='marathon')h+='<h2>'+R.right+' right out of '+n+'</h2><p style="text-align:center">'+(n>=50?'What a marathon!':'Good run. Come back any time for more.')+'</p>';
+  else{var st=n?R.right/n:0,s3=st>=.9?3:st>=.6?2:st>0?1:0;h+='<h2>You got '+R.right+' out of '+n+'</h2><div class="stars">'+'★★★'.slice(0,s3)+'<span style="color:#e1d5ef">'+'★★★'.slice(0,3-s3)+'</span></div><p style="text-align:center">'+(st===1?'Perfect round!':st>=.8?'Brilliant work!':st>=.5?'Good going. Practise makes it stick.':'Keep at it. Every try helps your brain grow.')+'</p>'}
+  if(solo&&tm&&p0.nr){h+='<p class="tmline">Usual answer this round: '+secs(avgOf(p0))+' seconds. Fastest: '+secs(p0.fast)+' seconds.';
+    if(R.usual)h+=' '+(avgOf(p0)<R.usual*0.95?'That&#8217;s faster than your usual '+secs(R.usual)+' seconds!':avgOf(p0)>R.usual*1.05?'Your usual is '+secs(R.usual)+' seconds.':'Right on your usual pace.');h+='</p>'}
+  /* PLUS: wisdom age */
+  if(L&&plus()){var w1=L.w,t0=titleOf(R.w0),t1=titleOf(w1),nt=nextTitle(w1);
+    h+='<div class="wis1"><b>'+esc(me().name)+'&#8217;s wisdom age: '+yrs(w1)+'</b>'+(w1>R.w0?'<span>Up '+(w1-R.w0<10?(Math.round((w1-R.w0)*10)/10).toFixed(1):Math.round(w1-R.w0))+' years this round.</span>':'')+'<span>'+(t1!==t0?'New title: '+t1+'!':'Title: '+t1+'.')+(nt?' Next: '+nt[1]+' at '+num(nt[0])+(nt[0]===1?' year.':' years.'):'')+'</span>'+(R.ags?'<span>'+R.ags+' off the Again pile.</span>':'')+'</div>'}
+  /* PLUS: today's board for Daily 10 */
+  if(plus()&&CUR.daily&&!R.practice){var first=dailyAdd(p0.name,R.right,Math.round(avgOf(p0))),dd=daily().s.slice().sort(function(a,c){return c.s-a.s||a.t-c.t});
+    h+='<p class="ml2" style="margin-top:12px">Today&#8217;s Daily 10</p><table class="board">';for(i=0;i<dd.length;i++)h+='<tr'+(dd[i].n===p0.name?' class="mine"':'')+'><td>'+(M[i]||'')+'</td><td>'+esc(dd[i].n)+'</td><td class="n">'+dd[i].s+'/10</td><td class="n">'+(dd[i].t?secs(dd[i].t)+' s':'')+'</td></tr>';h+='</table>';
+    if(!first)h+='<p class="hint">Only the first go each day goes on the board.</p>'}
+  /* PLUS: best scores for this mode and topic */
+  else if(plus()&&!CUR.fixed&&!R.practice&&R.mode!=='h2h'){bkey=R.mode+(R.mode==='classic'?S.n:R.mode==='speed'?S.speed:R.mode==='sudden'?'L'+S.lives:'')+'|'+CUR.name;pos=-1;
+    for(i=0;i<players.length;i++){var r=bestAdd(bkey,players[i].name,players[i].s,Math.round(avgOf(players[i])));if(i===0||r===0)pos=r}
+    var bl=bests()[bkey]||[];if(bl.length){h+='<p class="ml2" style="margin-top:12px">Best '+modeOf(R.mode).t+' scores on '+esc(CUR.name)+(pos===0&&solo?': a new best!':'')+'</p><table class="board">';for(i=0;i<bl.length;i++)h+='<tr><td>'+(M[i]||'')+'</td><td>'+esc(bl[i].n)+'</td><td class="n">'+bl[i].s+'</td><td class="n">'+(bl[i].t?secs(bl[i].t)+' s':'')+'</td></tr>';h+='</table>'}}
+  if(R.dry===2)h+='<div class="note">That&#8217;s every question we have on this topic right now. Amazing!</div>';
   if(R.miss.length){h+='<p class="ml2" style="margin-top:12px">The ones to look at again</p>';for(i=0;i<R.miss.length&&i<10;i++)h+='<div class="miss">'+R.miss[i].q.replace(/<svg[\s\S]*<\/svg>/,'')+' <b>'+disp(R.miss[i].a)+'</b></div>';
     h+='<button type="button" class="big" id="again2">Practise the ones I missed</button>'}
-  h+='<button type="button" class="big'+(R.miss.length?' alt':'')+'" id="again">Play this topic again</button><button type="button" class="big alt" data-back="'+MODE+'">Choose another topic</button><button type="button" class="big alt" data-back="menu">Quiz menu</button>';
+  h+='<button type="button" class="big'+(R.miss.length?' alt':'')+'" id="again">Play this again</button>';
+  if(MODE==='trivia'&&!CUR.fixed)h+='<button type="button" class="big alt" id="newmode">Try another way to play</button>';
+  h+='<button type="button" class="big alt" data-back="'+MODE+'">Choose another topic</button><button type="button" class="big alt" data-back="menu">Quiz menu</button>';
   $('endc').innerHTML=h;show('end');SND.play(TUNE.end);
 }
 on($('endc'),'click',function(e){
-  if(e.target.id==='again2'){var m=shuffle(R.miss.slice());for(var i=0;i<m.length;i++)shuffle(m[i].opts);start(m);R.practice=1;return}
+  if(e.target.id==='again2'){var m=shuffle(R.miss.slice()),i;for(i=0;i<m.length;i++)shuffle(m[i].opts);var md=CUR.mode;CUR.mode='classic';start(m);CUR.mode=md;R.practice=1;return}
   if(e.target.id==='again'){start();return}
+  if(e.target.id==='newmode'){setup();return}
   var b=up(e.target,'data-back',this);if(b)back(b.getAttribute('data-back'));
 });
 
@@ -658,19 +952,21 @@ on($('endc'),'click',function(e){
 function back(to){if(to==='menu'){$('ttl').innerHTML='Quiz time';paintWishes();show('menu')}else if(to==='school')schoolPick();else triviaPick()}
 on($('menu'),'click',function(e){var b=up(e.target,'data-go',this);if(!b)return;if(b.getAttribute('data-go')==='school')schoolPick();else triviaPick()});
 var PICKED=null;
-function chooseTrivia(name,make,key){CUR={name:name,make:make,key:key||'trivia'};setup()}
+function chooseTrivia(name,make,key,tk,cat,o){CUR={name:name,make:make,key:key||'trivia',tk:tk||'',cat:cat||0};if(o)for(var k in o)CUR[k]=o[k];setup()}
 on($('pick'),'click',function(e){
   var t=e.target,b;
   if(t.id==='fgo'){var w=$('fq').value.replace(/^\s+|\s+$/g,'');if(w)triviaPick(find(w),w);return}
   if(t.id==='sgo'){var w2=$('sq').value.replace(/^\s+|\s+$/g,'');if(w2){addWish(w2,'school');$('sq').value='';$('smsg').innerHTML='<div class="note">&#8220;'+esc(w2)+'&#8221; is on the wish list. Try one of the subjects above while you wait.</div>'}return}
   b=up(t,'data-wish',this);if(b){addWish(b.getAttribute('data-wish'),'trivia');b.outerHTML='<div class="note">&#8220;'+esc(b.getAttribute('data-wish'))+'&#8221; is on the wish list.</div>';return}
-  b=up(t,'data-pk',this);if(b){var p=packById(b.getAttribute('data-pk'));chooseTrivia(p.t,fromPack(p,1));return}
-  b=up(t,'data-ot',this);if(b){var o=D.otdb[+b.getAttribute('data-ot')];chooseTrivia(o.t,function(n,cb){loading();otdb(o.o,n,cb)});return}
+  b=up(t,'data-pk',this);if(b){var p=packById(b.getAttribute('data-pk'));chooseTrivia(p.t,fromPack(p,1),'trivia',p.id,p.o);return}
+  b=up(t,'data-ot',this);if(b){var o=D.otdb[+b.getAttribute('data-ot')];chooseTrivia(o.t,function(n,cb){loading();otdb(o.o,n,cb)},'trivia','ot'+o.o,o.o);return}
   b=up(t,'data-x',this);if(b){var x=b.getAttribute('data-x');
-    if(x==='mix')chooseTrivia('Mixed bag',mixed);
-    else if(x==='reo')chooseTrivia('Te reo Māori',reoMix);
-    else if(x==='tt')chooseTrivia('Times tables',fromGen(GEN.times,SK?SK.band('school-maths',5):4),'school-maths');
-    else if(x==='caps'){needGeo(function(ok){if(ok)chooseTrivia('Capital cities',fromGen(GG.caps,SK?SK.band('school-geo',5):3),'school-geo');else $('pick').insertAdjacentHTML('afterbegin','<div class="note">The country list didn&#8217;t load. Check the internet.</div>')})}
+    if(x==='mix')chooseTrivia('Mixed bag',mixed,'trivia','mix');
+    else if(x==='daily')chooseTrivia('Daily 10',dailyQs,'trivia','',0,{fixed:1,daily:1});
+    else if(x==='again')chooseTrivia('Again pile',function(n,cb){cb(againQs('',n))},'trivia','',0,{fixed:1,again:1});
+    else if(x==='reo')chooseTrivia('Te reo Māori',reoMix,'trivia','reo');
+    else if(x==='tt')chooseTrivia('Times tables',fromGen(GEN.times,SK?SK.band('school-maths',5):4),'school-maths','tt');
+    else if(x==='caps'){needGeo(function(ok){if(ok)chooseTrivia('Capital cities',fromGen(GG.caps,SK?SK.band('school-geo',5):3),'school-geo','caps');else $('pick').insertAdjacentHTML('afterbegin','<div class="note">The country list didn&#8217;t load. Check the internet.</div>')})}
     return}
   b=up(t,'data-sub',this);if(b){var si=+b.getAttribute('data-sub');if(SCHOOL[si].top.length===1&&!SCHOOL[si].top[0].lv)schoolGo(si,0);else topicPick(si);return}
   b=up(t,'data-top',this);if(b){var p2=b.getAttribute('data-top').split(':'),s=SCHOOL[+p2[0]],tp=s.top[+p2[1]];if(tp.lv||tp.tables)levelPick(+p2[0],+p2[1]);else schoolGo(+p2[0],+p2[1]);return}
@@ -704,6 +1000,8 @@ sets();paintWishes();
 if(/[?&]school/.test(location.search))schoolPick();else if(/[?&]trivia/.test(location.search))triviaPick();
 })();
 </script>
+
+
 <script>
 /* =====================================================================
    TYPING PREVIEW: when a text box is in use, a big copy of what you type

@@ -847,7 +847,7 @@ function answer(given,btn){
     if(bon)h+='<span class="why">'+esc(bon)+' was faster, so they get a bonus point!</span>';
     if(!A.ok&&!ok&&S.why&&q.why)h+='<span class="why">'+q.why+'</span>';
     if(note)h+='<span class="why">'+note+'</span>';
-    h+='</div>'+nextBtn();$('res').innerHTML=h;R.pi=A.p;paintTurn();SND.play(A.ok||ok?TUNE.yes:TUNE.no);showNx();return}
+    h+='</div>'+nextBtn();$('res').innerHTML=h;R.pi=A.p;paintTurn();var c0=$('tclk');if(c0)c0.style.display='none';SND.play(A.ok||ok?TUNE.yes:TUNE.no);showNx();return}
   marks(q,[given]);
   if(ok){R.right++;R.streak++}else{R.miss.push(q);R.streak=0}
   note=score(p,q,ok,dt);
@@ -922,7 +922,7 @@ function end(){
     if(R.usual)h+=' '+(avgOf(p0)<R.usual*0.95?'That&#8217;s faster than your usual '+secs(R.usual)+' seconds!':avgOf(p0)>R.usual*1.05?'Your usual is '+secs(R.usual)+' seconds.':'Right on your usual pace.');h+='</p>'}
   /* PLUS: wisdom age */
   if(L&&plus()){var w1=L.w,t0=titleOf(R.w0),t1=titleOf(w1),nt=nextTitle(w1);
-    h+='<div class="wis1"><b>'+esc(me().name)+'&#8217;s wisdom age: '+yrs(w1)+'</b>'+(w1>R.w0?'<span>Up '+(w1-R.w0<10?(Math.round((w1-R.w0)*10)/10).toFixed(1):Math.round(w1-R.w0))+' years this round.</span>':'')+'<span>'+(t1!==t0?'New title: '+t1+'!':'Title: '+t1+'.')+(nt?' Next: '+nt[1]+' at '+num(nt[0])+' years.':'')+'</span>'+(R.ags?'<span>'+R.ags+' off the Again pile.</span>':'')+'</div>'}
+    h+='<div class="wis1"><b>'+esc(me().name)+'&#8217;s wisdom age: '+yrs(w1)+'</b>'+(w1>R.w0?'<span>Up '+(w1-R.w0<10?(Math.round((w1-R.w0)*10)/10).toFixed(1):Math.round(w1-R.w0))+' years this round.</span>':'')+'<span>'+(t1!==t0?'New title: '+t1+'!':'Title: '+t1+'.')+(nt?' Next: '+nt[1]+' at '+num(nt[0])+(nt[0]===1?' year.':' years.'):'')+'</span>'+(R.ags?'<span>'+R.ags+' off the Again pile.</span>':'')+'</div>'}
   /* PLUS: today's board for Daily 10 */
   if(plus()&&CUR.daily&&!R.practice){var first=dailyAdd(p0.name,R.right,Math.round(avgOf(p0))),dd=daily().s.slice().sort(function(a,c){return c.s-a.s||a.t-c.t});
     h+='<p class="ml2" style="margin-top:12px">Today&#8217;s Daily 10</p><table class="board">';for(i=0;i<dd.length;i++)h+='<tr'+(dd[i].n===p0.name?' class="mine"':'')+'><td>'+(M[i]||'')+'</td><td>'+esc(dd[i].n)+'</td><td class="n">'+dd[i].s+'/10</td><td class="n">'+(dd[i].t?secs(dd[i].t)+' s':'')+'</td></tr>';h+='</table>';
@@ -1000,6 +1000,7 @@ sets();paintWishes();
 if(/[?&]school/.test(location.search))schoolPick();else if(/[?&]trivia/.test(location.search))triviaPick();
 })();
 </script>
+
 
 <script>
 /* =====================================================================
