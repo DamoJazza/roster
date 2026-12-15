@@ -2490,6 +2490,19 @@ G.add({
 </script>
 <script>
 /* =====================================================================
+   LINK: Whose call? A card for the bird call game on bird.html (Bird of
+   the day). Remove this block to take the card away.
+   ===================================================================== */
+(function(){
+  var pk=document.getElementById('picker'),a;if(!pk)return;
+  a=document.createElement('a');a.className='card pick';a.href='bird.html#game';
+  a.style.borderTopColor='#2e7d32';a.style.textDecoration='none';a.style.color='inherit';
+  a.innerHTML='<i><svg viewBox="0 0 24 24" fill="none" stroke="#2e7d32" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14c2 4 7 6 12 4l4-2-2-1c1-3 0-6-3-7-2-1-4 0-5 2L4 14z"/><path d="M18 8.5l2.5 .5-2.3 1.2"/></svg></i><b>Whose call?</b><span>Hear a native bird and pick who&#8217;s singing.</span>';
+  pk.appendChild(a);
+})();
+</script>
+<script>
+/* =====================================================================
    TAP SCROLL: the fridge doesn't pass on swipes, so anything that scrolls
    gets arrow buttons. A strip (left/right or up/down) goes under a box that
    scrolls, and two round buttons at the bottom right move the whole page
