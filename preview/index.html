@@ -560,6 +560,7 @@ body.mdopen>#tp{z-index:30}
 .mdl b{display:block;font-size:26px;color:#1d2633}
 .mds{background:#f1ecff;border-radius:16px;padding:10px 14px;font-weight:800}
 #myday .wl{margin:12px 0 2px;font-weight:900;font-size:20px}
+#mdbox>.wgo{margin:4px 22px 20px}
 #mdline{width:100%;min-height:56px;font-size:22px;border:2px solid #d8ccb9;border-radius:14px;padding:8px 12px;font-family:inherit}
 .mdst{border-top:1px solid #efe6d8;padding:8px 0}
 .mdst small{display:block;font-weight:900;color:#5b6673}
@@ -1973,7 +1974,6 @@ App.add({
   function seedOf(s){var h=2166136261,i;for(i=0;i<s.length;i++){h^=s.charCodeAt(i);h=(h*16777619)>>>0}return h}
   function rng(seed){var s=seed||1;return function(){s=(s*1103515245+12345)>>>0;return ((s>>>8)&65535)/65536}}
   function pick(r,a){return a[Math.floor(r()*a.length)]}
-  function low1(s){return s.charAt(0).toLowerCase()+s.slice(1)}
   function strip(h){var d=document.createElement('div');d.innerHTML=h;return d.textContent||d.innerText||''}
   /* ---- the forecast's words ---- */
   var OPEN=['The fridge has looked into its crystal ice cube, and it says:','The magnets have spoken. Here is your forecast:','Fresh from the fridge&#8217;s cosmic crisper drawer:','The stars over the kitchen have lined up just for you:'];
@@ -2020,8 +2020,10 @@ App.add({
     var r=rng(seed),m=c.mood||'happy',b=c.best||'a nice surprise',f=c.funny||'',s=[];
     s.push(pick(r,['Once upon a today, ','In a house not far from the fridge, ','This is the true story of how ','Breaking news from the kitchen: '])+'<b>'+esc(nm)+'</b> '+pick(r,['woke up feeling ','started the day ','set off ','was having a day that felt '])+(m==='a bit grumpy'?'a bit grumpy (it happens to everyone)':m)+'.');
     s.push(pick(r,['The best bit was ','Everything got better because of ','The highlight, the absolute top moment, was ','Nobody could have guessed the best part: '])+b+'.');
-    if(f)s.push(pick(r,['Then came ','There was also ','The funniest moment? '])+low1(f)+pick(r,[', and the whole fridge giggled.','. It will go down in history.','. Classic.']));
-    if(line)s.push(esc(nm)+' says: &#8220;'+esc(line)+'&#8221;');
+    if(f===FUNNY[FUNNY.length-1])s.push('Nothing funny has happened yet, but there&#8217;s still time.');
+    else if(f){var st=pick(r,['Then came ','There was also ','The funniest moment? '])
+      s.push(st+(st.charAt(st.length-2)==='?'?f.charAt(0).toUpperCase()+f.slice(1):f)+pick(r,[', and the whole fridge giggled.','. It will go down in history.','. Classic.']))}
+    if(line)s.push(esc(nm)+' says: &#8220;'+esc(line.charAt(0).toUpperCase()+line.slice(1))+(/[.!?]$/.test(line)?'':'.')+'&#8221;');
     s.push(pick(r,['The end. Tomorrow&#8217;s chapter starts at breakfast.','And that, friends, was a day well lived.','Stay tuned for the sequel.','The fridge gives this day a big gold star.']));
     return s.join(' ');
   }
@@ -2056,8 +2058,8 @@ App.add({
       if(a==='tf'){me.tab='f';me.draw();return}
       if(a==='tt'){me.tab='t';me.draw();return}
       if(a==='say'){me.say($('mdtext').innerHTML);return}
-      if(a==='pick'){var k=b.getAttribute('data-k'),L=k==='mood'?MOODS:k==='best'?BEST:FUNNY,v=L[+b.getAttribute('data-v')];me.pick[k]=me.pick[k]===v?'':v;
-        line=$('mdline')?$('mdline').value:'';me.draw();if($('mdline'))$('mdline').value=line;return}
+      if(a==='pick'){var k=b.getAttribute('data-k'),L=k==='mood'?MOODS:k==='best'?BEST:FUNNY,v=L[+b.getAttribute('data-v')],sib=b.parentNode.childNodes,j;me.pick[k]=me.pick[k]===v?'':v;
+        for(j=0;j<sib.length;j++)setClass(sib[j],'on',sib[j]===b&&me.pick[k]===v);return}
       if(a==='make'){line=$('mdline')?$('mdline').value.replace(/^\s+|\s+$/g,''):'';
         o=load(me.id);o.list.unshift({d:LONGD[n.getDay()]+' '+n.getDate()+' '+MONTHS[n.getMonth()],s:story(p.name,me.pick,line,seedOf(p.name+n.getTime()))});
         if(o.list.length>KEEP)o.list.length=KEEP;keep(me.id,o);me.pick={};me.draw();return}
