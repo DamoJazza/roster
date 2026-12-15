@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>What's new</title>
+<!--
+  WHAT'S NEW: a walk-through of everything new on the fridge. New games get
+  a quick how to play; changed games get patch notes and whose idea it was.
+  Every card also has a few "could add next" ideas to spark new ones.
+  The list itself is in news-data.js: add one line there for each new thing.
+  Each person who signs in (Who's here) has their own "seen up to" mark, so
+  they only get the things they haven't seen. Home offers the new things
+  when someone signs in (Show me, Not now or Skip these); that can be
+  switched off in this page's settings.
+  Kept on this screen: 'family-news' (settings) and 'family-news-seen' plus
+  'family-news-seen@<person>' (what's been seen). No sound, no microphone.
+  Taps only. Self-contained ES5. Blocks: MAIN VOLUME, HELPERS, SETTINGS,
+  WHAT'S BEEN SEEN, THE LIST, THE WALK-THROUGH, TAP SCROLL.
+  new.html?walk opens straight into the new things.
+  To remove: delete this page, news-data.js, the What's new tile in
+  index.html (and its script line) and the WHAT'S NEW ON SIGN-IN block.
+-->
+<style>
+[hidden]{display:none!important}
+*{-webkit-box-sizing:border-box;box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#0b4f6c;background:-webkit-linear-gradient(160deg,#0b4f6c 0%,#01796f 60%,#2a9d8f 100%);background:linear-gradient(160deg,#0b4f6c 0%,#01796f 60%,#2a9d8f 100%);color:#1d2633;font-family:"SamsungOne","Samsung Sans",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:22px;font-weight:600;min-height:100vh}
+button,a{font-family:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+#top{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:12px}
+#top h1{margin:0 0 0 14px;font-size:40px;font-weight:900;color:#ffffff;-webkit-flex:1;flex:1}
+.hb{display:inline-block;background:#ffffff;border:0;color:#0b4f6c;border-radius:16px;min-height:60px;padding:14px 20px;font-weight:900;font-size:22px;text-decoration:none;margin-right:8px}
+.card{background:#ffffff;border-radius:28px;box-shadow:0 10px 28px rgba(0,0,0,.3);padding:20px 22px;margin:0 0 16px}
+.card h2{margin:0 0 8px;font-size:32px;font-weight:900}
+.card p{margin:6px 0;line-height:1.35}
+.hint{font-size:18px;color:#5b6673}
+.btn{display:inline-block;border:3px solid #cfe8e4;border-radius:18px;min-height:64px;padding:10px 20px;margin:6px 8px 6px 0;font-size:24px;font-weight:900;background:#eef8f6;color:#0b4f6c}
+.btn:active{-webkit-transform:scale(.96);transform:scale(.96)}
+.btn.go{background:#01796f;border-color:#01796f;color:#ffffff}
+.btn.sel{background:#0b4f6c;border-color:#0b4f6c;color:#ffffff}
+.btn[disabled]{opacity:.4}
+.mode{display:block;width:100%;text-align:left;border:0;border-top:12px solid #01796f;border-radius:28px;background:#ffffff;padding:22px;margin:0 0 16px;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+.mode b{display:block;font-size:36px;font-weight:900;color:#0b4f6c}
+.mode span{display:block;font-size:20px;color:#4b5664;margin-top:4px}
+.mode.soon{opacity:.75;border-top-color:#9aa5b1}
+@-webkit-keyframes pop{from{opacity:0;-webkit-transform:scale(.94)}to{opacity:1;-webkit-transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+body{background:#3b1f6e;background:-webkit-linear-gradient(160deg,#ff6f00 0%,#c2185b 45%,#3b1f6e 100%);background:linear-gradient(160deg,#ff6f00 0%,#c2185b 45%,#3b1f6e 100%)}
+.hb{color:#3b1f6e}
+.btn{border-color:#f3d9e6;background:#fff4f8;color:#3b1f6e}
+.btn.go{background:#c2185b;border-color:#c2185b;color:#ffffff}
+.btn.sel{background:#3b1f6e;border-color:#3b1f6e;color:#ffffff}
+.pop{-webkit-animation:pop .35s ease-out both;animation:pop .35s ease-out both}
+/* ===== MENU ===== */
+.hello h2{font-size:38px}
+.count{display:inline-block;background:#ff6f00;color:#ffffff;border-radius:18px;padding:2px 14px;font-weight:900}
+.day{margin:18px 4px 8px;color:#ffffff;font-size:24px;font-weight:900;letter-spacing:.04em}
+.row{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;width:100%;text-align:left;border:0;border-left:12px solid #c2185b;border-radius:22px;background:#ffffff;padding:14px 16px;margin:0 0 10px;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.row .ic{-webkit-flex:none;flex:none;width:64px;height:64px;border-radius:18px;margin-right:14px;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center}
+.row .ic svg{width:40px;height:40px}
+.row .tx{-webkit-flex:1;flex:1;min-width:0}
+.row b{display:block;font-size:26px;font-weight:900;color:#1d2633}
+.row small{display:block;font-size:19px;color:#5b6673;margin-top:2px}
+.row .dot{-webkit-flex:none;flex:none;width:18px;height:18px;border-radius:50%;background:#ff6f00;margin-left:10px}
+.tag{display:inline-block;border-radius:12px;padding:2px 12px;font-size:16px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;color:#ffffff;vertical-align:middle}
+.tag.new{background:#2e7d32}
+.tag.better{background:#ef6c00}
+/* ===== WALK ===== */
+.bar{height:16px;border-radius:8px;background:rgba(255,255,255,.3);overflow:hidden;margin:0 0 10px}
+.bar i{display:block;height:16px;width:100%;background:#ffffff;-webkit-transform-origin:0 50%;transform-origin:0 50%;-webkit-transition:-webkit-transform .4s;transition:transform .4s}
+.ofn{color:#ffffff;font-weight:900;font-size:22px;margin:0 4px 10px}
+.wcard{border-top:16px solid #c2185b;position:relative;overflow:hidden}
+.big{float:right;width:120px;height:120px;border-radius:32px;margin:0 0 10px 16px;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;-webkit-animation:bob 2.4s ease-in-out infinite;animation:bob 2.4s ease-in-out infinite}
+.big svg{width:76px;height:76px}
+@-webkit-keyframes bob{0%,100%{-webkit-transform:translateY(0) rotate(-3deg)}50%{-webkit-transform:translateY(-8px) rotate(3deg)}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
+.wcard h2{font-size:42px;margin:8px 0 4px}
+.when{font-size:19px;color:#5b6673;font-weight:800}
+.where{clear:both;background:#f6f3ff;border-radius:16px;padding:10px 14px;margin:12px 0;font-weight:800}
+.sec{font-size:18px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;margin:16px 0 6px}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{position:relative;padding:6px 0 6px 52px;line-height:1.35;min-height:44px}
+.steps li:before{counter-increment:s;content:counter(s);position:absolute;left:0;top:4px;width:38px;height:38px;border-radius:50%;background:#2e7d32;color:#ffffff;text-align:center;line-height:38px;font-weight:900}
+.notes{margin:0;padding:0;list-style:none}
+.notes li{position:relative;padding:6px 0 6px 40px;line-height:1.35}
+.notes li:before{content:'';position:absolute;left:6px;top:13px;width:16px;height:16px;border-radius:4px;background:#ef6c00;-webkit-transform:rotate(45deg);transform:rotate(45deg)}
+.idea{display:inline-block;background:#fff3e0;color:#8a3b00;border-radius:16px;padding:6px 14px;font-weight:900;margin-top:10px}
+.next span{display:inline-block;background:#f3e5f5;color:#4a148c;border-radius:16px;padding:6px 14px;margin:0 8px 8px 0;font-weight:800;font-size:20px}
+.nav{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-align-items:center;align-items:center}
+.nav .sp{-webkit-flex:1;flex:1}
+.slide{-webkit-animation:slide .4s ease-out both;animation:slide .4s ease-out both}
+.slideb{-webkit-animation:slideb .4s ease-out both;animation:slideb .4s ease-out both}
+@-webkit-keyframes slide{from{opacity:0;-webkit-transform:translateX(60px)}to{opacity:1;-webkit-transform:none}}
+@keyframes slide{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:none}}
+@-webkit-keyframes slideb{from{opacity:0;-webkit-transform:translateX(-60px)}to{opacity:1;-webkit-transform:none}}
+@keyframes slideb{from{opacity:0;transform:translateX(-60px)}to{opacity:1;transform:none}}
+.end{text-align:center}
+.end .star{display:inline-block;font-size:120px;color:#ffb300;-webkit-animation:spin 1.2s ease-out both;animation:spin 1.2s ease-out both}
+@-webkit-keyframes spin{from{opacity:0;-webkit-transform:scale(.2) rotate(-180deg)}to{opacity:1;-webkit-transform:none}}
+@keyframes spin{from{opacity:0;transform:scale(.2) rotate(-180deg)}to{opacity:1;transform:none}}
+.setrow{margin:10px 0}
+.setrow b{display:block;margin-bottom:2px}
+/* fridge fit */
+html.fit body{font-size:28px}
+html.fit #top h1{font-size:56px}
+html.fit .btn{font-size:30px;min-height:84px}
+html.fit .row b{font-size:34px}
+html.fit .row small{font-size:24px}
+html.fit .wcard h2{font-size:54px}
+html.fit .card p,html.fit .steps li,html.fit .notes li{font-size:30px}
+html.fit .next span{font-size:26px}
+html.fit .hint{font-size:24px}
+/* ===== TAP SCROLL: arrow buttons for anything that scrolls (the fridge doesn't pass on swipes). Remove with its script block. ===== */
+.tsbar{display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center;margin:.3em 0}
+.tsbar button{min-width:3.4em;min-height:2.6em;margin:0 .3em;border-radius:.7em;background:#233142;color:#ffffff;font-weight:900;font-size:1.05em;border:0;cursor:pointer}
+#tspage{position:fixed;right:.4em;bottom:.6em;z-index:15;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
+#tspage button{width:2.9em;height:2.9em;margin-top:.35em;border-radius:50%;background:#233142;background:rgba(35,49,66,.82);color:#ffffff;font-size:1.15em;border:2px solid #ffffff;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#tspage button[disabled]{opacity:.3}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="top"><a class="hb" href="./">Home</a><a class="hb" href="games.html">Games</a><h1>What&#8217;s new</h1></div>
+  <div id="menu"></div>
+  <div id="walk" hidden></div>
+  <div id="end" hidden></div>
+</div>
+<script>
+/* =====================================================================
+   MAIN VOLUME AND MICROPHONE (the same block on every fridge page)
+   One volume for every sound the pages make: games, Backwards talk,
+   Read aloud and the sound checks. It is kept on this screen in
+   'family-volume' (0 to 100 in steps of 10; 0 means sound off), and the
+   loudness is squared, so each step is easy to hear. Ted's walk alarm keeps
+   its own volume, so turning the games down doesn't quiet it.
+   'family-mic' is the microphone switch: 'on' lets Backwards talk ask for
+   the microphone; anything else (including never set) keeps it off.
+   Both are changed under Edit on the roster page; volume also on Home.
+   To remove: delete this block. Pages then play at full volume and treat
+   the microphone as switched off.
+   ===================================================================== */
+var FamSound={
+  KV:'family-volume',KM:'family-mic',DEF:70,
+  vol:function(){var v=this.DEF,s;try{s=localStorage.getItem(this.KV);if(s!==null&&s!==''&&!isNaN(+s))v=Math.max(0,Math.min(100,Math.round(+s/10)*10))}catch(e){}return v},
+  setVol:function(v){v=Math.max(0,Math.min(100,Math.round(v/10)*10));try{localStorage.setItem(this.KV,String(v))}catch(e){}return v},
+  step:function(d){return this.setVol(this.vol()+d*10)},
+  level:function(){var v=this.vol()/100;return v*v},
+  label:function(){var v=this.vol();return v?v+'%':'Sound off'},
+  micOn:function(){try{return localStorage.getItem(this.KM)==='on'}catch(e){return false}},
+  setMic:function(v){try{localStorage.setItem(this.KM,v?'on':'off')}catch(e){}}
+};</script>
+<script src="family.js?v=3"></script>
+<script src="news-data.js?v=1"></script>
+<script>
+(function(){
+'use strict';
+/* =====================================================================
+   HELPERS
+   ===================================================================== */
+function $(id){return document.getElementById(id)}
+function on(el,ev,fn){el.addEventListener(ev,fn,false)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function up(el,attr,stop){while(el&&el!==stop&&el.nodeType===1){if(el.getAttribute(attr)!==null)return el;el=el.parentNode}return null}
+function fit(){
+  var w=window.innerWidth,h=window.innerHeight,f=h>w*1.2&&w>=700,z=f?Math.max(0.8,Math.min(2.4,w/1080)):1;
+  document.documentElement.className=f?'fit':'';document.body.style.zoom=f?String(z):'';
+}
+fit();on(window,'resize',fit);
+if(!window.News){$('menu').innerHTML='<div class="card"><h2>What&#8217;s new is missing</h2><p>The list didn&#8217;t load. Try again in a moment.</p></div>';return}
+var VIEWS=['menu','walk','end'];
+function show(v){for(var i=0;i<VIEWS.length;i++)$(VIEWS[i]).hidden=VIEWS[i]!==v;window.scrollTo(0,0)}
+var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function ymd(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function dayName(s){
+  var t=new Date(),y=new Date(t.getTime()-864e5),p=s.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]);
+  if(s===ymd(t))return 'Today';if(s===ymd(y))return 'Yesterday';
+  return WD[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()];
+}
+function ico(e,c,sz){return '<svg viewBox="0 0 24 24" width="'+sz+'" height="'+sz+'" fill="none" stroke="'+c+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+e.i+'</svg>'}
+function soft(c){return c+'22'}
+
+/* back to Home after 10 quiet minutes */
+var lastT=new Date().getTime();
+(function(){var ev=['touchstart','mousedown','keydown'],i;for(i=0;i<ev.length;i++)document.addEventListener(ev[i],function(){lastT=new Date().getTime()},true)})();
+setInterval(function(){if(new Date().getTime()-lastT>=10*60000)location.href='./'},15000);
+
+/* =====================================================================
+   SETTINGS ('family-news' on this screen, through News.sets)
+     ask    offer the new things when someone signs in on Home (on)
+     auto   turn to the next card by itself after this many seconds (0 = off)
+     order  'new' newest first, or 'old' oldest first
+   ===================================================================== */
+var S=News.sets(),me=News.who(),filter='fresh',walkList=[],at=0,viewed={},autoT=0,dir=1;
+function keepS(){News.keepSets(S)}
+
+/* =====================================================================
+   WHAT'S BEEN SEEN: each person has a "seen up to" number. As cards are
+   looked at, it moves up to the highest number with nothing unseen below
+   it, so skipping out halfway still remembers what was seen.
+   ===================================================================== */
+function saveSeen(){
+  var s=News.seen(),L=News.LIST.slice(0).sort(function(a,b){return a.n-b.n}),i,top=s;
+  for(i=0;i<L.length;i++){if(L[i].n<=s)continue;if(viewed[L[i].n])top=L[i].n;else break}
+  if(top>s)News.markSeen(top);
+}
+
+/* =====================================================================
+   THE LIST
+   ===================================================================== */
+function pickList(f){
+  var L=News.LIST.slice(0),r=[],i,cut=ymd(new Date(new Date().getTime()-7*864e5)),s=News.seen();
+  for(i=0;i<L.length;i++){
+    if(f==='fresh'&&L[i].n<=s)continue;
+    if(f==='week'&&L[i].day<cut)continue;
+    r.push(L[i])}
+  r.sort(function(a,b){return S.order==='old'?a.n-b.n:b.n-a.n});
+  return r;
+}
+function menu(){
+  stopAuto();me=News.who();
+  var fr=News.unseen(),L,h='',i,e,lastDay='',nm=me?esc(me.name):'';
+  if(filter==='fresh'&&!fr)filter='week';
+  L=pickList(filter);
+  h+='<div class="card hello pop"><h2>'+(nm?'Hi, '+nm+'!':'What&#8217;s new on the fridge')+'</h2>'
+    +(fr?'<p><span class="count">'+fr+'</span> new '+(fr===1?'thing':'things')+' since '+(nm?'you':'this screen')+' last looked.</p>'
+       :'<p>You&#8217;re all caught up. Here&#8217;s what arrived this week.</p>')
+    +'<p class="hint">New games come with how to play. Changed games come with patch notes and whose idea it was.'+(nm?'':' Sign in at the top so the fridge remembers what you&#8217;ve seen.')+'</p>'
+    +'<button type="button" class="btn go" data-m="go">'+(filter==='fresh'?'Show me what&#8217;s new':'Start the walk-through')+'</button>'
+    +'<p>'+chip('fresh','New for '+(nm?'me':'this screen'),!fr)+chip('week','This week')+chip('all','Everything')+'</p></div>';
+  for(i=0;i<L.length;i++){e=L[i];
+    if(e.day!==lastDay){lastDay=e.day;h+='<div class="day">'+dayName(e.day)+'</div>'}
+    h+='<button type="button" class="row pop" data-i="'+i+'" style="border-left-color:'+e.c+'"><span class="ic" style="background:'+soft(e.c)+'">'+ico(e,e.c,40)+'</span>'
+      +'<span class="tx"><b>'+esc(e.t)+' <span class="tag '+e.kind+'">'+(e.kind==='new'?'New':'Patch notes')+'</span></b><small>'+esc(e.what)+'</small></span>'
+      +(e.n>News.seen()?'<span class="dot" aria-label="Not seen yet"></span>':'')+'</button>';
+  }
+  if(!L.length)h+='<div class="card"><p>Nothing here yet.</p></div>';
+  h+=setsCard();
+  $('menu').innerHTML=h;walkList=L;show('menu');
+}
+function chip(f,lbl,dis){return '<button type="button" class="btn'+(filter===f?' sel':'')+'" data-f="'+f+'"'+(dis?' disabled':'')+'>'+lbl+'</button>'}
+function setsCard(){
+  function b(k,v,l){return '<button type="button" class="btn'+(S[k]===v?' sel':'')+'" data-s="'+k+'" data-v="'+v+'">'+l+'</button>'}
+  return '<div class="card"><h2>Settings</h2>'
+    +'<div class="setrow"><b>Ask when someone signs in on Home</b>'+b('ask',true,'On')+b('ask',false,'Off')+'</div>'
+    +'<div class="setrow"><b>Turn to the next card by itself</b>'+b('auto',0,'Off')+b('auto',10,'10 s')+b('auto',20,'20 s')+b('auto',30,'30 s')+'</div>'
+    +'<div class="setrow"><b>Order</b>'+b('order','new','Newest first')+b('order','old','Oldest first')+'</div>'
+    +'<div class="setrow"><b>For '+(me?esc(me.name):'this screen')+'</b><button type="button" class="btn" data-m="all-seen">Mark everything as seen</button><button type="button" class="btn" data-m="reset">Show everything as new again</button></div>'
+    +'<p class="hint">What&#8217;s been seen is kept on this screen, for each person who signs in.</p></div>';
+}
+on($('menu'),'click',function(e){
+  var b=up(e.target,'data-m',$('menu')),a;
+  if(b){a=b.getAttribute('data-m');
+    if(a==='go'){startWalk(0);return}
+    if(a==='all-seen'){News.markSeen(News.last());filter='week';menu();return}
+    if(a==='reset'){try{localStorage.removeItem(me?'family-news-seen@'+me.id:'family-news-seen')}catch(x){}filter='fresh';menu();return}
+  }
+  b=up(e.target,'data-f',$('menu'));if(b){filter=b.getAttribute('data-f');menu();return}
+  b=up(e.target,'data-s',$('menu'));if(b){var k=b.getAttribute('data-s'),v=b.getAttribute('data-v');
+    S[k]=v==='true'?true:v==='false'?false:isNaN(+v)?v:+v;keepS();
+    var y=window.pageYOffset||document.documentElement.scrollTop||0;menu();window.scrollTo(0,y);return}
+  b=up(e.target,'data-i',$('menu'));if(b)startWalk(+b.getAttribute('data-i'));
+});
+
+/* =====================================================================
+   THE WALK-THROUGH: one card at a time, Back and Next.
+   ===================================================================== */
+function stopAuto(){clearTimeout(autoT);autoT=0}
+function startWalk(i){if(!walkList.length)return;at=Math.max(0,Math.min(walkList.length-1,i));dir=1;card()}
+function card(){
+  stopAuto();
+  var e=walkList[at],n=walkList.length,h='',i;viewed[e.n]=true;saveSeen();
+  h+='<div class="bar"><i style="-webkit-transform:scaleX('+((at+1)/n).toFixed(3)+');transform:scaleX('+((at+1)/n).toFixed(3)+')"></i></div>'
+    +'<div class="ofn">'+(at+1)+' of '+n+'</div>'
+    +'<div class="card wcard '+(dir>0?'slide':'slideb')+'" style="border-top-color:'+e.c+'">'
+    +'<span class="big" style="background:'+soft(e.c)+'">'+ico(e,e.c,76)+'</span>'
+    +'<span class="tag '+e.kind+'">'+(e.kind==='new'?'New':'Patch notes')+'</span> <span class="when">'+dayName(e.day)+'</span>'
+    +'<h2>'+esc(e.t)+'</h2><p>'+esc(e.what)+'</p>'
+    +'<div class="where">Find it: '+esc(e.where)+'</div>';
+  if(e.how&&e.how.length){h+='<div class="sec" style="color:#2e7d32">How to play</div><ol class="steps">';for(i=0;i<e.how.length;i++)h+='<li>'+esc(e.how[i])+'</li>';h+='</ol>'}
+  if(e.notes&&e.notes.length){h+='<div class="sec" style="color:#ef6c00">Patch notes</div><ul class="notes">';for(i=0;i<e.notes.length;i++)h+='<li>'+esc(e.notes[i])+'</li>';h+='</ul>'}
+  if(e.idea)h+='<div class="idea">Idea: '+esc(e.idea)+'</div>';
+  if(e.next&&e.next.length){h+='<div class="sec" style="color:#6a1b9a">Could add next</div><div class="next">';for(i=0;i<e.next.length;i++)h+='<span>&#10022; '+esc(e.next[i])+'</span>';h+='</div><p class="hint">Got a better idea? Tell Dad, and it might be next.</p>'}
+  h+='</div><div class="nav"><button type="button" class="btn" data-w="back"'+(at?'':' disabled')+'>&#8249; Back</button>'
+    +(e.go?'<button type="button" class="btn" data-w="there">Take me there</button>':'')
+    +'<span class="sp"></span><button type="button" class="btn" data-w="list">List</button>'
+    +'<button type="button" class="btn go" data-w="next">'+(at<n-1?'Next &#8250;':'Finish')+'</button></div>';
+  $('walk').innerHTML=h;show('walk');
+  if(S.auto&&at<n-1)autoT=setTimeout(function(){go(1)},S.auto*1000);
+}
+function go(d){dir=d;if(at+d<0)return;if(at+d>=walkList.length){finish();return}at+=d;card()}
+function finish(){
+  stopAuto();
+  $('end').innerHTML='<div class="card end pop"><div class="star">&#9733;</div><h2>That&#8217;s everything!</h2><p>'+(me?esc(me.name)+', you&#8217;re':'You&#8217;re')+' all caught up. New things will turn up here as they arrive.</p>'
+    +'<button type="button" class="btn go" data-e="list">Back to the list</button><a class="btn" href="games.html" style="text-decoration:none">Games</a><a class="btn" href="./" style="text-decoration:none">Home</a></div>';
+  show('end');
+}
+/* a tap anywhere resets the auto timer, so nobody is rushed mid-read */
+on(document,'mousedown',function(){if(autoT){stopAuto();if(S.auto&&!$('walk').hidden&&at<walkList.length-1)autoT=setTimeout(function(){go(1)},S.auto*1000)}});
+on($('walk'),'click',function(e){
+  var b=up(e.target,'data-w',$('walk'));if(!b||b.disabled)return;var a=b.getAttribute('data-w');
+  if(a==='back')go(-1);else if(a==='next')go(1);else if(a==='list')menu();
+  else if(a==='there'){var u=walkList[at].go;stopAuto();if(u)location.href=u}
+});
+on($('end'),'click',function(e){var b=up(e.target,'data-e',$('end'));if(b)menu()});
+
+/* START: new.html?walk goes straight into the new things (from Home's sign-in offer) */
+filter='fresh';
+if(/[?&]walk\b/.test(location.search)&&News.unseen()){walkList=pickList('fresh');startWalk(0)}else menu();
+})();
+</script>
+<script>
+/* =====================================================================
+   TAP SCROLL: the fridge doesn't pass on swipes, so two round buttons at
+   the bottom right move the page when it is taller than the screen.
+   Remove this script block and the TAP SCROLL CSS block to take it away.
+   ===================================================================== */
+(function(){
+  'use strict';
+  var pb=null;
+  function top(){return window.pageYOffset||document.documentElement.scrollTop||document.body.scrollTop||0}
+  function check(){
+    var h=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight),v=window.innerHeight,t=top(),j;
+    if(!pb){pb=document.createElement('div');pb.id='tspage';pb.innerHTML='<button type="button" data-tp="-1" aria-label="Page up">&#9650;</button><button type="button" data-tp="1" aria-label="Page down">&#9660;</button>';document.body.appendChild(pb)}
+    pb.hidden=!(h>v+8);j=pb.getElementsByTagName('button');j[0].disabled=t<4;j[1].disabled=t+v>=h-4;
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target;while(b&&b.nodeType===1&&!b.getAttribute('data-tp'))b=b.parentNode;
+    if(!b||b.nodeType!==1)return;window.scrollBy(0,Math.round(window.innerHeight*0.7)*(+b.getAttribute('data-tp')));setTimeout(check,350);
+  },false);
+  window.addEventListener('resize',check,false);window.addEventListener('scroll',check,false);
+  setInterval(check,1500);setTimeout(check,300);
+})();
+</script>
+</body>
+</html>
