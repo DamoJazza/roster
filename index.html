@@ -296,6 +296,18 @@ html.fit #home .tsoon{font-size:18px;padding:4px 14px}
 html.fit #home .tgo{font-size:64px;right:26px;top:18px}
 html.fit #home .hfoot{-webkit-flex:none;flex:none;font-size:20px}
 
+/* ===== SOUND AND MICROPHONE (Home volume bar and the Edit box) ===== */
+#home #hvol{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;margin:12px 0 0}
+#home #hvol b{display:inline-block;min-width:7.2em;text-align:center;font-size:24px;font-weight:900;color:#1d2633}
+#home #hvol button{min-width:84px;min-height:70px;margin:0 8px;border-radius:20px;border:3px solid #d8ccb9;background:rgba(255,255,255,.92);font-size:40px;font-weight:900;line-height:1;color:#1d2633;box-shadow:0 4px 12px rgba(60,40,20,.12)}
+#home #hvol button:active{-webkit-transform:scale(.94);transform:scale(.94)}
+#home #hvol .hvi{width:40px;height:40px;margin-right:6px}
+html.fit #home #hvol{-webkit-flex:none;flex:none}
+html.fit #home #hvol b{font-size:30px}
+html.fit #home #hvol button{min-width:110px;min-height:90px;font-size:52px}
+#sndsec .awh{display:inline-block;margin:6px 14px 6px 0;font-weight:800}
+#sndsec .awh b{display:inline-block;min-width:6.4em;text-align:center}
+
 /* ===== SLEEPS UNTIL (home page) ===== */
 #home .hcount{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-align-items:center;align-items:center;margin-top:10px}
 #home .hcount:empty{display:none}
@@ -615,6 +627,11 @@ html.fit #myday .wb{font-size:28px;min-height:72px}
         <textarea id="bk" placeholder="Paste a backup here"></textarea>
       </div>
     </div>
+    <!-- ===== SOUND AND MICROPHONE: this screen only ===== -->
+    <div id="sndsec"><h2>Sound and microphone</h2>
+      <p class="hint">One volume for every sound the fridge pages make: games, Backwards talk and Read aloud. It&#8217;s also on the Home page. Ted&#8217;s walk alarm keeps its own volume below. The microphone stays off unless you switch it on here; while it&#8217;s off, Backwards talk can&#8217;t ask for it. When it&#8217;s on, it is only used while someone is recording.</p>
+      <div id="sndui"></div>
+    </div>
     <!-- ===== KEEP AWAKE: optional, set hours only ===== -->
     <div id="awakesec"><h2>Keep the screen awake</h2>
       <p class="hint">Off unless you switch it on. Between these hours the page asks the fridge to keep its screen on while the roster is open. Outside them the screen sleeps as normal, which is kinder to an older screen. Fridge check shows which way works.</p>
@@ -717,6 +734,7 @@ html.fit #myday .wb{font-size:28px;min-height:72px}
   <div id="who"></div>
   <div id="hmorn" hidden></div>
   <div class="tiles" id="tiles"></div>
+  <div id="hvol" aria-label="Volume"></div>
   <div class="hfoot" id="hfoot"></div>
   <div class="htoast" id="htoast" hidden></div>
 </div></div>
@@ -744,6 +762,31 @@ html.fit #myday .wb{font-size:28px;min-height:72px}
   <div id="walbtns"><button type="button" class="btn walon" data-wa="on">I&#8217;m on it!</button><button type="button" class="btn walsn" data-wa="snooze">Snooze</button><button type="button" class="btn walq" data-wa="quiet">Quiet for today</button></div>
 </div></div>
 
+<script>
+/* =====================================================================
+   MAIN VOLUME AND MICROPHONE (the same block on every fridge page)
+   One volume for every sound the pages make: games, Backwards talk,
+   Read aloud and the sound checks. It is kept on this screen in
+   'family-volume' (0 to 100 in steps of 10; 0 means sound off), and the
+   loudness is squared, so each step is easy to hear. Ted's walk alarm keeps
+   its own volume, so turning the games down doesn't quiet it.
+   'family-mic' is the microphone switch: 'on' lets Backwards talk ask for
+   the microphone; anything else (including never set) keeps it off.
+   Both are changed under Edit on the roster page; volume also on Home.
+   To remove: delete this block. Pages then play at full volume and treat
+   the microphone as switched off.
+   ===================================================================== */
+var FamSound={
+  KV:'family-volume',KM:'family-mic',DEF:70,
+  vol:function(){var v=this.DEF,s;try{s=localStorage.getItem(this.KV);if(s!==null&&s!==''&&!isNaN(+s))v=Math.max(0,Math.min(100,Math.round(+s/10)*10))}catch(e){}return v},
+  setVol:function(v){v=Math.max(0,Math.min(100,Math.round(v/10)*10));try{localStorage.setItem(this.KV,String(v))}catch(e){}return v},
+  step:function(d){return this.setVol(this.vol()+d*10)},
+  level:function(){var v=this.vol()/100;return v*v},
+  label:function(){var v=this.vol();return v?v+'%':'Sound off'},
+  micOn:function(){try{return localStorage.getItem(this.KM)==='on'}catch(e){return false}},
+  setMic:function(v){try{localStorage.setItem(this.KM,v?'on':'off')}catch(e){}}
+};
+</script>
 <script>
 /* MODULE: on-screen error log. Only runs when the address has ?debug in it,
    so the fridge can show its own errors (it has no developer tools).
@@ -2051,7 +2094,7 @@ App.add({
       }
       $('mdbox').innerHTML=h;
     },
-    say:function(html){if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(strip(html).replace(/\s+/g,' '));u.lang='en-NZ';u.rate=0.98;u.pitch=1.15;speechSynthesis.speak(u)}catch(e){}},
+    say:function(html){if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;var lv=window.FamSound?FamSound.level():1;if(!lv)return;try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(strip(html).replace(/\s+/g,' '));u.lang='en-NZ';u.rate=0.98;u.pitch=1.15;u.volume=lv;speechSynthesis.speak(u)}catch(e){}},
     act:function(a,b){
       var me=this,o,line,p=App.person(me.id),n=new Date();
       if(a==='x'){me.close();return}
@@ -2076,6 +2119,39 @@ App.add({
   });
 })();
 
+/* =====================================================================
+   MODULE: sound and microphone settings (uses the MAIN VOLUME block).
+   Draws the volume bar on Home and the Sound and microphone box under
+   Edit. Each change plays a short blip at the new volume.
+   To remove: delete this module, the SOUND AND MICROPHONE CSS, #hvol and
+   the #sndsec box.
+   ===================================================================== */
+App.add({
+  ac:null,
+  blip:function(){
+    if(!window.FamSound)return;var A=window.AudioContext||window.webkitAudioContext,ac,o,g,t,v=0.35*FamSound.level();if(!A||!v)return;
+    try{if(!this.ac)this.ac=new A();ac=this.ac;if(ac.resume&&ac.state==='suspended')ac.resume();
+      o=ac.createOscillator();g=ac.createGain?ac.createGain():ac.createGainNode();try{o.type='sine'}catch(e){}o.frequency.value=740;t=ac.currentTime+0.02;
+      g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v,t+0.02);g.gain.linearRampToValueAtTime(0.0001,t+0.22);
+      o.connect(g);g.connect(ac.destination);if(o.start)o.start(t);else o.noteOn(t);if(o.stop)o.stop(t+0.25);else o.noteOff(t+0.25)}catch(e){}
+  },
+  init:function(){
+    var me=this;if(!window.FamSound){if($('hvol'))$('hvol').hidden=true;if($('sndsec'))$('sndsec').hidden=true;return}
+    function act(a){if(a==='-')FamSound.step(-1);if(a==='+')FamSound.step(1);if(a==='mic')FamSound.setMic(!FamSound.micOn());me.paint();if(a!=='mic')me.blip()}
+    on($('hvol'),'click',function(e){var b=up(e.target,'data-sv',$('hvol'));if(b)act(b.getAttribute('data-sv'))});
+    on($('sndui'),'click',function(e){var b=up(e.target,'data-sv',$('sndui'));if(b)act(b.getAttribute('data-sv'))});
+    on(window,'storage',function(e){if(e&&(e.key===FamSound.KV||e.key===FamSound.KM))me.paint()});
+  },
+  render:function(){this.paint()},
+  paint:function(){
+    if(!window.FamSound)return;var lb=FamSound.label(),h,m=FamSound.micOn();
+    h='<button type="button" data-sv="-" aria-label="Quieter">&#8722;</button><b>Volume '+lb+'</b><button type="button" data-sv="+" aria-label="Louder">+</button>';
+    if($('hvol')&&$('hvol').innerHTML!==h)$('hvol').innerHTML=h;
+    h='<div class="awh"><span>Volume</span><button type="button" class="btn" data-sv="-" aria-label="Quieter">&#8722;</button><b>'+lb+'</b><button type="button" class="btn" data-sv="+" aria-label="Louder">+</button></div>'
+      +'<button type="button" class="btn aw'+(m?' on':'')+'" data-sv="mic">Microphone: '+(m?'on':'off')+'</button>';
+    if($('sndui')&&$('sndui').innerHTML!==h)$('sndui').innerHTML=h;
+  }
+});
 /* =====================================================================
    MODULE: Ted's walk alarm (optional, off until switched on under Edit).
    At the set time (5:30pm to start with), if today's walk isn't ticked,
@@ -2108,6 +2184,7 @@ App.add({
   /* ---- sound: made by the browser, no files ---- */
   ctx:function(){if(this.ac)return this.ac;var A=window.AudioContext||window.webkitAudioContext;if(!A)return null;try{this.ac=new A()}catch(e){this.ac=null}return this.ac},
   gain:function(ac){return ac.createGain?ac.createGain():ac.createGainNode()},
+  lv:function(){var v=this.cfg.vol/100;return v*v}, /* squared, so each step is easy to hear */
   tone:function(type,f1,f2,t,len,v){
     var ac=this.ctx(),o,g;if(!ac)return;
     try{o=ac.createOscillator();g=this.gain(ac);try{o.type=type}catch(e){}
@@ -2116,10 +2193,10 @@ App.add({
       o.connect(g);g.connect(ac.destination);if(o.start)o.start(t);else o.noteOn(t);if(o.stop)o.stop(t+len+0.02);else o.noteOff(t+len+0.02)}catch(e){}
   },
   klaxon:function(){ /* one short "aa-OO-ga", twice, about 2 seconds */
-    var ac=this.ctx(),t,v=0.3*this.cfg.vol/100,i;if(!ac)return;if(ac.resume&&ac.state==='suspended')ac.resume();
+    var ac=this.ctx(),t,v=0.3*this.lv(),i;if(!ac)return;if(ac.resume&&ac.state==='suspended')ac.resume();
     t=ac.currentTime+0.05;for(i=0;i<2;i++){this.tone('square',220,330,t,0.35,v);this.tone('square',330,300,t+0.35,0.5,v);t+=1.0}
   },
-  chime:function(){var ac=this.ctx(),t,v=0.35*this.cfg.vol/100;if(!ac)return;if(ac.resume&&ac.state==='suspended')ac.resume();t=ac.currentTime+0.05;this.tone('sine',880,880,t,0.25,v);this.tone('sine',660,660,t+0.28,0.4,v)},
+  chime:function(){var ac=this.ctx(),t,v=0.35*this.lv();if(!ac)return;if(ac.resume&&ac.state==='suspended')ac.resume();t=ac.currentTime+0.05;this.tone('sine',880,880,t,0.25,v);this.tone('sine',660,660,t+0.28,0.4,v)},
   /* ---- the words ---- */
   cap1:function(s){return s.charAt(0).toUpperCase()+s.slice(1)},
   line:function(nm){
@@ -2139,7 +2216,7 @@ App.add({
   say:function(s){
     var me=this,u;$('walt').innerHTML=esc(s);setClass($('walt'),'pop',false);void $('walt').offsetWidth;setClass($('walt'),'pop',true);
     if(me.cfg.voice&&window.speechSynthesis&&window.SpeechSynthesisUtterance){
-      try{speechSynthesis.cancel();u=new SpeechSynthesisUtterance(s);u.lang='en-NZ';u.rate=1.05;u.pitch=1.35;u.volume=Math.max(0.1,me.cfg.vol/100);speechSynthesis.speak(u);return}catch(e){}
+      try{speechSynthesis.cancel();u=new SpeechSynthesisUtterance(s);u.lang='en-NZ';u.rate=1.05;u.pitch=1.35;u.volume=Math.max(0.05,me.lv());speechSynthesis.speak(u);return}catch(e){}
     }
     me.chime();
   },
@@ -2223,7 +2300,7 @@ App.add({
     row=function(lbl,k,val){return '<div class="awh"><span>'+lbl+'</span><button type="button" class="btn" data-wu="'+k+'-" aria-label="Less">&#8722;</button><b>'+val+'</b><button type="button" class="btn" data-wu="'+k+'+" aria-label="More">+</button></div>'};
     h='<button type="button" class="btn aw'+(c.on?' on':'')+'" data-wu="on">Walk alarm: '+(c.on?'on':'off')+'</button>'
       +row('Starts at','at',this.hm(c.at))+row('Calls every','gap',c.gap+' seconds')+row('Stops after','cap',c.cap+' minute'+(c.cap>1?'s':''))
-      +row('Snooze','sn',c.snooze+' minute'+(c.snooze>1?'s':''))+row('Volume','vol',c.vol+'%')
+      +row('Snooze','sn',c.snooze+' minute'+(c.snooze>1?'s':''))+row('Alarm volume','vol',c.vol+'%')
       +'<div><button type="button" class="btn'+(c.klax?' on':'')+'" data-wu="klax">Klaxon at the start: '+(c.klax?'on':'off')+'</button>'
       +'<button type="button" class="btn'+(c.voice?' on':'')+'" data-wu="voice">Say it out loud: '+(c.voice?'on':'off')+'</button></div>'
       +'<div><button type="button" class="btn" data-wu="mute">'+(c.muted===this.today()?'Quiet today: on (tap to undo)':'Quiet for today')+'</button>'
