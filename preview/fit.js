@@ -46,13 +46,15 @@ function fitNow(){
   if(busy)return;busy=true;
   var s=sets(),lo=s.min/100,hi=1,i,mid;
   if(isOn()){
+    /* pages can lay themselves out tighter while this is set (games.html does) */
+    root.setAttribute('data-fitscreen','on');
     setZ(1);
     if(scrolls()){
       setZ(lo);
       if(!scrolls()){for(i=0;i<6;i++){mid=(lo+hi)/2;setZ(mid);if(scrolls())hi=mid;else lo=mid}setZ(lo)}
     }
     window.scrollTo(0,0);
-  }else if(Z!==1)setZ(1);
+  }else{root.removeAttribute('data-fitscreen');if(Z!==1)setZ(1)}
   label();busy=false;
 }
 function needed(){if(isOn())return true;return scrolls()}
