@@ -493,7 +493,7 @@ on('mBusy',function(){
     measure(1,frame,1500,function(fps){
       if(fps>=30)good=n;if(fps>=20)ok20=n;
       if(fps>=20&&n<1600)step1();
-      else{res1='smooth (30 or more frames a second) up to '+(good||'under 25')+' shapes, still playable (20 a second) up to '+(ok20||'under 25');a.innerHTML='';items=[];test('How busy (shapes)',res1);step2()}
+      else{res1=(good>=1600?'smooth (30 or more frames a second) even at 1600 shapes, the most it tries':'smooth (30 or more frames a second) up to '+(good||'under 25')+' shapes, still playable (20 a second) up to '+(ok20||'under 25'));a.innerHTML='';items=[];test('How busy (shapes)',res1);step2()}
     });
   }
   /* part 2: drawing on a canvas (a faster way for busy games) */
@@ -502,7 +502,7 @@ on('mBusy',function(){
     c.hidden=false;var dots=[],m=0,g2=0,o2=0;
     function addDots(k){for(var j=0;j<k;j++)dots.push({x:Math.random()*590,y:Math.random()*230,dx:Math.random()*6-3,dy:Math.random()*6-3});m+=k}
     function fr(){x.clearRect(0,0,600,240);x.fillStyle='#ff5a36';for(var j=0;j<dots.length;j++){var p=dots[j];p.x+=p.dx;p.y+=p.dy;if(p.x<0||p.x>590)p.dx=-p.dx;if(p.y<0||p.y>230)p.dy=-p.dy;x.beginPath();x.arc(p.x,p.y,5,0,6.283);x.fill()}}
-    function s2(){addDots(m?m:100);test('How busy (drawing)','testing '+m+' dots…');measure(1,fr,1500,function(fps){if(fps>=30)g2=m;if(fps>=20)o2=m;if(fps>=20&&m<12800)s2();else{c.hidden=true;test('How busy (drawing)','smooth up to '+(g2||'under 100')+' dots, playable up to '+(o2||'under 100'))}})}
+    function s2(){addDots(m?m:100);test('How busy (drawing)','testing '+m+' dots…');measure(1,fr,1500,function(fps){if(fps>=30)g2=m;if(fps>=20)o2=m;if(fps>=20&&m<12800)s2();else{c.hidden=true;var bp=document.getElementById('mbox').getElementsByTagName('p')[0];if(bp)bp.innerHTML='Done. The results are in the list above.';test('How busy (drawing)',g2>=12800?'smooth even at 12800 dots, the most it tries':'smooth up to '+(g2||'under 100')+' dots, playable up to '+(o2||'under 100'))}})}
     s2();
   }
   step1();
@@ -578,7 +578,7 @@ function check(){
   test('Offline','checking…');
   function get(u,cb){try{var x=new XMLHttpRequest();x.open('GET',u,true);x.timeout=8000;x.onload=function(){cb(x.status>=200&&x.status<400&&x.responseText.length>0)};x.onerror=x.ontimeout=function(){cb(false)};x.send()}catch(e){cb(false)}}
   function one(){if(--left)return;
-    test('Offline','Wi-Fi '+(navigator.onLine?'says on':'says off')+', internet '+(net?'reached':'not reached')+'. Pages that still loaded: '+got.length+' of '+PAGES.length+(miss.length?' (not: '+miss.join(', ')+')':'')+(window.applicationCache?'. Old offline cache: yes':'')+('serviceWorker' in navigator?'. Offline helper: yes':'. Offline helper: no'));
+    test('Offline','Wi-Fi '+(navigator.onLine?'says on':'says off')+', internet '+(net?'reached':'not reached')+(navigator.onLine?'. Pages that loaded: ':'. Pages that still loaded: ')+got.length+' of '+PAGES.length+(miss.length?' (not: '+miss.join(', ')+')':'')+(window.applicationCache?'. Old offline cache: yes':'')+('serviceWorker' in navigator?'. This browser could keep an offline copy of the pages: yes':'. This browser could keep an offline copy of the pages: no'));
   }
   get('check.html?net='+now(),function(ok){net=ok;one()});
   PAGES.forEach(function(p){get(base+p,function(ok){(ok?got:miss).push(p);one()})});
