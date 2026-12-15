@@ -2940,7 +2940,7 @@ status();
         close();
       },false);
     }
-    h='<div style="background:#ffffff;border-radius:28px;border-top:14px solid #ff6f00;max-width:760px;width:100%;padding:22px 24px;box-shadow:0 14px 40px rgba(0,0,0,.4);-webkit-animation:pop .35s ease-out both;animation:pop .35s ease-out both">'
+    h='<div style="background:#ffffff;border-radius:28px;border-top:14px solid #ff6f00;max-width:760px;width:100%;padding:22px 24px;font-size:24px;line-height:1.4;color:#1d2633;box-shadow:0 14px 40px rgba(0,0,0,.4);-webkit-animation:pop .35s ease-out both;animation:pop .35s ease-out both">'
       +'<h2 style="margin:0 0 6px;font-size:1.6em">What&#8217;s new, '+esc(name)+'?</h2>'
       +'<p style="margin:0 0 10px">'+n+' new '+(n===1?'thing':'things')+' since you last looked:</p><ul style="margin:0 0 10px;padding-left:1.2em;line-height:1.5">';
     for(i=0;i<n&&i<SHOW;i++)h+='<li><b>'+esc(f[i].t)+'</b> <span style="color:#fff;background:'+(f[i].kind==='new'?'#2e7d32':'#ef6c00')+';border-radius:10px;padding:1px 10px;font-size:.7em;font-weight:900;text-transform:uppercase">'+(f[i].kind==='new'?'New':'Patch notes')+'</span></li>';
@@ -2950,7 +2950,7 @@ status();
       +'<button type="button" data-nw="later" style="border:3px solid #f3d9e6;border-radius:18px;min-height:64px;padding:10px 22px;margin:6px 8px 6px 0;font-size:1.1em;font-weight:900;background:#fff4f8;color:#3b1f6e">Not now</button>'
       +'<button type="button" data-nw="skip" data-id="'+esc(id)+'" style="border:3px solid #f3d9e6;border-radius:18px;min-height:64px;padding:10px 22px;margin:6px 8px 6px 0;font-size:1.1em;font-weight:900;background:#fff4f8;color:#3b1f6e">Skip these</button>'
       +'</div><p style="margin:8px 0 0;font-size:.8em;color:#5b6673">Not now asks again next time you sign in. Skip these marks them as seen.</p></div>';
-    box.innerHTML=h;box.style.display='';
+    box.innerHTML=h;box.style.display='-webkit-flex';box.style.display='flex';
   };
 })();
 </script>
