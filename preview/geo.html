@@ -54,7 +54,7 @@ button,a{font-family:inherit;color:inherit;cursor:pointer}
 .step{font-size:18px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#01796f}
 .q{font-size:30px;font-weight:900;margin:4px 0 10px}
 .shape{display:block;width:100%;max-width:520px;height:340px;margin:0 auto 6px}
-.shape path{fill:#01796f;stroke:#0b4f6c;stroke-width:1.5;stroke-linejoin:round}
+.shape path{fill-rule:evenodd;fill:#01796f;stroke:#0b4f6c;stroke-width:1.5;stroke-linejoin:round}
 .opts{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -6px}
 .opt{width:46%;width:calc(50% - 12px);min-height:84px;margin:6px;border:3px solid #cfe8e4;border-radius:20px;background:#f4fbfa;font-size:26px;font-weight:900;color:#1d2633;padding:8px 10px}
 .opt.right{background:#2e7d32;border-color:#2e7d32;color:#ffffff}
@@ -62,6 +62,7 @@ button,a{font-family:inherit;color:inherit;cursor:pointer}
 .opt.dim{opacity:.45}
 .opt.cyr{font-size:30px;font-weight:700}
 .map{display:block;width:100%;height:auto;border-radius:18px;background:#9fd3e6;border:3px solid #cfe8e4}
+.map path{fill-rule:evenodd}
 .map .l{fill:#e9e2cf;stroke:#ffffff;stroke-width:.5}
 .map .t{fill:#ffd27a;stroke:#b35c00;stroke-width:1}
 .map .pin{fill:#e53935;stroke:#ffffff;stroke-width:2}
@@ -78,6 +79,15 @@ button,a{font-family:inherit;color:inherit;cursor:pointer}
 .board th{font-size:18px;color:#5b6673}
 .board .n{text-align:right}
 .medal{font-size:30px}
+.ml2{font-size:18px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;color:#5b6673;margin-bottom:6px}
+.trail{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -4px}
+.bead{display:inline-block;margin:4px;padding:6px 12px;border-radius:999px;background:#eef8f6;border:3px solid #cfe8e4;font-size:18px;line-height:1.2;text-align:center}
+.bead b{display:block;font-weight:900}
+.bead i{display:block;font-style:normal;letter-spacing:.15em;color:#01796f}
+.bead.full{border-color:#2e7d32;background:#e8f5e9}
+.bead.miss{border-color:#e57373;background:#fdeceb}
+.bead.miss i{color:#c62828}
+html.fit .bead{font-size:24px}
 .src{font-size:16px;color:#5b6673}
 .src a{color:#0b4f6c}
 /* fridge fit: the same rule as the other pages */
@@ -129,6 +139,7 @@ html.fit .mode span{font-size:26px}
   <div id="play" hidden>
     <div class="turn" id="turn"></div>
     <div class="card" id="stage"></div>
+    <div class="card" id="trail"></div>
   </div>
 
   <!-- ===== BETWEEN TURNS and the END ===== -->
@@ -283,7 +294,7 @@ function family(){
    SETTINGS (this screen only, 'geo-quest-settings'). Every number can be
    changed here; the defaults are in DEF.
    ===================================================================== */
-var SK='geo-quest-settings',DEF={lives:1,start:30,grow:12,extraFrom:3,pin:2},set=load(SK,{}),k0;
+var SK='geo-quest-settings',DEF={lives:3,start:30,grow:12,extraFrom:3,pin:1},set=load(SK,{}),k0;
 for(k0 in DEF)if(DEF.hasOwnProperty(k0)&&typeof set[k0]!=='number')set[k0]=DEF[k0];
 var PINS=[['Generous',0.55,250,900],['Fair',0.35,150,600],['Tricky',0.2,80,350]];
 function paintSets(){
@@ -323,18 +334,18 @@ on($('plist'),'click',function(e){var b=up(e.target,'data-p',$('plist'));if(!b)r
 function show(id){var l=['menu','setup','play','between'],i;for(i=0;i<l.length;i++)$(l[i]).hidden=l[i]!==id;window.scrollTo(0,0)}
 function paintBests(){
   var b=load(BK,{}),l=[],k,h='<h2>Best quests on this screen</h2>',i;
-  for(k in b)if(b.hasOwnProperty(k))l.push({n:k,p:b[k].p,c:b[k].c});
+  for(k in b)if(b.hasOwnProperty(k))l.push({n:k,p:b[k].p,c:b[k].c,s:b[k].s});
   l.sort(function(a,c){return c.p-a.p});
   if(!l.length)h+='<p class="hint">No quests yet. Be the first!</p>';
-  else{h+='<table class="board"><tr><th>Player</th><th class="n">Points</th><th class="n">Countries</th></tr>';for(i=0;i<l.length&&i<8;i++)h+='<tr><td>'+esc(l[i].n)+'</td><td class="n">'+l[i].p+'</td><td class="n">'+l[i].c+'</td></tr>';h+='</table>'}
+  else{h+='<table class="board"><tr><th>Player</th><th class="n">Points</th><th class="n">Reached</th><th class="n">Right</th></tr>';for(i=0;i<l.length&&i<8;i++)h+='<tr><td>'+esc(l[i].n)+'</td><td class="n">'+l[i].p+'</td><td class="n">'+(l[i].c||0)+'</td><td class="n">'+(l[i].s===undefined?'':l[i].s)+'</td></tr>';h+='</table>'}
   $('bests').innerHTML=h;
 }
 on($('menu'),'click',function(e){var b=up(e.target,'data-mode',$('menu'));if(!b)return;chosen=[];paintPlayers();paintSets();show('setup')});
 on($('startq'),'click',function(){
-  if(!chosen.length)return;players=[];for(var i=0;i<chosen.length;i++)players.push({name:ROSTER[chosen[i]].name,color:ROSTER[chosen[i]].color,p:0,c:0});
+  if(!chosen.length)return;players=[];for(var i=0;i<chosen.length;i++)players.push({name:ROSTER[chosen[i]].name,color:ROSTER[chosen[i]].color,p:0,c:0,s:0});
   pi=0;used={};startTurn();
 });
-function startTurn(){R={lives:set.lives,n:0,c:null,steps:[],si:0,locked:false};nextCountry()}
+function startTurn(){R={lives:set.lives,n:0,c:null,steps:[],si:0,locked:false,trail:[],right:0};nextCountry()}
 function pool(){
   var hi=Math.min(C.length,set.start+R.n*set.grow),lo=Math.max(1,hi-Math.max(30,set.start)),out=[],i;
   for(i=0;i<C.length;i++)if(C[i].f>=lo&&C[i].f<=hi&&!used[C[i].a])out.push(i);
@@ -345,7 +356,16 @@ function pool(){
 function nextCountry(){
   var ci=pickOne(pool()),c=C[ci];used[c.a]=1;R.n++;R.c=c;R.si=0;
   R.steps=['shape','cap','pin'];if(R.n>=set.extraFrom)R.steps.push(extraType(c));
+  R.trail.push({n:c.n,d:0,of:R.steps.length,miss:false});
   paintTurn();ask();
+}
+/* the trail: one bead for each country so far, with a dot for each step
+   got right, so you can see how far (beads) and how deep (dots) you went */
+function trailHtml(r){
+  var h='<div class="ml2">Your trail</div><div class="trail">',i,j,t;
+  for(i=0;i<r.trail.length;i++){t=r.trail[i];h+='<span class="bead'+(t.miss?' miss':t.d===t.of?' full':'')+'"><b>'+esc(cap1(t.n))+'</b><i>';
+    for(j=0;j<t.of;j++)h+=j<t.d?'&#9679;':(t.miss&&j===t.d?'&#10007;':'&#9675;');h+='</i></span>'}
+  return h+'</div>';
 }
 function extraType(c){
   var l=['region','people'];if(R.n>=set.extraFrom+2){l.push('size');if(c.nb.length)l.push('border','border')}
@@ -354,7 +374,8 @@ function extraType(c){
 }
 function paintTurn(){
   var p=players[pi],h='',i;for(i=0;i<set.lives;i++)h+=i<R.lives?'&#9829;':'&#9825;';
-  $('turn').innerHTML='<span class="who" style="background:'+p.color+'">'+esc(p.name)+'</span><span>Country '+R.n+'</span><span class="lives" aria-label="'+R.lives+' lives">'+h+'</span><span>'+p.p+' points</span>';
+  $('trail').innerHTML=trailHtml(R);
+  $('turn').innerHTML='<span class="who" style="background:'+p.color+'">'+esc(p.name)+'</span><span>Country '+R.n+'</span><span class="lives" aria-label="'+R.lives+' li'+(R.lives===1?'fe':'ves')+' left">'+h+'</span><span>'+p.p+' point'+(p.p===1?'':'s')+'</span>';
 }
 /* four choices: the answer plus three that are about as well known, from
    the same part of the world once the quest gets going */
@@ -365,14 +386,22 @@ function near(c,n,test){
   if(l.length<n)for(i=0;i<C.length;i++)if(C[i]!==c&&l.indexOf(C[i])<0&&(!test||test(C[i])))l.push(C[i]);
   return shuffle(l).slice(0,n);
 }
+/* capital choices: the capital and three other cities in the same
+   country (the biggest ones, mixed up); small countries with few cities
+   borrow capitals from nearby countries */
+function cityOpts(c){
+  var l=shuffle((c.ct||[]).slice(0,5)).slice(0,3),i,o;
+  if(l.length<3){o=near(c,6,function(x){return x.c!==c.c});for(i=0;i<o.length&&l.length<3;i++)if(l.indexOf(o[i].c)<0)l.push(o[i].c)}
+  l.push(c.c);return shuffle(l);
+}
 function optsHtml(list,cls){var h='<div class="opts">',i;for(i=0;i<list.length;i++)h+='<button type="button" class="opt'+(cls||'')+'" data-o="'+i+'">'+list[i]+'</button>';return h+'</div>'}
 function stepLabel(){var s=R.steps[R.si],t={shape:'The shape',cap:'The capital',pin:'Pin the capital',region:'Extra question',people:'Extra question',size:'Extra question',border:'Extra question',cyr:'Extra question'};return '<div class="step">'+t[s]+' &#183; '+(R.si+1)+' of '+R.steps.length+'</div>'}
 function ask(){
   var c=R.c,s=R.steps[R.si],h=stepLabel(),o,i,other;R.locked=false;R.pin=null;
   if(s==='shape'){o=near(c,3);o.push(c);shuffle(o);R.ans=o.indexOf(c);R.labels=[];for(i=0;i<o.length;i++)R.labels.push(esc(cap1(o[i].n)));
     h+='<div class="q">Which country is this?</div>'+shapeSvg(c)+optsHtml(R.labels)}
-  if(s==='cap'){o=near(c,3,function(x){return x.c!==c.c});o.push(c);shuffle(o);R.ans=o.indexOf(c);R.labels=[];for(i=0;i<o.length;i++)R.labels.push(esc(o[i].c));
-    h+='<div class="q">Yes, it&#8217;s '+esc(c.n)+'! What&#8217;s its capital city?</div>'+optsHtml(R.labels)}
+  if(s==='cap'){o=cityOpts(c);R.ans=o.indexOf(c.c);R.labels=[];for(i=0;i<o.length;i++)R.labels.push(esc(o[i]));
+    h+='<div class="q">Yes, it&#8217;s '+esc(c.n)+'! Which of these cities is its capital?</div>'+optsHtml(R.labels)}
   if(s==='pin'){R.view=new View(c);
     h+='<div class="q">Tap the map where '+esc(c.c)+' is. You can tap again to move your pin.</div>'
       +'<svg class="map" id="pinmap" viewBox="0 0 800 600" role="img" aria-label="Map around '+esc(c.n)+'">'+R.view.draw(c)+'<g id="pins"></g></svg>'
@@ -421,14 +450,15 @@ function wirePin(){
       cx=v.x(cl[1]),cy=v.y(cl[0]),rr=tol/111/v.h*v.H;
     $('pins').innerHTML='<circle class="ring" cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+rr.toFixed(1)+'"/><line class="dl" x1="'+(R.pin[0]*800).toFixed(1)+'" y1="'+(R.pin[1]*600).toFixed(1)+'" x2="'+cx.toFixed(1)+'" y2="'+cy.toFixed(1)+'"/><circle class="pin" cx="'+(R.pin[0]*800).toFixed(1)+'" cy="'+(R.pin[1]*600).toFixed(1)+'" r="11"/><circle class="cap" cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="11"/>';
     var dk=d<10?'less than 10':num(d<1000?Math.round(d/10)*10:Math.round(d/50)*50);
-    score(ok,1+bonus,(ok?(bonus===2?'Bullseye! ':bonus?'Very close! ':'Close enough! '):'Not close enough. ')+'Your pin was '+dk+' km from '+esc(c.c)+' (the green dot). Inside the dashed ring counts.'+(bonus?' Bonus: +'+bonus+'.':''));
+    score(ok,1+bonus,(ok?(bonus===2?'Bullseye! ':bonus?'Very close! ':'Close enough! '):'Not close enough. ')+'Your pin was '+dk+' km from '+esc(c.c)+' (the green dot). Inside the dashed ring counts.');
   });
 }
 function score(ok,pts,msg){
   var p=players[pi],h;SND.play(ok);
-  if(ok){p.p+=pts}else R.lives--;
+  var cur=R.trail[R.trail.length-1];
+  if(ok){p.p+=pts;cur.d++;R.right++}else{R.lives--;cur.miss=true}
   var lastStep=R.si>=R.steps.length-1;
-  if(ok&&lastStep)p.c++;
+  p.c=R.n;p.s=R.right;
   paintTurn();
   h='<div class="res'+(ok?'':' no')+'">'+msg+(ok?' <b>+'+pts+'</b>':'')+'</div>';
   if(R.lives<=0)h+='<button type="button" class="big" data-go="over">See how '+esc(p.name)+' did</button>';
@@ -446,25 +476,25 @@ on($('stage'),'click',function(e){
 });
 function endTurn(){
   var p=players[pi],b=load(BK,{}),best=b[p.name],nb=!best||p.p>best.p,h;
-  if(nb){b[p.name]={p:p.p,c:p.c};keep(BK,b)}
-  h='<h2>'+esc(p.name)+': '+p.p+' point'+(p.p===1?'':'s')+'</h2><p>'+(p.c?'Finished '+p.c+' countr'+(p.c===1?'y':'ies')+' all the way through, and reached country '+R.n+'.':'Reached country '+R.n+'.')+'</p>'
+  if(nb){b[p.name]={p:p.p,c:p.c,s:p.s};keep(BK,b)}
+  h='<h2>'+esc(p.name)+': '+p.p+' point'+(p.p===1?'':'s')+'</h2><p>Reached country '+R.n+', with '+R.right+' right answer'+(R.right===1?'':'s')+'.</p>'+trailHtml(R)
     +(nb&&p.p?'<p><b>That&#8217;s '+esc(p.name)+'&#8217;s best quest on this screen!</b></p>':best?'<p class="hint">'+esc(p.name)+'&#8217;s best is '+best.p+'.</p>':'');
   if(pi<players.length-1)h+='<button type="button" class="big" data-b="turn">'+esc(players[pi+1].name)+'&#8217;s turn</button>';
   else h+='<button type="button" class="big" data-b="end">See who did best</button>';
   $('betw').innerHTML=h;show('between');
 }
 function board(){
-  var l=players.slice(0),i,h='<h2>Who did best?</h2><table class="board"><tr><th></th><th>Player</th><th class="n">Points</th><th class="n">Countries</th></tr>',m=['&#129351;','&#129352;','&#129353;'];
-  l.sort(function(a,b){return b.p-a.p||b.c-a.c});
-  for(i=0;i<l.length;i++)h+='<tr><td class="medal">'+(i<3&&l[i].p?m[i]:'')+'</td><td>'+esc(l[i].name)+'</td><td class="n">'+l[i].p+'</td><td class="n">'+l[i].c+'</td></tr>';
-  h+='</table><button type="button" class="big" data-b="again">Play again, same players</button><button type="button" class="btn" data-b="menu" style="margin-top:12px">Back to the menu</button>';
+  var l=players.slice(0),i,h='<h2>Who did best?</h2><table class="board"><tr><th></th><th>Player</th><th class="n">Points</th><th class="n">Reached</th><th class="n">Right</th></tr>',m=['&#129351;','&#129352;','&#129353;'];
+  l.sort(function(a,b){return b.p-a.p||b.c-a.c||b.s-a.s});
+  for(i=0;i<l.length;i++)h+='<tr><td class="medal">'+(i<3&&l[i].p?m[i]:'')+'</td><td>'+esc(l[i].name)+'</td><td class="n">'+l[i].p+'</td><td class="n">'+l[i].c+'</td><td class="n">'+l[i].s+'</td></tr>';
+  h+='</table><p class="hint">Reached: how many countries each player got to. Right: how many answers they got right.</p><button type="button" class="big" data-b="again">Play again, same players</button><button type="button" class="btn" data-b="menu" style="margin-top:12px">Back to the menu</button>';
   $('betw').innerHTML=h;show('between');
 }
 on($('betw'),'click',function(e){
   var b=up(e.target,'data-b',$('betw'));if(!b)return;var a=b.getAttribute('data-b'),i;
   if(a==='turn'){pi++;startTurn();show('play')}
   if(a==='end')board();
-  if(a==='again'){for(i=0;i<players.length;i++){players[i].p=0;players[i].c=0}pi=0;used={};startTurn();show('play')}
+  if(a==='again'){for(i=0;i<players.length;i++){players[i].p=0;players[i].c=0;players[i].s=0}pi=0;used={};startTurn();show('play')}
   if(a==='menu'){paintBests();show('menu')}
 });
 var _st=startTurn;startTurn=function(){_st();show('play')};
