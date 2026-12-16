@@ -88,7 +88,7 @@ var SND={
 
 /* ------------------------------ LOOK ------------------------------ */
 var CSS=''
-+'#xr{position:fixed;left:0;top:0;right:0;bottom:0;z-index:90;overflow:hidden;color:#ffffff;font-family:sans-serif;text-align:center;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;background:#0b1b33;background:-webkit-linear-gradient(top,#071226 0%,#123a63 55%,#1f5f45 100%);background:linear-gradient(to bottom,#071226 0%,#123a63 55%,#1f5f45 100%)}'
++'#xr{position:fixed;left:0;top:0;right:0;bottom:0;z-index:9000;overflow:hidden;color:#ffffff;font-family:sans-serif;text-align:center;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;background:#0b1b33;background:-webkit-linear-gradient(top,#071226 0%,#123a63 55%,#1f5f45 100%);background:linear-gradient(to bottom,#071226 0%,#123a63 55%,#1f5f45 100%)}'
 +'#xr *{box-sizing:border-box}'
 +'#xr .xtest{position:absolute;left:10px;top:10px;z-index:999;background:#ffd54f;color:#1d2633;font-weight:900;font-size:18px;padding:6px 12px;border-radius:999px}'
 +'#xr .xstar{position:absolute;width:6px;height:6px;border-radius:50%;background:#fffde7;box-shadow:0 0 8px #fff59d;-webkit-animation:xtw 2.2s ease-in-out infinite;animation:xtw 2.2s ease-in-out infinite}'
@@ -96,6 +96,7 @@ var CSS=''
 +'.xflake{position:absolute;top:-30px;width:12px;height:12px;border-radius:50%;background:#ffffff;opacity:.85;-webkit-animation:xfall 11s linear infinite;animation:xfall 11s linear infinite}'
 +'@-webkit-keyframes xfall{0%{-webkit-transform:translate(0,0)}50%{-webkit-transform:translate(30px,1050px)}100%{-webkit-transform:translate(-10px,2100px)}}'
 +'@keyframes xfall{0%{transform:translate(0,0)}50%{transform:translate(30px,1050px)}100%{transform:translate(-10px,2100px)}}'
++'body.homing>#xr,body.resting>#xr,body.homing>#xsnow{visibility:visible!important}'
 +'#xsnow{position:fixed;left:0;top:0;right:0;bottom:0;z-index:21;pointer-events:none;overflow:hidden}'
 /* greeting */
 +'#xr .xwords{position:absolute;left:0;right:0;top:16%}'
