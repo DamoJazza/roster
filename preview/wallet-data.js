@@ -194,9 +194,9 @@ function giftOpens(g){var S=sets(),w,o;if(!S.xlock||!g||!g.t)return 0;w=new Date
   o=new Date(w.getFullYear(),11,S.xday,S.xhr,0,0).getTime();return g.t<o?o:0}
 function giftLocked(g){var o=giftOpens(g);return o&&now()<o?o:0}
 function hourWords(h){return h===0?'midnight':h===12?'midday':(h%12)+(h<12?'am':'pm')}
-function opensWords(o){var d=Math.round((day0(new Date(o)).getTime()-day0(new Date()).getTime())/86400000),S=sets(),day=S.xday===24?'Christmas Eve':'Christmas Day';
-  if(d<=0)return 'opens at '+hourWords(new Date(o).getHours())+' today';
-  return 'opens on '+day+', '+d+' '+(d===1?'sleep':'sleeps')+' to go'}
+function opensWords(o,short){var d=Math.round((day0(new Date(o)).getTime()-day0(new Date()).getTime())/86400000),S=sets(),day=S.xday===24?'Christmas Eve':'Christmas Day';
+  if(d<=0)return short?'opens at '+hourWords(new Date(o).getHours()):'opens at '+hourWords(new Date(o).getHours())+' today';
+  return short?'for '+day+' &#183; '+d+' '+(d===1?'sleep':'sleeps'):'opens on '+day+', '+d+' '+(d===1?'sleep':'sleeps')+' to go'}
 function lockedCount(st,kid){var i,n=0,g=st.gifts;for(i=0;i<g.length;i++)if(!g[i].open&&(!kid||g[i].kid===kid)&&giftLocked(g[i]))n++;return n}
 
 /* ------------------------------ HOME TILE --------------------------- */

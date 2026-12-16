@@ -269,7 +269,7 @@ function paintMain(){
     k=ks[i];n=0;for(j=0;j<st.gifts.length;j++)if(st.gifts[j].kid===k&&!st.gifts[j].open)n++;
     h+='<div class="kid" style="border-top-color:'+esc(W.person(k).color)+';-webkit-animation-delay:'+(i*0.08)+'s;animation-delay:'+(i*0.08)+'s">'+tag(k)+'<b class="amt">'+M(st.bal[k])+'</b><div class="amtl">game credit</div>';
     if(n){g=W.giftLocked&&W.lockedCount(st,k)===n?W.giftLocked(firstGift(st,k)):0;
-      h+='<button type="button" class="gift'+(g?' shut':'')+'" data-unwrap="'+k+'">'+GIFT+(n===1?'A present':n+' presents')+(g?', '+W.opensWords(g):' to open')+'</button>'}
+      h+='<button type="button" class="gift'+(g?' shut':'')+'" data-unwrap="'+k+'">'+GIFT+(n===1?'A present':n+' presents')+(g?' '+W.opensWords(g,1):' to open')+'</button>'}
     h+='<button type="button" class="btn go" data-ask="'+k+'">Ask for a game</button>';
     for(j=0;j<st.req.length;j++){r=st.req[j];if(r.kid!==k)continue;
       if(r.st==='wait'){h+='<div class="rq">'+q(r.title)+' <b>'+M(r.amt)+'</b><br>Waiting for a grown-up</div>';wait.push(r)}
