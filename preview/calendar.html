@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Calendar</title>
+<!--
+  CALENDAR: the family's own calendar, made and changed on this screen.
+  WEEK (opens by default), MONTH and COMING UP views. Each day shows the
+  family's things, NZ public holidays (worked out from the date, Matariki
+  from the law's table, our anniversary day from Settings), school terms
+  and holidays, and the kids' roster turns (whose day, dishwasher week,
+  Ted's poo week), using the same rules as Home.
+  ADD or CHANGE by taps: what (with quick picks), which day (tap a month),
+  all day or a time, who, how often (once, weekly, every two weeks,
+  monthly, yearly), notes. Delete takes two taps and can be undone.
+  Events are kept on this screen only ('family-calendar'), never on the
+  website or in Copy backup, and nothing reads anyone's phone calendar.
+  The data and the date maths are in calendar-data.js (Home uses it too).
+  Settings in 'family-calendar-set', changed under Settings on this page.
+  Taps only. Self-contained ES5. Blocks: HELPERS, KINDS, WHAT'S ON A DAY,
+  WEEK MONTH COMING UP, ONE DAY, ADD OR CHANGE, SETTINGS, TYPING PREVIEW,
+  TAP SCROLL. Rollback: delete this file and calendar-data.js, and put the
+  Calendar line in Home's TILES back to "soon".
+-->
+<style>
+[hidden]{display:none!important}
+*{-webkit-box-sizing:border-box;box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#0b4f6c;background:-webkit-linear-gradient(160deg,#0b4f6c 0%,#01796f 60%,#2a9d8f 100%);background:linear-gradient(160deg,#0b4f6c 0%,#01796f 60%,#2a9d8f 100%);color:#1d2633;font-family:"SamsungOne","Samsung Sans",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:22px;font-weight:600;min-height:100vh}
+button,a{font-family:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+#top{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:12px}
+#top h1{margin:0 0 0 14px;font-size:40px;font-weight:900;color:#ffffff;-webkit-flex:1;flex:1}
+.hb{display:inline-block;background:#ffffff;border:0;color:#0b4f6c;border-radius:16px;min-height:60px;padding:14px 20px;font-weight:900;font-size:22px;text-decoration:none;margin-right:8px}
+.card{background:#ffffff;border-radius:28px;box-shadow:0 10px 28px rgba(0,0,0,.3);padding:20px 22px;margin:0 0 16px}
+.card h2{margin:0 0 8px;font-size:32px;font-weight:900}
+.card p{margin:6px 0;line-height:1.35}
+.hint{font-size:18px;color:#5b6673}
+.btn{display:inline-block;border:3px solid #cfe8e4;border-radius:18px;min-height:64px;padding:10px 20px;margin:6px 8px 6px 0;font-size:24px;font-weight:900;background:#eef8f6;color:#0b4f6c}
+.btn:active{-webkit-transform:scale(.96);transform:scale(.96)}
+.btn.go{background:#01796f;border-color:#01796f;color:#ffffff}
+.btn.sel{background:#0b4f6c;border-color:#0b4f6c;color:#ffffff}
+.btn[disabled]{opacity:.4}
+.mode{display:block;width:100%;text-align:left;border:0;border-top:12px solid #01796f;border-radius:28px;background:#ffffff;padding:22px;margin:0 0 16px;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+.mode b{display:block;font-size:36px;font-weight:900;color:#0b4f6c}
+.mode span{display:block;font-size:20px;color:#4b5664;margin-top:4px}
+.mode.soon{opacity:.75;border-top-color:#9aa5b1}
+@-webkit-keyframes pop{from{opacity:0;-webkit-transform:scale(.94)}to{opacity:1;-webkit-transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+/* ===== CALENDAR PAGE ===== */
+body{background:#0d3b78;background:-webkit-linear-gradient(160deg,#0d3b78 0%,#1e6fd9 60%,#4fa3f7 100%);background:linear-gradient(160deg,#0d3b78 0%,#1e6fd9 60%,#4fa3f7 100%)}
+.hb{color:#0d3b78}
+#top .hb.r{margin:0 0 0 8px}
+.bar{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 0 12px}
+.bar .lbl{-webkit-flex:1;flex:1;text-align:center;color:#ffffff;font-size:30px;font-weight:900}
+.arr{background:#ffffff;color:#0d3b78;border:0;border-radius:18px;min-width:84px;min-height:68px;font-size:36px;font-weight:900}
+.arr:active,.tab:active,.day:active,.ev:active{-webkit-transform:scale(.97);transform:scale(.97)}
+.tabs{display:-webkit-flex;display:flex;margin:0 0 12px}
+.tab{-webkit-flex:1;flex:1;border:0;border-radius:16px;margin:0 6px 0 0;min-height:62px;font-size:22px;font-weight:900;background:rgba(255,255,255,.25);color:#ffffff}
+.tab.sel{background:#ffffff;color:#0d3b78}
+.tab.add{background:#ffb300;color:#3a2a00;-webkit-flex:1.3;flex:1.3;margin-right:0}
+/* one day in the week view */
+.day{display:block;width:100%;text-align:left;border:0;border-left:14px solid #9fc4f5;border-radius:22px;background:#ffffff;padding:12px 16px;margin:0 0 10px;box-shadow:0 6px 18px rgba(0,0,0,.25);-webkit-animation:pop .4s ease-out both;animation:pop .4s ease-out both}
+.day.today{border-left-color:#ffb300;box-shadow:0 0 0 4px #ffb300,0 6px 18px rgba(0,0,0,.25)}
+.day.past{opacity:.7}
+.day.hol{background:#fff8e1}
+.dh{display:-webkit-flex;display:flex;-webkit-align-items:baseline;align-items:baseline}
+.dh b{font-size:28px;font-weight:900;color:#0d3b78;-webkit-flex:1;flex:1}
+.dh i{font-style:normal;font-size:18px;color:#5b6673}
+.tag{display:inline-block;border-radius:999px;padding:3px 12px;margin:4px 6px 0 0;font-size:17px;font-weight:900;color:#ffffff;background:#607d8b}
+.tag.h{background:#e65100}.tag.s{background:#2e7d32}.tag.sh{background:#00897b}
+.ev{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin:6px 0 0;font-size:22px;line-height:1.25}
+.ev .tm{min-width:104px;font-weight:900;color:#0d3b78;font-size:20px}
+.ev .tt{-webkit-flex:1;flex:1}
+.dot{display:inline-block;width:18px;height:18px;border-radius:50%;margin:0 4px 0 0;vertical-align:-2px;border:2px solid #ffffff}
+.none{color:#8a94a3;font-size:19px;margin-top:4px}
+.jobs{font-size:18px;color:#4b5664;margin-top:4px}
+/* month grid */
+.mg{display:table;width:100%;table-layout:fixed;border-collapse:separate;border-spacing:6px;margin:0 -6px}
+.mr{display:table-row}
+.mc{display:table-cell;background:#ffffff;border-radius:14px;height:112px;vertical-align:top;padding:6px;font-size:22px;font-weight:900;color:#0d3b78;border:3px solid #ffffff}
+.mc.out{opacity:.45}.mc.today{border-color:#ffb300;background:#fff8e1}.mc.hol{background:#fff3e0}
+.mc.hd{height:auto;background:transparent;border-color:transparent;color:#ffffff;text-align:center;font-size:18px}
+.mc .ds{display:block;margin-top:4px;line-height:1}
+.mc .ds .dot{width:14px;height:14px;border:0;margin:0 2px 2px 0}
+.mc .hn{display:block;font-size:13px;color:#e65100;line-height:1.1;margin-top:2px}
+.mc .tn{display:block;font-size:13px;color:#2e7d32;line-height:1.1}
+/* list and day detail */
+.li{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;width:100%;text-align:left;border:0;border-bottom:2px solid #eef2f5;background:transparent;padding:12px 4px;font-size:22px}
+.li .when{min-width:220px;font-weight:900;color:#0d3b78;font-size:20px}
+.li .tt{-webkit-flex:1;flex:1}
+.li .by{font-size:16px;color:#8a94a3}
+/* add/edit form */
+.fl{font-size:18px;font-weight:900;color:#5b6673;text-transform:uppercase;letter-spacing:.04em;margin:14px 0 4px}
+.tin{width:100%;font-size:30px;font-weight:700;padding:12px 14px;border:3px solid #9fc4f5;border-radius:16px;font-family:inherit}
+textarea.tin{font-size:24px;min-height:96px}
+.chip{display:inline-block;border:3px solid #dfe8f3;border-radius:999px;background:#f4f8fd;color:#0d3b78;min-height:56px;padding:8px 18px;margin:5px 6px 0 0;font-size:21px;font-weight:900}
+.chip.sel{background:#0d3b78;border-color:#0d3b78;color:#ffffff}
+.chip .dot{border-color:transparent}
+.big{font-size:34px;font-weight:900;color:#0d3b78;margin:0 12px;min-width:150px;display:inline-block;text-align:center}
+.pk{display:table;width:100%;table-layout:fixed;border-collapse:separate;border-spacing:4px}
+.pk>div{display:table-row}
+.pk button,.pk span{display:table-cell;border:0;border-radius:10px;height:56px;font-size:21px;font-weight:900;background:#f4f8fd;color:#0d3b78;text-align:center}
+.pk span{background:transparent;color:#5b6673;font-size:16px;height:auto}
+.pk button.sel{background:#1e6fd9;color:#ffffff}
+.pk button.tdy{box-shadow:inset 0 0 0 3px #ffb300}
+.pk button.blank{visibility:hidden}
+.btn.sure{background:#c62828;border-color:#c62828;color:#ffffff}
+.btn.sm{min-height:52px;font-size:19px;padding:6px 14px}
+/* settings rows */
+.srow{margin:12px 0;font-weight:800}
+.srow .lbl{display:block;margin-bottom:2px}
+/* toast with undo */
+#toast{position:fixed;left:50%;bottom:30px;z-index:40;background:#1f2a3a;color:#ffffff;border-radius:20px;padding:14px 18px;font-size:22px;font-weight:800;box-shadow:0 10px 28px rgba(0,0,0,.4);-webkit-transform:translateX(-50%);transform:translateX(-50%);-webkit-animation:pop .3s ease-out both;animation:pop .3s ease-out both}
+#toast .btn{margin:0 0 0 14px;min-height:52px;font-size:20px}
+html.fit .day{padding:16px 20px}html.fit .dh b{font-size:34px}html.fit .ev{font-size:28px}html.fit .ev .tm{font-size:24px;min-width:130px}
+html.fit .mc{height:150px;font-size:26px}html.fit .mc .hn,html.fit .mc .tn{font-size:16px}
+/* ===== TYPING PREVIEW (a big copy of what you type, pinned to the top, above the on-screen keyboard) ===== */
+#tp{position:fixed;top:0;left:0;right:0;z-index:50;background:#1f2a3a;color:#ffffff;padding:12px 16px 14px;box-shadow:0 6px 18px rgba(0,0,0,.4);border-bottom:4px solid #ff5a36}
+#tp .tph{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:8px}
+#tpl{-webkit-flex:1;flex:1;font-size:18px;font-weight:800;color:#ffd7cc;text-transform:uppercase;letter-spacing:.04em}
+#tpdone{background:#ff5a36;color:#ffffff;border:0;border-radius:10px;font-size:20px;font-weight:800;padding:8px 22px;min-height:48px}
+#tpt{position:relative;background:#ffffff;color:#1f2a3a;border-radius:12px;padding:10px 14px;font-size:30px;line-height:1.3;min-height:56px;max-height:300px;overflow:hidden;white-space:pre-wrap;word-wrap:break-word}
+#tpt i{display:inline-block;width:3px;height:1.1em;vertical-align:-.15em;background:#ff5a36;margin-left:2px}
+#tpt.empty{color:#8a94a3}
+/* ===== TAP SCROLL: arrow buttons for anything that scrolls (the fridge doesn't pass on swipes). Remove with its script block. ===== */
+.tsbar{display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center;margin:.3em 0}
+.tsbar button{min-width:3.4em;min-height:2.6em;margin:0 .3em;border-radius:.7em;background:#233142;color:#ffffff;font-weight:900;font-size:1.05em;border:0;cursor:pointer}
+#tspage{position:fixed;right:.4em;bottom:.6em;z-index:15;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
+#tspage button{width:2.9em;height:2.9em;margin-top:.35em;border-radius:50%;background:#233142;background:rgba(35,49,66,.82);color:#ffffff;font-size:1.15em;border:2px solid #ffffff;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#tspage button[disabled]{opacity:.3}
+</style>
+</head>
+<body>
+<!-- ===== TYPING PREVIEW (shows what you type, above the keyboard) ===== -->
+<div id="tp" hidden aria-hidden="true"><div class="tph"><span id="tpl"></span><button type="button" id="tpdone">Done</button></div><div id="tpt"></div></div>
+<div class="wrap">
+  <div id="top"><a class="hb" href="./">Home</a><h1 id="ttl">Calendar</h1><button type="button" class="hb r" id="setb">Settings</button></div>
+  <!-- ===== VIEWS: week (default), month, coming up, one day, add or change, settings ===== -->
+  <div id="main"></div>
+  <div id="day" hidden></div>
+  <div id="edit" hidden></div>
+  <div id="set" hidden></div>
+</div>
+<div id="toast" hidden></div>
+<script>
+/* =====================================================================
+   MAIN VOLUME AND MICROPHONE (the same block on every fridge page)
+   One volume for every sound the pages make: games, Backwards talk,
+   Read aloud and the sound checks. It is kept on this screen in
+   'family-volume' (0 to 100 in steps of 10; 0 means sound off), and the
+   loudness is squared, so each step is easy to hear. Ted's walk alarm keeps
+   its own volume, so turning the games down doesn't quiet it.
+   'family-mic' is the microphone switch: 'on' lets Backwards talk ask for
+   the microphone; anything else (including never set) keeps it off.
+   Both are changed under Edit on the roster page; volume also on Home.
+   To remove: delete this block. Pages then play at full volume and treat
+   the microphone as switched off.
+   ===================================================================== */
+var FamSound={
+  KV:'family-volume',KM:'family-mic',DEF:70,
+  vol:function(){var v=this.DEF,s;try{s=localStorage.getItem(this.KV);if(s!==null&&s!==''&&!isNaN(+s))v=Math.max(0,Math.min(100,Math.round(+s/10)*10))}catch(e){}return v},
+  setVol:function(v){v=Math.max(0,Math.min(100,Math.round(v/10)*10));try{localStorage.setItem(this.KV,String(v))}catch(e){}return v},
+  step:function(d){return this.setVol(this.vol()+d*10)},
+  level:function(){var v=this.vol()/100;return v*v},
+  label:function(){var v=this.vol();return v?v+'%':'Sound off'},
+  micOn:function(){try{return localStorage.getItem(this.KM)==='on'}catch(e){return false}},
+  setMic:function(v){try{localStorage.setItem(this.KM,v?'on':'off')}catch(e){}}
+};</script>
+<script src="family.js?v=3"></script>
+<script src="fit.js?v=2"></script>
+<script src="calendar-data.js?v=1"></script>
+<script>
+(function(){
+'use strict';
+/* =====================================================================
+   HELPERS
+   ===================================================================== */
+function $(id){return document.getElementById(id)}
+function on(el,ev,fn){el.addEventListener(ev,fn,false)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function up(el,attr,stop){while(el&&el!==stop&&el.nodeType===1){if(el.getAttribute(attr)!==null)return el;el=el.parentNode}return null}
+function now(){return new Date().getTime()}
+function fit(){
+  var w=window.innerWidth,h=window.innerHeight,f=h>w*1.2&&w>=700,z=f?Math.max(0.8,Math.min(2.4,w/1080)):1;
+  document.documentElement.className=f?'fit':'';document.body.style.zoom=f?String(z):'';
+}
+fit();on(window,'resize',fit);
+var C=window.Cal;
+if(!C){$('main').innerHTML='<div class="card"><h2>The calendar didn&#8217;t load</h2><p>Check the internet and tap Home, then Calendar again.</p></div>';return}
+var VIEWS=['main','day','edit','set'];
+function show(v){for(var i=0;i<VIEWS.length;i++)$(VIEWS[i]).hidden=VIEWS[i]!==v;window.scrollTo(0,0)}
+/* after 10 minutes with no taps, go back to Home (but not halfway through adding something) */
+var lastT=now();
+(function(){var ev=['touchstart','mousedown','keydown'],i;for(i=0;i<ev.length;i++)document.addEventListener(ev[i],function(){lastT=now()},true)})();
+setInterval(function(){if($('edit').hidden&&now()-lastT>=10*60000)location.href='./'},15000);
+
+/* =====================================================================
+   KINDS of thing (quick picks): a colour each, and a word to start the
+   title. Birthday starts as yearly. Add or remove lines freely.
+   ===================================================================== */
+var KINDS=[
+  {id:'sport',name:'Sport',color:'#2e7d32'},
+  {id:'bday',name:'Birthday',color:'#d81b60',rep:'y'},
+  {id:'appt',name:'Appointment',color:'#6a1b9a'},
+  {id:'school',name:'School',color:'#00897b'},
+  {id:'visit',name:'Visitors',color:'#ef6c00'},
+  {id:'out',name:'Dinner out',color:'#c62828'},
+  {id:'trip',name:'Holiday',color:'#0277bd'},
+  {id:'work',name:'Work',color:'#455a64'},
+  {id:'party',name:'Party',color:'#f9a825'},
+  {id:'ted',name:'Ted',color:'#795548'}
+];
+function kind(id){for(var i=0;i<KINDS.length;i++)if(KINDS[i].id===id)return KINDS[i];return null}
+function evColor(ev){var k=kind(ev.ic),p;if(k)return k.color;p=ev.who&&ev.who.length?C.person(ev.who[0]):null;return p?p.color:'#1e6fd9'}
+function whoDots(ev){
+  var h='',i,p;if(!ev.who||!ev.who.length)return '';
+  for(i=0;i<ev.who.length;i++){p=C.person(ev.who[i]);if(p)h+='<span class="dot" style="background:'+p.color+'"></span>'}
+  return h;
+}
+function whoText(ev){
+  var a=[],i,p;if(!ev.who||!ev.who.length)return 'Everyone';
+  for(i=0;i<ev.who.length;i++){p=C.person(ev.who[i]);if(p)a.push(p.name)}
+  if(a.length<2)return a.join('');return a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+}
+var REP={'':'Once',w:'Every week',f:'Every two weeks',m:'Every month',y:'Every year'};
+function short(d){return C.DSH[d.getDay()]+' '+d.getDate()+' '+C.MSH[d.getMonth()]}
+function long(d){return C.DAYS[d.getDay()]+' '+d.getDate()+' '+C.MONTHS[d.getMonth()]+(d.getFullYear()!==C.today().getFullYear()?' '+d.getFullYear():'')}
+function whoNow(){try{return window.Skill?Skill.who():{}}catch(e){return {}}}
+
+/* =====================================================================
+   WHAT'S ON A DAY: the roster turns, holiday, school and the family's
+   events, ready to draw.
+   ===================================================================== */
+function jobs(d){
+  var s=C.sets(),r,a=[],h,dp,pp;if(!s.rot)return '';
+  r=C.rot(d);h=C.person(r.holder);dp=C.person(r.dish);pp=C.person(r.poo);
+  if(h)a.push(esc(h.name)+'&#8217;s day');
+  if(r.weekStart&&dp)a.push('dishwasher week: '+esc(dp.name));
+  if(r.weekStart&&pp)a.push('Ted&#8217;s poo week: '+esc(pp.name));
+  if(pp&&r.holder==='p5')a.push(esc(pp.name)+' walks Ted');
+  return a.length?'<div class="jobs">'+a.join(' &#183; ')+'</div>':'';
+}
+function tags(d){
+  var s=C.sets(),h=C.holiday(d),sc=s.school?C.school(d):null,out='';
+  if(h)out+='<span class="tag h">'+esc(h)+'</span>';
+  if(sc&&sc.first)out+='<span class="tag s">'+sc.first+'</span>';
+  if(sc&&sc.last)out+='<span class="tag s">'+sc.last+'</span>';
+  if(sc&&sc.hols&&d.getDay()>0&&d.getDay()<6&&!h)out+='<span class="tag sh">School holidays</span>';
+  return out;
+}
+function evRows(L){
+  var h='',i,e;
+  for(i=0;i<L.length;i++){e=L[i];h+='<div class="ev"><span class="tm">'+C.time(e.tm)+'</span><span class="tt"><span class="dot" style="background:'+evColor(e)+'"></span>'+esc(e.t)+'</span>'+whoDots(e)+'</div>'}
+  return h;
+}
+
+/* =====================================================================
+   WEEK, MONTH and COMING UP views (the page opens on the one chosen in
+   Settings). Tap a day to see it, or Add to put something on.
+   ===================================================================== */
+var V={view:C.sets().view,base:C.today()};
+function weekStart(d){
+  var s=C.sets().start;
+  if(s==='today')return d;
+  var back=s==='sun'?d.getDay():(d.getDay()+6)%7;return C.add(d,-back);
+}
+function tabs(){
+  var t=[['week','Week'],['month','Month'],['list','Coming up']],h='<div class="tabs">',i;
+  for(i=0;i<t.length;i++)h+='<button type="button" class="tab'+(V.view===t[i][0]?' sel':'')+'" data-view="'+t[i][0]+'">'+t[i][1]+'</button>';
+  return h+'<button type="button" class="tab add" data-add="">+ Add</button></div>';
+}
+function paintMain(){
+  var h=tabs(),t=C.today(),s,i,d,L,cls,lbl;
+  if(V.view==='week'){
+    s=weekStart(V.base);
+    lbl=C.same(s,weekStart(t))?'This week':C.same(s,weekStart(C.add(t,7)))?'Next week':C.same(s,weekStart(C.add(t,-7)))?'Last week':'From '+short(s);
+    h+='<div class="bar"><button type="button" class="arr" data-move="-7">&#8249;</button><span class="lbl">'+lbl+'</span><button type="button" class="arr" data-move="7">&#8250;</button></div>';
+    for(i=0;i<7;i++){
+      d=C.add(s,i);L=C.on(d);
+      cls='day'+(C.same(d,t)?' today':'')+(d<t?' past':'')+(C.holiday(d)?' hol':'');
+      h+='<button type="button" class="'+cls+'" data-day="'+C.key(d)+'" style="-webkit-animation-delay:'+(i*.04)+'s;animation-delay:'+(i*.04)+'s">'
+        +'<div class="dh"><b>'+(C.same(d,t)?'Today, ':'')+short(d)+'</b><i>'+(L.length?L.length+(L.length===1?' thing':' things'):'')+'</i></div>'
+        +tags(d)+(L.length?evRows(L):'')+jobs(d)+'</button>';
+    }
+  }else if(V.view==='month'){
+    var y=V.base.getFullYear(),m=V.base.getMonth(),first=new Date(y,m,1),sun=C.sets().start==='sun',lead=sun?first.getDay():(first.getDay()+6)%7,j,k,ds,sc,hn;
+    h+='<div class="bar"><button type="button" class="arr" data-mmove="-1">&#8249;</button><span class="lbl">'+C.MONTHS[m]+' '+y+'</span><button type="button" class="arr" data-mmove="1">&#8250;</button></div>';
+    h+='<div class="mg"><div class="mr">';
+    for(i=0;i<7;i++)h+='<div class="mc hd">'+C.DSH[(i+(sun?0:1))%7]+'</div>';
+    h+='</div>';
+    d=C.add(first,-lead);
+    for(j=0;j<6;j++){
+      if(j>3&&d.getMonth()!==m)break;
+      h+='<div class="mr">';
+      for(i=0;i<7;i++){
+        L=C.on(d);ds='';for(k=0;k<L.length&&k<6;k++)ds+='<span class="dot" style="background:'+evColor(L[k])+'"></span>';
+        hn=C.holiday(d);sc=C.sets().school?C.school(d):null;
+        h+='<div class="mc'+(d.getMonth()!==m?' out':'')+(C.same(d,t)?' today':'')+(hn?' hol':'')+'" data-day="'+C.key(d)+'">'+d.getDate()
+          +'<span class="ds">'+ds+'</span>'+(hn?'<span class="hn">'+esc(hn.replace(/ \(observed\)/,''))+'</span>':'')
+          +(sc&&(sc.first||sc.last)?'<span class="tn">'+(sc.first?'Term '+sc.term+' starts':'End of Term '+sc.term)+'</span>':'')+'</div>';
+        d=C.add(d,1);
+      }
+      h+='</div>';
+    }
+    h+='</div><p class="hint" style="color:#ffffff">Tap a day to see it or add to it.</p>';
+  }else{
+    h+='<div class="card"><h2>Coming up</h2>';
+    var n=0,hh;
+    for(i=0;i<60&&n<25;i++){
+      d=C.add(t,i);L=C.on(d);hh=C.holiday(d);
+      if(hh){h+='<button type="button" class="li" data-day="'+C.key(d)+'"><span class="when">'+C.dayName(d)+(i>1?', '+d.getDate()+' '+C.MSH[d.getMonth()]:'')+'</span><span class="tt"><span class="tag h">'+esc(hh)+'</span></span></button>';n++}
+      for(k=0;k<L.length;k++){n++;h+='<button type="button" class="li" data-day="'+C.key(d)+'"><span class="when">'+C.dayName(d)+(i>1?', '+d.getDate()+' '+C.MSH[d.getMonth()]:'')+'<br>'+C.time(L[k].tm)+'</span><span class="tt"><span class="dot" style="background:'+evColor(L[k])+'"></span>'+esc(L[k].t)+'</span>'+whoDots(L[k])+'</button>'}
+    }
+    if(!n)h+='<p>Nothing on in the next two months. Tap + Add to put something on.</p>';
+    h+='</div>';
+  }
+  $('main').innerHTML=h;
+}
+on($('main'),'click',function(e){
+  var b;
+  if((b=up(e.target,'data-view',$('main')))){V.view=b.getAttribute('data-view');V.base=C.today();paintMain();return}
+  if((b=up(e.target,'data-move',$('main')))){V.base=C.add(weekStart(V.base),+b.getAttribute('data-move'));paintMain();return}
+  if((b=up(e.target,'data-mmove',$('main')))){V.base=new Date(V.base.getFullYear(),V.base.getMonth()+(+b.getAttribute('data-mmove')),1);paintMain();return}
+  if((b=up(e.target,'data-add',$('main')))){openEdit(null,V.view==='month'&&!C.same(V.base,C.today())&&V.base.getMonth()!==C.today().getMonth()?V.base:C.today());return}
+  if((b=up(e.target,'data-day',$('main')))){openDay(C.parse(b.getAttribute('data-day')));return}
+});
+
+/* =====================================================================
+   ONE DAY: everything on it, tap a thing to change it, + Add for this day.
+   ===================================================================== */
+var D=null;
+function openDay(d){D=d;paintDay();show('day')}
+function paintDay(){
+  var d=D,L=C.on(d),h='',i,e,sc;
+  h+='<div class="bar"><button type="button" class="arr" data-dmove="-1">&#8249;</button><span class="lbl">'+(C.same(d,C.today())?'Today':long(d))+'</span><button type="button" class="arr" data-dmove="1">&#8250;</button></div>';
+  h+='<div class="card">'+(C.same(d,C.today())?'<h2>'+long(d)+'</h2>':'')+tags(d)+jobs(d);
+  if(!L.length)h+='<p class="none">Nothing on yet.</p>';
+  for(i=0;i<L.length;i++){e=L[i];
+    h+='<button type="button" class="li" data-ev="'+e.id+'"><span class="when">'+C.time(e.tm)+'</span><span class="tt"><span class="dot" style="background:'+evColor(e)+'"></span>'+esc(e.t)
+      +'<br><span class="by">'+esc(whoText(e))+(e.rep?' &#183; '+REP[e.rep]:'')+(e.n?' &#183; '+esc(e.n):'')+(e.by?' &#183; added by '+esc(e.by):'')+'</span></span><span class="btn sm">Change</span></button>'}
+  h+='</div><button type="button" class="btn go" data-dadd="">+ Add to this day</button><button type="button" class="btn" data-back="">Back</button>';
+  $('day').innerHTML=h;
+}
+on($('day'),'click',function(e){
+  var b;
+  if((b=up(e.target,'data-dmove',$('day')))){D=C.add(D,+b.getAttribute('data-dmove'));paintDay();return}
+  if((b=up(e.target,'data-dadd',$('day')))){openEdit(null,D);return}
+  if((b=up(e.target,'data-back',$('day')))){V.base=D;paintMain();show('main');return}
+  if((b=up(e.target,'data-ev',$('day')))){openEdit(find(b.getAttribute('data-ev')),D);return}
+});
+function find(id){var a=C.data().ev,i;for(i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null}
+
+/* =====================================================================
+   ADD or CHANGE: what, which day (tap the month), time or all day, who,
+   how often, notes. Delete takes two taps and can be undone.
+   ===================================================================== */
+var E=null,EP=null;
+function openEdit(ev,day){
+  E=ev?JSON.parse(JSON.stringify(ev)):{id:'',t:'',d:C.key(day||C.today()),tm:'',who:[],rep:'',ic:'',n:''};
+  EP={was:ev?ev.d:'',on:day?C.key(day):E.d,pm:C.parse(E.d),sure:0};
+  paintEdit();show('edit');
+}
+function grab(){var t=$('et'),n=$('en');if(t)E.t=t.value;if(n)E.n=n.value}
+function paintEdit(){
+  var h='',i,k,p,ps=C.people(),d=C.parse(E.d),hh=E.tm?+E.tm.split(':')[0]:-1,mm=E.tm?E.tm.split(':')[1]:'';
+  h+='<div class="card"><h2>'+(E.id?'Change this':'Add to the calendar')+'</h2>';
+  h+='<div class="fl">What&#8217;s on</div><input id="et" class="tin" type="text" maxlength="60" aria-label="What&#8217;s on" placeholder="Swimming, dentist, Nana visits&#8230;" value="'+esc(E.t)+'">';
+  h+='<div>';for(i=0;i<KINDS.length;i++){k=KINDS[i];h+='<button type="button" class="chip'+(E.ic===k.id?' sel':'')+'" data-kind="'+k.id+'"><span class="dot" style="background:'+k.color+'"></span>'+k.name+'</button>'}h+='</div>';
+  /* the day, on a tap-to-pick month */
+  h+='<div class="fl">Which day</div><div class="big" style="margin:0 0 6px;text-align:left">'+long(d)+'</div>';
+  h+=picker(EP.pm,d);
+  /* time */
+  h+='<div class="fl">What time</div><button type="button" class="chip'+(!E.tm?' sel':'')+'" data-allday="">All day</button><button type="button" class="chip'+(E.tm?' sel':'')+'" data-settime="">Set a time</button>';
+  if(E.tm){
+    h+='<div style="margin-top:8px"><button type="button" class="arr" data-hr="-1">&#8722;</button><span class="big">'+C.time(E.tm)+'</span><button type="button" class="arr" data-hr="1">+</button></div><div>';
+    var mins=['00','15','30','45'];for(i=0;i<mins.length;i++)h+='<button type="button" class="chip'+(mm===mins[i]?' sel':'')+'" data-min="'+mins[i]+'">:'+mins[i]+'</button>';
+    var quick=[[7,'Morning'],[12,'Lunch'],[15,'After school'],[18,'Evening']];for(i=0;i<quick.length;i++)h+='<button type="button" class="chip'+(hh===quick[i][0]&&mm==='00'?' sel':'')+'" data-qh="'+quick[i][0]+'">'+quick[i][1]+'</button>';
+    h+='</div>';
+  }
+  /* who */
+  h+='<div class="fl">Who</div><button type="button" class="chip'+(!E.who.length?' sel':'')+'" data-everyone="">Everyone</button>';
+  for(i=0;i<ps.length;i++){p=ps[i];h+='<button type="button" class="chip'+(E.who.indexOf(p.id)>=0?' sel':'')+'" data-who="'+p.id+'"><span class="dot" style="background:'+p.color+'"></span>'+esc(p.name)+'</button>'}
+  /* how often */
+  h+='<div class="fl">How often</div>';
+  for(k in REP)if(REP.hasOwnProperty(k))h+='<button type="button" class="chip'+(E.rep===k?' sel':'')+'" data-rep="'+k+'">'+REP[k]+'</button>';
+  if(E.ic==='bday')h+='<p class="hint">Birthdays come round every year. Ages are never shown.</p>';
+  h+='<div class="fl">Notes (if you like)</div><textarea id="en" class="tin" maxlength="160" aria-label="Notes" placeholder="Bring togs, meet at the gate&#8230;">'+esc(E.n||'')+'</textarea>';
+  h+='<p id="emsg" class="hint"></p>';
+  h+='<button type="button" class="btn go" data-save="">'+(E.id?'Save changes':'Put it on')+'</button><button type="button" class="btn" data-cancel="">Cancel</button>';
+  if(E.id){
+    if(E.rep)h+='<div style="margin-top:8px"><button type="button" class="btn'+(EP.sure===1?' sure':'')+'" data-del="1">'+(EP.sure===1?'Tap again to take off just '+short(C.parse(EP.on)):'Take off just this day')+'</button><button type="button" class="btn'+(EP.sure===2?' sure':'')+'" data-del="2">'+(EP.sure===2?'Tap again to delete every time':'Delete every time')+'</button></div>';
+    else h+='<div style="margin-top:8px"><button type="button" class="btn'+(EP.sure===2?' sure':'')+'" data-del="2">'+(EP.sure===2?'Tap again to delete':'Delete')+'</button></div>';
+  }
+  h+='</div>';
+  $('edit').innerHTML=h;
+}
+function picker(pm,sel){
+  var y=pm.getFullYear(),m=pm.getMonth(),first=new Date(y,m,1),sun=C.sets().start==='sun',lead=sun?first.getDay():(first.getDay()+6)%7,
+      days=new Date(y,m+1,0).getDate(),h,i,c=0,dd,t=C.today();
+  h='<div><button type="button" class="arr" data-pm="-1" style="min-height:56px;min-width:70px;font-size:30px;background:#e8f1fc">&#8249;</button><span class="big" style="font-size:26px;min-width:260px">'+C.MONTHS[m]+' '+y+'</span><button type="button" class="arr" data-pm="1" style="min-height:56px;min-width:70px;font-size:30px;background:#e8f1fc">&#8250;</button></div>';
+  h+='<div class="pk"><div>';for(i=0;i<7;i++)h+='<span>'+C.DSH[(i+(sun?0:1))%7]+'</span>';h+='</div><div>';
+  for(i=0;i<lead;i++){h+='<button type="button" class="blank"></button>';c++}
+  for(i=1;i<=days;i++){
+    if(c&&c%7===0)h+='</div><div>';
+    dd=new Date(y,m,i);
+    h+='<button type="button" data-pick="'+C.key(dd)+'" class="'+(C.same(dd,sel)?'sel':'')+(C.same(dd,t)?' tdy':'')+'">'+i+'</button>';c++;
+  }
+  while(c%7){h+='<button type="button" class="blank"></button>';c++}
+  return h+'</div></div>';
+}
+function moveHour(n){var a=(E.tm||'09:00').split(':'),h=(+a[0]+n+24)%24;E.tm=C.pad(h)+':'+a[1]}
+on($('edit'),'click',function(e){
+  var b,t=$('edit'),k,i,id;
+  grab();
+  if((b=up(e.target,'data-kind',t))){
+    k=kind(b.getAttribute('data-kind'));
+    if(E.ic===k.id){E.ic=''}else{
+      if(!E.t||(kind(E.ic)&&E.t===kind(E.ic).name))E.t=k.name==='Ted'?'Ted to the vet':k.name;
+      E.ic=k.id;if(k.rep&&!E.id)E.rep=k.rep;if(k.id==='bday'&&!E.id){E.tm='';E.who=[]}
+    }
+    EP.sure=0;paintEdit();return}
+  if((b=up(e.target,'data-pm',t))){EP.pm=new Date(EP.pm.getFullYear(),EP.pm.getMonth()+(+b.getAttribute('data-pm')),1);paintEdit();return}
+  if((b=up(e.target,'data-pick',t))){E.d=b.getAttribute('data-pick');paintEdit();return}
+  if(up(e.target,'data-allday',t)){E.tm='';paintEdit();return}
+  if(up(e.target,'data-settime',t)){if(!E.tm)E.tm='09:00';paintEdit();return}
+  if((b=up(e.target,'data-hr',t))){moveHour(+b.getAttribute('data-hr'));paintEdit();return}
+  if((b=up(e.target,'data-min',t))){E.tm=E.tm.split(':')[0]+':'+b.getAttribute('data-min');paintEdit();return}
+  if((b=up(e.target,'data-qh',t))){E.tm=C.pad(+b.getAttribute('data-qh'))+':00';paintEdit();return}
+  if(up(e.target,'data-everyone',t)){E.who=[];paintEdit();return}
+  if((b=up(e.target,'data-who',t))){id=b.getAttribute('data-who');i=E.who.indexOf(id);if(i>=0)E.who.splice(i,1);else E.who.push(id);paintEdit();return}
+  if((b=up(e.target,'data-rep',t))){E.rep=b.getAttribute('data-rep');EP.sure=0;paintEdit();return}
+  if(up(e.target,'data-cancel',t)){back();return}
+  if(up(e.target,'data-save',t)){save();return}
+  if((b=up(e.target,'data-del',t))){k=+b.getAttribute('data-del');if(EP.sure!==k){EP.sure=k;paintEdit();return}del(k);return}
+});
+function back(){if(D){paintDay();show('day')}else{paintMain();show('main')}}
+function save(){
+  var Dt=C.data(),i,w=whoNow(),done=false;
+  E.t=String(E.t||'').replace(/^\s+|\s+$/g,'');E.n=String(E.n||'').replace(/^\s+|\s+$/g,'');
+  if(!E.t){$('emsg').innerHTML='Type what&#8217;s on first, or tap one of the quick picks.';$('et').focus();return}
+  if(!E.id){E.id='e'+now().toString(36)+Math.floor(Math.random()*1000);if(w&&w.name&&!w.everyone&&!w.guest)E.by=w.name;Dt.ev.push(E)}
+  else for(i=0;i<Dt.ev.length;i++)if(Dt.ev[i].id===E.id){Dt.ev[i]=E;done=true}
+  C.keepData(Dt);
+  D=C.parse(E.d);paintDay();show('day');toast('Put on '+short(D)+'.');
+}
+var UNDO=null;
+function del(k){
+  var Dt=C.data(),i,ev;
+  for(i=0;i<Dt.ev.length;i++)if(Dt.ev[i].id===E.id){ev=Dt.ev[i];
+    UNDO=JSON.parse(JSON.stringify(Dt.ev[i]));
+    if(k===1){if(!ev.skip)ev.skip=[];ev.skip.push(EP.on)}else Dt.ev.splice(i,1);
+    break}
+  C.keepData(Dt);D=C.parse(EP.on);paintDay();show('day');
+  toast(k===1?'Taken off '+short(D)+'.':'Deleted.',true);
+}
+/* the little message at the bottom, with Undo after a delete */
+var TT=null;
+function toast(m,undo){
+  var el=$('toast');el.innerHTML=esc(m)+(undo?'<button type="button" class="btn go" id="undo">Undo</button>':'');el.hidden=false;
+  clearTimeout(TT);TT=setTimeout(function(){el.hidden=true;UNDO=null},undo?8000:2500);
+  if(undo)on($('undo'),'click',function(){
+    var Dt=C.data(),i,f=false;if(!UNDO)return;
+    for(i=0;i<Dt.ev.length;i++)if(Dt.ev[i].id===UNDO.id){Dt.ev[i]=UNDO;f=true}
+    if(!f)Dt.ev.push(UNDO);C.keepData(Dt);UNDO=null;el.hidden=true;if(!$('day').hidden)paintDay();else paintMain();
+  });
+}
+
+/* =====================================================================
+   SETTINGS ('family-calendar-set' on this screen)
+   ===================================================================== */
+function row(key,label,opts,s){
+  var h='<div class="srow"><span class="lbl">'+label+'</span>',i;
+  for(i=0;i<opts.length;i++)h+='<button type="button" class="btn sm'+(String(s[key])===String(opts[i][0])?' sel':'')+'" data-sk="'+key+'" data-sv="'+opts[i][0]+'">'+opts[i][1]+'</button>';
+  return h+'</div>';
+}
+function paintSet(){
+  var s=C.sets(),h='<div class="card"><h2>Calendar settings</h2>',y,T,d,a,b,opts=[['','The latest day allowed']];
+  h+=row('view','Open on',[['week','Week'],['month','Month'],['list','Coming up']],s);
+  h+=row('start','Weeks start on',[['mon','Monday'],['sun','Sunday'],['today','Today']],s);
+  h+=row('clock','Clock',[[12,'3:30pm'],[24,'15:30']],s);
+  h+=row('rot','Show the kids&#8217; roster turns',[[1,'On'],[0,'Off']],s);
+  h+=row('hol','Show public holidays',[[1,'On'],[0,'Off']],s);
+  h+=row('anniv','Anniversary day',[['nelson','Nelson'],['marlborough','Marlborough'],['wellington','Wellington'],['auckland','Auckland'],['otago','Otago'],['none','None']],s);
+  h+=row('school','Show school terms',[[1,'On'],[0,'Off']],s);
+  /* each school picks its own first day of Term 1, within a window */
+  y=C.today().getFullYear();if(C.today().getMonth()>=3)y++;T=C.TERMS[y];
+  if(T){a=C.parse(T.t1[0]);b=C.parse(T.t1[1]);for(d=a;d<=b;d=C.add(d,1))if(d.getDay()>0&&d.getDay()<6)opts.push([C.key(d),short(d)]);
+    h+=row('t1','Our school&#8217;s first day of '+y,opts,s)}
+  h+=row('ahead','Home tile looks ahead',[[0,'Today only'],[1,'1 day'],[3,'3 days'],[7,'A week']],s);
+  h+=row('tidy','Tidy away old one-off things after',[[30,'30 days'],[60,'60 days'],[365,'A year'],[0,'Never']],s);
+  h+='<p class="hint">Everything on this calendar stays on this screen. It isn&#8217;t on the website or in Copy backup, and it doesn&#8217;t read anyone&#8217;s phone calendar.</p>';
+  h+='<button type="button" class="btn go" data-done="">Done</button></div>';
+  $('set').innerHTML=h;
+}
+on($('set'),'click',function(e){
+  var b,s;
+  if((b=up(e.target,'data-sk',$('set')))){s=C.sets();var k=b.getAttribute('data-sk'),v=b.getAttribute('data-sv');s[k]=/^-?\d+$/.test(v)?+v:v;C.keepSets(s);paintSet();return}
+  if(up(e.target,'data-done',$('set'))){V.view=C.sets().view;paintMain();show('main')}
+});
+on($('setb'),'click',function(){if($('set').hidden){paintSet();show('set')}else{paintMain();show('main')}});
+
+/* start: tidy old things away, open on the chosen view, and keep it fresh at midnight */
+C.tidyOld();
+var dayNow=C.key(C.today());
+setInterval(function(){if(C.key(C.today())!==dayNow){dayNow=C.key(C.today());if(!$('main').hidden){V.base=C.today();paintMain()}}},60000);
+if(/[?&]add/.test(location.search))openEdit(null,C.today());else{paintMain();show('main')}
+window.__CAL={paintMain:paintMain,openDay:openDay,openEdit:openEdit};
+})();
+</script>
+<script>
+/* =====================================================================
+   TYPING PREVIEW: when a text box is in use, a big copy of what you type
+   sits at the top of the screen, so the fridge keyboard can't hide it.
+   The same as the other pages'. Remove this block, its CSS and the #tp HTML.
+   ===================================================================== */
+(function(){
+  var el=null,timer=null,d=document;
+  function $(id){return d.getElementById(id)}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+  function wants(t){if(!t||!t.tagName)return false;var g=t.tagName,ty=(t.getAttribute('type')||'text').toLowerCase();if(g==='TEXTAREA')return true;return g==='INPUT'&&(ty==='text'||ty==='search'||ty==='')}
+  function draw(){
+    var box=$('tpt'),v,at,c=d.createElement('i');if(!el)return;v=el.value||'';
+    at=typeof el.selectionStart==='number'?el.selectionStart:v.length;if(at>v.length)at=v.length;
+    box.innerHTML='';
+    if(v){box.appendChild(d.createTextNode(v.slice(0,at)));box.appendChild(c);box.appendChild(d.createTextNode(v.slice(at)));box.className=''}
+    else{box.appendChild(c);box.appendChild(d.createTextNode(el.getAttribute('placeholder')||'Start typing'));box.className='empty'}
+  }
+  function show(t){el=t;$('tpl').innerHTML=esc(t.getAttribute('aria-label')||t.getAttribute('placeholder')||'Typing').replace(/&amp;#8217;/g,'&#8217;');draw();$('tp').hidden=false;
+    clearInterval(timer);timer=setInterval(function(){if(d.activeElement!==el)hide();else draw()},400)}
+  function hide(){clearInterval(timer);timer=null;el=null;$('tp').hidden=true}
+  function inn(e){var t=e.target;if(wants(t)&&el!==t)show(t)}
+  function out(e){if(e.target===el)setTimeout(function(){if(d.activeElement!==el)hide()},50)}
+  d.addEventListener('focus',inn,true);d.addEventListener('focusin',inn,false);
+  d.addEventListener('blur',out,true);d.addEventListener('focusout',out,false);
+  function typed(e){if(e.target===el)draw()}
+  d.addEventListener('input',typed,false);d.addEventListener('keyup',typed,false);
+  $('tp').addEventListener('mousedown',function(e){e.preventDefault()},false);
+  $('tp').addEventListener('click',function(){var t=el;hide();if(t&&t.blur)t.blur()},false);
+})();
+</script>
+<script>
+/* =====================================================================
+   TAP SCROLL: the fridge doesn't pass on swipes, so two round buttons at
+   the bottom right move the page when it is taller than the screen.
+   Remove this script block and the TAP SCROLL CSS block to take it away.
+   ===================================================================== */
+(function(){
+  'use strict';
+  var pb=null;
+  function top(){return window.pageYOffset||document.documentElement.scrollTop||document.body.scrollTop||0}
+  function check(){
+    var h=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight),v=window.innerHeight,t=top(),j;
+    if(!pb){pb=document.createElement('div');pb.id='tspage';pb.innerHTML='<button type="button" data-tp="-1" aria-label="Page up">&#9650;</button><button type="button" data-tp="1" aria-label="Page down">&#9660;</button>';document.body.appendChild(pb)}
+    pb.hidden=!(h>v+8);j=pb.getElementsByTagName('button');j[0].disabled=t<4;j[1].disabled=t+v>=h-4;
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target;while(b&&b.nodeType===1&&!b.getAttribute('data-tp'))b=b.parentNode;
+    if(!b||b.nodeType!==1)return;window.scrollBy(0,Math.round(window.innerHeight*0.7)*(+b.getAttribute('data-tp')));setTimeout(check,350);
+  },false);
+  window.addEventListener('resize',check,false);window.addEventListener('scroll',check,false);
+  setInterval(check,1500);setTimeout(check,300);
+})();
+</script>
+</body>
+</html>
