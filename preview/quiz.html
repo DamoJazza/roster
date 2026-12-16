@@ -745,7 +745,7 @@ var MODES=[
 ];
 /* BUZZERS: which controller and keys each player uses */
 var BZK=[['A','B','X','Y'],['Q','W','E','R'],['U','I','O','P']];
-function buzzKeys(i){var P=window.Pad,k=P&&P.keyOn()&&i<2?' or keys '+BZK[i+1].join(' '):'';return 'controller '+(i+1)+k}
+function buzzKeys(i){var P=window.Pad,k=P&&P.sets&&P.sets().kb&&i<2?' or keys '+BZK[i+1].join(' '):'';return 'controller '+(i+1)+k}
 function modeOf(id){for(var i=0;i<MODES.length;i++)if(MODES[i].id===id)return MODES[i];return MODES[0]}
 var NAMES=[],players=[];
 function setup(){
@@ -764,7 +764,7 @@ function setup(){
   for(i=0;i<NAMES.length;i++)h+='<div class="nrow"><span class="ndot" style="background:'+PCOL[i]+'"></span><input type="text" class="nin" maxlength="24" autocomplete="off" value="'+esc(NAMES[i])+'" aria-label="Player '+(i+1)+'&#8217;s name" placeholder="Player '+(i+1)+'"><button type="button" class="btn" data-fun="'+i+'">Fun name</button></div>';
   L=life();if(L)h+='<p class="hint">'+esc(me().name)+'&#8217;s wisdom age: '+yrs(L.w)+', '+titleOf(L.w)+'.'+(NAMES[0]===me().name?'':' Keep '+esc(me().name)+' as a player&#8217;s name to grow it.')+'</p>';
   else if(SK)h+='<p class="hint">Sign in with the family box at the top to grow a wisdom age.</p>';
-  if(m.buzz&&!CUR.fixed){h+='<p class="hint">Each player has a game controller, in the order they were plugged in.'+(window.Pad&&Pad.keyOn()?' On a laptop with no controllers, player 1 uses the keys Q W E R and player 2 uses U I O P.':'')+'</p>';
+  if(m.buzz&&!CUR.fixed){h+='<p class="hint">Each player has a game controller, in the order they were plugged in.'+(window.Pad&&Pad.sets&&Pad.sets().kb?' On a laptop with no controllers, player 1 uses the keys Q W E R and player 2 uses U I O P.':'')+'</p>';
     if(window.Pad&&Pad.api)h+='<p class="hint">'+(Pad.count()?Pad.count()+(Pad.count()===1?' controller is':' controllers are')+' ready.':'No controllers found yet. Plug them in and press a button on each.')+'</p>'}
   h+='<button type="button" class="big" id="pgo">Start</button><button type="button" class="big alt" data-back="trivia">Back to topics</button>';
   $('setc').innerHTML=h;show('setup');if(window.Guests)Guests.quickFill($('setc'));

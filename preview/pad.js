@@ -177,3 +177,4 @@ window.Pad={
   focus:focusEl,first:first,move:move
 };
 })();
+/*TMPERR*/(function(){if(location.search.indexOf('paderr')<0)return;var d=document.createElement('pre');d.id='paderr';d.style.cssText='position:fixed;left:0;top:0;z-index:99999;background:#fff;color:#b00;font:14px monospace;max-width:100%;white-space:pre-wrap';function add(t){d.textContent+=t+'\n';if(!d.parentNode&&document.body)document.body.appendChild(d)}window.addEventListener('error',function(e){var t=e.target;add(t&&t!==window&&(t.src||t.href)?'LOAD '+(t.src||t.href):'ERR '+e.message+' @'+e.lineno+' '+(e.filename||''))},true);var ce=console.error,cw=console.warn;console.error=function(){add('CE '+[].join.call(arguments,' '));ce&&ce.apply(console,arguments)};console.warn=function(){add('CW '+[].join.call(arguments,' '));cw&&cw.apply(console,arguments)};window.addEventListener('unhandledrejection',function(e){add('REJ '+e.reason)})})();/*TMPERR*/
