@@ -134,7 +134,7 @@ html.sz2 #stage{font-size:22.5px}html.sz3 #stage{font-size:25px}
 
 <script src="calendar-data.js?v=2"></script>
 <script src="trust.js?v=1"></script>
-<script src="wallet-data.js?v=2"></script>
+<script src="wallet-data.js?v=3"></script>
 <script src="guests.js?v=1"></script>
 <script src="pad.js?v=2"></script>
 <script>
@@ -207,7 +207,7 @@ function bank(){
   $('pbank').style.display=S.bank?'':'none';if(!S.bank||!W)return;
   var st=W.state(),o=[],i,k,g,n;
   for(i=0;i<W.KIDS.length;i++){k=W.KIDS[i];n=0;for(g=0;g<st.gifts.length;g++)if(st.gifts[g].kid===k&&!st.gifts[g].open)n++;
-    o.push('<div class="kid"><span class="n" style="color:'+esc(who(k).color)+'">'+nm(k)+(n?'<span class="g">🎁 '+n+' '+(n===1?'present':'presents')+' to open</span>':'')+'</span><span class="m">'+esc(W.money(st.bal[k]))+'</span></div>')}
+    o.push('<div class="kid"><span class="n" style="color:'+esc(who(k).color)+'">'+nm(k)+(n?'<span class="g">🎁 '+n+' '+(n===1?'present':'presents')+(W.lockedCount&&W.lockedCount(st,k)===n?' for Christmas':' to open')+'</span>':'')+'</span><span class="m">'+esc(W.money(st.bal[k]))+'</span></div>')}
   for(i=0;i<st.ious.length;i++)if(st.ious[i].open)o.push('<div class="note">'+nm(st.ious[i].owes)+' owes '+nm(st.ious[i].to)+' a walk</div>');
   $('bank').innerHTML=o.join('');
 }
