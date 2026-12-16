@@ -336,7 +336,7 @@ function tryIt(){
   stop();Wd=window.innerWidth||1080;Hd=window.innerHeight||1920;R=mk('div','','',doc.body);R.id='xr';O={test:1,gifts:[]};clear();
   var ps=(window.Fam&&Fam.cfg()&&Fam.cfg().people)||[],i,b=' style="font-size:'+F(40)+'px"',
     h='<div style="padding:'+Math.round(Hd*0.06)+'px 10px 20px;max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch"><h2 style="font-size:'+F(72)+'px">Christmas show</h2><p style="font-size:'+F(36)+'px;opacity:.9;margin:10px 20px 20px">Try it any time. On Christmas Day it plays by itself the first time each person taps their name.</p>';
-  for(i=0;i<ps.length;i++)h+='<div style="margin:14px 0"><b style="font-size:'+F(52)+'px;color:'+esc(ps[i].color)+';text-shadow:0 0 6px #fff">'+esc(ps[i].name)+'</b><br>'
+  for(i=0;i<ps.length;i++)h+='<div style="margin:14px 0"><b style="display:inline-block;padding:2px 22px;border-radius:999px;font-size:'+F(46)+'px;background:'+esc(ps[i].color)+';color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35)">'+esc(ps[i].name)+'</b><br>'
       +'<button type="button" class="xbtn"'+b+' data-k="'+esc(ps[i].id)+'" data-f="">As set</button><button type="button" class="xbtn"'+b+' data-k="'+esc(ps[i].id)+'" data-f="pinata">Piñata</button><button type="button" class="xbtn"'+b+' data-k="'+esc(ps[i].id)+'" data-f="stocking">Stocking</button></div>';
   h+='<button type="button" class="xbtn"'+b+' data-x="done">Close</button></div>';
   mk('div','',h,R);

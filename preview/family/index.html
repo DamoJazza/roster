@@ -466,7 +466,7 @@ function tidy(){
   W.chores=cs;
 }
 function keep(){if(mode==='settings'){var t=clone(W);var w0=W;W=t;tidy();Fam.save(W);W=w0}}
-function openSheet(m){mode=m;step=0;W=m==='setup'?blank():clone(Fam.cfg());$('home').hidden=true;$('sheet').hidden=false;$('sheet').scrollTop=0;draw()}
+function openSheet(m){mode=m;step=0;W=m==='setup'?blank():clone(Fam.cfg());if(m==='setup')W.people.push({id:Fam.newId('p'),name:'',color:nextColour(),grown:1});$('home').hidden=true;$('sheet').hidden=false;$('sheet').scrollTop=0;draw()}
 
 on($('sheet'),'input',function(e){
   var t=e.target,f=t.getAttribute('data-f'),i=+t.getAttribute('data-i');if(!f)return;
