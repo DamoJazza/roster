@@ -30,7 +30,7 @@ var QUIZ={packs:[
 ['Which animal has a trunk?','Elephant','Rhino','Hippo','Giraffe','An elephant uses its trunk to breathe, smell, drink and pick things up.'],
 ['What do we call an animal that eats only plants?','A herbivore','A carnivore','An omnivore','A predator','Carnivores eat meat, and omnivores eat both.']
 ]},
-{id:'pets',t:'Dogs and cats',c:'#ef6c00',k:'dog dogs cat cats puppy puppies kitten kittens pet pets woggle ted',q:[
+{id:'pets',t:'Dogs and cats',c:'#ef6c00',k:'dog dogs cat cats puppy puppies kitten kittens pet pets',q:[
 ['What is a baby cat called?','A kitten','A puppy','A cub','A foal','Kittens grow into cats in about a year.'],
 ['What is a baby dog called?','A puppy','A kitten','A calf','A kit','Puppies are born with their eyes shut.'],
 ['What sound does a happy cat often make?','Purr','Bark','Neigh','Oink','Cats often purr when they&#8217;re relaxed and happy.'],
