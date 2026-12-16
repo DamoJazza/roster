@@ -158,13 +158,14 @@ function ticked(d){var r=lsg(RK,null),m=addDays(d,-((d.getDay()+6)%7));return !!
 
 /* ---------------------------- WEEK SUMMARY -------------------------- */
 function week(start){
-  var a=day0(start).getTime(),b=addDays(start,7).getTime(),L=logAll(),vd={},o={},i,e,k,R={},S={};
-  for(i=0;i<KIDS.length;i++)o[KIDS[i]]={added:0,spent:0,asked:0,no:0,gave:0,took:0,owes:0,owed:0};
+  var a=day0(start).getTime(),b=addDays(start,7).getTime(),L=logAll(),vd={},o={},i,e,k,R={},S={},shut={},g=state().gifts;
+  for(i=0;i<g.length;i++)if(!g[i].open)shut[g[i].id]=1; /* unopened presents stay a surprise */
+  for(i=0;i<KIDS.length;i++)o[KIDS[i]]={added:0,gifts:0,spent:0,asked:0,no:0,gave:0,took:0,owes:0,owed:0};
   for(i=0;i<L.length;i++)if(L[i].a==='void'&&L[i].ref)vd[L[i].ref]=1;
   for(i=0;i<L.length;i++){
     e=L[i];if(e.a==='ask')R[e.id]=e;if(e.a==='swap'||e.a==='iou')S[e.id]=e;
     if(vd[e.id]||e.t<a||e.t>=b)continue;
-    if(e.a==='load'&&o[e.kid])o[e.kid].added+=e.amt;
+    if(e.a==='load'&&o[e.kid]){if(shut[e.id])o[e.kid].gifts++;else o[e.kid].added+=e.amt}
     if(e.a==='ask'&&o[e.kid])o[e.kid].asked++;
     if(e.a==='ok'&&R[e.ref]&&o[R[e.ref].kid]&&e.last)o[R[e.ref].kid].spent+=R[e.ref].amt;
     if(e.a==='no'&&R[e.ref]&&o[R[e.ref].kid])o[R[e.ref].kid].no++;

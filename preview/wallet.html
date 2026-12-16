@@ -213,7 +213,7 @@ var FamSound={
 <script src="fit.js?v=2"></script>
 <script src="calendar-data.js?v=2"></script>
 <script src="trust.js?v=1"></script>
-<script src="wallet-data.js?v=1"></script>
+<script src="wallet-data.js?v=2"></script>
 <script>
 (function(){
 'use strict';
@@ -577,7 +577,7 @@ function paintWeek(){
   h='<div class="card"><h2>Week of '+dshort(wk)+' to '+dshort(end)+'</h2><button type="button" class="opt" data-wk="-7">&#8592; Week before</button><button type="button" class="opt" data-wk="7">Week after &#8594;</button></div><div class="wk">';
   for(i=0;i<W.KIDS.length;i++){k=W.KIDS[i];x=o[k];
     h+='<div class="kid" style="border-top-color:'+esc(W.person(k).color)+'">'+tag(k)
-      +'<p>Credit added: <b>'+M(x.added)+'</b><br>Spent on games: <b>'+M(x.spent)+'</b><br>Games asked for: <b>'+x.asked+'</b>'+(x.no?' ('+x.no+' said no)':'')
+      +'<p>Credit added: <b>'+M(x.added)+'</b>'+(x.gifts?' and <b>'+x.gifts+'</b> '+(x.gifts===1?'present':'presents')+' to open':'')+'<br>Spent on games: <b>'+M(x.spent)+'</b><br>Games asked for: <b>'+x.asked+'</b>'+(x.no?' ('+x.no+' said no)':'')
       +'<br>Credit now: <b>'+M(st.bal[k])+'</b></p><p>Walks given away: <b>'+x.gave+'</b><br>Walks taken on: <b>'+x.took+'</b><br>IOUs made: owes <b>'+x.owes+'</b>, owed <b>'+x.owed+'</b></p></div>'}
   h+='</div><button type="button" class="btn" data-wback="1">Back</button>';
   $('weekv').innerHTML=h;show('weekv');
