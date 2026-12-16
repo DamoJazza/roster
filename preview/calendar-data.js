@@ -130,7 +130,7 @@ function school(d){
   var y=d.getFullYear(),T=TERMS[y],k=key(d),i,a,b,s=sets();if(!T)return null;
   for(i=0;i<4;i++){a=i?T.t[i][0]:t1Start(y,s);b=T.t[i][1];
     if(k===a)return {first:'Term '+(i+1)+' starts',term:i+1};
-    if(k===b)return {last:'Last day of Term '+(i+1),term:i+1};
+    if(k===b)return {last:i===3?'Term 4 ends by today':'Last day of Term '+(i+1),term:i+1};
     if(k>a&&k<b)return {term:i+1}}
   return {hols:1};
 }
