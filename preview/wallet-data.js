@@ -51,7 +51,8 @@ var SDEF={
   cap:0,               /* biggest game ask in dollars (0 = no limit) */
   xlock:1,             /* presents wrapped in Nov or Dec wait for Christmas morning (0 = open any time) */
   xday:25,             /* the day in December they open: 25, or 24 for Christmas Eve */
-  xhr:6                /* the hour they open, 24-hour clock */
+  xhr:6,               /* the hour they open, 24-hour clock */
+  xcrack:1             /* Christmas crackers on Home on the opening day (xmas.js; 0 = off) */
 };
 function now(){return new Date().getTime()}
 function lsg(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}}
@@ -108,7 +109,11 @@ function state(){
     if(e.a==='load'&&st.bal.hasOwnProperty(e.kid)){
       if(e.wrap){G[e.id]={id:e.id,kid:e.kid,amt:e.amt,note:e.note||'',t:e.t,by:e.by,open:0};st.gifts.push(G[e.id]);st.wrapped[e.kid]+=e.amt}
       else st.bal[e.kid]+=e.amt;
-    }else if(e.a==='unwrap'&&G[e.ref]&&!G[e.ref].open){G[e.ref].open=e.t;st.wrapped[G[e.ref].kid]-=G[e.ref].amt;st.bal[G[e.ref].kid]+=G[e.ref].amt}
+    }else if(e.a==='unwrap'&&G[e.ref]&&!G[e.ref].open){
+      /* opened before its Christmas opening time (an old copy of a page, a
+         wrong clock): it is wrapped back up (CHRISTMAS LOCK block) */
+      if(early(G[e.ref],e.t))G[e.ref].peek=e.t;
+      else{G[e.ref].open=e.t;st.wrapped[G[e.ref].kid]-=G[e.ref].amt;st.bal[G[e.ref].kid]+=G[e.ref].amt}}
     else if(e.a==='ask'){R[e.id]={id:e.id,kid:e.kid,title:e.title,amt:e.amt,t:e.t,st:'wait',oks:[]};st.req.push(R[e.id])}
     else if(e.a==='ok'&&R[e.ref]&&R[e.ref].st==='wait'){
       R[e.ref].oks.push(e);
@@ -193,6 +198,10 @@ function money(c){c=Math.round(c||0);var neg=c<0,x=Math.abs(c),d=Math.floor(x/10
 function giftOpens(g){var S=sets(),w,o;if(!S.xlock||!g||!g.t)return 0;w=new Date(g.t);if(w.getMonth()<10)return 0;
   o=new Date(w.getFullYear(),11,S.xday,S.xhr,0,0).getTime();return g.t<o?o:0}
 function giftLocked(g){var o=giftOpens(g);return o&&now()<o?o:0}
+/* was a present opened before its opening time? Then it counts as still
+   wrapped, so an early opening never spoils Christmas morning. Switching
+   the lock off under Settings lets early openings count again. */
+function early(g,t){var o=giftOpens(g);return o&&t<o?o:0}
 function hourWords(h){return h===0?'midnight':h===12?'midday':(h%12)+(h<12?'am':'pm')}
 function opensWords(o,short){var d=Math.round((day0(new Date(o)).getTime()-day0(new Date()).getTime())/86400000),S=sets(),day=S.xday===24?'Christmas Eve':'Christmas Day';
   if(d<=0)return short?'opens at '+hourWords(new Date(o).getHours()):'opens at '+hourWords(new Date(o).getHours())+' today';
@@ -228,6 +237,6 @@ var api={KIDS:KIDS,GROWN:GROWN,sets:sets,setSet:setSet,SDEF:SDEF,person:person,n
   log:logAll,add:add,check:check,state:state,bal:bal,
   baseWalker:baseWalker,swapFor:swapFor,walker:walker,ticked:ticked,week:week,money:money,tileText:tileText,
   backup:backup,restore:restore,dkey:dkey,fromKey:fromKey,addDays:addDays,day0:day0,
-  giftOpens:giftOpens,giftLocked:giftLocked,opensWords:opensWords,lockedCount:lockedCount};
+  giftOpens:giftOpens,giftLocked:giftLocked,early:early,opensWords:opensWords,lockedCount:lockedCount};
 window.Wallet=api;
 })();
