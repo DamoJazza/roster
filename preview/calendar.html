@@ -173,6 +173,8 @@ var FamSound={
 <script src="family.js?v=3"></script>
 <script src="fit.js?v=2"></script>
 <script src="calendar-data.js?v=2"></script>
+<script src="trust.js?v=1"></script>
+<script src="wallet-data.js?v=1"></script>
 <script>
 (function(){
 'use strict';
@@ -241,7 +243,10 @@ function jobs(d){
   if(h)a.push(esc(h.name)+'&#8217;s day');
   if(r.weekStart&&dp)a.push('dishwasher week: '+esc(dp.name));
   if(r.weekStart&&pp)a.push('Ted&#8217;s poo week: '+esc(pp.name));
-  if(pp&&r.holder==='p5')a.push(esc(pp.name)+' walks Ted');
+  /* WALK SWAP (Family bank): a swap moves the walk; otherwise the poo person walks on Emi's days */
+  var sw=window.Wallet?Wallet.swapFor(Wallet.dkey(d),'walk',Wallet.baseWalker(d)):null;
+  if(sw)a.push(esc(C.person(sw.to).name)+' walks Ted (swapped with '+esc(C.person(sw.from).name)+')');
+  else if(pp&&r.holder==='p5')a.push(esc(pp.name)+' walks Ted');
   return a.length?'<div class="jobs">'+a.join(' &#183; ')+'</div>':'';
 }
 function tags(d){
