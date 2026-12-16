@@ -29,7 +29,7 @@ html.sz2 #stage{font-size:22.5px}html.sz3 #stage{font-size:25px}
 #greet{font-size:2.9em;font-weight:800;letter-spacing:.01em}
 #date{font-size:1.5em;color:#d9c8ff;margin-top:4px}
 #clock{font-size:5.2em;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:#ffe7a8}
-#grid{display:-webkit-box;display:-webkit-flex;display:flex;height:470px}
+#grid{display:-webkit-box;display:-webkit-flex;display:flex;height:450px}
 .panel{background:rgba(255,255,255,.07);border:3px solid rgba(255,255,255,.12);border-radius:30px;padding:26px 32px;margin-right:28px;overflow:hidden;-webkit-box-flex:1;-webkit-flex:1;flex:1}
 .panel:last-child{margin-right:0}
 #ptoday{-webkit-box-flex:1.35;-webkit-flex:1.35;flex:1.35}
@@ -45,12 +45,12 @@ html.sz2 #stage{font-size:22.5px}html.sz3 #stage{font-size:25px}
 .kid .n{font-weight:800}.kid .m{font-weight:800;color:#a8ffc8}
 .kid .g{font-size:.65em;color:#ffd37a;display:block;font-weight:600}
 #tiles{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin-top:28px}
-.tile{display:block;width:185px;height:190px;margin:0 16px 16px 0;border-radius:28px;text-decoration:none;color:#fff;padding:22px 18px;position:relative;
+.tile{display:block;width:185px;height:236px;margin:0 16px 16px 0;border-radius:28px;text-decoration:none;color:#fff;padding:22px 18px;position:relative;
   border:4px solid rgba(255,255,255,.18);-webkit-transition:-webkit-transform .15s;transition:transform .15s;font:inherit;text-align:left;cursor:pointer}
 .tile:nth-child(9){margin-right:0}
 .tile .ic{font-size:2.6em;line-height:1}
-.tile .t{display:block;font-size:1.3em;font-weight:800;margin-top:14px;line-height:1.1}
-.tile .s{display:block;font-size:.95em;opacity:.85;margin-top:6px}
+.tile .t{display:block;font-size:1.22em;font-weight:800;margin-top:14px;line-height:1.1}
+.tile .s{display:block;font-size:.85em;opacity:.85;margin-top:6px}
 .tile.padf,.tile:hover{-webkit-transform:scale(1.07);transform:scale(1.07)}
 #foot{position:absolute;left:56px;right:56px;bottom:26px;font-size:1.05em;color:#cdbfe6;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-pack:justify;-webkit-justify-content:space-between;justify-content:space-between}
 #foot b{color:#ffe7a8}
@@ -150,7 +150,7 @@ var C=window.Cal,W=window.Wallet,P=window.Pad,G=window.Guests,TR=window.Trust;
 if(P)P.setCouch(true);
 
 /* ------------------------------ FIT ------------------------------ */
-function fit(){var w=window.innerWidth||1920,h=window.innerHeight||1080,s=Math.min(w/1920,h/1080),st=$('stage'),
+function fit(){var tb=document.getElementById('trbar'),w=window.innerWidth||1920,h=(window.innerHeight||1080)-(tb?tb.offsetHeight:0),s=Math.min(w/1920,h/1080),st=$('stage'),
   x=Math.max(0,(w-1920*s)/2),y=Math.max(0,(h-1080*s)/2),t='translate('+x+'px,'+y+'px) scale('+s+')';
   st.style.webkitTransform=t;st.style.transform=t}
 window.addEventListener('resize',fit,false);
@@ -177,7 +177,7 @@ function today(){
   if(!C||!C.rot){$('today').innerHTML='<div class="row">The roster could not load.</div>';return}
   var d=C.today(),r=C.rot(d),t=C.rot(C.add(d,1)),o=[],wk=W&&W.walker?W.walker(d):(r.holder==='p5'?r.poo:r.holder),
       base=W&&W.baseWalker?W.baseWalker(d):wk,ted=tedName(d),hol=C.holiday(d),sc=C.school?C.school(d):null;
-  o.push('<div class="big">'+tag(r.holder)+' '+(who(r.holder).name.slice(-1)==='s'?"'":"'s")+' day</div>');
+  o.push('<div class="big">'+tag(r.holder)+(who(r.holder).name.slice(-1)==='s'?"'":"'s")+' day</div>');
   o.push('<div class="row">🐕 <b>'+nm(wk)+'</b> walks '+esc(ted)+(wk!==base?' (swapped with '+nm(base)+')':'')+(W&&W.ticked&&W.ticked(d)?' ✔ done':'')+'</div>');
   o.push('<div class="row">🍽️ Dishwasher this week: <b>'+nm(r.dish)+'</b></div>');
   o.push('<div class="row">💩 Ted’s poo this week: <b>'+nm(r.poo)+'</b></div>');
@@ -347,7 +347,7 @@ $('setrows').onclick=function(e){
 function size(){var s=sets().size;document.documentElement.className=document.documentElement.className.replace(/\s*\bsz\d\b/g,'')+' sz'+s}
 
 /* ------------------------------ RUN ------------------------------ */
-function all(){head();today();cal();bank();foot()}
+function all(){head();today();cal();bank();foot();setTimeout(fit,30)}
 if(TR){TR.hooks.end=function(){if(G)G.clear();setTimeout(function(){tiles();all()},50)}}
 size();fit();tiles();all();
 var wasOn=G&&G.on();

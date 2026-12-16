@@ -155,7 +155,7 @@ win.addEventListener('keydown',function(e){
   function stop(){e.preventDefault();if(e.stopPropagation)e.stopPropagation()}
   if(kp&&S.kb&&!typing&&KP[k]){stop();fire(KP[k][0],KP[k][1],'kp');return}
   if(dir){if(typing&&(dir==='left'||dir==='right'))return;stop();if(typing&&a.blur)a.blur();fire(-1,dir,'key');return}
-  if(k==='Enter'){if(typing)return;if(!current()){stop();first()}return}
+  if(k==='Enter'){if(typing||tag==='SELECT')return;stop();fire(-1,'a','key');return} /* Enter presses like A, so the ring stays put when the page redraws */
   if(k==='Escape'){stop();if(typing&&a.blur){a.blur();return}fire(-1,'b','key');return}
   if(k==='Backspace'&&!typing){stop();fire(-1,'b','key');return}
   if(k==='Home'&&!typing){stop();fire(-1,'start','key')}
