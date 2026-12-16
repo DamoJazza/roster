@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="core.js?v=1"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Geography quest</title>
+<!--
+  GEOGRAPHY QUEST: a chain game for one or more players, taking turns.
+  Each country goes: 1. guess it from its shape, 2. pick its capital,
+  3. pin the capital on the map (tap, then lock it in), then from a set
+  country on, a harder extra question (region, neighbours, people, size, or
+  its name in Cyrillic letters). Countries get less well known as you go,
+  until you run out of lives (going deeper earns lives). Modes: solo, take
+  turns, challenge (same countries for everyone) and chaos (one team, a
+  name called for each question, wild cards). Nothing about players is
+  saved; only the settings are kept on this screen.
+  Taps only (the fridge ignores swipes). Self-contained ES5; the country data
+  is in geo-data.js (Natural Earth, public domain), kept apart from this
+  engine so it can be swapped. Players type a name or take a fun one.
+  Blocks below: MAIN VOLUME, HELPERS, DATA PREP, DRAWING, PLAYERS, SETTINGS,
+  QUEST, SOUND, TAP SCROLL. Room is left for more modes on the menu.
+-->
+<style>
+[hidden]{display:none!important}
+*{-webkit-box-sizing:border-box;box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#0b4f6c;background:-webkit-linear-gradient(160deg,#0b4f6c 0%,#01796f 60%,#2a9d8f 100%);background:linear-gradient(160deg,#0b4f6c 0%,#01796f 60%,#2a9d8f 100%);color:#1d2633;font-family:"SamsungOne","Samsung Sans",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:22px;font-weight:600;min-height:100vh}
+button,a{font-family:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+#top{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:12px}
+#top h1{margin:0 0 0 14px;font-size:40px;font-weight:900;color:#ffffff;-webkit-flex:1;flex:1}
+.hb{display:inline-block;background:#ffffff;border:0;color:#0b4f6c;border-radius:16px;min-height:60px;padding:14px 20px;font-weight:900;font-size:22px;text-decoration:none;margin-right:8px}
+.card{background:#ffffff;border-radius:28px;box-shadow:0 10px 28px rgba(0,0,0,.3);padding:20px 22px;margin:0 0 16px}
+.card h2{margin:0 0 8px;font-size:32px;font-weight:900}
+.card p{margin:6px 0;line-height:1.35}
+.hint{font-size:18px;color:#5b6673}
+.btn{display:inline-block;border:3px solid #cfe8e4;border-radius:18px;min-height:64px;padding:10px 20px;margin:6px 8px 6px 0;font-size:24px;font-weight:900;background:#eef8f6;color:#0b4f6c}
+.btn:active{-webkit-transform:scale(.96);transform:scale(.96)}
+.btn.go{background:#01796f;border-color:#01796f;color:#ffffff}
+.btn.sel{background:#0b4f6c;border-color:#0b4f6c;color:#ffffff}
+.btn[disabled]{opacity:.4}
+.mode{display:block;width:100%;text-align:left;border:0;border-top:12px solid #01796f;border-radius:28px;background:#ffffff;padding:22px;margin:0 0 16px;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+.mode b{display:block;font-size:36px;font-weight:900;color:#0b4f6c}
+.mode span{display:block;font-size:20px;color:#4b5664;margin-top:4px}
+.mode.soon{opacity:.75;border-top-color:#9aa5b1}
+.soontag{display:inline-block;font-size:15px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:3px 12px;margin-top:8px;background:#f1ebe2;color:#6b5a48}
+/* players and settings */
+.mode.w2{border-top-color:#ef6c00}.mode.w3{border-top-color:#8e24aa}
+.nrow{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin:8px 0}
+.ndot{width:22px;height:22px;border-radius:50%;margin-right:10px;-webkit-flex:0 0 22px;flex:0 0 22px}
+.nin{-webkit-flex:1;flex:1;min-width:0;font-family:inherit;font-size:26px;font-weight:800;border:3px solid #cfe8e4;border-radius:16px;padding:10px 14px;background:#f4fbfa;color:#1d2633;-webkit-appearance:none}
+.nin:focus{outline:0;border-color:#01796f;background:#ffffff}
+.nrow .btn{margin:0 0 0 8px;min-height:58px;font-size:20px;padding:6px 14px}
+.gain{margin:0 0 10px;padding:10px 16px;border-radius:16px;background:#fff3e0;border-left:10px solid #ef6c00;font-size:24px;font-weight:900;-webkit-animation:pop .5s ease-out both;animation:pop .5s ease-out both}
+@-webkit-keyframes pop{from{opacity:0;-webkit-transform:scale(.94)}to{opacity:1;-webkit-transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+html.fit .nin{font-size:34px}
+/* ===== CHAOS MODE: name call, wild cards, lock-in, gentle fingers ===== */
+.mode.w4{border-top-color:#d81b60}
+.call{display:block;text-align:center;color:#ffffff;font-size:38px;font-weight:900;border-radius:22px;padding:14px 16px;margin:0 0 10px;-webkit-animation:pop .45s ease-out both;animation:pop .45s ease-out both}
+.wild{margin:0 0 12px;padding:12px 16px;border-radius:18px;background:#fff8e1;border:4px dashed #ffb300;font-size:24px;font-weight:800;text-align:center}
+.wild b{display:block;font-size:30px;font-weight:900;color:#e65100}
+.chaos .opts{margin:0 -10px}
+.chaos .opt{width:44%;width:calc(50% - 28px);margin:14px;min-height:110px}
+.opt.pick{background:#0b4f6c;border-color:#0b4f6c;color:#ffffff}
+#calm{position:fixed;left:0;right:0;top:0;bottom:0;z-index:60;background:rgba(11,79,108,.82);display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center}
+#calm div{background:#ffffff;border-radius:30px;padding:30px 36px;text-align:center;max-width:80%;-webkit-animation:pop .4s ease-out both;animation:pop .4s ease-out both}
+#calm b{display:block;font-size:46px;font-weight:900;color:#0b4f6c}
+#calm span{display:block;font-size:26px;margin-top:8px}
+html.fit .call{font-size:52px}
+html.fit .wild{font-size:30px}
+html.fit .wild b{font-size:38px}
+/* ===== TYPING PREVIEW (a big copy of what you type, pinned to the top, above the on-screen keyboard) ===== */
+#tp{position:fixed;top:0;left:0;right:0;z-index:50;background:#1f2a3a;color:#ffffff;padding:12px 16px 14px;box-shadow:0 6px 18px rgba(0,0,0,.4);border-bottom:4px solid #ff5a36}
+#tp .tph{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:8px}
+#tpl{-webkit-flex:1;flex:1;font-size:18px;font-weight:800;color:#ffd7cc;text-transform:uppercase;letter-spacing:.04em}
+#tpdone{background:#ff5a36;color:#ffffff;border:0;border-radius:10px;font-size:20px;font-weight:800;padding:8px 22px;min-height:48px}
+#tpt{position:relative;background:#ffffff;color:#1f2a3a;border-radius:12px;padding:10px 14px;font-size:30px;line-height:1.3;min-height:56px;max-height:300px;overflow:hidden;white-space:pre-wrap;word-wrap:break-word}
+#tpt i{display:inline-block;width:3px;height:1.1em;vertical-align:-.15em;background:#ff5a36;margin-left:2px}
+#tpt.empty{color:#8a94a3}
+.prow .btn{min-width:140px}
+.srow{margin:8px 0;font-weight:800}
+.srow b{display:inline-block;min-width:7em;text-align:center}
+/* the turn banner */
+.turn{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between;color:#ffffff;font-weight:900;font-size:24px;margin:0 0 10px}
+.who{display:inline-block;padding:4px 16px;border-radius:14px;color:#ffffff;background:#0b4f6c;border:3px solid rgba(255,255,255,.8)}
+.lives{letter-spacing:.1em}
+.step{font-size:18px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#01796f}
+.q{font-size:30px;font-weight:900;margin:4px 0 10px}
+.shape{display:block;width:100%;max-width:520px;height:340px;margin:0 auto 6px}
+.shape path{fill-rule:evenodd;fill:#01796f;stroke:#0b4f6c;stroke-width:1.5;stroke-linejoin:round}
+.opts{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -6px}
+.opt{width:46%;width:calc(50% - 12px);min-height:84px;margin:6px;border:3px solid #cfe8e4;border-radius:20px;background:#f4fbfa;font-size:26px;font-weight:900;color:#1d2633;padding:8px 10px}
+.opt.right{background:#2e7d32;border-color:#2e7d32;color:#ffffff}
+.opt.wrong{background:#c62828;border-color:#c62828;color:#ffffff}
+.opt.dim{opacity:.45}
+.opt.cyr{font-size:30px;font-weight:700}
+.map{display:block;width:100%;height:auto;border-radius:18px;background:#9fd3e6;border:3px solid #cfe8e4}
+.map path{fill-rule:evenodd}
+.map .l{fill:#e9e2cf;stroke:#ffffff;stroke-width:.5}
+.map .t{fill:#ffd27a;stroke:#b35c00;stroke-width:1}
+.map .pin{fill:#e53935;stroke:#ffffff;stroke-width:2}
+.map .cap{fill:#2e7d32;stroke:#ffffff;stroke-width:2}
+.map .ring{fill:none;stroke:#2e7d32;stroke-width:2;stroke-dasharray:6 5}
+.map .dl{stroke:#1d2633;stroke-width:2;stroke-dasharray:5 5}
+.res{margin-top:10px;padding:12px 16px;border-radius:18px;background:#eef8f6;border-left:10px solid #2e7d32;font-size:24px}
+.res.no{border-left-color:#e53935;background:#fdeceb}
+.score{display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;font-size:20px;color:#4b5664;margin-top:10px}
+.big{display:block;width:100%;min-height:90px;margin:12px 0 0;border:0;border-radius:24px;background:#01796f;color:#ffffff;font-size:34px;font-weight:900;box-shadow:0 6px 16px rgba(1,121,111,.4)}
+.big[disabled]{opacity:.45}
+.board{width:100%;border-collapse:collapse;font-size:24px}
+.board td,.board th{padding:8px 6px;border-top:2px solid #eef2f0;text-align:left}
+.board th{font-size:18px;color:#5b6673}
+.board .n{text-align:right}
+.medal{font-size:30px}
+.ml2{font-size:18px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;color:#5b6673;margin-bottom:6px}
+.trail{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -4px}
+.bead{display:inline-block;margin:4px;padding:6px 12px;border-radius:999px;background:#eef8f6;border:3px solid #cfe8e4;font-size:18px;line-height:1.2;text-align:center}
+.bead b{display:block;font-weight:900}
+.bead i{display:block;font-style:normal;letter-spacing:.15em;color:#01796f}
+.bead.full{border-color:#2e7d32;background:#e8f5e9}
+.bead.miss{border-color:#e57373;background:#fdeceb}
+.bead.miss i{color:#c62828}
+html.fit .bead{font-size:24px}
+.src{font-size:16px;color:#5b6673}
+.src a{color:#0b4f6c}
+/* fridge fit: the same rule as the other pages */
+html.fit body{font-size:28px}
+html.fit #top h1{font-size:56px}
+html.fit .card h2{font-size:42px}
+html.fit .btn{font-size:30px;min-height:84px}
+html.fit .q{font-size:40px}
+html.fit .opt{font-size:32px;min-height:110px}
+html.fit .shape{height:480px;max-width:none}
+html.fit .big{min-height:120px;font-size:44px}
+html.fit .mode b{font-size:48px}
+html.fit .mode span{font-size:26px}
+/* ===== TAP SCROLL: arrow buttons for anything that scrolls (the fridge doesn't pass on swipes). Remove with its script block. ===== */
+.tsbar{display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center;margin:.3em 0}
+.tsbar button{min-width:3.4em;min-height:2.6em;margin:0 .3em;border-radius:.7em;background:#233142;color:#ffffff;font-weight:900;font-size:1.05em;border:0;cursor:pointer}
+#tspage{position:fixed;right:.4em;bottom:.6em;z-index:15;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
+#tspage button{width:2.9em;height:2.9em;margin-top:.35em;border-radius:50%;background:#233142;background:rgba(35,49,66,.82);color:#ffffff;font-size:1.15em;border:2px solid #ffffff;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#tspage button[disabled]{opacity:.3}
+</style>
+</head>
+<body>
+<!-- ===== TYPING PREVIEW (shows what you type, above the keyboard) ===== -->
+<div id="calm" hidden role="alert"><div><b>Gentle fingers!</b><span>One tap is plenty. The game waits for you.</span></div></div>
+<div id="tp" hidden aria-hidden="true"><div class="tph"><span id="tpl"></span><button type="button" id="tpdone">Done</button></div><div id="tpt"></div></div>
+<div class="wrap">
+  <div id="top"><a class="hb" href="./">Home</a><a class="hb" href="./#games">Games</a><h1>Geography</h1></div>
+
+  <!-- ===== MENU: one card per mode ===== -->
+  <div id="menu">
+    <button type="button" class="mode" data-mode="solo"><b>Solo quest</b><span>Name the country from its shape, pick its capital, then pin it on the map. Then deeper and harder. Every few countries you earn an extra life.</span></button>
+    <button type="button" class="mode w2" data-mode="turns"><b>Take turns</b><span>Two to six players. Each player goes as deep as they can, then the next player has a go.</span></button>
+    <button type="button" class="mode w3" data-mode="challenge"><b>Challenge</b><span>Everyone gets the same countries in the same order. Who can go deepest?</span></button>
+    <button type="button" class="mode w4" data-mode="chaos"><b>Chaos mode</b><span>Everyone at once! One team, one set of lives. The game calls a name for each question, wild cards pop up, and there&#8217;s no racing: tap your answer, then lock it in.</span></button>
+    <p class="hint" style="color:#e0f2f1">Names aren&#8217;t saved. Every game starts fresh.</p>
+    <p class="src" style="color:#e0f2f1">Maps, outlines and capitals: <a style="color:#ffffff" href="https://www.naturalearthdata.com/">Natural Earth</a> (public domain).</p>
+  </div>
+
+  <!-- ===== SETUP: who's playing, and the settings ===== -->
+  <div id="setup" hidden>
+    <div class="card">
+      <h2 id="modeh">Who&#8217;s playing?</h2>
+      <div id="cntbox"><p class="hint">How many players?</p><div class="prow" id="cnt"></div></div>
+      <p class="hint">Type a name, or keep the fun one. Names are only for this game.</p>
+      <div id="names"></div>
+      <button type="button" class="big" id="startq">Start</button>
+    </div>
+    <div class="card">
+      <h2>Settings</h2>
+      <div id="qsets"></div>
+      <p class="hint">Saved on this screen.</p>
+    </div>
+  </div>
+
+  <!-- ===== PLAY ===== -->
+  <div id="play" hidden>
+    <div class="turn" id="turn"></div>
+    <div class="card" id="stage"></div>
+    <div class="card" id="trail"></div>
+  </div>
+
+  <!-- ===== BETWEEN TURNS and the END ===== -->
+  <div id="between" hidden><div class="card" id="betw"></div></div>
+</div>
+
+<script>
+/* =====================================================================
+   MAIN VOLUME AND MICROPHONE (the same block on every fridge page)
+   One volume for every sound the pages make: games, Backwards talk,
+   Read aloud and the sound checks. It is kept on this screen in
+   'family-volume' (0 to 100 in steps of 10; 0 means sound off), and the
+   loudness is squared, so each step is easy to hear. the alarm keeps
+   its own volume, so turning the games down doesn't quiet it.
+   'family-mic' is the microphone switch: 'on' lets Backwards talk ask for
+   the microphone; anything else (including never set) keeps it off.
+   Both are changed under Edit on the roster page; volume also on Home.
+   To remove: delete this block. Pages then play at full volume and treat
+   the microphone as switched off.
+   ===================================================================== */
+var FamSound={
+  KV:'family-volume',KM:'family-mic',DEF:70,
+  vol:function(){var v=this.DEF,s;try{s=localStorage.getItem(this.KV);if(s!==null&&s!==''&&!isNaN(+s))v=Math.max(0,Math.min(100,Math.round(+s/10)*10))}catch(e){}return v},
+  setVol:function(v){v=Math.max(0,Math.min(100,Math.round(v/10)*10));try{localStorage.setItem(this.KV,String(v))}catch(e){}return v},
+  step:function(d){return this.setVol(this.vol()+d*10)},
+  level:function(){var v=this.vol()/100;return v*v},
+  label:function(){var v=this.vol();return v?v+'%':'Sound off'},
+  micOn:function(){try{return localStorage.getItem(this.KM)==='on'}catch(e){return false}},
+  setMic:function(v){try{localStorage.setItem(this.KM,v?'on':'off')}catch(e){}}
+};
+</script>
+<script src="family.js?v=fe1"></script>
+<script src="fit.js?v=fe1"></script>
+<script src="geo-data.js"></script>
+<script>
+(function(){
+'use strict';
+/* =====================================================================
+   HELPERS
+   ===================================================================== */
+function $(id){return document.getElementById(id)}
+function on(el,ev,fn){el.addEventListener(ev,fn,false)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function up(el,attr,stop){while(el&&el!==stop&&el.nodeType===1){if(el.getAttribute(attr)!==null)return el;el=el.parentNode}return null}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function pickOne(a){return a[Math.floor(Math.random()*a.length)]}
+function cap1(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+function num(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+function people(n){return n>=1e9?(Math.round(n/1e8)/10)+' billion':n>=1e6?(n>=1e7?Math.round(n/1e6):Math.round(n/1e5)/10)+' million':num(Math.round(n/1000)*1000)}
+function load(k,d){try{var o=JSON.parse(localStorage.getItem(k)||'null');return o===null?d:o}catch(e){return d}}
+function keep(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function km(a,b){var r=Math.PI/180,la1=a[0]*r,la2=b[0]*r,h=Math.sin((la2-la1)/2),g=Math.sin((b[1]-a[1])*r/2);return 2*6371*Math.asin(Math.min(1,Math.sqrt(h*h+Math.cos(la1)*Math.cos(la2)*g*g)))}
+function fit(){
+  var w=window.innerWidth,h=window.innerHeight,f=h>w*1.2&&w>=1000,z=f?Math.max(0.8,Math.min(2.4,w/1080)):1;
+  document.documentElement.className=f?'fit':'';document.body.style.zoom=f?String(z):'';
+}
+fit();on(window,'resize',fit);
+/* after IDLE_MIN quiet minutes, go back to the home page, which then rests */
+var IDLE_MIN=5,last=new Date().getTime();
+function poke(){last=new Date().getTime()}
+(function(){var ev=['touchstart','mousedown','keydown'],i;for(i=0;i<ev.length;i++)document.addEventListener(ev[i],poke,true)})();
+setInterval(function(){if(new Date().getTime()-last>=IDLE_MIN*60000)location.href='./'},15000);
+
+if(!window.GEO){$('menu').innerHTML='<div class="card"><h2>The map data didn&#8217;t load</h2><p>Check the internet, then tap Home and try again.</p></div>';return}
+
+/* =====================================================================
+   DATA PREP: outlines are decoded once, when first needed.
+   ===================================================================== */
+var C=GEO.c,BG=GEO.bg;
+function decode(rec){
+  if(rec.rings)return rec.rings;
+  var out=[],parts=rec.s?rec.s.split('|'):[],i,j,v,x,y,r;
+  for(i=0;i<parts.length;i++){
+    v=parts[i].split(',');x=+v[0];y=+v[1];r=[[x/10,y/10]];
+    for(j=2;j<v.length;j+=2){x+=+v[j];y+=+v[j+1];r.push([x/10,y/10])}
+    out.push(r);
+  }
+  rec.rings=out;return out;
+}
+function box(ring){var b=[999,999,-999,-999],i;for(i=0;i<ring.length;i++){if(ring[i][0]<b[0])b[0]=ring[i][0];if(ring[i][1]<b[1])b[1]=ring[i][1];if(ring[i][0]>b[2])b[2]=ring[i][0];if(ring[i][1]>b[3])b[3]=ring[i][1]}return b}
+function boxOf(rec){if(rec.bx)return rec.bx;var rs=decode(rec),b=[999,999,-999,-999],i,q;for(i=0;i<rs.length;i++){q=box(rs[i]);b=[Math.min(b[0],q[0]),Math.min(b[1],q[1]),Math.max(b[2],q[2]),Math.max(b[3],q[3])]}rec.bx=b;return b}
+/* the main part of a country, for its shape: rings near the biggest one
+   (so France shows without French Guiana, and the USA without Alaska) */
+function mainRings(rec){
+  var rs=decode(rec),best=0,ba=-1,i,b,a,c0,out=[];
+  for(i=0;i<rs.length;i++){b=box(rs[i]);a=(b[2]-b[0])*(b[3]-b[1]);if(a>ba){ba=a;best=i}}
+  b=box(rs[best]);c0=[(b[0]+b[2])/2,(b[1]+b[3])/2];
+  for(i=0;i<rs.length;i++){b=box(rs[i]);if(Math.abs((b[0]+b[2])/2-c0[0])<22&&Math.abs((b[1]+b[3])/2-c0[1])<16)out.push(rs[i])}
+  return out;
+}
+/* the capital's longitude, moved to match a country drawn past 180 degrees */
+function capLL(c){var b=boxOf(c),lo=c.cl[1];if(b[2]>180&&lo<0)lo+=360;return [c.cl[0],lo]}
+
+/* =====================================================================
+   DRAWING: plain SVG paths. North is up; east-west is squeezed by the
+   cosine of the middle latitude so shapes look right.
+   ===================================================================== */
+function pathOf(rings,px,py){
+  var d='',i,j;
+  for(i=0;i<rings.length;i++){for(j=0;j<rings[i].length;j++)d+=(j?'L':'M')+px(rings[i][j][0]).toFixed(1)+','+py(rings[i][j][1]).toFixed(1);d+='Z'}
+  return d;
+}
+function shapeSvg(c){
+  var rs=mainRings(c),b=[999,999,-999,-999],i,q,k,W=400,H=300,pad=14,sx,s,ox,oy;
+  for(i=0;i<rs.length;i++){q=box(rs[i]);b=[Math.min(b[0],q[0]),Math.min(b[1],q[1]),Math.max(b[2],q[2]),Math.max(b[3],q[3])]}
+  k=Math.cos((b[1]+b[3])/2*Math.PI/180);sx=(b[2]-b[0])*k||1;
+  s=Math.min((W-2*pad)/sx,(H-2*pad)/((b[3]-b[1])||1));ox=(W-sx*s)/2;oy=(H-(b[3]-b[1])*s)/2;
+  return '<svg class="shape" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="A country&#8217;s outline"><path d="'+pathOf(rs,function(x){return ox+(x-b[0])*k*s},function(y){return oy+(b[3]-y)*s})+'"/></svg>';
+}
+/* a map around a country: v = {w,s,e,n} in degrees, W x H in SVG units */
+function View(c){
+  var b=boxOf(c),m=mainRings(c),mb=[999,999,-999,-999],i,q,cx,cy,w,h,k,a=4/3;
+  for(i=0;i<m.length;i++){q=box(m[i]);mb=[Math.min(mb[0],q[0]),Math.min(mb[1],q[1]),Math.max(mb[2],q[2]),Math.max(mb[3],q[3])]}
+  var cl=capLL(c);mb=[Math.min(mb[0],cl[1]),Math.min(mb[1],cl[0]),Math.max(mb[2],cl[1]),Math.max(mb[3],cl[0])];
+  cx=(mb[0]+mb[2])/2;cy=(mb[1]+mb[3])/2;k=Math.cos(cy*Math.PI/180);
+  w=Math.max((mb[2]-mb[0])*k*1.8,(mb[3]-mb[1])*1.8*a,14);h=w/a;
+  if(cy+h/2>84)cy=84-h/2;if(cy-h/2<-60)cy=-60+h/2;
+  this.k=k;this.cx=cx;this.cy=cy;this.w=w;this.h=h;this.W=800;this.H=600;
+}
+View.prototype.x=function(lon){return (lon-this.cx)*this.k/this.w*this.W+this.W/2};
+View.prototype.y=function(lat){return (this.cy-lat)/this.h*this.H+this.H/2};
+View.prototype.ll=function(fx,fy){return [this.cy-(fy-0.5)*this.h,this.cx+(fx-0.5)*this.w/this.k]};
+View.prototype.hits=function(b,off){var w=this.w/this.k/2;return !(b[2]+off<this.cx-w||b[0]+off>this.cx+w||b[3]<this.cy-this.h/2||b[1]>this.cy+this.h/2)};
+View.prototype.draw=function(hi){
+  var me=this,h='',all=C.concat(BG),i,o,offs=[0,-360,360],b,cls;
+  for(i=0;i<all.length;i++){b=boxOf(all[i]);cls=all[i]===hi?'t':'l';
+    for(o=0;o<3;o++)if(me.hits(b,offs[o]))(function(off){h+='<path class="'+cls+'" d="'+pathOf(decode(all[i]),function(x){return me.x(x+off)},function(y){return me.y(y)})+'"/>'})(offs[o]);
+  }
+  return h;
+};
+
+/* =====================================================================
+   SOUND: two little blips at the main volume (no files).
+   ===================================================================== */
+var SND={ac:null,
+  ctx:function(){if(this.ac)return this.ac;var A=window.AudioContext||window.webkitAudioContext;if(!A)return null;try{this.ac=new A()}catch(e){this.ac=null}return this.ac},
+  tone:function(f,t,len,v){var ac=this.ctx(),o,g;if(!ac)return;try{o=ac.createOscillator();g=ac.createGain?ac.createGain():ac.createGainNode();o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v,t+0.02);g.gain.linearRampToValueAtTime(0.0001,t+len);o.connect(g);g.connect(ac.destination);if(o.start){o.start(t);o.stop(t+len+0.02)}else{o.noteOn(t);o.noteOff(t+len+0.02)}}catch(e){}},
+  play:function(ok){var ac=this.ctx(),v=0.3*(window.FamSound?FamSound.level():1),t;if(!ac||!v)return;if(ac.resume&&ac.state==='suspended')try{ac.resume()}catch(e){}t=ac.currentTime+0.03;
+    if(ok){this.tone(660,t,0.12,v);this.tone(990,t+0.13,0.2,v)}else{this.tone(300,t,0.18,v);this.tone(220,t+0.2,0.3,v)}}
+};
+
+/* =====================================================================
+   PLAYERS: typed names or fun names, for this game only (never saved).
+   ===================================================================== */
+var FUN=['Captain Noodle','Professor Pickle','Sir Sprinkles','Admiral Jellybean','Doctor Wiggles','Princess Pancake','Baron Biscuit','Major Muffin','Count Crumpet','Queen Kumara','Chief Pavlova','Duke Doughnut','General Jandal','Agent Avocado','Captain Kiwi','Lord Lamington','Madam Marshmallow','Detective Dumpling','Wizard Waffle','Pirate Pikelet','Ranger Rainbow','Mister Moonbeam','Lady Lollipop','Sergeant Sausage Roll'];
+var PCOL=['#e53935','#1e88e5','#43a047','#8e24aa','#ef6c00','#00897b'];
+function funName(not){var l=[],i;for(i=0;i<FUN.length;i++)if(!not||not.indexOf(FUN[i])<0)l.push(FUN[i]);return pickOne(l.length?l:FUN)}
+try{localStorage.removeItem('geo-quest-best')}catch(e){}/* the first version saved names; nothing is saved now */
+
+/* =====================================================================
+   SETTINGS (this screen only, 'geo-quest-settings-v2'; v2 so the new defaults of 3 lives and Fair pinning reach screens that saved the first version). Every number can be
+   changed here; the defaults are in DEF.
+   ===================================================================== */
+var SK='geo-quest-settings-v2',DEF={lives:3,lifeEvery:3,maxLives:9,auto:1,wild:2,speak:1,gentle:1,start:30,grow:12,extraFrom:3,pin:1},set=load(SK,{}),k0;
+for(k0 in DEF)if(DEF.hasOwnProperty(k0)&&typeof set[k0]!=='number')set[k0]=DEF[k0];
+var WILDN=['off','now and then','often','lots'],WILDP=[0,0.15,0.3,0.5];
+var PINS=[['Generous',0.55,250,900],['Fair',0.35,150,600],['Tricky',0.2,80,350]];
+function paintSets(){
+  function row(lbl,k,val){return '<div class="srow">'+lbl+' <button type="button" class="btn" data-s="'+k+'-" aria-label="Less">&#8722;</button><b>'+val+'</b><button type="button" class="btn" data-s="'+k+'+" aria-label="More">+</button></div>'}
+  $('qsets').innerHTML=row('Lives at the start','lives',set.lives)
+    +row('Extra life','lifeEvery',set.lifeEvery?'every '+set.lifeEvery+' countries':'off')
+    +row('Most lives','maxLives',set.maxLives)
+    +row('Next question','auto',set.auto?'by itself':'when you tap')
+    +row('Chaos wild cards','wild',WILDN[set.wild])
+    +row('Chaos: say the name','speak',set.speak?'on':'off')
+    +row('Gentle fingers','gentle',set.gentle?'on':'off')
+    +row('Start with the','start','best-known '+set.start)
+    +row('Harder by','grow',set.grow+' a country')
+    +row('Extra question from','extraFrom','country '+set.extraFrom)
+    +row('Pinning','pin',PINS[set.pin][0])
+    +'<p class="hint">Countries are ranked from best known (1) to least known ('+C.length+'). The first country comes from the best-known '+set.start+', and each country after that reaches '+set.grow+' further down the list.'+(window.Skill?' In a solo quest with someone signed in, the start comes from their skill age instead.':'')+'</p>';
+}
+on($('qsets'),'click',function(e){
+  var b=up(e.target,'data-s',$('qsets'));if(!b)return;var a=b.getAttribute('data-s'),l=function(v,lo,hi){return Math.max(lo,Math.min(hi,v))};
+  if(a==='lives-')set.lives=l(set.lives-1,1,9);if(a==='lives+')set.lives=l(set.lives+1,1,9);
+  if(a==='lifeEvery-')set.lifeEvery=l(set.lifeEvery-1,0,10);if(a==='lifeEvery+')set.lifeEvery=l(set.lifeEvery+1,0,10);
+  if(a==='maxLives-')set.maxLives=l(set.maxLives-1,1,20);if(a==='maxLives+')set.maxLives=l(set.maxLives+1,1,20);
+  if(a==='auto-'||a==='auto+')set.auto=set.auto?0:1;
+  if(a==='wild-')set.wild=l(set.wild-1,0,3);if(a==='wild+')set.wild=l(set.wild+1,0,3);
+  if(a==='speak-'||a==='speak+')set.speak=set.speak?0:1;
+  if(a==='gentle-'||a==='gentle+')set.gentle=set.gentle?0:1;
+  if(set.maxLives<set.lives)set.maxLives=set.lives;
+  if(a==='start-')set.start=l(set.start-10,10,C.length);if(a==='start+')set.start=l(set.start+10,10,C.length);
+  if(a==='grow-')set.grow=l(set.grow-2,2,40);if(a==='grow+')set.grow=l(set.grow+2,2,40);
+  if(a==='extraFrom-')set.extraFrom=l(set.extraFrom-1,1,20);if(a==='extraFrom+')set.extraFrom=l(set.extraFrom+1,1,20);
+  if(a==='pin-')set.pin=l(set.pin-1,0,2);if(a==='pin+')set.pin=l(set.pin+1,0,2);
+  keep(SK,set);paintSets();
+});
+
+/* =====================================================================
+   QUEST
+   A turn: countries one after another. Each country has steps: shape,
+   capital, pin, and from set.extraFrom on, one extra question. A wrong
+   answer costs a life; with no lives left the turn ends. Reaching every
+   set.lifeEvery-th country earns a life (up to set.maxLives), so the
+   deeper you go, the more chances you get.
+   Modes: solo, take turns (each player a full run), and challenge (every
+   player gets the same countries in the same order).
+   Points: shape 1, capital 1, pin 1 (+1 if close, +2 if very close),
+   extra question 2.
+   ===================================================================== */
+var MODE='solo',NAMES=[],players=[],pi=0,R=null,used={},SEQ=[];
+var MODEH={solo:'Solo quest',turns:'Take turns',challenge:'Challenge',chaos:'Chaos mode'};
+function readNames(){var l=$('names').querySelectorAll('.nin'),i;for(i=0;i<l.length;i++)NAMES[i]=l[i].value.replace(/^\s+|\s+$/g,'').slice(0,24)}
+function paintSetup(){
+  var h='',i;$('modeh').innerHTML=MODEH[MODE];$('cntbox').hidden=MODE==='solo';
+  for(i=2;i<=6;i++)h+='<button type="button" class="btn'+(NAMES.length===i?' sel':'')+'" data-n="'+i+'">'+i+'</button>';$('cnt').innerHTML=h;h='';
+  for(i=0;i<NAMES.length;i++)h+='<div class="nrow"><span class="ndot" style="background:'+PCOL[i]+'"></span><input type="text" class="nin" maxlength="24" autocomplete="off" value="'+esc(NAMES[i])+'" aria-label="Player '+(i+1)+'&#8217;s name" placeholder="Player '+(i+1)+'"><button type="button" class="btn" data-fun="'+i+'">Fun name</button></div>';
+  $('names').innerHTML=h;
+}
+function setCount(n){readNames();if(!NAMES.length&&SKL&&!SKL.who().everyone)NAMES.push(SKL.who().name);while(NAMES.length<n)NAMES.push(funName(NAMES));NAMES.length=n;paintSetup()}
+on($('setup'),'click',function(e){
+  var b=up(e.target,'data-n',$('setup'));if(b){setCount(+b.getAttribute('data-n'));return}
+  b=up(e.target,'data-fun',$('setup'));if(b){readNames();var i=+b.getAttribute('data-fun');NAMES[i]=funName(NAMES);paintSetup()}
+});
+on($('names'),'keydown',function(e){if((e.keyCode||e.which)===13){e.preventDefault();e.target.blur()}});
+function show(id){var l=['menu','setup','play','between'],i;for(i=0;i<l.length;i++)$(l[i]).hidden=l[i]!==id;window.scrollTo(0,0)}
+on($('menu'),'click',function(e){var b=up(e.target,'data-mode',$('menu'));if(!b)return;MODE=b.getAttribute('data-mode');NAMES=[];setCount(MODE==='solo'?1:2);paintSets();show('setup')});
+on($('startq'),'click',function(){
+  readNames();players=[];for(var i=0;i<NAMES.length;i++)players.push({name:NAMES[i]||funName(NAMES),color:PCOL[i],p:0,c:0,s:0});
+  pi=0;used={};SEQ=[];startTurn();
+});
+function startTurn(){R={lives:set.lives,top:set.lives,n:0,c:null,steps:[],si:0,locked:false,trail:[],right:0,tok:0,gain:0,q:0};if(MODE==='challenge')used={};nextCountry()}
+/* SKILL AGE (family.js): in Solo quest the first countries come from a
+   pool sized to the player's skill age (about 28 for an 8-year-old, 58 for
+   a 13-year-old), and every answer counts toward it. Other modes are as before. */
+var SKL=window.Skill||null;if(SKL)SKL.name('geo','Geography quest');
+function solo(){return SKL&&MODE==='solo'}
+function startSize(){return solo()?Math.max(10,Math.min(120,10+(SKL.level('geo')-5)*6)):set.start}
+function pool(){
+  var st=startSize(),hi=Math.min(C.length,st+R.n*set.grow),lo=Math.max(1,hi-Math.max(30,st)),out=[],i;
+  for(i=0;i<C.length;i++)if(C[i].f>=lo&&C[i].f<=hi&&!used[C[i].a])out.push(i);
+  if(!out.length)for(i=0;i<C.length;i++)if(!used[C[i].a])out.push(i);
+  if(!out.length){used={};for(i=0;i<C.length;i++)out.push(i)}
+  return out;
+}
+function nextCountry(){
+  var ci,c;
+  /* challenge: the first player to reach country n picks it; everyone after gets the same one */
+  if(MODE==='challenge'&&SEQ[R.n]!==undefined)ci=SEQ[R.n];else{ci=pickOne(pool());if(MODE==='challenge')SEQ[R.n]=ci}
+  c=C[ci];used[c.a]=1;R.n++;R.c=c;R.si=0;R.gain=0;
+  /* going deeper earns lives */
+  if(set.lifeEvery&&R.n>1&&(R.n-1)%set.lifeEvery===0&&R.lives<set.maxLives){R.lives++;R.gain=1;if(R.lives>R.top)R.top=R.lives}
+  R.steps=['shape','cap','pin'];if(R.n>=set.extraFrom)R.steps.push(extraType(c));
+  R.trail.push({n:c.n,d:0,of:R.steps.length,miss:false});
+  paintTurn();ask();
+}
+/* the trail: one bead for each country so far, with a dot for each step
+   got right, so you can see how far (beads) and how deep (dots) you went */
+function trailHtml(r){
+  var h='<div class="ml2">Your trail</div><div class="trail">',i,j,t;
+  for(i=0;i<r.trail.length;i++){t=r.trail[i];h+='<span class="bead'+(t.miss?' miss':t.d===t.of?' full':'')+'"><b>'+(t.d||t.miss?esc(cap1(t.n)):'Country '+(i+1))+'</b><i>';/* name hidden until the shape is answered */
+    for(j=0;j<t.of;j++)h+=j<t.d?'&#9679;':(t.miss&&j===t.d?'&#10007;':'&#9675;');h+='</i></span>'}
+  return h+'</div>';
+}
+function extraType(c){
+  var l=['region','people'];if(R.n>=set.extraFrom+2){l.push('size');if(c.nb.length)l.push('border','border')}
+  if(R.n>=set.extraFrom+4&&c.ru)l.push('cyr','cyr');
+  return pickOne(l);
+}
+function paintTurn(){
+  var p=players[pi],h='',i;for(i=0;i<R.top;i++)h+=i<R.lives?'&#9829;':'&#9825;';
+  $('trail').innerHTML=trailHtml(R);
+  $('turn').innerHTML='<span class="who" style="background:'+p.color+'">'+esc(p.name)+'</span><span>Country '+R.n+'</span><span class="lives" aria-label="'+R.lives+' li'+(R.lives===1?'fe':'ves')+' left">'+h+'</span><span>'+p.p+' point'+(p.p===1?'':'s')+'</span>'+(solo()?SKL.badge('geo'):'');
+}
+/* four choices: the answer plus three that are about as well known, from
+   the same part of the world once the quest gets going */
+function near(c,n,test){
+  var l=[],i,d=Math.max(25,R.n*6);
+  for(i=0;i<C.length;i++)if(C[i]!==c&&Math.abs(C[i].f-c.f)<=d&&(!test||test(C[i])))l.push(C[i]);
+  if(R.n>=4){var same=[];for(i=0;i<l.length;i++)if(l[i].k===c.k)same.push(l[i]);if(same.length>=n)l=same}
+  if(l.length<n)for(i=0;i<C.length;i++)if(C[i]!==c&&l.indexOf(C[i])<0&&(!test||test(C[i])))l.push(C[i]);
+  return shuffle(l).slice(0,n);
+}
+/* capital choices: the capital and three other cities in the same
+   country (the biggest ones, mixed up); small countries with few cities
+   borrow capitals from nearby countries */
+function cityOpts(c){
+  var l=shuffle((c.ct||[]).slice(0,5)).slice(0,3),i,o;
+  if(l.length<3){o=near(c,6,function(x){return x.c!==c.c});for(i=0;i<o.length&&l.length<3;i++)if(l.indexOf(o[i].c)<0)l.push(o[i].c)}
+  l.push(c.c);return shuffle(l);
+}
+function optsHtml(list,cls){var h='<div class="opts">',i;for(i=0;i<list.length;i++)h+='<button type="button" class="opt'+(cls||'')+'" data-o="'+i+'">'+list[i]+'</button>';return h+'</div>'}
+function stepLabel(){var s=R.steps[R.si],t={shape:'The shape',cap:'The capital',pin:'Pin the capital',region:'Extra question',people:'Extra question',size:'Extra question',border:'Extra question',cyr:'Extra question'};return '<div class="step">'+t[s]+' &#183; '+(R.si+1)+' of '+R.steps.length+'</div>'}
+function ask(){
+  var c=R.c,s=R.steps[R.si],h=stepLabel(),o,i,other;R.locked=false;R.pin=null;R.tok++;
+  if(MODE==='chaos')h=chaosHead()+h;
+  if(R.gain&&R.si===0)h='<div class="gain">&#9829; Extra life for reaching country '+R.n+'! You have '+R.lives+' now.</div>'+h;
+  if(s==='shape'){o=near(c,3);o.push(c);shuffle(o);R.ans=o.indexOf(c);R.labels=[];for(i=0;i<o.length;i++)R.labels.push(esc(cap1(o[i].n)));
+    h+='<div class="q">Which country is this?</div>'+shapeSvg(c)+optsHtml(R.labels)}
+  if(s==='cap'){o=cityOpts(c);R.ans=o.indexOf(c.c);R.labels=[];for(i=0;i<o.length;i++)R.labels.push(esc(o[i]));
+    h+='<div class="q">Yes, it&#8217;s '+esc(c.n)+'! Which of these cities is its capital?</div>'+optsHtml(R.labels)}
+  if(s==='pin'){R.view=new View(c);
+    h+='<div class="q">Tap the map where '+esc(c.c)+' is. You can tap again to move your pin.</div>'
+      +'<svg class="map" id="pinmap" viewBox="0 0 800 600" role="img" aria-label="Map around '+esc(c.n)+'">'+R.view.draw(c)+'<g id="pins"></g></svg>'
+      +'<button type="button" class="big" id="lockpin" disabled>Lock in my pin</button>'}
+  if(s==='region'){var srs=[],l=[];for(i=0;i<C.length;i++)if(srs.indexOf(C[i].sr)<0&&C[i].sr!==c.sr)srs.push(C[i].sr);
+    for(i=0;i<C.length;i++)if(C[i].k===c.k&&C[i].sr!==c.sr&&l.indexOf(C[i].sr)<0)l.push(C[i].sr);
+    shuffle(l);shuffle(srs);for(i=0;i<srs.length&&l.length<3;i++)if(l.indexOf(srs[i])<0)l.push(srs[i]);
+    o=l.slice(0,3);o.push(c.sr);shuffle(o);R.ans=o.indexOf(c.sr);R.labels=[];for(i=0;i<o.length;i++)R.labels.push(esc(o[i]));
+    h+='<div class="q">Which part of the world is '+esc(c.n)+' in?</div>'+optsHtml(R.labels)}
+  if(s==='people'||s==='size'){var key=s==='people'?'pop':'ar';
+    o=near(c,1,function(x){var r=x[key]/c[key];return r>1.5||r<0.67});other=o[0];R.pair=[c,other];shuffle(R.pair);
+    R.ans=R.pair[0][key]>R.pair[1][key]?0:1;R.labels=[esc(cap1(R.pair[0].n)),esc(cap1(R.pair[1].n))];
+    h+='<div class="q">'+(s==='people'?'Which country has more people?':'Which country is bigger in size?')+'</div>'+optsHtml(R.labels)}
+  if(s==='border'){var nbs=[];for(i=0;i<c.nb.length;i++)nbs.push(C[c.nb[i]]);other=pickOne(nbs);
+    o=near(c,3,function(x){return c.nb.indexOf(C.indexOf(x))<0});o.push(other);shuffle(o);R.ans=o.indexOf(other);R.labels=[];for(i=0;i<o.length;i++)R.labels.push(esc(cap1(o[i].n)));R.other=other;
+    h+='<div class="q">Which of these countries shares a border with '+esc(c.n)+'?</div>'+optsHtml(R.labels)}
+  if(s==='cyr'){o=near(c,3,function(x){return !!x.ru&&x.ru!==c.ru});o.push(c);shuffle(o);R.ans=o.indexOf(c);R.labels=[];for(i=0;i<o.length;i++)R.labels.push(esc(o[i].ru));
+    h+='<div class="q">Russian uses the Cyrillic alphabet. Which of these is '+esc(c.n)+', written in Cyrillic?</div>'+optsHtml(R.labels,' cyr')}
+  if(MODE==='chaos'&&s!=='pin')h+='<button type="button" class="big" id="lockopt" disabled>Lock it in</button>';
+  h+='<div id="res"></div>';
+  $('stage').innerHTML=h;$('stage').className='card'+(MODE==='chaos'?' chaos':'');
+  if(s==='pin')wirePin();
+}
+function answer(i){
+  if(R.locked)return;R.locked=true;if(MODE==='chaos')lockHide();
+  var ok=i===R.ans,s=R.steps[R.si],c=R.c,all=$('stage').querySelectorAll('.opt'),j,msg;
+  for(j=0;j<all.length;j++){if(j===R.ans)all[j].className+=' right';else if(j===i)all[j].className+=' wrong';else all[j].className+=' dim'}
+  if(s==='shape')msg=ok?'Yes! That&#8217;s '+esc(c.n)+'.':'That&#8217;s '+esc(c.n)+'.';
+  if(s==='cap')msg=(ok?'Right! ':'')+'The capital of '+esc(c.n)+' is '+esc(c.c)+'.';
+  if(s==='region')msg=(ok?'Yes! ':'')+cap1(esc(c.n))+' is in '+esc(c.sr)+'.';
+  if(s==='people')msg=(ok?'Yes! ':'')+cap1(esc(R.pair[0].n))+' has about '+people(R.pair[0].pop)+' people, and '+esc(R.pair[1].n)+' about '+people(R.pair[1].pop)+'.';
+  if(s==='size')msg=(ok?'Yes! ':'')+cap1(esc(R.pair[0].n))+' is about '+num(R.pair[0].ar)+' square kilometres, and '+esc(R.pair[1].n)+' about '+num(R.pair[1].ar)+'.';
+  if(s==='border')msg=(ok?'Yes! ':'')+cap1(esc(R.other.n))+' shares a border with '+esc(c.n)+'.';
+  if(s==='cyr')msg=(ok?'Yes! ':'')+cap1(esc(c.n))+' in Cyrillic is '+esc(c.ru)+'.';
+  score(ok,s==='shape'||s==='cap'?1:2,msg);
+}
+/* pin: tap to place (or move) the pin, then lock it in */
+function wirePin(){
+  var svg=$('pinmap');
+  on(svg,'click',function(e){
+    if(R.locked)return;var r=svg.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;
+    if(fx<0||fx>1||fy<0||fy>1)return;
+    R.pin=[fx,fy];$('pins').innerHTML='<circle class="pin" cx="'+(fx*800).toFixed(1)+'" cy="'+(fy*600).toFixed(1)+'" r="11"/>';$('lockpin').disabled=false;
+  });
+  on($('lockpin'),'click',function(){if(!R.pin||R.locked)return;R.locked=true;$('lockpin').hidden=true;
+    var v=R.view,c=R.c,cl=capLL(c),ll=v.ll(R.pin[0],R.pin[1]),d=km(ll,cl),P=PINS[set.pin],tol=Math.max(P[2],Math.min(P[3],Math.sqrt(c.ar)*P[1])),ok=d<=tol,bonus=!ok?0:d<=tol/4?2:d<=tol/2?1:0,
+      cx=v.x(cl[1]),cy=v.y(cl[0]),rr=tol/111/v.h*v.H;
+    $('pins').innerHTML='<circle class="ring" cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+rr.toFixed(1)+'"/><line class="dl" x1="'+(R.pin[0]*800).toFixed(1)+'" y1="'+(R.pin[1]*600).toFixed(1)+'" x2="'+cx.toFixed(1)+'" y2="'+cy.toFixed(1)+'"/><circle class="pin" cx="'+(R.pin[0]*800).toFixed(1)+'" cy="'+(R.pin[1]*600).toFixed(1)+'" r="11"/><circle class="cap" cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="11"/>';
+    var dk=d<10?'less than 10':num(d<1000?Math.round(d/10)*10:Math.round(d/50)*50);
+    score(ok,1+bonus,(ok?(bonus===2?'Bullseye! ':bonus?'Very close! ':'Close enough! '):'Not close enough. ')+'Your pin was '+dk+' km from '+esc(c.c)+' (the green dot). Inside the dashed ring counts.');
+  });
+}
+function score(ok,pts,msg){
+  var p=players[pi],h;SND.play(ok);
+  if(MODE==='chaos'&&R.wc){if(ok&&R.wc.k==='double')pts*=2;if(ok&&R.wc.k==='lucky'&&R.lives<set.maxLives){R.lives++;if(R.lives>R.top)R.top=R.lives;msg+=' Lucky life! The team gets an extra life.'}}
+  var cur=R.trail[R.trail.length-1];
+  if(ok){p.p+=pts;cur.d++;R.right++}else{R.lives--;cur.miss=true}
+  if(solo())SKL.result('geo',ok);
+  var lastStep=R.si>=R.steps.length-1;
+  p.c=R.n;p.s=R.right;
+  paintTurn();
+  h='<div class="res'+(ok?'':' no')+'">'+msg+(ok?' <b>+'+pts+'</b>':'')+'</div>';
+  if(R.lives<=0)h+='<button type="button" class="big" data-go="over">'+(MODE==='chaos'?'See how the team did':'See how '+esc(p.name)+' did')+'</button>';
+  else if(!ok)h+='<button type="button" class="big" data-go="nextc">'+(R.lives===1?'Last life! ':'')+'Next country</button>';
+  else h+='<button type="button" class="big" data-go="'+(lastStep?'nextc':'next')+'">'+(lastStep?'Next country':'Next question')+'</button>';
+  $('res').innerHTML=h;
+  setTimeout(function(){var r=$('res');if(r&&r.scrollIntoView)r.scrollIntoView(false)},200);
+  /* a right answer moves on by itself (a setting); the button still works */
+  if(ok&&set.auto&&R.lives>0){var t=R.tok;setTimeout(function(){if(R&&R.tok===t&&!$('play').hidden)go(lastStep?'nextc':'next')},R.steps[R.si]==='pin'?3200:1800)}
+}
+on($('stage'),'click',function(e){
+  var b=up(e.target,'data-o',$('stage'));if(b){if(MODE==='chaos'){pickOpt(+b.getAttribute('data-o'));return}answer(+b.getAttribute('data-o'));return}
+  if(e.target.id==='lockopt'){if(R.sel!==undefined&&R.sel!==null)answer(R.sel);return}
+  b=up(e.target,'data-go',$('stage'));if(!b)return;go(b.getAttribute('data-go'));
+});
+/* =====================================================================
+   CHAOS MODE: everyone at once. One team run with shared lives; each
+   question goes to the next player, called by name (and said out loud,
+   a setting). No racing: tap an answer, then Lock it in. Wild cards pop
+   up now and then (a setting). Gentle fingers: lots of fast taps pause
+   the game for a moment. Remove this part, the CHAOS CSS, the #calm HTML,
+   the chaos card on the menu and the lines marked MODE==='chaos'.
+   ===================================================================== */
+var WILD=[
+  {k:'double',t:'Double points!',d:'Get this one right for twice the points.'},
+  {k:'lucky',t:'Lucky life!',d:'Get this one right and the team earns an extra life.'},
+  {k:'shout',t:'Everyone together!',d:'Everyone says their answer out loud on three. Then NAME taps.'},
+  {k:'swap',t:'Swap!',d:'NAME passes this one to OTHER.'},
+  {k:'robot',t:'Robot voice!',d:'NAME says the answer in a robot voice before tapping.'},
+  {k:'animal',t:'Animal voice!',d:'NAME says the answer like a cat or a dog first. Meow or woof?'},
+  {k:'statue',t:'Statues!',d:'Everyone else freezes like a statue until NAME locks in.'},
+  {k:'whisper',t:'Whisper round!',d:'Only whispering allowed until the answer is locked in.'},
+  {k:'heads',t:'Hands on heads!',d:'Everyone except NAME keeps their hands on their heads.'},
+  {k:'help',t:'Phone a friend!',d:'NAME can ask one person for help.'}
+];
+function chaosHead(){
+  var h='',w=null,j,o,name;
+  R.q++;
+  pi=(R.q-1)%players.length;R.wc=null;
+  if(players.length>1&&Math.random()<WILDP[set.wild]){
+    w=pickOne(WILD);
+    if(w.k==='swap'){j=(pi+1+Math.floor(Math.random()*(players.length-1)))%players.length;o=players[pi].name;pi=j;name=players[pi].name;
+      R.wc={k:w.k,t:w.t,d:w.d.replace('NAME',esc(o)).replace('OTHER',esc(name))}}
+    else R.wc={k:w.k,t:w.t,d:w.d.replace(/NAME/g,esc(players[pi].name))};
+  }
+  else if(players.length===1&&Math.random()<WILDP[set.wild]){w=pickOne([WILD[0],WILD[1],WILD[4],WILD[5]]);R.wc={k:w.k,t:w.t,d:w.d.replace(/NAME/g,'you').replace('you says','you say')}}
+  var p=players[pi];paintTurn();
+  h+='<div class="call" style="background:'+p.color+'">'+esc(p.name)+', your go!</div>';
+  if(R.wc)h+='<div class="wild"><b>'+R.wc.t+'</b>'+R.wc.d+'</div>';
+  if(set.speak)sayIt(p.name+', your go!'+(R.wc?' '+R.wc.t.replace('!','.'):''));
+  R.sel=null;
+  return h;
+}
+function sayIt(t){try{var lv=window.FamSound?FamSound.level():1,u;if(!lv||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;u=new SpeechSynthesisUtterance(t);u.lang='en-NZ';u.rate=0.95;u.volume=Math.min(1,lv);speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function pickOpt(i){
+  if(R.locked)return;var all=$('stage').querySelectorAll('.opt'),j;R.sel=i;
+  for(j=0;j<all.length;j++)all[j].className=all[j].className.replace(/\s*pick/g,'')+(j===i?' pick':'');
+  var b=$('lockopt');if(b)b.disabled=false;
+}
+function lockHide(){var b=$('lockopt');if(b)b.hidden=true}
+/* gentle fingers: six or more taps within 1.5 seconds pauses the game for a moment */
+(function(){
+  var taps=[],until=0;
+  function now(){return new Date().getTime()}
+  function hit(e){
+    if(!set.gentle||$('play').hidden)return;var t=now(),i;
+    if(t<until){e.stopPropagation();e.preventDefault();return}
+    taps.push(t);for(i=taps.length-1;i>=0;i--)if(t-taps[i]>1500){taps.splice(0,i+1);break}
+    if(taps.length>=6){taps=[];until=t+2500;$('calm').hidden=false;setTimeout(function(){$('calm').hidden=true},2500);e.stopPropagation();e.preventDefault()}
+  }
+  document.addEventListener('click',hit,true);
+})();
+function go(g){
+  if(g==='next'){R.si++;ask();window.scrollTo(0,0)}
+  if(g==='nextc'){nextCountry();window.scrollTo(0,0)}
+  if(g==='over')endTurn();
+}
+function endTurn(){
+  var p=players[pi],h;R.tok++;
+  if(MODE==='chaos'){board();return}
+  h='<h2>'+esc(p.name)+': '+p.p+' point'+(p.p===1?'':'s')+'</h2><p>Reached country '+R.n+', with '+R.right+' right answer'+(R.right===1?'':'s')+'.</p>'+trailHtml(R);
+  if(players.length===1)h+='<button type="button" class="big" data-b="again">Play again</button><button type="button" class="btn" data-b="menu" style="margin-top:12px">Back to the menu</button>';
+  else if(pi<players.length-1)h+='<button type="button" class="big" data-b="turn">'+esc(players[pi+1].name)+'&#8217;s turn</button>';
+  else h+='<button type="button" class="big" data-b="end">See who did best</button>';
+  $('betw').innerHTML=h;show('between');
+}
+function board(){
+  var l=players.slice(0),i,h='<h2>Who did best?</h2><table class="board"><tr><th></th><th>Player</th><th class="n">Points</th><th class="n">Reached</th><th class="n">Right</th></tr>',m=['&#129351;','&#129352;','&#129353;'];
+  l.sort(function(a,b){return b.p-a.p||b.c-a.c||b.s-a.s});
+  for(i=0;i<l.length;i++)h+='<tr><td class="medal">'+(i<3&&l[i].p?m[i]:'')+'</td><td>'+esc(l[i].name)+'</td><td class="n">'+l[i].p+'</td><td class="n">'+l[i].c+'</td><td class="n">'+l[i].s+'</td></tr>';
+  if(MODE==='chaos'){h=h.replace('<th class="n">Reached</th>','');h=h.replace(/<td class="n">\d+<\/td>(<td class="n">\d+<\/td><\/tr>)/g,'$1')}
+  h+='</table>'+(MODE==='chaos'?'<p><b>Your team reached country '+R.n+', with '+R.right+' right answer'+(R.right===1?'':'s')+'.</b></p>'+trailHtml(R):'')+'<p class="hint">'+(MODE==='chaos'?'Points and Right are for each player\u2019s own questions.':'Reached: how many countries each player got to. Right: how many answers they got right.')+(MODE==='challenge'?' Everyone had the same countries.':'')+'</p><button type="button" class="big" data-b="again">Play again, same players</button><button type="button" class="btn" data-b="new" style="margin-top:12px">New players</button><button type="button" class="btn" data-b="menu" style="margin-top:12px">Back to the menu</button>';
+  $('betw').innerHTML=h;show('between');
+}
+on($('betw'),'click',function(e){
+  var b=up(e.target,'data-b',$('betw'));if(!b)return;var a=b.getAttribute('data-b'),i;
+  if(a==='turn'){pi++;startTurn();show('play')}
+  if(a==='end')board();
+  if(a==='again'){for(i=0;i<players.length;i++){players[i].p=0;players[i].c=0;players[i].s=0}pi=0;used={};SEQ=[];startTurn();show('play')}
+  if(a==='new'){paintSetup();paintSets();show('setup')}
+  if(a==='menu')show('menu');
+});
+var _st=startTurn;startTurn=function(){_st();show('play')};
+})();
+</script>
+<script>
+/* =====================================================================
+   TYPING PREVIEW: when a text box is in use, a big copy of what you type
+   sits at the top of the screen, so the fridge keyboard can't hide it.
+   The same as the other pages'. Remove this block, its CSS and the #tp HTML.
+   ===================================================================== */
+(function(){
+  var el=null,timer=null,d=document;
+  function $(id){return d.getElementById(id)}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+  function wants(t){if(!t||!t.tagName)return false;var g=t.tagName,ty=(t.getAttribute('type')||'text').toLowerCase();if(g==='TEXTAREA')return true;return g==='INPUT'&&(ty==='text'||ty==='search'||ty==='')}
+  function draw(){
+    var box=$('tpt'),v,at,c=d.createElement('i');if(!el)return;v=el.value||'';
+    at=typeof el.selectionStart==='number'?el.selectionStart:v.length;if(at>v.length)at=v.length;
+    box.innerHTML='';
+    if(v){box.appendChild(d.createTextNode(v.slice(0,at)));box.appendChild(c);box.appendChild(d.createTextNode(v.slice(at)));box.className=''}
+    else{box.appendChild(c);box.appendChild(d.createTextNode(el.getAttribute('placeholder')||'Start typing'));box.className='empty'}
+  }
+  function show(t){el=t;$('tpl').innerHTML=esc(t.getAttribute('aria-label')||t.getAttribute('placeholder')||'Typing').replace(/&amp;#8217;/g,'&#8217;');draw();$('tp').hidden=false;
+    clearInterval(timer);timer=setInterval(function(){if(d.activeElement!==el)hide();else draw()},400)}
+  function hide(){clearInterval(timer);timer=null;el=null;$('tp').hidden=true}
+  function inn(e){var t=e.target;if(wants(t)&&el!==t)show(t)}
+  function out(e){if(e.target===el)setTimeout(function(){if(d.activeElement!==el)hide()},50)}
+  d.addEventListener('focus',inn,true);d.addEventListener('focusin',inn,false);
+  d.addEventListener('blur',out,true);d.addEventListener('focusout',out,false);
+  function typed(e){if(e.target===el)draw()}
+  d.addEventListener('input',typed,false);d.addEventListener('keyup',typed,false);
+  $('tp').addEventListener('mousedown',function(e){e.preventDefault()},false);
+  $('tp').addEventListener('click',function(){var t=el;hide();if(t&&t.blur)t.blur()},false);
+})();
+</script>
+<script>
+/* =====================================================================
+   TAP SCROLL: the fridge doesn't pass on swipes, so two round buttons at
+   the bottom right move the page when it is taller than the screen.
+   Remove this script block and the TAP SCROLL CSS block to take it away.
+   ===================================================================== */
+(function(){
+  'use strict';
+  var pb=null;
+  function top(){return window.pageYOffset||document.documentElement.scrollTop||document.body.scrollTop||0}
+  function check(){
+    var h=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight),v=window.innerHeight,t=top(),j;
+    if(!pb){pb=document.createElement('div');pb.id='tspage';pb.innerHTML='<button type="button" data-tp="-1" aria-label="Page up">&#9650;</button><button type="button" data-tp="1" aria-label="Page down">&#9660;</button>';document.body.appendChild(pb)}
+    pb.hidden=!(h>v+8);j=pb.getElementsByTagName('button');j[0].disabled=t<4;j[1].disabled=t+v>=h-4;
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target;while(b&&b.nodeType===1&&!b.getAttribute('data-tp'))b=b.parentNode;
+    if(!b||b.nodeType!==1)return;window.scrollBy(0,Math.round(window.innerHeight*0.7)*(+b.getAttribute('data-tp')));setTimeout(check,350);
+  },false);
+  window.addEventListener('resize',check,false);window.addEventListener('scroll',check,false);
+  setInterval(check,1500);setTimeout(check,300);
+})();
+</script>
+<script src="pad.js?v=fe1"></script>
+</body>
+</html>

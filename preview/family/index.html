@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<script src="core.js?v=1"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b2545">
+<title>Family Roster</title>
+<!-- =====================================================================
+     FAMILY ROSTER, FAMILY EDITION (family/index.html)
+
+     A home screen any family can set up for themselves in a minute:
+     their own people, their own jobs, games and Christmas fun. Everything
+     a family adds stays on their own device (localStorage, under "fe:");
+     nothing is sent anywhere and nothing comes from anyone else's setup.
+
+     Blocks, each removable:
+       SETUP       first-run steps: family, people, jobs (also Settings)
+       TODAY       whose turn it is for each job, with ticks
+       WHO         tap your name to start playing (PINs optional)
+       PLAY        the games and the Christmas show
+       CRACKERS    pull a Christmas cracker: hat, joke and a silly prize
+       LOOK        theme (auto, Christmas, summer, plain) and snow
+       SETTINGS    everything above, behind an optional grown-up PIN
+       TYPING      a big copy of what you type, above the keyboard
+     core.js handles saved data, upgrades, new versions and screen shape.
+     ===================================================================== -->
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1f2933;background:#eef2f7;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;min-height:100vh}
+html[data-dev=tablet] body{font-size:18px}
+button{font-family:inherit;cursor:pointer}
+input{font-family:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:12px 12px 30px;position:relative;z-index:2}
+[hidden]{display:none!important}
+
+/* ------------------------------ LOOK ------------------------------ */
+html[data-theme=xmas] body{background:#0b2545;background:-webkit-linear-gradient(top,#0b2545 0%,#13315c 45%,#1b5e20 100%);background:linear-gradient(180deg,#0b2545 0%,#13315c 45%,#1b5e20 100%);background-attachment:fixed}
+html[data-theme=summer] body{background:#4fc3f7;background:-webkit-linear-gradient(top,#4fc3f7 0%,#b3e5fc 55%,#ffe0b2 100%);background:linear-gradient(180deg,#4fc3f7 0%,#b3e5fc 55%,#ffe0b2 100%);background-attachment:fixed}
+#snow{position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none;overflow:hidden;z-index:1}
+#snow i{position:absolute;top:-20px;width:10px;height:10px;border-radius:50%;background:#fff;opacity:.8;-webkit-animation:fall 12s linear infinite;animation:fall 12s linear infinite}
+@-webkit-keyframes fall{0%{-webkit-transform:translate(0,0)}50%{-webkit-transform:translate(26px,55vh)}100%{-webkit-transform:translate(-8px,112vh)}}
+@keyframes fall{0%{transform:translate(0,0)}50%{transform:translate(26px,55vh)}100%{transform:translate(-8px,112vh)}}
+#lights{display:none;height:26px;margin:0 -12px 6px;white-space:nowrap;overflow:hidden;text-align:center}
+html[data-theme=xmas] #lights{display:block}
+#lights i{display:inline-block;width:12px;height:18px;margin:4px 9px 0;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;-webkit-animation:glow 1.6s ease-in-out infinite;animation:glow 1.6s ease-in-out infinite}
+@-webkit-keyframes glow{0%,100%{opacity:.35}50%{opacity:1}}@keyframes glow{0%,100%{opacity:.35}50%{opacity:1}}
+
+/* ------------------------------ TOP ------------------------------ */
+.top{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-box-align:end;-webkit-align-items:flex-end;align-items:flex-end;-webkit-box-pack:justify;-webkit-justify-content:space-between;justify-content:space-between;margin:4px 2px 12px}
+.top .hi{color:#52606d;font-weight:700}
+.top h1{margin:2px 0 0;font-size:30px;line-height:1.1}
+html[data-dev=tablet] .top h1{font-size:40px}
+.top .date{font-weight:700;color:#52606d}
+html[data-theme=xmas] .top,html[data-theme=xmas] .top .hi,html[data-theme=xmas] .top .date,html[data-theme=xmas] h2.sec{color:#fff}
+#count{margin-top:8px;padding:8px 16px;border-radius:999px;background:#c62828;color:#fff;font-weight:900;box-shadow:0 3px 0 #8e0000;-webkit-animation:bob 2.6s ease-in-out infinite;animation:bob 2.6s ease-in-out infinite}
+@-webkit-keyframes bob{0%,100%{-webkit-transform:translateY(0)}50%{-webkit-transform:translateY(-4px)}}@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+
+/* ------------------------------ CARDS ------------------------------ */
+.cols{display:block}
+html[data-ori=landscape][data-dev=tablet] .cols{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:start;-webkit-align-items:flex-start;align-items:flex-start}
+html[data-ori=landscape][data-dev=tablet] .cols .left{-webkit-box-flex:0;-webkit-flex:0 0 42%;flex:0 0 42%;margin-right:14px}
+html[data-ori=landscape][data-dev=tablet] .cols .right{-webkit-box-flex:1;-webkit-flex:1;flex:1}
+.card{background:#fff;border-radius:22px;padding:14px 16px;margin-bottom:14px;box-shadow:0 6px 18px rgba(0,0,0,.12)}
+.card h2,h2.sec{margin:0 0 10px;font-size:21px}
+h2.sec{margin:6px 4px 10px}
+.tabs{float:right}
+.tabs button{border:2px solid #d9e2ec;background:#f5f7fa;border-radius:999px;padding:5px 12px;font-weight:800;font-size:14px;margin-left:4px;color:#52606d}
+.tabs button.on{background:#1f2933;border-color:#1f2933;color:#fff}
+.bar{height:12px;border-radius:999px;background:#e4e7eb;overflow:hidden;margin:4px 0 10px}
+.bar i{display:block;height:100%;width:100%;background:#43a047;-webkit-transform-origin:0 0;transform-origin:0 0;-webkit-transition:-webkit-transform .5s;transition:transform .5s}
+.job{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;padding:10px 4px;border-top:1px solid #edf0f3}
+.job:first-child{border-top:0}
+.job .dot{width:16px;height:16px;border-radius:50%;margin-right:10px;-webkit-flex-shrink:0;flex-shrink:0}
+.job .what{-webkit-box-flex:1;-webkit-flex:1;flex:1;font-weight:700}
+.job .what small{display:block;font-weight:600;color:#7b8794;font-size:13px}
+.job .whom{font-weight:900;margin:0 10px}
+.job .tick{width:48px;height:48px;border-radius:50%;border:3px solid #cbd2d9;background:#fff;font-size:24px;line-height:1;color:transparent;-webkit-flex-shrink:0;flex-shrink:0}
+.job.done .tick{background:#43a047;border-color:#43a047;color:#fff;-webkit-animation:pop .35s ease-out;animation:pop .35s ease-out}
+.job.done .what{color:#9aa5b1;text-decoration:line-through}
+@-webkit-keyframes pop{0%{-webkit-transform:scale(.6)}70%{-webkit-transform:scale(1.15)}100%{-webkit-transform:scale(1)}}@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.empty{color:#7b8794;font-weight:600;margin:6px 0}
+.names button{display:inline-block;margin:4px;padding:12px 18px;border:0;border-radius:16px;color:#fff;font-weight:900;font-size:17px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.names button.gst{background:#52606d}
+.names .now{display:block;margin:2px 4px 8px;font-weight:800;color:#52606d}
+.names .out{background:#fff;color:#1f2933;border:2px solid #d9e2ec;box-shadow:none;padding:9px 14px;font-size:15px}
+
+/* ------------------------------ PLAY ------------------------------ */
+.tiles{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -6px}
+.tile{display:block;position:relative;margin:6px;padding:14px 12px 12px;border:0;border-radius:22px;background:#fff;color:#1f2933;text-align:left;text-decoration:none;box-shadow:0 6px 16px rgba(0,0,0,.14);-webkit-transition:-webkit-transform .15s;transition:transform .15s;width:46%;width:-webkit-calc(50% - 12px);width:calc(50% - 12px);overflow:hidden}
+html[data-dev=tablet][data-ori=portrait] .tile{width:30%;width:-webkit-calc(33.333% - 12px);width:calc(33.333% - 12px)}
+html[data-dev=phone][data-ori=landscape] .tile{width:30%;width:-webkit-calc(33.333% - 12px);width:calc(33.333% - 12px)}
+html[data-dev=tablet][data-ori=landscape] .tile{width:30%;width:-webkit-calc(33.333% - 12px);width:calc(33.333% - 12px)}
+.tile:active{-webkit-transform:scale(.96);transform:scale(.96)}
+.tile .ic{font-size:38px;line-height:1;display:block;margin-bottom:6px}
+.tile b{display:block;font-size:18px}
+.tile span{display:block;font-size:13px;color:#616e7c;font-weight:600;margin-top:2px}
+.tile.big{background:#c62828;color:#fff}
+.tile.big span{color:#ffe0e0}
+.tile.gold{background:#ffd54f}
+.tile.gold span{color:#6d4c00}
+.tile .ic{-webkit-animation:wig 3s ease-in-out infinite;animation:wig 3s ease-in-out infinite}
+@-webkit-keyframes wig{0%,86%,100%{-webkit-transform:rotate(0)}90%{-webkit-transform:rotate(-12deg)}95%{-webkit-transform:rotate(10deg)}}@keyframes wig{0%,86%,100%{transform:rotate(0)}90%{transform:rotate(-12deg)}95%{transform:rotate(10deg)}}
+
+.foot{text-align:center;margin:18px 0 0;font-size:14px;font-weight:600;color:#52606d}
+html[data-theme=xmas] .foot{color:#dbe7ff}
+.foot button{margin:8px 4px 0;border:2px solid rgba(0,0,0,.12);background:#fff;border-radius:999px;padding:10px 18px;font-weight:800;font-size:15px}
+
+/* ------------------------------ SHEETS (setup and settings) ------------------------------ */
+.sheet{position:fixed;left:0;top:0;right:0;bottom:0;z-index:50;background:#eef2f7;overflow:auto;-webkit-overflow-scrolling:touch}
+.sheet .in{max-width:760px;margin:0 auto;padding:16px 14px 60px}
+.sheet h1{font-size:28px;margin:6px 0 4px}
+.sheet h3{margin:18px 0 6px;font-size:18px}
+.sheet p.lead{color:#52606d;font-weight:600;margin:4px 0 12px}
+.steps{font-weight:800;color:#7b8794;font-size:14px}
+.row{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-box-align:center;-webkit-align-items:center;align-items:center;background:#fff;border-radius:16px;padding:8px;margin:8px 0;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.row input[type=text]{-webkit-box-flex:1;-webkit-flex:1 1 140px;flex:1 1 140px;min-width:0;border:2px solid #d9e2ec;border-radius:12px;padding:10px 12px;font-size:17px;font-weight:700;margin:4px}
+.row input[type=text]:focus{outline:0;border-color:#1e88e5}
+.sw{width:42px;height:42px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #cbd2d9;margin:4px;-webkit-flex-shrink:0;flex-shrink:0}
+.pill{border:2px solid #d9e2ec;background:#f5f7fa;border-radius:999px;padding:8px 12px;font-weight:800;font-size:14px;margin:4px;color:#52606d}
+.pill.on{background:#1f2933;border-color:#1f2933;color:#fff}
+.x{width:40px;height:40px;border-radius:50%;border:0;background:#fde8e8;color:#c62828;font-size:20px;font-weight:900;margin:4px;-webkit-flex-shrink:0;flex-shrink:0}
+.whos{width:100%;padding:2px 4px 0}
+.whos .pill{padding:6px 10px}
+.whos .pill.on{color:#fff}
+.chips button{border:2px dashed #9aa5b1;background:#fff;border-radius:999px;padding:8px 12px;margin:4px;font-weight:700;font-size:15px;color:#3e4c59}
+.add{display:block;width:100%;margin:8px 0;border:2px dashed #1e88e5;background:#fff;color:#1565c0;border-radius:16px;padding:12px;font-weight:800;font-size:16px}
+.go{display:block;width:100%;margin:18px 0 0;border:0;background:#2e7d32;color:#fff;border-radius:18px;padding:16px;font-weight:900;font-size:19px;box-shadow:0 4px 0 #1b5e20}
+.go.grey{background:#9aa5b1;box-shadow:0 4px 0 #7b8794}
+.back{border:0;background:none;color:#1565c0;font-weight:800;font-size:16px;padding:8px 0}
+.set{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;-webkit-flex-wrap:wrap;flex-wrap:wrap;background:#fff;border-radius:16px;padding:8px 12px;margin:8px 0}
+.set span{-webkit-box-flex:1;-webkit-flex:1 1 160px;flex:1 1 160px;font-weight:700}
+.set em{font-style:normal;font-weight:900;min-width:50px;text-align:center}
+.set .sb{width:44px;height:40px;border:2px solid #d9e2ec;background:#f5f7fa;border-radius:12px;font-size:20px;font-weight:900}
+.warn{border:2px solid #ef6c00;background:#fff3e0;color:#e65100}
+.note{font-size:14px;color:#52606d;font-weight:600}
+.msgrow{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin:6px 0}
+.msgrow b{width:90px;-webkit-flex-shrink:0;flex-shrink:0}
+.msgrow input{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0;border:2px solid #d9e2ec;border-radius:12px;padding:9px 10px;font-size:16px}
+
+/* ------------------------------ PIN PAD ------------------------------ */
+#gp{position:fixed;left:0;top:0;right:0;bottom:0;z-index:80;background:rgba(0,0,0,.55);display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center}
+#gp .b{background:#fff;border-radius:22px;padding:18px;width:320px;max-width:92vw;text-align:center}
+#gp .d i{display:inline-block;width:16px;height:16px;margin:8px 6px;border-radius:50%;border:3px solid #9aa5b1}
+#gp .d i.on{background:#1f2933;border-color:#1f2933}
+#gp .m{min-height:20px;color:#c62828;font-weight:800;font-size:14px}
+#gp .k button{width:30%;margin:1.5%;height:56px;border:2px solid #d9e2ec;background:#f5f7fa;border-radius:14px;font-size:22px;font-weight:900}
+
+/* ------------------------------ CRACKERS ------------------------------ */
+#crk{position:fixed;left:0;top:0;right:0;bottom:0;z-index:60;background:#7f0000;background:-webkit-radial-gradient(50% 40%,circle,#c62828 0%,#7f0000 75%);background:radial-gradient(circle at 50% 40%,#c62828 0%,#7f0000 75%);color:#fff;text-align:center;overflow:hidden}
+#crk .cin{position:absolute;left:0;right:0;top:50%;-webkit-transform:translateY(-50%);transform:translateY(-50%);padding:0 14px}
+#crk h2{margin:0 0 6px;font-size:28px}
+#crk .cr{position:relative;height:120px;width:340px;max-width:92vw;margin:20px auto}
+#crk .half{position:absolute;top:0;height:120px;width:50%;-webkit-transition:-webkit-transform .8s cubic-bezier(.2,1.4,.4,1),opacity .8s;transition:transform .8s cubic-bezier(.2,1.4,.4,1),opacity .8s}
+#crk .half.l{left:0}#crk .half.r{right:0}
+#crk .half svg{width:100%;height:100%}
+#crk .cr.shake{-webkit-animation:cshake .5s ease-in-out;animation:cshake .5s ease-in-out}
+@-webkit-keyframes cshake{0%,100%{-webkit-transform:rotate(0)}25%{-webkit-transform:rotate(-6deg)}50%{-webkit-transform:rotate(5deg)}75%{-webkit-transform:rotate(-3deg)}}@keyframes cshake{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg)}50%{transform:rotate(5deg)}75%{transform:rotate(-3deg)}}
+#crk .bang{font-size:64px;font-weight:900;color:#ffd54f;text-shadow:0 5px 0 #8e0000;opacity:0;height:0}
+#crk .bang.go{-webkit-animation:cbang .9s ease-out both;animation:cbang .9s ease-out both}
+@-webkit-keyframes cbang{0%{opacity:0;-webkit-transform:scale(.2)}30%{opacity:1;-webkit-transform:scale(1.3)}100%{opacity:0;-webkit-transform:scale(1) translateY(-60px)}}@keyframes cbang{0%{opacity:0;transform:scale(.2)}30%{opacity:1;transform:scale(1.3)}100%{opacity:0;transform:scale(1) translateY(-60px)}}
+#crk .prize{opacity:0;-webkit-transform:scale(.6);transform:scale(.6);-webkit-transition:opacity .5s,-webkit-transform .5s cubic-bezier(.2,1.5,.4,1);transition:opacity .5s,transform .5s cubic-bezier(.2,1.5,.4,1)}
+#crk .prize.show{opacity:1;-webkit-transform:scale(1);transform:scale(1)}
+#crk .hat{width:150px;height:80px;margin:0 auto}
+#crk .q{font-size:22px;font-weight:800;margin:10px auto;max-width:560px}
+#crk .a{font-size:22px;font-weight:900;color:#ffd54f;margin:8px auto;max-width:560px;min-height:30px}
+#crk .gift{font-size:16px;font-weight:700;opacity:.9;margin-top:8px}
+#crk .cb{display:inline-block;margin:14px 6px 0;border:0;border-radius:999px;padding:14px 24px;font-weight:900;font-size:17px;background:#ffd54f;color:#3e2723;box-shadow:0 4px 0 #b8860b}
+#crk .cb.w{background:#fff}
+#crk .tap{font-weight:900;font-size:20px;-webkit-animation:glow 1.4s ease-in-out infinite;animation:glow 1.4s ease-in-out infinite}
+#crk .bit{position:absolute;left:50%;top:50%;width:12px;height:16px;border-radius:2px;-webkit-transition:-webkit-transform 1s cubic-bezier(.1,.7,.3,1),opacity 1s;transition:transform 1s cubic-bezier(.1,.7,.3,1),opacity 1s}
+
+/* ------------------------------ TYPING ------------------------------ */
+#tp{position:fixed;left:0;right:0;top:0;z-index:90;background:#1f2933;color:#fff;font-size:26px;font-weight:800;padding:12px 16px;min-height:56px;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.3);word-wrap:break-word}
+#tp small{display:block;font-size:13px;opacity:.7;font-weight:700}
+</style>
+</head>
+<body>
+<div id="snow" hidden></div>
+<div class="wrap" id="home" hidden>
+  <div id="lights"></div>
+  <div class="top">
+    <div><div class="hi" id="hi">Hello</div><h1 id="fname">Our family</h1><div class="date" id="date"></div></div>
+    <div id="count" hidden></div>
+  </div>
+  <div class="cols">
+    <div class="left">
+      <!-- TODAY -->
+      <div class="card" id="today">
+        <div class="tabs"><button type="button" data-a="day0" class="on">Today</button><button type="button" data-a="day1">Tomorrow</button></div>
+        <h2 id="jobsh">Today&#8217;s jobs</h2>
+        <div class="bar"><i id="jbar"></i></div>
+        <div id="jobs"></div>
+      </div>
+      <!-- WHO -->
+      <div class="card" id="whoc">
+        <h2>Who&#8217;s playing?</h2>
+        <div class="names" id="who"></div>
+      </div>
+    </div>
+    <div class="right">
+      <!-- PLAY -->
+      <h2 class="sec" id="games">Play</h2>
+      <div class="tiles" id="tiles">
+        <button type="button" class="tile big" data-a="show" id="tshow"><span class="ic">&#127873;</span><b>Christmas show</b><span>Merry Christmassy! Piñata or stocking</span></button>
+        <button type="button" class="tile gold" data-a="crackers" id="tcrk"><span class="ic">&#127881;</span><b>Christmas crackers</b><span>Pull one for a hat, a joke and a prize</span></button>
+        <a class="tile" href="board.html"><span class="ic">&#9999;&#65039;</span><b>Whiteboard</b><span>Draw anything</span></a>
+        <a class="tile" href="colour.html"><span class="ic">&#127912;</span><b>Colour in</b><span>Pictures, dot to dot and pixel art</span></a>
+        <a class="tile" href="quiz.html"><span class="ic">&#10067;</span><b>Trivia</b><span>Thousands of questions, all ages</span></a>
+        <a class="tile" href="minds.html"><span class="ic">&#129504;</span><b>Great Minds</b><span>Guess what everyone else said</span></a>
+        <a class="tile" href="talent.html"><span class="ic">&#127908;</span><b>Talent Night</b><span>Acts, judges and a curtain</span></a>
+        <a class="tile" href="geo.html"><span class="ic">&#127757;</span><b>Geography</b><span>Shapes, capitals and maps</span></a>
+        <a class="tile" href="bird.html"><span class="ic">&#128038;</span><b>Bird of the day</b><span>A native bird and its call</span></a>
+        <a class="tile" href="weather.html"><span class="ic">&#9925;</span><b>Weather</b><span>Today, tomorrow and what to wear</span></a>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    Everything you add stays on this device. Nothing is sent anywhere.<br>
+    <button type="button" data-a="settings">&#9881;&#65039; Settings</button>
+    <div class="note" id="ver" style="margin-top:8px"></div>
+  </div>
+</div>
+<div class="sheet" id="sheet" hidden><div class="in" id="sheetin"></div></div>
+<div id="tp" hidden></div>
+
+<script src="family.js?v=fe1"></script>
+<script src="xmas.js?v=1"></script>
+<script>
+(function(){
+'use strict';
+var doc=document,root=doc.documentElement;
+function $(id){return doc.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function up(el,attr,stop){while(el&&el!==stop&&el.getAttribute){if(el.getAttribute(attr)!==null)return el;el=el.parentNode}return null}
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function on(el,ev,fn){el.addEventListener(ev,fn,false)}
+
+/* ============================== LOOK ============================== */
+function theme(){
+  var c=Fam.cfg(),t=(c&&c.theme)||'auto',m=new Date().getMonth(),d=new Date().getDate();
+  if(t==='auto')t=(m===11&&d<=26)?'xmas':(m===0||m===1||(m===11&&d>26))?'summer':'plain';
+  root.setAttribute('data-theme',t);
+  var s=$('snow'),want=t==='xmas'&&c&&c.snow,i,f,h='';
+  if(want&&!s.innerHTML){for(i=0;i<18;i++)h+='<i style="left:'+(3+i*5.3).toFixed(1)+'%;-webkit-animation-delay:'+(-i*1.3).toFixed(1)+'s;animation-delay:'+(-i*1.3).toFixed(1)+'s;-webkit-animation-duration:'+(10+(i%5)*1.6)+'s;animation-duration:'+(10+(i%5)*1.6)+'s'+(i%3?'':';width:6px;height:6px')+'"></i>';s.innerHTML=h}
+  s.hidden=!want;
+  if(t==='xmas'&&!$('lights').innerHTML){var C=['#ff5252','#ffd54f','#69f0ae','#40c4ff','#ea80fc'];h='';for(i=0;i<40;i++)h+='<i style="background:'+C[i%5]+';box-shadow:0 0 10px '+C[i%5]+';-webkit-animation-delay:'+(i%5*0.3).toFixed(1)+'s;animation-delay:'+(i%5*0.3).toFixed(1)+'s"></i>';$('lights').innerHTML=h}
+  var xm=t==='xmas'||m===11;$('tshow').hidden=!(xm&&c&&c.xmas.on);$('tcrk').hidden=!xm;
+}
+
+/* ============================== TOP ============================== */
+var DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function top(){
+  var c=Fam.cfg(),n=new Date(),h=n.getHours(),xmas,left;
+  $('hi').innerHTML=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  $('fname').innerHTML=esc(c.name||'Our family');
+  $('date').innerHTML=DAYS[n.getDay()]+' '+n.getDate()+' '+MONTHS[n.getMonth()];
+  xmas=new Date(n.getFullYear(),11,25);left=Fam.daysBetween(n,xmas);
+  var el=$('count');
+  if(left===0){el.innerHTML='Merry Christmassy!';el.hidden=false}
+  else if(left>0&&left<=40){el.innerHTML=left===1?'1 sleep until Christmas':left+' sleeps until Christmas';el.hidden=false}
+  else el.hidden=true;
+  var v=Fam.version();$('ver').innerHTML=v?'Version '+esc(v)+'. New versions arrive by themselves.':'';
+}
+
+/* ============================== TODAY ============================== */
+var showDay=0;
+function jobs(){
+  var c=Fam.cfg(),d=new Date(),dk,t,h='',i,ch,p,done=0,n=0;
+  d.setDate(d.getDate()+showDay);dk=Fam.dayKey(d);t=Fam.ticks(dk);
+  $('jobsh').innerHTML=showDay?'Tomorrow&#8217;s jobs':'Today&#8217;s jobs';
+  for(i=0;i<c.chores.length;i++){ch=c.chores[i];p=Fam.whoFor(ch,d,i);if(!p)continue;n++;if(t[ch.id])done++;
+    h+='<div class="job'+(t[ch.id]?' done':'')+'"><i class="dot" style="background:'+esc(p.color)+'"></i><div class="what">'+esc(ch.name)+(ch.every==='week'?'<small>This week</small>':'')+'</div>'
+      +'<div class="whom" style="color:'+esc(p.color)+'">'+esc(p.name)+'</div>'
+      +(showDay?'':'<button type="button" class="tick" data-tick="'+esc(ch.id)+'" aria-label="Done">&#10003;</button>')+'</div>'}
+  if(!n)h='<p class="empty">No jobs yet. Add some under Settings.</p>';
+  $('jobs').innerHTML=h;
+  var r=n?done/n:0,b=$('jbar');b.style.webkitTransform=b.style.transform='scaleX('+r.toFixed(3)+')';
+  $('jbar').parentNode.hidden=!n||!!showDay;
+}
+
+/* ============================== WHO ============================== */
+function who(){
+  var c=Fam.cfg(),cur=window.FamBar&&FamBar.current(),h='',i,p;
+  if(cur)h+='<span class="now">'+esc(cur.guest?'Guest':cur.name)+' is playing</span>';
+  for(i=0;i<c.people.length;i++){p=c.people[i];if(cur&&cur.id===p.id)continue;h+='<button type="button" data-who="'+esc(p.id)+'" style="background:'+esc(p.color)+'">'+esc(p.name)+'</button>'}
+  if(!cur||!cur.guest)h+='<button type="button" class="gst" data-a="guest">Guest</button>';
+  if(cur)h+='<button type="button" class="out" data-a="signout">Stop playing</button>';
+  $('who').innerHTML=h;
+}
+
+function home(){
+  $('home').hidden=false;$('sheet').hidden=true;
+  theme();top();jobs();who();
+}
+
+/* ============================== CRACKERS ============================== */
+var JOKES=[
+ ['What do you call a reindeer with no eyes?','No idea!'],
+ ['What do snowmen eat for breakfast?','Snowflakes.'],
+ ['Why did the turkey join the band?','Because it had the drumsticks.'],
+ ['What do you call Santa when he stops moving?','Santa Pause.'],
+ ['What do elves learn at school?','The elf-abet.'],
+ ['Why is it cold at Christmas?','Because it&#8217;s in Decemberrrrr. (Not in New Zealand, though!)'],
+ ['What&#8217;s a snowman&#8217;s favourite drink?','Iced tea.'],
+ ['What do you get if you cross a bell with a skunk?','Jingle smells.'],
+ ['How does a sheep say Merry Christmas?','Fleece Navidad!'],
+ ['What do you call a cat on the beach at Christmas?','Sandy Claws.'],
+ ['Why don&#8217;t Christmas trees knit?','They always drop their needles.'],
+ ['What do you call a kiwi in a Santa hat?','Ho-ho-hopeful.'],
+ ['What&#8217;s green, covered in tinsel and goes ribbit?','Mistle-toad.'],
+ ['What did one Christmas light say to the other?','You light up my life.'],
+ ['What do reindeer hang on their trees?','Horn-aments.'],
+ ['Who delivers presents to baby sharks?','Santa Jaws.'],
+ ['What&#8217;s a pavlova&#8217;s favourite Christmas song?','Sleigh Bells Meringue.'],
+ ['Why did the gingerbread man go to the doctor?','He was feeling crumby.'],
+ ['What&#8217;s Santa&#8217;s favourite kind of pizza?','One that&#8217;s deep pan, crisp and even.'],
+ ['What do you call a snowman in summer?','A puddle.'],
+ ['What do you call a broke Santa?','Saint Nickel-less.'],
+ ['Why are Christmas trees bad at sewing?','They keep losing their needles.'],
+ ['What do monkeys sing at Christmas?','Jungle Bells.'],
+ ['What do you call an elf who sings?','A wrapper.'],
+ ['Which reindeer has the best manners?','Polite-zen.'],
+ ['What&#8217;s the best thing to put in a Christmas pudding?','Your spoon.'],
+ ['How do you make a snowman laugh?','Tell it an ice-breaker.'],
+ ['What&#8217;s a jandal&#8217;s favourite Christmas carol?','Silent Feet.'],
+ ['Why did Santa&#8217;s helper see the doctor?','Low elf-esteem.'],
+ ['What&#8217;s red and white and goes up and down?','Santa in a lift.']
+];
+var PRIZES=['a tiny plastic comb','a fortune-telling fish','a ring that fits nobody','a pocket-sized puzzle you&#8217;ll never solve','a moustache on a stick','a very small spinning top','a whistle (sorry, grown-ups)','a paper clip, but festive','a mini measuring tape','a bouncy ball that bounces sideways','a fold-up crown, already worn','a sticker of a pineapple'];
+var HATS=['#e53935','#1e88e5','#43a047','#ffd54f','#8e24aa','#fb8c00','#ec407a','#00acc1'];
+var crkLast=-1;
+function hatSvg(c){return '<svg viewBox="0 0 150 80" class="hat"><path d="M8 74 L20 22 L45 50 L75 8 L105 50 L130 22 L142 74 Z" fill="'+c+'" stroke="rgba(0,0,0,.25)" stroke-width="3" stroke-linejoin="round"/></svg>'}
+function halfSvg(side,c){var f=side?'scale(-1,1) translate(-170,0)':'';
+  return '<svg viewBox="0 0 170 120"><g transform="'+f+'"><path d="M4 34 L40 44 L40 76 L4 86 Z" fill="'+c+'"/><rect x="38" y="38" width="20" height="44" rx="4" fill="#ffd54f"/><rect x="56" y="30" width="114" height="60" rx="10" fill="'+c+'"/><path d="M70 30 l10 60 M96 30 l10 60 M122 30 l10 60 M148 30 l10 60" stroke="rgba(255,255,255,.35)" stroke-width="8"/></g></svg>'}
+function crackers(){
+  var c=HATS[Math.floor(Math.random()*HATS.length)],el=$('crk');
+  if(!el){el=doc.createElement('div');el.id='crk';doc.body.appendChild(el)}
+  el.innerHTML='<div class="cin"><h2>Pull a Christmas cracker!</h2><div class="cr" id="crr"><div class="half l">'+halfSvg(0,c)+'</div><div class="half r">'+halfSvg(1,c)+'</div></div>'
+    +'<div class="bang" id="bang">BANG!</div><div class="tap" id="ctap">Tap the cracker to pull it</div><div class="prize" id="prz"></div>'
+    +'<button type="button" class="cb w" data-c="x">Close</button></div>';
+  var pulled=0,shakes=0;
+  el.onclick=function(e){
+    var t=up(e.target,'data-c',el);
+    if(t){var a=t.getAttribute('data-c');if(a==='x'){el.parentNode.removeChild(el);return}if(a==='again'){crackers();return}if(a==='ans'){$('ans').innerHTML=$('ans').getAttribute('data-a');t.parentNode.removeChild(t);return}return}
+    if(pulled)return;
+    shakes++;var cr=$('crr');cr.className='cr';var z=cr.offsetWidth;cr.className='cr shake';
+    if(shakes<2){$('ctap').innerHTML='Harder!';return}
+    pulled=1;$('ctap').innerHTML='';bang(c);
+  };
+}
+function bang(c){
+  var el=$('crk'),q=el.querySelectorAll('.half'),i,j,b,a,d,col=['#ffd54f','#ffffff','#69f0ae','#40c4ff',c];
+  var cf=Fam.cfg();if(cf&&cf.sound)beep();
+  q[0].style.webkitTransform=q[0].style.transform='translate(-120px,20px) rotate(-25deg)';q[1].style.webkitTransform=q[1].style.transform='translate(120px,20px) rotate(25deg)';
+  q[0].style.opacity=q[1].style.opacity='0.25';
+  $('bang').className='bang go';
+  for(i=0;i<30;i++){b=doc.createElement('i');b.className='bit';b.style.background=col[i%col.length];el.appendChild(b);
+    (function(b){a=Math.random()*6.283;d=120+Math.random()*260;setTimeout(function(){b.style.webkitTransform=b.style.transform='translate('+Math.round(Math.cos(a)*d)+'px,'+Math.round(Math.sin(a)*d+120)+'px) rotate('+Math.round(Math.random()*500)+'deg)';b.style.opacity='0'},20);setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b)},1200)})(b)}
+  do{j=Math.floor(Math.random()*JOKES.length)}while(j===crkLast&&JOKES.length>1);crkLast=j;
+  var pz=$('prz');pz.innerHTML=hatSvg(c)+'<div class="gift">Your hat! Put it on (in your imagination).</div><div class="q">'+JOKES[j][0]+'</div><div class="a" id="ans" data-a="'+esc(JOKES[j][1])+'"></div>'
+    +'<button type="button" class="cb" data-c="ans">Tell me!</button><div class="gift">Your prize: '+PRIZES[Math.floor(Math.random()*PRIZES.length)]+'.</div><button type="button" class="cb" data-c="again">Another cracker</button>';
+  setTimeout(function(){pz.className='prize show'},450);
+}
+/* a short snap for the bang, made by the browser (no sound files) */
+var AC=null;
+function beep(){
+  var A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{if(!AC)AC=new A();var n=AC.sampleRate*0.25,buf=AC.createBuffer(1,n,AC.sampleRate),d=buf.getChannelData(0),i,s=AC.createBufferSource(),g=AC.createGain();
+  for(i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,4);s.buffer=buf;g.gain.value=0.5;s.connect(g);g.connect(AC.destination);s.start?s.start(0):s.noteOn(0)}catch(e){}
+}
+
+/* ============================== PIN PAD (grown-up PIN for Settings) ============================== */
+function askPin(title,cb){
+  var v='',box=doc.createElement('div'),msg='',tries=0;box.id='gp';doc.body.appendChild(box);
+  function draw(){var K=['1','2','3','4','5','6','7','8','9','Clear','0','Cancel'],h='<div class="b"><h3>'+title+'</h3><div class="d">',i;
+    for(i=0;i<4;i++)h+='<i'+(i<v.length?' class="on"':'')+'></i>';h+='</div><div class="m">'+msg+'</div><div class="k">';
+    for(i=0;i<K.length;i++)h+='<button type="button" data-k="'+K[i]+'"'+(K[i].length>1?' style="font-size:15px"':'')+'>'+K[i]+'</button>';box.innerHTML=h+'</div></div>'}
+  box.onclick=function(e){var b=up(e.target,'data-k',box),k;if(e.target===box){box.parentNode.removeChild(box);return}if(!b)return;k=b.getAttribute('data-k');
+    if(k==='Cancel'){box.parentNode.removeChild(box);return}if(k==='Clear'){v='';msg='';draw();return}
+    v+=k;msg='';if(v.length<4){draw();return}
+    var r=cb(v);if(r===true){box.parentNode.removeChild(box);return}
+    tries++;v='';msg=typeof r==='string'?r:'That&#8217;s not it. Try again.';draw()};
+  draw();
+}
+
+/* ============================== SETUP and SETTINGS ============================== */
+var PRESETS=['Feed the pet','Empty the dishwasher','Set the table','Clear the table','Take the bins out','Tidy the lounge','Fold the washing','Water the plants','Unpack the shopping','Make the beds','Walk the dog','Wipe the bench'];
+var W=null,step=0,mode='';   /* W: the family being edited; mode 'setup' or 'settings' */
+function blank(){return {name:'',people:[],chores:[],theme:'auto',snow:1,sound:1,pins:0,gpin:'',xmas:clone(Fam.xdef)}}
+function kidsOrAll(){var a=[],i;for(i=0;i<W.people.length;i++)if(!W.people[i].grown)a.push(W.people[i].id);if(!a.length)for(i=0;i<W.people.length;i++)a.push(W.people[i].id);return a}
+function nextColour(){var used={},i;for(i=0;i<W.people.length;i++)used[W.people[i].color]=1;for(i=0;i<Fam.colours.length;i++)if(!used[Fam.colours[i]])return Fam.colours[i];return Fam.colours[W.people.length%Fam.colours.length]}
+
+function peopleHtml(){
+  var h='',i,p;
+  for(i=0;i<W.people.length;i++){p=W.people[i];
+    h+='<div class="row"><button type="button" class="sw" data-e="col" data-i="'+i+'" style="background:'+esc(p.color)+'" aria-label="Change colour"></button>'
+      +'<input type="text" maxlength="16" placeholder="Name or nickname" value="'+esc(p.name)+'" data-f="pname" data-i="'+i+'">'
+      +'<button type="button" class="pill'+(p.grown?' on':'')+'" data-e="grown" data-i="'+i+'">Grown-up</button>'
+      +'<button type="button" class="x" data-e="pdel" data-i="'+i+'" aria-label="Remove">&#215;</button></div>'}
+  return h+'<button type="button" class="add" data-e="padd">+ Add a person</button><p class="note">Tap a colour dot to change it. Nicknames are fine.</p>';
+}
+function choresHtml(){
+  var h='',i,j,c,p,used={};
+  for(i=0;i<W.chores.length;i++){c=W.chores[i];used[c.name]=1;
+    h+='<div class="row"><input type="text" maxlength="30" value="'+esc(c.name)+'" data-f="cname" data-i="'+i+'">'
+      +'<button type="button" class="pill'+(c.every==='week'?'':' on')+'" data-e="every" data-v="day" data-i="'+i+'">Every day</button>'
+      +'<button type="button" class="pill'+(c.every==='week'?' on':'')+'" data-e="every" data-v="week" data-i="'+i+'">Every week</button>'
+      +'<button type="button" class="x" data-e="cdel" data-i="'+i+'" aria-label="Remove">&#215;</button>'
+      +'<div class="whos"><span class="note">Takes turns: </span>';
+    for(j=0;j<W.people.length;j++){p=W.people[j];var o=c.who.indexOf(p.id)>=0;
+      h+='<button type="button" class="pill'+(o?' on':'')+'" data-e="cwho" data-i="'+i+'" data-p="'+esc(p.id)+'"'+(o?' style="background:'+esc(p.color)+';border-color:'+esc(p.color)+'"':'')+'>'+esc(p.name||'?')+'</button>'}
+    h+='</div></div>'}
+  h+='<h3>Add a job</h3><div class="chips">';
+  for(i=0;i<PRESETS.length;i++)if(!used[PRESETS[i]])h+='<button type="button" data-e="preset" data-v="'+esc(PRESETS[i])+'">+ '+esc(PRESETS[i])+'</button>';
+  return h+'</div><button type="button" class="add" data-e="cadd">+ Type your own job</button><p class="note">Daily jobs move to the next person each day. Weekly jobs move on each Monday.</p>';
+}
+function setRow(t,k,v,shown){return '<div class="set"><span>'+t+'</span><button type="button" class="sb" data-e="num" data-k="'+k+'" data-d="-1">&#8722;</button><em>'+(shown||v)+'</em><button type="button" class="sb" data-e="num" data-k="'+k+'" data-d="1">+</button></div>'}
+function pills(k,opts,cur){var h='',i;for(i=0;i<opts.length;i++)h+='<button type="button" class="pill'+(cur===opts[i][0]?' on':'')+'" data-e="opt" data-k="'+k+'" data-v="'+opts[i][0]+'">'+opts[i][1]+'</button>';return h}
+function onOff(k,v){return '<button type="button" class="pill'+(v?' on':'')+'" data-e="tog" data-k="'+k+'">'+(v?'On':'Off')+'</button>'}
+
+function draw(){
+  var h='',x=W.xmas,i,p;
+  if(mode==='setup'){
+    if(step===0)h='<p class="steps">Welcome</p><h1>Let&#8217;s set up your family</h1><p class="lead">It takes about a minute. Everything you add stays on this device. Nothing is sent anywhere, and nobody else can see it.</p>'
+      +'<button type="button" class="go" data-e="next">Start</button>';
+    if(step===1)h='<p class="steps">Step 1 of 2</p><h1>Who&#8217;s in your family?</h1><p class="lead">Add everyone who lives with you, or everyone who&#8217;ll be playing today.</p>'
+      +'<h3>Family name (optional)</h3><div class="row"><input type="text" maxlength="30" placeholder="For example: The Champions" value="'+esc(W.name)+'" data-f="fname"></div>'
+      +'<h3>People</h3>'+peopleHtml()+'<button type="button" class="go'+(okPeople()?'':' grey')+'" data-e="next">Next</button>';
+    if(step===2)h='<button type="button" class="back" data-e="prev">&#8249; Back</button><p class="steps">Step 2 of 2</p><h1>Jobs to share</h1><p class="lead">Pick a few jobs to take turns at. You can skip this and add them later.</p>'
+      +choresHtml()+'<button type="button" class="go" data-e="finish">All done, let&#8217;s go!</button>';
+  }else{
+    h='<button type="button" class="back" data-e="close">&#8249; Back to home</button><h1>Settings</h1>'
+      +'<h3>Family name</h3><div class="row"><input type="text" maxlength="30" placeholder="Our family" value="'+esc(W.name)+'" data-f="fname"></div>'
+      +'<h3>People</h3>'+peopleHtml()
+      +'<h3>Jobs</h3>'+choresHtml()
+      +'<h3>Look</h3><div class="set"><span>Theme</span>'+pills('theme',[['auto','Auto'],['xmas','Christmas'],['summer','Summer'],['plain','Plain']],W.theme)+'</div>'
+      +'<p class="note">Auto is Christmas through December and summer in January and February.</p>'
+      +'<div class="set"><span>Snow in the Christmas theme</span>'+onOff('snow',W.snow)+'</div>'
+      +'<div class="set"><span>Sounds</span>'+onOff('sound',W.sound)+'</div>'
+      +'<h3>Christmas show</h3><div class="set"><span>On Christmas Day, play it the first time each person taps their name</span>'+onOff('x.on',x.on)+'</div>'
+      +'<div class="set"><span>Wrapper</span>'+pills('x.wrap',[['both','They choose'],['pinata','Piñata'],['stocking','Stocking']],x.wrap)+'</div>'
+      +setRow('Whacks to open the piñata','x.taps',x.taps)
+      +setRow('Chocolate coins','x.coins',x.coins)
+      +'<div class="set"><span>Coin speed</span>'+pills('x.speed',[['slow','Slow'],['normal','Normal'],['fast','Fast']],x.speed)+'</div>'
+      +'<p class="note">A message for each person shows at the end of their show, for example a clue to where their real present is hiding.</p>';
+    for(i=0;i<W.people.length;i++){p=W.people[i];h+='<div class="msgrow"><b style="color:'+esc(p.color)+'">'+esc(p.name)+'</b><input type="text" maxlength="80" placeholder="Optional message" value="'+esc(x.msg[p.id]||'')+'" data-f="xmsg" data-p="'+esc(p.id)+'"></div>'}
+    h+='<button type="button" class="add" data-e="tryshow">Try the Christmas show</button>'
+      +'<h3>PINs</h3><div class="set"><span>Ask each person for their own PIN when they start playing</span>'+onOff('pins',W.pins)+'</div>'
+      +'<p class="note">Off is easiest for a party. When it&#8217;s on, each person chooses their own four numbers the first time.</p>'
+      +'<div class="set"><span>Grown-up PIN for Settings</span><button type="button" class="pill" data-e="gpin">'+(W.gpin?'Change':'Set one')+'</button>'+(W.gpin?'<button type="button" class="pill" data-e="gpinoff">Remove</button>':'')+'</div>'
+      +'<button type="button" class="add" data-e="clearpins">Clear everyone&#8217;s own PINs</button>'
+      +'<h3>Start again</h3><button type="button" class="add warn" data-e="wipe">Remove everything on this device and start again</button>'
+      +'<p class="note">Version '+esc(Fam.version()||'')+'. New versions arrive by themselves; your family stays as it is.</p>'
+      +'<button type="button" class="go" data-e="close">Done</button>';
+  }
+  $('sheetin').innerHTML=h;
+}
+function okPeople(){for(var i=0;i<W.people.length;i++)if(W.people[i].name.replace(/\s/g,''))return true;return false}
+function tidy(){
+  var i,ps=[],ids={};for(i=0;i<W.people.length;i++)if(W.people[i].name.replace(/\s/g,'')){W.people[i].name=W.people[i].name.replace(/^\s+|\s+$/g,'');ps.push(W.people[i]);ids[W.people[i].id]=1}
+  W.people=ps;var cs=[];for(i=0;i<W.chores.length;i++){var c=W.chores[i];c.name=c.name.replace(/^\s+|\s+$/g,'');if(!c.name)continue;var w=[],j;for(j=0;j<c.who.length;j++)if(ids[c.who[j]])w.push(c.who[j]);c.who=w;cs.push(c)}
+  W.chores=cs;
+}
+function keep(){if(mode==='settings'){var t=clone(W);var w0=W;W=t;tidy();Fam.save(W);W=w0}}
+function openSheet(m){mode=m;step=0;W=m==='setup'?blank():clone(Fam.cfg());$('home').hidden=true;$('sheet').hidden=false;$('sheet').scrollTop=0;draw()}
+
+on($('sheet'),'input',function(e){
+  var t=e.target,f=t.getAttribute('data-f'),i=+t.getAttribute('data-i');if(!f)return;
+  if(f==='fname')W.name=t.value;
+  if(f==='pname'){W.people[i].name=t.value;var g=$('sheetin').querySelector('.go');if(g&&mode==='setup')g.className='go'+(okPeople()?'':' grey')}
+  if(f==='cname')W.chores[i].name=t.value;
+  if(f==='xmsg')W.xmas.msg[t.getAttribute('data-p')]=t.value;
+  keep();
+});
+on($('sheet'),'click',function(e){
+  var b=up(e.target,'data-e',$('sheet')),a,i,k,v,c;if(!b)return;a=b.getAttribute('data-e');i=+b.getAttribute('data-i');k=b.getAttribute('data-k');v=b.getAttribute('data-v');
+  if(a==='next'){if(step===1&&!okPeople()){alertIn('Add at least one name first.');return}if(step===1)tidyNames();step++;draw();$('sheet').scrollTop=0;return}
+  if(a==='prev'){step--;draw();return}
+  if(a==='finish'){tidy();W.start=Fam.dayKey();Fam.save(W);W=null;home();return}
+  if(a==='close'){keep();W=null;home();return}
+  if(a==='col'){var ci=Fam.colours.indexOf(W.people[i].color);W.people[i].color=Fam.colours[(ci+1)%Fam.colours.length]}
+  if(a==='grown')W.people[i].grown=W.people[i].grown?0:1;
+  if(a==='pdel'){var id=W.people[i].id;W.people.splice(i,1);for(c=0;c<W.chores.length;c++){var at=W.chores[c].who.indexOf(id);if(at>=0)W.chores[c].who.splice(at,1)}}
+  if(a==='padd'){W.people.push({id:Fam.newId('p'),name:'',color:nextColour(),grown:0});draw();var ins=$('sheetin').querySelectorAll('input[data-f=pname]');if(ins.length)ins[ins.length-1].focus();return}
+  if(a==='every')W.chores[i].every=v;
+  if(a==='cwho'){var p=b.getAttribute('data-p'),w=W.chores[i].who,ix=w.indexOf(p);if(ix>=0)w.splice(ix,1);else w.push(p)}
+  if(a==='cdel')W.chores.splice(i,1);
+  if(a==='preset')W.chores.push({id:Fam.newId('c'),name:v,every:/bins|week/i.test(v)?'week':'day',who:kidsOrAll()});
+  if(a==='cadd'){W.chores.push({id:Fam.newId('c'),name:'',every:'day',who:kidsOrAll()});draw();var cin=$('sheetin').querySelectorAll('input[data-f=cname]');if(cin.length)cin[cin.length-1].focus();return}
+  if(a==='opt'){if(k.indexOf('x.')===0)W.xmas[k.slice(2)]=v;else W[k]=v}
+  if(a==='tog'){if(k.indexOf('x.')===0)W.xmas[k.slice(2)]=W.xmas[k.slice(2)]?0:1;else W[k]=W[k]?0:1}
+  if(a==='num'){var d=+b.getAttribute('data-d'),kk=k.slice(2);if(kk==='taps')W.xmas.taps=Math.max(2,Math.min(12,W.xmas.taps+d));if(kk==='coins')W.xmas.coins=Math.max(5,Math.min(100,W.xmas.coins+d*5))}
+  if(a==='tryshow'){keep();if(window.Xmas)Xmas.tryIt();return}
+  if(a==='gpin'){var first='';askPin('Choose a grown-up PIN',function(x){if(!first){first=x;return 'Now tap it again.'}if(x!==first){first='';return 'Those didn&#8217;t match. Start again.'}W.gpin=x;keep();draw();return true});return}
+  if(a==='gpinoff'){W.gpin='';}
+  if(a==='clearpins'){try{var fw=JSON.parse(localStorage.getItem('family-who')||'{}');fw.pins={};localStorage.setItem('family-who',JSON.stringify(fw))}catch(x){}b.innerHTML='Done. Everyone chooses a new PIN next time.';return}
+  if(a==='wipe'){if(!b.getAttribute('data-sure')){b.setAttribute('data-sure','1');b.innerHTML='Tap again to remove everything';return}Fam.wipe();W=null;openSheet('setup');return}
+  keep();draw();
+});
+function tidyNames(){for(var i=0;i<W.people.length;i++)W.people[i].name=W.people[i].name.replace(/^\s+|\s+$/g,'')}
+function alertIn(t){var g=$('sheetin').querySelector('.go');if(g){g.innerHTML=t;setTimeout(function(){g.innerHTML='Next'},1800)}}
+
+/* ============================== TYPING (a big copy of what's typed) ============================== */
+on(doc,'focusin',function(e){tp(e.target)});
+on(doc,'input',function(e){tp(e.target)});
+on(doc,'focusout',function(){$('tp').hidden=true});
+function tp(t){if(!t||t.tagName!=='INPUT'||t.type!=='text'){return}var el=$('tp');el.innerHTML='<small>'+esc(t.placeholder||'Typing')+'</small>'+(esc(t.value)||'&nbsp;');el.hidden=false}
+
+/* ============================== HOME CLICKS ============================== */
+on($('home'),'click',function(e){
+  var b=up(e.target,'data-tick',$('home')),a,id;
+  if(b){id=b.getAttribute('data-tick');var row=b.parentNode,isOn=row.className.indexOf('done')<0;Fam.tick(Fam.dayKey(),id,isOn);jobs();return}
+  if((b=up(e.target,'data-who',$('home')))){if(window.FamBar)FamBar.pick(b.getAttribute('data-who'));return}
+  b=up(e.target,'data-a',$('home'));if(!b)return;a=b.getAttribute('data-a');
+  if(a==='day0'||a==='day1'){showDay=a==='day1'?1:0;var t=b.parentNode.childNodes,i;for(i=0;i<t.length;i++)t[i].className=t[i]===b?'on':'';jobs();return}
+  if(a==='show'){if(window.Xmas)Xmas.tryIt();return}
+  if(a==='crackers'){crackers();return}
+  if(a==='guest'){if(window.FamBar)FamBar.guest();return}
+  if(a==='signout'){if(window.FamBar)FamBar.signOut();return}
+  if(a==='settings'){var g=Fam.cfg().gpin;if(g)askPin('Grown-up PIN',function(x){if(x===g){openSheet('settings');return true}return false});else openSheet('settings');return}
+});
+
+/* ============================== START ============================== */
+if(!Fam.ready()){openSheet('setup')}
+else{
+  home();
+  /* Christmas Day: the first time someone starts playing, the show plays */
+  var cur=window.FamBar&&FamBar.current();if(cur&&!cur.guest&&window.Xmas)Xmas.signIn(cur.id);
+}
+/* keep the date, countdown and jobs right if the screen stays on overnight */
+var lastDay=Fam.dayKey();
+setInterval(function(){if(!$('home').hidden){top();if(Fam.dayKey()!==lastDay){lastDay=Fam.dayKey();jobs();theme()}}},60000);
+setTimeout(function(){if(!$('home').hidden)top()},4000);
+})();
+</script>
+</body>
+</html>

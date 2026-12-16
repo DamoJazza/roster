@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="core.js?v=1"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Bird of the day</title>
+<!--
+  BIRD OF THE DAY: one native bird a day (the same on every screen), with a
+  drawing, its te reo Māori and English names, a few facts and a button to
+  hear its call. Arrows show the other birds. WHOSE CALL? plays a call and
+  you pick the bird; right answers build a run.
+  Calls: Department of Conservation (NZ) recordings, Crown Copyright, reused
+  with credit as DOC asks. They play from DOC's website, so they need the
+  internet. Drawings: made for this page (birds-data.js).
+  Nothing plays by itself unless "Play today's call when this page opens"
+  is switched on (it starts off). Volume follows the main volume on Home.
+  Settings are kept in 'family-birds'. Taps only. Self-contained ES5.
+  Blocks: MAIN VOLUME, HELPERS, SETTINGS, SOUND, TODAY'S BIRD, WHOSE CALL?,
+  TAP SCROLL. To remove the whole feature: delete this page, birds-data.js,
+  the bird tile on Home and the Whose call? card in games.html.
+-->
+<style>
+[hidden]{display:none!important}
+*{-webkit-box-sizing:border-box;box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#0b4f6c;background:-webkit-linear-gradient(160deg,#0b4f6c 0%,#01796f 60%,#2a9d8f 100%);background:linear-gradient(160deg,#0b4f6c 0%,#01796f 60%,#2a9d8f 100%);color:#1d2633;font-family:"SamsungOne","Samsung Sans",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:22px;font-weight:600;min-height:100vh}
+button,a{font-family:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+#top{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:12px}
+#top h1{margin:0 0 0 14px;font-size:40px;font-weight:900;color:#ffffff;-webkit-flex:1;flex:1}
+.hb{display:inline-block;background:#ffffff;border:0;color:#0b4f6c;border-radius:16px;min-height:60px;padding:14px 20px;font-weight:900;font-size:22px;text-decoration:none;margin-right:8px}
+.card{background:#ffffff;border-radius:28px;box-shadow:0 10px 28px rgba(0,0,0,.3);padding:20px 22px;margin:0 0 16px}
+.card h2{margin:0 0 8px;font-size:32px;font-weight:900}
+.card p{margin:6px 0;line-height:1.35}
+.hint{font-size:18px;color:#5b6673}
+.btn{display:inline-block;border:3px solid #cfe8e4;border-radius:18px;min-height:64px;padding:10px 20px;margin:6px 8px 6px 0;font-size:24px;font-weight:900;background:#eef8f6;color:#0b4f6c}
+.btn:active{-webkit-transform:scale(.96);transform:scale(.96)}
+.btn.go{background:#01796f;border-color:#01796f;color:#ffffff}
+.btn.sel{background:#0b4f6c;border-color:#0b4f6c;color:#ffffff}
+.btn[disabled]{opacity:.4}
+.mode{display:block;width:100%;text-align:left;border:0;border-top:12px solid #01796f;border-radius:28px;background:#ffffff;padding:22px;margin:0 0 16px;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+.mode b{display:block;font-size:36px;font-weight:900;color:#0b4f6c}
+.mode span{display:block;font-size:20px;color:#4b5664;margin-top:4px}
+.mode.soon{opacity:.75;border-top-color:#9aa5b1}
+@-webkit-keyframes pop{from{opacity:0;-webkit-transform:scale(.94)}to{opacity:1;-webkit-transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+/* ===== BIRD OF THE DAY ===== */
+body{background:#1b5e20;background:-webkit-linear-gradient(160deg,#0d3b2e 0%,#1b5e20 50%,#558b2f 100%);background:linear-gradient(160deg,#0d3b2e 0%,#1b5e20 50%,#558b2f 100%)}
+.hb{color:#1b5e20}
+.btn.go{background:#2e7d32;border-color:#2e7d32}
+.btn.sel{background:#1b5e20;border-color:#1b5e20}
+.mode{border-top-color:#f9a825}.mode b{color:#1b5e20}
+.bnav{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between}
+.bnav .btn{min-width:84px;margin:0}
+.bwhen{font-size:20px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#558b2f;text-align:center}
+.bpic{margin:10px auto 4px;max-width:520px;background:#e8f4fb;background:-webkit-linear-gradient(top,#d7eefc 0%,#f2f9ee 100%);background:linear-gradient(to bottom,#d7eefc 0%,#f2f9ee 100%);border-radius:24px;padding:8px;-webkit-animation:pop .5s ease-out both;animation:pop .5s ease-out both}
+.bpic .bob{-webkit-transform-origin:50% 90%;transform-origin:50% 90%}
+.bpic.sing .bob{-webkit-animation:sing .7s ease-in-out infinite alternate;animation:sing .7s ease-in-out infinite alternate}
+.bpic svg{display:block;width:100%;height:auto}
+@-webkit-keyframes sing{from{-webkit-transform:rotate(-3deg) translateY(0)}to{-webkit-transform:rotate(3deg) translateY(-6px)}}
+@keyframes sing{from{transform:rotate(-3deg) translateY(0)}to{transform:rotate(3deg) translateY(-6px)}}
+.bird h2{text-align:center;font-size:44px;margin:6px 0 0;color:#1b5e20}
+.breo{text-align:center;font-size:24px;color:#5b6673;margin:0 0 6px}
+.playrow{text-align:center}
+.big1{font-size:30px;min-height:80px;padding:10px 30px}
+.facts{margin:10px 0 6px;padding:0 0 0 30px}
+.facts li{margin:8px 0;line-height:1.4;font-size:24px}
+.credit{color:#e8f5e9;font-size:17px;text-align:center;margin:6px 0 30px}
+.srow{margin:10px 0;font-weight:800}
+.srow .lbl{display:block;margin-bottom:2px}
+/* game */
+.gq{text-align:center;font-size:30px;font-weight:900;margin:4px 0 8px}
+.gstat{display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;color:#ffffff;font-size:24px;font-weight:900;margin:0 4px 10px}
+.gopts{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-justify-content:center;justify-content:center;margin:0 -6px}
+.gopt{width:30%;width:calc(33.33% - 12px);margin:6px;border:4px solid #dcedc8;border-radius:22px;background:#ffffff;padding:6px;font-size:22px;font-weight:900;color:#1d2633;box-shadow:0 6px 16px rgba(0,0,0,.2)}
+.gopt.two{width:46%;width:calc(50% - 12px)}
+.gopt svg{display:block;width:100%;height:auto}
+.gopt.right{border-color:#2e7d32;background:#e8f5e9}
+.gopt.wrong{border-color:#c62828;background:#fdeceb}
+.gopt.dim{opacity:.45}
+.gopt:active{-webkit-transform:scale(.96);transform:scale(.96)}
+.res{margin-top:12px;padding:12px 16px;border-radius:18px;background:#e8f5e9;border-left:10px solid #2e7d32;font-size:24px;-webkit-animation:pop .4s ease-out both;animation:pop .4s ease-out both}
+.res.no{border-left-color:#e53935;background:#fdeceb}
+.res b{display:block;font-size:28px}
+html.fit body{font-size:28px}
+html.fit #top h1{font-size:56px}
+html.fit .card h2{font-size:42px}
+html.fit .btn{font-size:30px;min-height:84px}
+html.fit .bird h2{font-size:60px}
+html.fit .breo{font-size:32px}
+html.fit .bwhen{font-size:26px}
+html.fit .big1{font-size:40px;min-height:110px}
+html.fit .facts li{font-size:32px}
+html.fit .bpic{max-width:760px}
+html.fit .mode b{font-size:48px}
+html.fit .mode span{font-size:26px}
+html.fit .gq{font-size:40px}
+html.fit .gopt{font-size:30px}
+html.fit .gstat{font-size:30px}
+html.fit .res{font-size:30px}
+html.fit .credit{font-size:22px}
+html.fit .hint{font-size:24px}
+/* ===== TAP SCROLL: arrow buttons for anything that scrolls (the fridge doesn't pass on swipes). Remove with its script block. ===== */
+.tsbar{display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center;margin:.3em 0}
+.tsbar button{min-width:3.4em;min-height:2.6em;margin:0 .3em;border-radius:.7em;background:#233142;color:#ffffff;font-weight:900;font-size:1.05em;border:0;cursor:pointer}
+#tspage{position:fixed;right:.4em;bottom:.6em;z-index:15;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
+#tspage button{width:2.9em;height:2.9em;margin-top:.35em;border-radius:50%;background:#233142;background:rgba(35,49,66,.82);color:#ffffff;font-size:1.15em;border:2px solid #ffffff;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#tspage button[disabled]{opacity:.3}
+</style>
+</head>
+<body>
+<!-- PAGE -->
+<div class="wrap">
+  <div id="top"><a class="hb" href="./">Home</a><a class="hb" href="./#games">Games</a><h1 id="ttl">Bird of the day</h1></div>
+  <div id="day">
+    <div class="card bird">
+      <div class="bnav"><button type="button" class="btn" data-b="prev" aria-label="Previous bird">&#9664;</button><span id="bwhen" class="bwhen"></span><button type="button" class="btn" data-b="next" aria-label="Next bird">&#9654;</button></div>
+      <div id="bpic" class="bpic"></div>
+      <h2 id="bname"></h2>
+      <p id="breo" class="breo"></p>
+      <div class="playrow"><button type="button" class="btn go big1" id="bplay">&#9654; Play the call</button><button type="button" class="btn" id="bmore" hidden>Keep playing</button></div>
+      <p id="bmsg" class="hint"></p>
+      <ul id="bfacts" class="facts"></ul>
+      <button type="button" class="btn" data-b="today" id="btoday" hidden>Back to today&#8217;s bird</button>
+    </div>
+    <button type="button" class="mode" data-b="game"><b>Whose call?</b><span>Hear a bird and pick who&#8217;s singing. How many can you get in a row?</span></button>
+    <div class="card"><h2>Settings</h2><div id="sets"></div><p class="hint">Saved on this screen.</p></div>
+    <p class="credit" id="credit"></p>
+  </div>
+  <div id="game" hidden></div>
+</div>
+<script>
+/* =====================================================================
+   MAIN VOLUME AND MICROPHONE (the same block on every fridge page)
+   One volume for every sound the pages make: games, Backwards talk,
+   Read aloud and the sound checks. It is kept on this screen in
+   'family-volume' (0 to 100 in steps of 10; 0 means sound off), and the
+   loudness is squared, so each step is easy to hear. the alarm keeps
+   its own volume, so turning the games down doesn't quiet it.
+   'family-mic' is the microphone switch: 'on' lets Backwards talk ask for
+   the microphone; anything else (including never set) keeps it off.
+   Both are changed under Edit on the roster page; volume also on Home.
+   To remove: delete this block. Pages then play at full volume and treat
+   the microphone as switched off.
+   ===================================================================== */
+var FamSound={
+  KV:'family-volume',KM:'family-mic',DEF:70,
+  vol:function(){var v=this.DEF,s;try{s=localStorage.getItem(this.KV);if(s!==null&&s!==''&&!isNaN(+s))v=Math.max(0,Math.min(100,Math.round(+s/10)*10))}catch(e){}return v},
+  setVol:function(v){v=Math.max(0,Math.min(100,Math.round(v/10)*10));try{localStorage.setItem(this.KV,String(v))}catch(e){}return v},
+  step:function(d){return this.setVol(this.vol()+d*10)},
+  level:function(){var v=this.vol()/100;return v*v},
+  label:function(){var v=this.vol();return v?v+'%':'Sound off'},
+  micOn:function(){try{return localStorage.getItem(this.KM)==='on'}catch(e){return false}},
+  setMic:function(v){try{localStorage.setItem(this.KM,v?'on':'off')}catch(e){}}
+};</script>
+<script src="family.js?v=fe1"></script>
+<script src="fit.js?v=fe1"></script>
+<script src="birds-data.js?v=2"></script>
+<script>
+(function(){
+'use strict';
+/* =====================================================================
+   HELPERS
+   ===================================================================== */
+function $(id){return document.getElementById(id)}
+function on(el,ev,fn){el.addEventListener(ev,fn,false)}
+function up(el,attr,stop){while(el&&el!==stop&&el.nodeType===1){if(el.getAttribute(attr)!==null)return el;el=el.parentNode}return null}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function load(k,d){try{var o=JSON.parse(localStorage.getItem(k)||'null');return o===null?d:o}catch(e){return d}}
+function keep(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function fit(){
+  var w=window.innerWidth,h=window.innerHeight,f=h>w*1.2&&w>=1000,z=f?Math.max(0.8,Math.min(2.4,w/1080)):1;
+  document.documentElement.className=f?'fit':'';document.body.style.zoom=f?String(z):'';
+}
+fit();on(window,'resize',fit);
+if(!window.Birds){$('day').innerHTML='<div class="card"><h2>The birds didn&#8217;t load</h2><p>Try again in a moment.</p></div>';return}
+var L=Birds.LIST;
+/* back to Home after 5 minutes with no taps, unless a call is playing */
+var IDLE_MIN=5,last=new Date().getTime();
+function poke(){last=new Date().getTime()}
+(function(){var ev=['touchstart','mousedown','keydown'],i;for(i=0;i<ev.length;i++)document.addEventListener(ev[i],poke,true)})();
+setInterval(function(){if(!snd.a&&new Date().getTime()-last>=IDLE_MIN*60000)location.href='./'},15000);
+if(window.Skill)Skill.name('birds','Whose call?');
+
+/* =====================================================================
+   SETTINGS (saved on this screen in 'family-birds')
+   auto: play today's call when the page opens (off unless switched on)
+   secs: how long a call plays before it fades (0 = the whole recording)
+   n:    choices in Whose call? (0 = by skill age)
+   best: best run in Whose call?
+   ===================================================================== */
+var SK='family-birds',S=load(SK,{});
+if(typeof S.auto!=='boolean')S.auto=false;
+if(typeof S.secs!=='number')S.secs=30;
+if(typeof S.n!=='number')S.n=0;
+if(typeof S.best!=='number')S.best=0;
+function save(){keep(SK,S)}
+function sets(){
+  function row(lbl,k,opts){var h='<div class="srow"><span class="lbl">'+lbl+'</span>',i;for(i=0;i<opts.length;i++)h+='<button type="button" class="btn'+(S[k]===opts[i][0]?' sel':'')+'" data-s="'+k+'" data-v="'+i+'">'+opts[i][1]+'</button>';return h+'</div>'}
+  window.__BO={auto:[[false,'Off'],[true,'On']],secs:[[15,'15 seconds'],[30,'30 seconds'],[60,'1 minute'],[0,'The whole call']],n:[[0,'By skill'],[2,'2'],[3,'3'],[4,'4']]};
+  $('sets').innerHTML=row('Play today&#8217;s call when this page opens','auto',__BO.auto)+row('How long a call plays','secs',__BO.secs)+row('Choices in Whose call?','n',__BO.n)
+    +'<p class="hint">Volume follows the main volume on Home.</p>';
+}
+on($('sets'),'click',function(e){var b=up(e.target,'data-s',$('sets')),k;if(!b)return;k=b.getAttribute('data-s');S[k]=__BO[k][+b.getAttribute('data-v')][0];save();sets()});
+
+/* =====================================================================
+   SOUND: plays a DOC call from DOC's website at the main volume, fades it
+   out after the chosen time, and says plainly when it can't load.
+   ===================================================================== */
+var snd={a:null,t:null,f:null,cb:null};
+function stop(quiet){
+  var a=snd.a;clearInterval(snd.t);clearInterval(snd.f);snd.t=snd.f=null;snd.a=null;
+  if(a){try{a.pause()}catch(e){}a.src='';}
+  if(snd.cb){var c=snd.cb;snd.cb=null;c(quiet?'':'stop')}
+}
+function fade(){
+  var a=snd.a,v,steps=15;if(!a||snd.f)return;v=a.volume;
+  snd.f=setInterval(function(){if(!snd.a){clearInterval(snd.f);return}steps--;try{a.volume=Math.max(0,v*steps/15)}catch(e){}if(steps<=0)stop()},100);
+}
+/* b: bird; secs: 0 for all; cb(state): 'play', 'stop', 'fail', 'off', 'blocked' */
+function play(b,secs,cb){
+  stop(true);
+  var lv=window.FamSound?FamSound.level():1,a,started=false,p;
+  if(lv<=0){cb('off');return}
+  a=new Audio();snd.a=a;snd.cb=cb;
+  a.preload='auto';try{a.volume=lv}catch(e){}
+  on(a,'playing',function(){if(snd.a!==a)return;if(!started){started=true;cb('play')}});
+  on(a,'ended',function(){if(snd.a===a)stop()});
+  on(a,'error',function(){if(snd.a!==a)return;snd.cb=null;stop(true);cb('fail')});
+  snd.t=setInterval(function(){if(snd.a!==a)return;if(secs&&a.currentTime>=secs)fade()},250);
+  a.src=Birds.url(b);
+  try{p=a.play()}catch(e){p=null}
+  if(p&&p.then)p.then(null,function(err){if(snd.a!==a)return;snd.cb=null;stop(true);cb(err&&err.name==='NotAllowedError'?'blocked':'fail')});
+  /* a slow or missing connection: give up after 20 seconds of no sound */
+  setTimeout(function(){if(snd.a===a&&!started){snd.cb=null;stop(true);cb('fail')}},20000);
+}
+var FAIL='The call needs the internet. Try again when the fridge is online.';
+var OFF='The sound is off. Turn the volume up on Home.';
+
+/* =====================================================================
+   TODAY'S BIRD: the bird of the day, with arrows to look at the others.
+   ===================================================================== */
+var tIdx=Birds.find(Birds.today().id),cur=tIdx;
+function paint(){
+  var b=L[cur];stop(true);
+  $('bwhen').innerHTML=cur===tIdx?'Today&#8217;s bird':'Bird '+(cur+1)+' of '+L.length;
+  $('bpic').className='bpic';void $('bpic').offsetWidth;
+  $('bpic').innerHTML='<div class="bob">'+Birds.svg(b)+'</div>';
+  $('bname').innerHTML=b.reo===b.en?b.en:b.reo;
+  $('breo').innerHTML=b.reo===b.en?'Its name is the same in te reo M&#257;ori and English.':'In English: '+b.en;
+  var h='',i;for(i=0;i<b.facts.length;i++)h+='<li>'+b.facts[i]+'</li>';$('bfacts').innerHTML=h;
+  $('btoday').hidden=cur===tIdx;
+  $('bmsg').innerHTML=b.what+'. Recording: Department of Conservation.';
+  $('bplay').innerHTML='&#9654; Play the call';$('bmore').hidden=true;
+}
+function state(s){
+  var b=L[cur];
+  if(s==='play'){$('bpic').className='bpic sing';$('bplay').innerHTML='&#9632; Stop';$('bmore').hidden=!S.secs;$('bmsg').innerHTML='Listening to the '+(b.reo===b.en?b.en:b.reo)+'.'}
+  else{$('bpic').className='bpic';$('bplay').innerHTML='&#9654; Play the call';$('bmore').hidden=true;
+    $('bmsg').innerHTML=s==='fail'?FAIL:s==='off'?OFF:s==='blocked'?'Tap Play the call to hear it.':b.what+'. Recording: Department of Conservation.'}
+}
+on($('bplay'),'click',function(){if(snd.a){stop();return}$('bmsg').innerHTML='Loading the call&#8230;';play(L[cur],S.secs,state)});
+on($('bmore'),'click',function(){if(!snd.a)return;clearInterval(snd.f);snd.f=null;try{snd.a.volume=window.FamSound?FamSound.level():1}catch(e){}
+  clearInterval(snd.t);snd.t=null;$('bmore').hidden=true;});
+on($('day'),'click',function(e){
+  var b=up(e.target,'data-b',$('day')),k;if(!b)return;k=b.getAttribute('data-b');
+  if(k==='prev'){cur=(cur+L.length-1)%L.length;paint()}
+  else if(k==='next'){cur=(cur+1)%L.length;paint()}
+  else if(k==='today'){cur=tIdx;paint()}
+  else if(k==='game'){stop(true);G.start()}
+});
+$('credit').innerHTML=Birds.CREDIT+' Drawings made for this page.';
+
+/* =====================================================================
+   WHOSE CALL? a call plays; pick the bird. Right answers build a run.
+   Choices come from the setting, or from the player's skill age:
+   younger players get 2 well-known birds, then 3, then 4 from all of them.
+   ===================================================================== */
+var G={
+  run:0,ans:null,done:false,
+  count:function(){if(S.n)return S.n;return window.Skill?[2,3,4][Skill.band('birds',3)-1]:3},
+  pool:function(){var n=S.n||(window.Skill?Skill.band('birds',3):2),a=[],i;for(i=0;i<L.length;i++)if(n>1||i<8)a.push(L[i]);return a},
+  start:function(){this.run=0;$('day').hidden=true;$('game').hidden=false;window.scrollTo(0,0);this.next()},
+  next:function(){
+    var pool=shuffle(this.pool()),n=Math.min(this.count(),pool.length),opts=pool.slice(0,n),i,h;
+    this.ans=opts[Math.floor(Math.random()*n)];this.done=false;this.opts=opts;
+    h='<div class="gstat"><span>In a row: '+this.run+'</span><span>Best: '+S.best+'</span></div>'
+      +'<div class="card"><p class="gq">Whose call is this?</p><div class="playrow"><button type="button" class="btn go big1" data-g="play" id="gplay">&#9654; Play the call</button></div><p class="hint" id="gmsg" style="text-align:center"></p>'
+      +'<div class="gopts">';
+    for(i=0;i<n;i++)h+='<button type="button" class="gopt'+(n===2||n===4?' two':'')+'" data-g="o" data-i="'+i+'">'+Birds.svg(opts[i],1)+(opts[i].reo===opts[i].en?opts[i].en:opts[i].reo)+'</button>';
+    h+='</div><div id="gres"></div></div>'+(window.Skill?'<p style="text-align:center">'+Skill.badge('birds')+'</p>':'')
+      +'<button type="button" class="mode" data-g="back"><b>Back to Bird of the day</b></button>';
+    $('game').innerHTML=h;this.hear();
+  },
+  hear:function(){
+    var me=this;$('gmsg').innerHTML='Loading the call&#8230;';
+    play(me.ans,20,function(s){
+      var b=$('gplay');if(!b)return;
+      if(s==='play'){b.innerHTML='&#9632; Stop';$('gmsg').innerHTML='Listen carefully&#8230;'}
+      else{b.innerHTML='&#9654; Play it again';$('gmsg').innerHTML=s==='fail'?FAIL:s==='off'?OFF:s==='blocked'?'Tap Play the call to hear it.':''}
+    });
+  },
+  pick:function(i){
+    if(this.done)return;var o=this.opts[i],ok=o===this.ans,bs=$('game').getElementsByClassName('gopt'),j,r,nm=this.ans.reo===this.ans.en?this.ans.en:this.ans.reo;
+    this.done=true;
+    for(j=0;j<bs.length;j++){if(this.opts[j]===this.ans)bs[j].className+=' right';else if(j===i)bs[j].className+=' wrong';else bs[j].className+=' dim'}
+    if(ok){this.run++;if(this.run>S.best){S.best=this.run;save()}}else this.run=0;
+    if(window.Skill)Skill.result('birds',ok);
+    r='<div class="res'+(ok?'':' no')+'"><b>'+(ok?'Yes! That&#8217;s the '+nm+'.':'That was the '+nm+'.')+'</b>'+this.ans.facts[0]+'</div>'
+      +'<button type="button" class="btn go big1" data-g="next" style="display:block;width:100%;margin-top:12px">Next bird</button>';
+    $('gres').innerHTML=r;
+  }
+};
+on($('game'),'click',function(e){
+  var b=up(e.target,'data-g',$('game')),k;if(!b)return;k=b.getAttribute('data-g');
+  if(k==='play'){if(snd.a)stop();else G.hear()}
+  else if(k==='o')G.pick(+b.getAttribute('data-i'));
+  else if(k==='next'){stop(true);G.next()}
+  else if(k==='back'){stop(true);$('game').hidden=true;$('day').hidden=false;window.scrollTo(0,0);paint()}
+});
+
+/* start: a link like bird.html#game opens the game */
+sets();paint();
+if(location.hash==='#game')G.start();
+else if(S.auto)setTimeout(function(){play(L[cur],S.secs,state)},600);
+window.__BIRD={G:G,play:play,stop:stop,snd:snd};
+})();
+</script>
+<script>
+/* =====================================================================
+   TAP SCROLL: the fridge doesn't pass on swipes, so two round buttons at
+   the bottom right move the page when it is taller than the screen.
+   Remove this script block and the TAP SCROLL CSS block to take it away.
+   ===================================================================== */
+(function(){
+  'use strict';
+  var pb=null;
+  function top(){return window.pageYOffset||document.documentElement.scrollTop||document.body.scrollTop||0}
+  function check(){
+    var h=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight),v=window.innerHeight,t=top(),j;
+    if(!pb){pb=document.createElement('div');pb.id='tspage';pb.innerHTML='<button type="button" data-tp="-1" aria-label="Page up">&#9650;</button><button type="button" data-tp="1" aria-label="Page down">&#9660;</button>';document.body.appendChild(pb)}
+    pb.hidden=!(h>v+8);j=pb.getElementsByTagName('button');j[0].disabled=t<4;j[1].disabled=t+v>=h-4;
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target;while(b&&b.nodeType===1&&!b.getAttribute('data-tp'))b=b.parentNode;
+    if(!b||b.nodeType!==1)return;window.scrollBy(0,Math.round(window.innerHeight*0.7)*(+b.getAttribute('data-tp')));setTimeout(check,350);
+  },false);
+  window.addEventListener('resize',check,false);window.addEventListener('scroll',check,false);
+  setInterval(check,1500);setTimeout(check,300);
+})();
+</script>
+<script src="pad.js?v=fe1"></script>
+</body>
+</html>

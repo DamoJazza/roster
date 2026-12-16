@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="core.js?v=1"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<title>Colour and create</title>
+<!--
+  Colour and create, for the family fridge. Everything works with taps only
+  (the fridge doesn't pass on swipes or two-finger gestures).
+  One self-contained page: ES5 JavaScript and plain CSS for the 2016 fridge browser.
+  Blocks (each can be removed alone, with its CSS block and its card in MODES):
+    CORE: helpers, sizing, the mode picker, the palette, saving, stars
+    COLOUR IN: tap a part of a picture to fill it with the chosen colour
+    DOT TO DOT: tap the dots in order to find out what the picture is
+    FINISH IT: tap a stamp, then tap the picture to add it (faces, spots, candles...)
+    PIXEL ART: tap squares to paint, or copy a little picture square by square
+    IDLE: after 3 quiet minutes, back to the home page
+  All pictures are our own drawings. Work is saved on this screen only.
+-->
+<style>
+/* ===== BASE ===== */
+[hidden]{display:none!important}
+*{-webkit-box-sizing:border-box;box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{height:100%;background:#fbf6ee}
+body{min-height:100%;background:#fbf6ee;background:-webkit-linear-gradient(160deg,#fff7ec 0%,#fce4ec 50%,#e6eefb 100%);background:linear-gradient(160deg,#fff7ec 0%,#fce4ec 50%,#e6eefb 100%);color:#1d2633;font-family:"SamsungOne","Samsung Sans",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-user-select:none;user-select:none}
+button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;border:0;background:none}
+#app{max-width:60em;margin:0 auto;padding:.6em}
+svg{display:block}
+
+/* ===== TOP BAR ===== */
+#top{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:.6em}
+#top h1{margin:0 0 0 .5em;font-size:1.8em;font-weight:900;-webkit-flex:1;flex:1}
+.hb{display:inline-block;background:#233142;border:2px solid #56657a;color:#ffffff;border-radius:.7em;min-height:2.9em;padding:.5em .9em;font-weight:800;font-size:1em;text-decoration:none;line-height:1.8em}
+.hb svg{display:inline-block;width:1.1em;height:1.1em;vertical-align:-.15em;margin-right:.3em}
+
+/* ===== PICKER ===== */
+.mode{display:block;width:100%;text-align:left;background:#ffffff;border-radius:1.2em;border:2px solid #ffffff;border-left:.6em solid #ec407a;padding:.8em 1em;margin:0 0 .7em;box-shadow:0 6px 16px rgba(60,40,20,.1);-webkit-animation:rise .45s ease-out both;animation:rise .45s ease-out both}
+.mode:active{-webkit-transform:scale(.98);transform:scale(.98)}
+.mode b{display:block;font-size:1.5em;font-weight:900}
+.mode span{display:block;font-size:1.05em;color:#4a5563;margin-top:.15em}
+.mode i{float:right;width:3.4em;height:3.4em;margin-left:.6em}
+@-webkit-keyframes rise{from{opacity:0;-webkit-transform:translateY(14px)}to{opacity:1;-webkit-transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ===== SHARED: picture box, choice row, palette, buttons, stars ===== */
+.box{position:relative;overflow:hidden;background:#ffffff;border-radius:1.2em;border:3px solid #f8bbd0;box-shadow:0 8px 22px rgba(60,20,40,.12);padding:.4em;margin-bottom:.6em}
+.box svg{width:100%;height:auto}
+.say{font-size:1.35em;font-weight:900;text-align:center;margin:.1em 0 .5em;min-height:1.4em}
+.row{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-justify-content:center;justify-content:center;margin-bottom:.5em}
+.ch{width:4.2em;height:4.2em;margin:.2em;border-radius:.9em;background:#ffffff;border:3px solid #e3d7c6;padding:.2em}
+.ch svg{width:100%;height:100%}
+.ch.on{border-color:#1d2633;-webkit-transform:scale(1.08);transform:scale(1.08)}
+.pal{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-justify-content:center;justify-content:center;margin-bottom:.4em}
+.sw{width:2.8em;height:2.8em;margin:.2em;border-radius:50%;border:4px solid #ffffff;box-shadow:0 2px 8px rgba(0,0,0,.25);-webkit-transition:-webkit-transform .15s;transition:transform .15s}
+.sw.on{-webkit-transform:scale(1.2);transform:scale(1.2);box-shadow:0 0 0 4px #1d2633,0 4px 10px rgba(0,0,0,.3)}
+.tb{min-width:2.9em;min-height:2.9em;margin:.2em;padding:0 .9em;border-radius:.8em;background:#ffffff;border:2px solid #d8ccb9;font-weight:900;font-size:1em}
+.tb.on{background:#1d2633;color:#ffffff;border-color:#1d2633}
+.tb.warn{background:#c62828;color:#ffffff;border-color:#c62828}
+.tb.go{background:#2e7d32;color:#ffffff;border-color:#2e7d32}
+.stars{position:absolute;left:50%;top:45%;width:0;height:0;pointer-events:none}
+.stars i{position:absolute;left:-.5em;top:-.5em;width:1em;height:1em;border-radius:50%;opacity:1;-webkit-transition:-webkit-transform .9s ease-out,opacity .9s ease-in;transition:transform .9s ease-out,opacity .9s ease-in}
+
+/* ===== COLOUR IN ===== */
+#colour .rg{cursor:pointer;stroke:#1d2633;stroke-width:2.6;stroke-linejoin:round;-webkit-transition:fill .25s;transition:fill .25s}
+#colour .ln{fill:none;stroke:#1d2633;stroke-width:2.6;stroke-linecap:round;pointer-events:none}
+#colour .dk{fill:#1d2633;pointer-events:none}
+
+/* ===== DOT TO DOT ===== */
+#dots .dt{fill:#1d2633}
+#dots .dt.done{fill:#9aa6a6}
+#dots .nx{fill:#ec407a;-webkit-animation:beat 1s ease-in-out infinite;animation:beat 1s ease-in-out infinite;-webkit-transform-origin:center;transform-origin:center}
+#dots .hit{fill:transparent;cursor:pointer}
+#dots .nm{font-size:9px;font-weight:800;fill:#4a5563;pointer-events:none}
+#dots .lnk{stroke:#1d2633;stroke-width:2.4;stroke-linecap:round;fill:none}
+#dots .reveal{opacity:0;-webkit-transition:opacity 1s;transition:opacity 1s}
+#dots .reveal.on{opacity:1}
+#dots svg.shake{-webkit-animation:shake .35s;animation:shake .35s}
+@-webkit-keyframes beat{0%,100%{opacity:1}50%{opacity:.45}}
+@keyframes beat{0%,100%{opacity:1}50%{opacity:.45}}
+@-webkit-keyframes shake{0%,100%{-webkit-transform:none}25%{-webkit-transform:translateX(-6px)}75%{-webkit-transform:translateX(6px)}}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* ===== FINISH IT ===== */
+#finish .stp{-webkit-animation:plop .3s ease-out both;animation:plop .3s ease-out both}
+@-webkit-keyframes plop{from{opacity:0}to{opacity:1}}
+@keyframes plop{from{opacity:0}to{opacity:1}}
+#finish .ch{width:3.8em;height:3.8em}
+#finish .szs .tb{min-width:3.6em}
+
+/* ===== PIXEL ART ===== */
+#pixel .pxw{display:-webkit-flex;display:flex;-webkit-align-items:flex-start;align-items:flex-start}
+#pixel .grid{-webkit-flex:1;flex:1}
+#pixel .grid rect{stroke:#e3e7ec;stroke-width:.06;cursor:pointer}
+#pixel .tgt{width:28%;margin-left:.6em;text-align:center;font-weight:800}
+#pixel .tgt svg{width:100%;height:auto;border-radius:.6em;border:3px solid #f8bbd0;background:#ffffff}
+#pixel .tgt small{display:block;margin-top:.3em;font-size:.95em;color:#4a5563}
+/* ===== TAP SCROLL: arrow buttons for anything that scrolls (the fridge doesn't pass on swipes). Remove with its script block. ===== */
+.tsbar{display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center;margin:.3em 0}
+.tsbar button{min-width:3.4em;min-height:2.6em;margin:0 .3em;border-radius:.7em;background:#233142;color:#ffffff;font-weight:900;font-size:1.05em;border:0;cursor:pointer}
+#tspage{position:fixed;right:.4em;bottom:.6em;z-index:15;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
+#tspage button{width:2.9em;height:2.9em;margin-top:.35em;border-radius:50%;background:#233142;background:rgba(35,49,66,.82);color:#ffffff;font-size:1.15em;border:2px solid #ffffff;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#tspage button[disabled]{opacity:.3}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <a class="hb" href="./"><svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Home</a>
+    <h1 id="title">Colour and create</h1>
+    <button type="button" class="hb" id="back" hidden>All</button>
+  </div>
+  <div id="picker"></div>
+  <div id="colour" hidden></div>
+  <div id="dots" hidden></div>
+  <div id="finish" hidden></div>
+  <div id="pixel" hidden></div>
+</div>
+<script src="family.js?v=fe1"></script>
+<script src="fit.js?v=fe1"></script>
+<script>
+(function(){
+'use strict';
+/* =====================================================================
+   CORE: helpers, sizing, the mode picker, the palette, saving, stars
+   ===================================================================== */
+function $(id){return document.getElementById(id)}
+function on(el,ev,fn){el.addEventListener(ev,fn,false)}
+function up(el,attr,stop){while(el&&el!==stop&&el.nodeType===1){if(el.getAttribute(attr)!==null)return el;el=el.parentNode}return null}
+/* WHO'S HERE (reader): when someone has signed in on the home page, their
+   own pictures are kept apart from everyone else's. Nobody signed in: shared. */
+var WHOKEY='family-who-now',WHO_MIN=10,whoT=0;
+function whoNow(){try{var o=JSON.parse(localStorage.getItem(WHOKEY)||'null');if(o&&o.id&&o.until>new Date().getTime())return o}catch(e){}return null}
+function whoKey(k){var w=whoNow();return w?k+'@'+w.id:k}
+function whoKeep(){var n=new Date().getTime(),o;if(n-whoT<20000)return;whoT=n;o=whoNow();if(o){o.until=n+WHO_MIN*60000;try{localStorage.setItem(WHOKEY,JSON.stringify(o))}catch(e){}}}
+var SKEY=whoKey('family-colour');
+function load(){try{return JSON.parse(localStorage.getItem(SKEY)||'{}')||{}}catch(e){return {}}}
+function keep(k,v){var o=load();o[k]=v;try{localStorage.setItem(SKEY,JSON.stringify(o))}catch(e){}}
+/* WIPE UNDO: Start again keeps what was there, and the button becomes
+   "Bring it back" until something new goes on the picture (or you leave). */
+var GONE={};
+function wipeBtn(m,pic){return '<span id="w_'+m+'">'+(GONE[m]&&GONE[m].pic===pic?'<button type="button" class="tb go" data-do="back">Bring it back</button>':'<button type="button" class="tb" data-do="clear">Start again</button>')+'</span>'}
+function wipeSet(m,pic,v){GONE[m]=v===null?null:{pic:pic,v:v};var el=$('w_'+m);if(el)el.outerHTML=wipeBtn(m,pic)}
+function sizeText(){
+  var w=window.innerWidth,h=window.innerHeight,f=h>w*1.2&&w>=1000?Math.max(18,Math.min(40,w/1080*32)):18;
+  document.body.style.fontSize=f+'px';
+}
+/* the colours, shared by colouring in and pixel art */
+var COLS=['#e53935','#fb8c00','#fdd835','#7cb342','#2e7d32','#4fc3f7','#1e88e5','#8e24aa','#f48fb1','#8d6e63','#bdbdbd','#1d2633','#ffffff'];
+var CNAMES=['red','orange','yellow','light green','green','sky blue','blue','purple','pink','brown','grey','black','white'];
+function palette(cur){var h='',i;for(i=0;i<COLS.length;i++)h+='<button type="button" class="sw'+(COLS[i]===cur?' on':'')+'" data-col="'+i+'" style="background:'+COLS[i]+'" aria-label="'+CNAMES[i]+'"></button>';return h}
+function stars(box){
+  var b=document.createElement('span'),i,s,a,c=['#ec407a','#fdd835','#4fc3f7','#7cb342','#fb8c00','#8e24aa'];b.className='stars';
+  for(i=0;i<14;i++){s=document.createElement('i');s.style.background=c[i%c.length];b.appendChild(s)}
+  box.appendChild(b);void b.offsetWidth;
+  for(i=0;i<14;i++){a=i*Math.PI/7;s=b.childNodes[i];s.style.webkitTransform=s.style.transform='translate('+Math.round(Math.cos(a)*170)+'px,'+Math.round(Math.sin(a)*120)+'px)';s.style.opacity='0'}
+  setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b)},1000);
+}
+/* where a tap lands in a 200 x 200 picture */
+function svgPoint(svg,e){
+  var r=svg.getBoundingClientRect(),s=Math.min(r.width,r.height)/200,ox=r.left+(r.width-200*s)/2,oy=r.top+(r.height-200*s)/2;
+  return [(e.clientX-ox)/s,(e.clientY-oy)/s];
+}
+var MODES=[];
+function addMode(m){MODES.push(m)}
+
+/* =====================================================================
+   COLOUR IN: tap a part of a picture to fill it with the chosen colour.
+   Each picture is a list of parts: [svg shape, ...]. A part that starts
+   with '-' is a line or dark detail that can't be coloured.
+   ===================================================================== */
+var PICS=[
+  {id:'cat',name:'Cat',parts:[
+    '<rect x="0" y="0" width="200" height="200" rx="14"/>',
+    '<path d="M140 158C186 150 192 98 166 84C160 96 172 120 148 140Z"/>',
+    '<ellipse cx="100" cy="150" rx="50" ry="40"/>',
+    '<ellipse cx="100" cy="156" rx="23" ry="26"/>',
+    '<ellipse cx="78" cy="186" rx="14" ry="8"/>','<ellipse cx="122" cy="186" rx="14" ry="8"/>',
+    '<polygon points="64,64 68,20 96,48"/>','<polygon points="136,64 132,20 104,48"/>',
+    '<circle cx="100" cy="86" r="40"/>',
+    '<polygon points="72,54 73,33 87,47"/>','<polygon points="128,54 127,33 113,47"/>',
+    '<ellipse cx="85" cy="80" rx="7" ry="9"/>','<ellipse cx="115" cy="80" rx="7" ry="9"/>',
+    '-<circle class="dk" cx="86" cy="82" r="3"/><circle class="dk" cx="116" cy="82" r="3"/>',
+    '<polygon points="94,95 106,95 100,102"/>',
+    '-<path class="ln" d="M100 102Q100 110 92 110M100 102Q100 110 108 110M84 100L58 96M84 104L58 108M116 100L142 96M116 104L142 108"/>'
+  ]},
+  {id:'dog',name:'Dog',parts:[
+    '<rect x="0" y="0" width="200" height="200" rx="14"/>',
+    '<ellipse cx="100" cy="164" rx="56" ry="36"/>',
+    '<ellipse cx="56" cy="84" rx="16" ry="34" transform="rotate(20 56 84)"/>','<ellipse cx="144" cy="84" rx="16" ry="34" transform="rotate(-20 144 84)"/>',
+    '<circle cx="100" cy="80" r="42"/>',
+    '<path d="M66 118Q100 134 134 118L134 130Q100 146 66 130Z"/>',
+    '<circle cx="100" cy="146" r="8"/>',
+    '<ellipse cx="82" cy="70" rx="15" ry="17"/>',
+    '<ellipse cx="100" cy="100" rx="25" ry="18"/>',
+    '<circle cx="84" cy="70" r="6"/>','<circle cx="116" cy="70" r="6"/>',
+    '<ellipse cx="100" cy="91" rx="10" ry="7"/>',
+    '<path d="M92 108Q100 128 108 108Z"/>',
+    '-<path class="ln" d="M100 98L100 106M86 106Q100 114 114 106"/>'
+  ]},
+  {id:'fish',name:'Fish',parts:[
+    '<rect x="0" y="0" width="200" height="200" rx="14"/>',
+    '<path d="M0 172Q50 160 100 172T200 170L200 200L0 200Z"/>',
+    '<path d="M20 172C12 150 30 140 20 118C34 136 22 150 32 172Z"/>','<path d="M176 172C168 146 186 136 178 110C192 132 180 150 188 172Z"/>',
+    '<path d="M88 66Q110 38 130 70Z"/>',
+    '<polygon points="146,98 186,70 180,98 186,128"/>',
+    '<ellipse cx="96" cy="98" rx="54" ry="34"/>',
+    '<path d="M84 66Q72 98 84 130L96 132Q84 98 96 64Z"/>','<path d="M110 66Q98 98 110 130L120 128Q110 98 120 68Z"/>',
+    '<circle cx="62" cy="90" r="9"/>',
+    '-<circle class="dk" cx="60" cy="90" r="4"/><path class="ln" d="M44 106Q50 110 56 106"/>',
+    '<circle cx="36" cy="54" r="7"/>','<circle cx="26" cy="32" r="5"/>','<circle cx="44" cy="22" r="4"/>'
+  ]},
+  {id:'house',name:'House',parts:[
+    '<rect x="0" y="0" width="200" height="200" rx="14"/>',
+    '<circle cx="166" cy="34" r="18"/>',
+    '<path d="M24 46Q24 32 40 34Q46 22 60 28Q76 26 74 42Q84 50 70 54L30 54Q16 52 24 46Z"/>',
+    '<path d="M0 160L200 160L200 200L0 200Z"/>',
+    '<rect x="128" y="46" width="16" height="32"/>',
+    '<rect x="46" y="92" width="108" height="70"/>',
+    '<polygon points="34,96 100,40 166,96"/>',
+    '<rect x="88" y="118" width="24" height="44"/>',
+    '<rect x="56" y="104" width="24" height="22"/>','<rect x="120" y="104" width="24" height="22"/>',
+    '<path d="M92 162L108 162L118 200L82 200Z"/>',
+    '<circle cx="34" cy="150" r="8"/>','<circle cx="170" cy="150" r="8"/>',
+    '-<circle class="dk" cx="106" cy="142" r="2.5"/><path class="ln" d="M68 104L68 126M56 115L80 115M132 104L132 126M120 115L144 115M34 158L34 166M170 158L170 166"/>'
+  ]},
+  {id:'fly',name:'Butterfly',parts:[
+    '<rect x="0" y="0" width="200" height="200" rx="14"/>',
+    '<path d="M96 96C70 40 18 34 22 74C26 104 64 108 96 100Z"/>','<path d="M104 96C130 40 182 34 178 74C174 104 136 108 104 100Z"/>',
+    '<path d="M96 106C60 108 34 132 48 156C64 176 92 150 96 112Z"/>','<path d="M104 106C140 108 166 132 152 156C136 176 108 150 104 112Z"/>',
+    '<circle cx="52" cy="68" r="12"/>','<circle cx="148" cy="68" r="12"/>',
+    '<circle cx="64" cy="140" r="9"/>','<circle cx="136" cy="140" r="9"/>',
+    '<ellipse cx="100" cy="112" rx="7" ry="36"/>',
+    '<circle cx="100" cy="72" r="10"/>',
+    '-<path class="ln" d="M96 64Q88 40 76 34M104 64Q112 40 124 34"/><circle class="dk" cx="76" cy="34" r="3.5"/><circle class="dk" cx="124" cy="34" r="3.5"/>'
+  ]},
+  {id:'rocket',name:'Rocket',parts:[
+    '<rect x="0" y="0" width="200" height="200" rx="14"/>',
+    '<circle cx="160" cy="150" r="24"/>',
+    '<path d="M128 156Q160 140 194 142Q160 158 128 156Z"/>',
+    '<polygon points="30,30 33,38 41,38 35,43 37,51 30,46 23,51 25,43 19,38 27,38"/>',
+    '<polygon points="160,30 162,35 167,35 163,38 165,43 160,40 155,43 157,38 153,35 158,35"/>',
+    '<path d="M84 150Q100 196 116 150Z"/>',
+    '<path d="M80 110L56 150L82 140Z"/>','<path d="M120 110L144 150L118 140Z"/>',
+    '<path d="M80 60Q100 20 120 60L120 146L80 146Z"/>',
+    '<path d="M80 60Q100 20 120 60Z"/>',
+    '<circle cx="100" cy="88" r="13"/>',
+    '<rect x="80" y="122" width="40" height="10"/>'
+  ]},
+  {id:'ice',name:'Ice cream',parts:[
+    '<rect x="0" y="0" width="200" height="200" rx="14"/>',
+    '<polygon points="66,104 134,104 100,190"/>',
+    '<circle cx="78" cy="94" r="24"/>','<circle cx="122" cy="94" r="24"/>',
+    '<circle cx="100" cy="64" r="28"/>',
+    '<path d="M76 116Q80 104 88 116Q92 126 98 116Q104 104 110 116Q116 126 122 116Q126 104 130 112"/>',
+    '<circle cx="100" cy="32" r="9"/>',
+    '-<path class="ln" d="M100 23Q104 10 114 8M80 118L118 156M120 118L92 174M78 140L106 112"/>'
+  ]},
+  {id:'tree',name:'Christmas tree',parts:[
+    '<rect x="0" y="0" width="200" height="200" rx="14"/>',
+    '<rect x="88" y="160" width="24" height="26"/>',
+    '<polygon points="100,46 40,162 160,162"/>',
+    '<polygon points="100,34 54,118 146,118"/>',
+    '<polygon points="100,24 66,80 134,80"/>',
+    '<polygon points="100,6 106,20 120,20 109,28 113,42 100,34 87,42 91,28 80,20 94,20"/>',
+    '<circle cx="84" cy="70" r="6"/>','<circle cx="118" cy="96" r="6"/>','<circle cx="76" cy="112" r="6"/>','<circle cx="128" cy="146" r="6"/>','<circle cx="70" cy="150" r="6"/>','<circle cx="102" cy="132" r="6"/>',
+    '<rect x="132" y="166" width="30" height="24"/>','<rect x="36" y="170" width="26" height="20"/>',
+    '-<path class="ln" d="M147 166L147 190M132 178L162 178M49 170L49 190"/>'
+  ]}
+];
+addMode({id:'colour',name:'Colour in',color:'#ec407a',blurb:'Pick a colour, then tap part of a picture to fill it.',
+  icon:'<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#fce4ec"/><path d="M12 28L26 10L31 15L17 33Z" fill="#ec407a"/><path d="M12 28L17 33L10 35Z" fill="#1d2633"/></svg>',
+  pic:0,col:COLS[0],hist:[],
+  fills:function(){var o=load().fills||{};return o[PICS[this.pic].id]||{}},
+  setFill:function(i,c){var o=load().fills||{},f=o[PICS[this.pic].id]||{};if(c)f[i]=c;else delete f[i];o[PICS[this.pic].id]=f;keep('fills',o)},
+  init:function(){
+    var me=this,el=$('colour');
+    on(el,'click',function(e){
+      var b=up(e.target,'data-col',el),p,k;
+      if(b){me.col=COLS[+b.getAttribute('data-col')];me.drawPal();return}
+      b=up(e.target,'data-pic',el);if(b){me.pic=+b.getAttribute('data-pic');me.hist=[];me.draw();return}
+      b=up(e.target,'data-rg',el);
+      if(b){k=b.getAttribute('data-rg');p=me.fills()[k]||'';if(p===me.col)return;if(GONE.colour)wipeSet('colour',me.pic,null);me.hist.push([k,p]);b.style.fill=me.col;me.setFill(k,me.col);return}
+      b=up(e.target,'data-do',el);if(!b)return;k=b.getAttribute('data-do');
+      if(k==='undo'){p=me.hist.pop();if(p){me.setFill(p[0],p[1]);me.drawPic()}}
+      else if(k==='clear'){var o=load().fills||{};wipeSet('colour',me.pic,{f:o[PICS[me.pic].id]||{},h:me.hist});me.hist=[];delete o[PICS[me.pic].id];keep('fills',o);me.drawPic()}
+      else if(k==='back'){var g=GONE.colour,o2=load().fills||{};if(g&&g.pic===me.pic){o2[PICS[me.pic].id]=g.v.f;keep('fills',o2);me.hist=g.v.h}wipeSet('colour',me.pic,null);me.drawPic()}
+      else if(k==='magic'){var i,n=PICS[me.pic].parts.length,f={};for(i=0;i<n;i++)if(PICS[me.pic].parts[i].charAt(0)!=='-')f[i]=COLS[Math.floor(Math.random()*(COLS.length-1))];var oo=load().fills||{};if(GONE.colour)wipeSet('colour',me.pic,null);oo[PICS[me.pic].id]=f;keep('fills',oo);me.hist=[];me.drawPic();stars($('cbox'))}
+    });
+  },
+  start:function(){this.draw()},
+  draw:function(){
+    var h='<div class="row">',i;
+    for(i=0;i<PICS.length;i++)h+='<button type="button" class="ch'+(i===this.pic?' on':'')+'" data-pic="'+i+'" aria-label="'+PICS[i].name+'">'+this.svg(i,true)+'</button>';
+    h+='</div><div class="box" id="cbox"></div><div class="pal" id="cpal"></div>'
+      +'<div class="row"><button type="button" class="tb" data-do="undo">Undo</button><button type="button" class="tb" data-do="magic">Surprise colours</button>'+wipeBtn('colour',this.pic)+'</div>';
+    $('colour').innerHTML=h;this.drawPic();this.drawPal();
+  },
+  drawPal:function(){$('cpal').innerHTML=palette(this.col)},
+  drawPic:function(){$('cbox').innerHTML=this.svg(this.pic,false)},
+  svg:function(n,small){
+    var P=PICS[n].parts,f=small?{}:this.fills(),h='<svg viewBox="-3 -3 206 206">',i,s;
+    if(small)f=(load().fills||{})[PICS[n].id]||{};
+    for(i=0;i<P.length;i++){
+      s=P[i];
+      if(s.charAt(0)==='-'){h+=s.slice(1);continue}
+      h+=s.replace(/^<(\w+)/,'<$1 class="rg" data-rg="'+i+'"'+(small?'':' role="button" aria-label="Part '+i+'"')+' style="fill:'+(f[i]||'#ffffff')+'"');
+    }
+    return h+'</svg>';
+  }
+});
+
+/* =====================================================================
+   DOT TO DOT: tap the dots in order. The next dot blinks pink. At the end
+   the shape fills in and says what it is. Points are on a 200 x 200 grid.
+   ===================================================================== */
+function starPts(){var o=[],i,a,r;for(i=0;i<10;i++){a=-Math.PI/2+i*Math.PI/5;r=i%2?36:82;o.push([Math.round(100+Math.cos(a)*r),Math.round(108+Math.sin(a)*r)])}return o}
+function heartPts(){var o=[],i,t,x,y;for(i=0;i<16;i++){t=Math.PI-i*2*Math.PI/16;x=16*Math.pow(Math.sin(t),3);y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);o.push([Math.round(100+x*5.2),Math.round(96-y*5.2)])}return o}
+var DOTS=[
+  {name:'a star',fill:'#fdd835',pts:starPts(),extra:''},
+  {name:'a cat',fill:'#ffb74d',pts:[[60,160],[46,118],[48,74],[42,28],[78,54],[100,50],[122,54],[158,28],[152,74],[154,118],[140,160],[100,172]],
+    extra:'<circle cx="80" cy="96" r="7" fill="#1d2633"/><circle cx="120" cy="96" r="7" fill="#1d2633"/><polygon points="93,116 107,116 100,124" fill="#f48fb1"/><path d="M100 124Q100 132 90 132M100 124Q100 132 110 132M84 120L54 114M84 126L54 132M116 120L146 114M116 126L146 132" stroke="#1d2633" stroke-width="2.4" fill="none" stroke-linecap="round"/>'},
+  {name:'a fish',fill:'#4fc3f7',pts:[[30,100],[54,70],[94,60],[130,72],[150,94],[182,64],[176,100],[182,136],[150,106],[130,128],[94,140],[54,130]],
+    extra:'<circle cx="58" cy="94" r="7" fill="#1d2633"/><path d="M96 66Q84 100 96 134" stroke="#1e88e5" stroke-width="6" fill="none"/><path d="M40 112Q46 118 54 114" stroke="#1d2633" stroke-width="2.4" fill="none"/>'},
+  {name:'a house',fill:'#ef9a9a',pts:[[40,174],[40,92],[100,34],[160,92],[160,174],[118,174],[118,128],[82,128],[82,174]],
+    extra:'<rect x="54" y="100" width="22" height="20" fill="#4fc3f7" stroke="#1d2633" stroke-width="2.4"/><rect x="124" y="100" width="22" height="20" fill="#4fc3f7" stroke="#1d2633" stroke-width="2.4"/>'},
+  {name:'a dog',fill:'#a1887f',pts:[[72,60],[48,48],[28,70],[34,116],[56,122],[62,150],[100,172],[138,150],[144,122],[166,116],[172,70],[152,48],[128,60],[100,54]],
+    extra:'<circle cx="82" cy="98" r="7" fill="#1d2633"/><circle cx="118" cy="98" r="7" fill="#1d2633"/><ellipse cx="100" cy="128" rx="12" ry="8" fill="#1d2633"/><path d="M92 146Q100 160 108 146Z" fill="#f48fb1"/>'},
+  {name:'a heart',fill:'#e53935',pts:heartPts(),extra:''},
+  {name:'a rocket',fill:'#90a4ae',pts:[[100,18],[122,50],[126,118],[152,150],[152,172],[126,156],[74,156],[48,172],[48,150],[74,118],[78,50]],
+    extra:'<circle cx="100" cy="80" r="13" fill="#4fc3f7" stroke="#1d2633" stroke-width="2.4"/><path d="M86 158Q100 194 114 158Z" fill="#fb8c00"/>'}
+];
+addMode({id:'dots',name:'Dot to dot',color:'#1e88e5',blurb:'Tap the dots in order and find out what the picture is.',
+  icon:'<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#e3f2fd"/><path d="M10 28L16 12L26 16L31 29" stroke="#1e88e5" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="10" cy="28" r="3" fill="#1d2633"/><circle cx="16" cy="12" r="3" fill="#1d2633"/><circle cx="26" cy="16" r="3" fill="#1d2633"/><circle cx="31" cy="29" r="3" fill="#ec407a"/></svg>',
+  pic:-1,at:0,order:[],
+  init:function(){
+    var me=this,el=$('dots');
+    on(el,'click',function(e){
+      var b=up(e.target,'data-dot',el);
+      if(b){me.tap(+b.getAttribute('data-dot'));return}
+      b=up(e.target,'data-do',el);if(b&&b.getAttribute('data-do')==='next')me.next();
+    });
+  },
+  start:function(){if(this.pic<0)this.next();else this.draw()},
+  next:function(){
+    if(!this.order.length){var i;for(i=0;i<DOTS.length;i++)if(i!==this.pic)this.order.push(i);this.order.sort(function(){return Math.random()-.5})}
+    this.pic=this.order.shift();this.at=0;this.draw();
+  },
+  draw:function(){
+    var D=DOTS[this.pic],h='<div class="say" id="dsay">'+(this.at>=D.pts.length?'It&#8217;s '+D.name+'!':'Start at 1. What will it be?')+'</div><div class="box" id="dbox"></div>'
+      +'<div class="row"><button type="button" class="tb go" data-do="next">Another one</button></div>';
+    $('dots').innerHTML=h;this.paint();
+  },
+  paint:function(){
+    var D=DOTS[this.pic],P=D.pts,h='',i,done=this.at>=P.length,lp='';
+    if(done){for(i=0;i<P.length;i++)lp+=P[i][0]+','+P[i][1]+' ';h+='<polygon class="reveal" id="drev" points="'+lp+'" style="fill:'+D.fill+'" stroke="#1d2633" stroke-width="2.4" stroke-linejoin="round"/><g class="reveal" id="drev2">'+D.extra+'</g>'}
+    else if(this.at>1){for(i=0;i<this.at;i++)lp+=P[i][0]+','+P[i][1]+' ';h+='<polyline class="lnk" points="'+lp+'"/>'}
+    if(!done)for(i=0;i<P.length;i++){
+      h+='<circle class="dt'+(i<this.at?' done':'')+(i===this.at?' nx':'')+'" cx="'+P[i][0]+'" cy="'+P[i][1]+'" r="'+(i===this.at?5.5:4.5)+'"/>'
+        +'<text class="nm" x="'+(P[i][0]+6)+'" y="'+(P[i][1]-6)+'">'+(i+1)+'</text>'
+        +'<circle class="hit" role="button" aria-label="Dot '+(i+1)+'" data-dot="'+i+'" cx="'+P[i][0]+'" cy="'+P[i][1]+'" r="11"/>';
+    }
+    $('dbox').innerHTML='<svg viewBox="0 0 200 200" id="dsvg">'+h+'</svg>';
+    if(done){setTimeout(function(){var a=$('drev'),b=$('drev2');if(a)a.setAttribute('class','reveal on');if(b)b.setAttribute('class','reveal on')},40)}
+  },
+  tap:function(i){
+    var s=$('dsvg'),D=DOTS[this.pic];
+    if(i!==this.at){s.setAttribute('class','shake');setTimeout(function(){s.setAttribute('class','')},400);$('dsay').innerHTML='Look for number '+(this.at+1)+'.';return}
+    this.at++;
+    if(this.at>=D.pts.length){$('dsay').innerHTML='It&#8217;s '+D.name+'!';this.paint();stars($('dbox'));return}
+    if(this.at===1)$('dsay').innerHTML='Now number 2.';
+    this.paint();
+  }
+});
+
+/* =====================================================================
+   FINISH IT: a half-finished picture and a tray of stamps. Tap a stamp,
+   then tap the picture to add it. Stamps are drawn around 0,0.
+   ===================================================================== */
+var ST={
+  eye:'<ellipse rx="8" ry="10" fill="#ffffff" stroke="#1d2633" stroke-width="2.4"/><circle cx="1" cy="2" r="5" fill="#1d2633"/><circle cx="3" cy="-1" r="1.6" fill="#ffffff"/>',
+  nose:'<path d="M-8 -4L8 -4L0 6Z" fill="#f48fb1" stroke="#1d2633" stroke-width="2"/>',
+  dnose:'<ellipse rx="10" ry="7" fill="#1d2633"/><ellipse cx="-3" cy="-2" rx="3" ry="1.6" fill="#ffffff" opacity=".6"/>',
+  smile:'<path d="M-12 -2Q0 12 12 -2" stroke="#1d2633" stroke-width="3" fill="none" stroke-linecap="round"/>',
+  tongue:'<path d="M-7 -4Q0 18 7 -4Z" fill="#f06292" stroke="#1d2633" stroke-width="2"/>',
+  whisk:'<path d="M-4 -4L-22 -9M-4 0L-22 0M-4 4L-22 9M4 -4L22 -9M4 0L22 0M4 4L22 9" stroke="#1d2633" stroke-width="2" stroke-linecap="round"/>',
+  bow:'<path d="M0 0L-14 -9L-14 9Z M0 0L14 -9L14 9Z" fill="#e53935" stroke="#1d2633" stroke-width="2" stroke-linejoin="round"/><circle r="4" fill="#c62828"/>',
+  spot:'<ellipse rx="12" ry="9" fill="#5d4037"/>',
+  bspot:'<ellipse rx="9" ry="12" fill="#1d2633"/>',
+  heart:'<path d="M0 8C-12 -2 -10 -12 -4 -12C-1 -12 0 -9 0 -7C0 -9 1 -12 4 -12C10 -12 12 -2 0 8Z" fill="#ec407a"/>',
+  star:'<polygon points="0,-12 3.5,-4 12,-4 5,2 8,11 0,5.5 -8,11 -5,2 -12,-4 -3.5,-4" fill="#fdd835" stroke="#f9a825" stroke-width="1.5"/>',
+  fish:'<ellipse rx="12" ry="7" fill="#fb8c00" stroke="#1d2633" stroke-width="1.6"/><polygon points="10,0 20,-7 20,7" fill="#fb8c00" stroke="#1d2633" stroke-width="1.6"/><circle cx="-6" cy="-1" r="1.8" fill="#1d2633"/>',
+  bfish:'<ellipse rx="12" ry="7" fill="#4fc3f7" stroke="#1d2633" stroke-width="1.6"/><polygon points="10,0 20,-7 20,7" fill="#4fc3f7" stroke="#1d2633" stroke-width="1.6"/><circle cx="-6" cy="-1" r="1.8" fill="#1d2633"/>',
+  weed:'<path d="M0 14C-6 4 6 -2 0 -14C8 -4 -2 4 4 14Z" fill="#43a047"/>',
+  bubble:'<circle r="6" fill="#e1f5fe" stroke="#4fc3f7" stroke-width="2"/>',
+  shell:'<path d="M-10 6Q0 -14 10 6Z" fill="#f8bbd0" stroke="#ad1457" stroke-width="1.6"/><path d="M0 6L0 -6M-5 6L-3 -3M5 6L3 -3" stroke="#ad1457" stroke-width="1.2"/>',
+  candle:'<rect x="-4" y="-16" width="8" height="24" rx="2" fill="#4fc3f7" stroke="#1d2633" stroke-width="1.6"/><path d="M0 -26Q6 -20 0 -16Q-6 -20 0 -26Z" fill="#fb8c00"/>',
+  cherry:'<circle r="7" fill="#c62828"/><path d="M0 -6Q2 -14 8 -16" stroke="#2e7d32" stroke-width="2" fill="none"/>',
+  sprink:'<rect x="-6" y="-2" width="12" height="4" rx="2" fill="#8e24aa" transform="rotate(30)"/>',
+  rbaub:'<circle r="8" fill="#e53935" stroke="#1d2633" stroke-width="1.6"/><rect x="-3" y="-11" width="6" height="4" fill="#fdd835"/>',
+  bbaub:'<circle r="8" fill="#1e88e5" stroke="#1d2633" stroke-width="1.6"/><rect x="-3" y="-11" width="6" height="4" fill="#fdd835"/>',
+  cane:'<path d="M0 12L0 -6Q0 -12 6 -12Q12 -12 12 -6" stroke="#e53935" stroke-width="5" fill="none" stroke-linecap="round"/>',
+  gift:'<rect x="-10" y="-8" width="20" height="16" fill="#7cb342" stroke="#1d2633" stroke-width="1.6"/><path d="M0 -8L0 8M-10 0L10 0" stroke="#fdd835" stroke-width="3"/>',
+  hat:'<polygon points="0,-22 -14,6 14,6" fill="#8e24aa" stroke="#1d2633" stroke-width="2"/><circle cy="-22" r="4" fill="#fdd835"/>',
+  flower:'<circle cx="0" cy="-7" r="5" fill="#f48fb1"/><circle cx="7" cy="0" r="5" fill="#f48fb1"/><circle cx="0" cy="7" r="5" fill="#f48fb1"/><circle cx="-7" cy="0" r="5" fill="#f48fb1"/><circle r="4" fill="#fdd835"/>'
+};
+var STN={eye:'Eye',nose:'Cat nose',dnose:'Dog nose',smile:'Smile',tongue:'Tongue',whisk:'Whiskers',bow:'Bow tie',spot:'Brown spot',bspot:'Black spot',heart:'Heart',star:'Star',fish:'Orange fish',bfish:'Blue fish',weed:'Seaweed',bubble:'Bubble',shell:'Shell',candle:'Candle',cherry:'Cherry',sprink:'Sprinkle',rbaub:'Red bauble',bbaub:'Blue bauble',cane:'Candy cane',gift:'Present',hat:'Party hat',flower:'Flower'};
+var FIN=[
+  {say:'Give the cat a face.',stamps:['eye','nose','smile','whisk','bow','hat'],
+    art:'<polygon points="56,70 60,20 92,50" fill="#ffb74d" stroke="#1d2633" stroke-width="2.6" stroke-linejoin="round"/><polygon points="144,70 140,20 108,50" fill="#ffb74d" stroke="#1d2633" stroke-width="2.6" stroke-linejoin="round"/><circle cx="100" cy="106" r="66" fill="#ffb74d" stroke="#1d2633" stroke-width="2.6"/>'},
+  {say:'Give the dog some spots.',stamps:['spot','bspot','eye','dnose','tongue','heart'],
+    art:'<ellipse cx="104" cy="138" rx="62" ry="34" fill="#ffffff" stroke="#1d2633" stroke-width="2.6"/><rect x="58" y="156" width="14" height="32" rx="6" fill="#ffffff" stroke="#1d2633" stroke-width="2.6"/><rect x="132" y="156" width="14" height="32" rx="6" fill="#ffffff" stroke="#1d2633" stroke-width="2.6"/><path d="M162 126Q190 100 182 86" stroke="#1d2633" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="52" cy="92" r="32" fill="#ffffff" stroke="#1d2633" stroke-width="2.6"/><ellipse cx="34" cy="84" rx="11" ry="22" fill="#ffffff" stroke="#1d2633" stroke-width="2.6"/>'},
+  {say:'Fill the fish tank.',stamps:['fish','bfish','weed','shell','bubble','star'],
+    art:'<rect x="16" y="36" width="168" height="140" rx="12" fill="#e1f5fe" stroke="#1d2633" stroke-width="2.6"/><path d="M18 60L182 60" stroke="#4fc3f7" stroke-width="3"/><path d="M18 160Q60 148 100 160T182 156L182 174L18 174Z" fill="#ffe082"/>'},
+  {say:'Decorate the birthday cake.',stamps:['candle','cherry','sprink','star','heart','flower'],
+    art:'<ellipse cx="100" cy="172" rx="84" ry="12" fill="#eceff1" stroke="#1d2633" stroke-width="2.6"/><rect x="34" y="110" width="132" height="58" rx="8" fill="#f8bbd0" stroke="#1d2633" stroke-width="2.6"/><rect x="50" y="72" width="100" height="40" rx="8" fill="#fff3e0" stroke="#1d2633" stroke-width="2.6"/>'},
+  {say:'Decorate the Christmas tree.',stamps:['rbaub','bbaub','star','cane','gift','heart'],
+    art:'<rect x="88" y="160" width="24" height="24" fill="#8d6e63" stroke="#1d2633" stroke-width="2.6"/><polygon points="100,30 30,164 170,164" fill="#43a047" stroke="#1d2633" stroke-width="2.6" stroke-linejoin="round"/>'},
+  {say:'Make a garden.',stamps:['flower','weed','heart','star','bubble','gift'],
+    art:'<rect x="4" y="4" width="192" height="192" rx="12" fill="#e3f2fd"/><path d="M4 130Q100 110 196 130L196 196L4 196Z" fill="#aed581"/><circle cx="164" cy="38" r="18" fill="#fdd835"/>'}
+];
+addMode({id:'finish',name:'Finish it',color:'#7cb342',blurb:'Tap a stamp, then tap the picture to add it: faces, spots, fish and candles.',
+  icon:'<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#f1f8e9"/><circle cx="20" cy="22" r="11" fill="#ffb74d" stroke="#1d2633" stroke-width="1.6"/><circle cx="16" cy="20" r="2" fill="#1d2633"/><path d="M27 8L29 13L34 13L30 16L32 21L27 18L22 21L24 16L20 13L25 13Z" fill="#fdd835"/></svg>',
+  pic:0,stamp:0,size:1,
+  init:function(){
+    var me=this,el=$('finish');
+    on(el,'click',function(e){
+      var b=up(e.target,'data-st',el),k;
+      if(b){me.stamp=+b.getAttribute('data-st');me.draw();return}
+      b=up(e.target,'data-sz',el);if(b){me.size=+b.getAttribute('data-sz');me.draw();return}
+      if(up(e.target,'data-pad',el)){me.place(e);return}
+      b=up(e.target,'data-do',el);if(!b)return;k=b.getAttribute('data-do');
+      var all=load().fin||{},cur=all[me.pic]||[];
+      if(k==='undo'){cur.pop();all[me.pic]=cur;keep('fin',all);me.paint()}
+      else if(k==='clear'){wipeSet('finish',me.pic,cur);all[me.pic]=[];keep('fin',all);me.paint()}
+      else if(k==='back'){if(GONE.finish&&GONE.finish.pic===me.pic){all[me.pic]=GONE.finish.v;keep('fin',all)}wipeSet('finish',me.pic,null);me.paint()}
+      else if(k==='next'){me.pic=(me.pic+1)%FIN.length;me.stamp=0;me.draw()}
+    });
+  },
+  start:function(){this.draw()},
+  draw:function(){
+    var F=FIN[this.pic],h='<div class="say">'+F.say+'</div><div class="box" id="fbox"></div><div class="row">',i,sz=['Small','Medium','Big'];
+    for(i=0;i<F.stamps.length;i++)h+='<button type="button" class="ch'+(i===this.stamp?' on':'')+'" data-st="'+i+'" aria-label="'+(STN[F.stamps[i]]||'Stamp')+'"><svg viewBox="-30 -30 60 60"><g transform="scale(1.3)">'+ST[F.stamps[i]]+'</g></svg></button>';
+    h+='</div><div class="row szs">';
+    for(i=0;i<3;i++)h+='<button type="button" class="tb'+(i===this.size?' on':'')+'" data-sz="'+i+'">'+sz[i]+'</button>';
+    h+='</div><div class="row"><button type="button" class="tb" data-do="undo">Undo</button>'+wipeBtn('finish',this.pic)+'<button type="button" class="tb go" data-do="next">Next picture</button></div>';
+    $('finish').innerHTML=h;this.paint();
+  },
+  paint:function(){
+    var F=FIN[this.pic],cur=(load().fin||{})[this.pic]||[],h=F.art,i,s;
+    for(i=0;i<cur.length;i++){s=cur[i];if(ST[s[0]])h+='<g transform="translate('+s[1]+' '+s[2]+') scale('+s[3]+')">'+ST[s[0]]+'</g>'}
+    $('fbox').innerHTML='<svg viewBox="0 0 200 200" id="fsvg" data-pad="1"><rect x="0" y="0" width="200" height="200" fill="#ffffff" fill-opacity="0"/>'+h+'</svg>';
+  },
+  place:function(e){
+    var F=FIN[this.pic],p=svgPoint($('fsvg'),e),all=load().fin||{},cur=all[this.pic]||[];
+    if(p[0]<0||p[0]>200||p[1]<0||p[1]>200)return;
+    cur.push([F.stamps[this.stamp],Math.round(p[0]),Math.round(p[1]),[1,1.6,2.3][this.size]]);
+    if(cur.length>120)cur.shift();
+    if(GONE.finish)wipeSet('finish',this.pic,null);
+    all[this.pic]=cur;keep('fin',all);this.paint();
+  }
+});
+
+/* =====================================================================
+   PIXEL ART: a 12 x 12 grid. Tap a square to paint it (tap again to rub it
+   out). Or pick a little picture to copy, square by square.
+   Picture letters: . white, k black, r red, o orange, y yellow, g green,
+   b blue, p purple, i pink, n brown.
+   ===================================================================== */
+var PXC={'.':'#ffffff',k:'#1d2633',r:'#e53935',o:'#fb8c00',y:'#fdd835',g:'#7cb342',b:'#1e88e5',p:'#8e24aa',i:'#f48fb1',n:'#8d6e63'};
+var PXT=[
+  {name:'Heart',rows:['............','..rr....rr..','.rrrr..rrrr.','rrrrrrrrrrrr','rrrrrrrrrrrr','rrrrrrrrrrrr','.rrrrrrrrrr.','..rrrrrrrr..','...rrrrrr...','....rrrr....','.....rr.....','............']},
+  {name:'Smiley',rows:['...yyyyyy...','..yyyyyyyy..','.yyyyyyyyyy.','.yykyyyykyy.','.yyyyyyyyyy.','.yyyyyyyyyy.','.yykyyyykyy.','.yyykkkkyyy.','..yyyyyyyy..','...yyyyyy...','............','............']},
+  {name:'Cat',rows:['............','.o........o.','.oo......oo.','.ooo....ooo.','.oooooooooo.','.ookooookoo.','.oooooooooo.','.ooooiioooo.','k.oooooooo.k','..oooooooo..','...oooooo...','............']},
+  {name:'Dog',rows:['............','.nn......nn.','nnn.oooo.nnn','nn.oooooo.nn','nn.okooko.nn','n..oooooo..n','...ookkoo...','...oooooo...','....oiio....','.....ii.....','............','............']},
+  {name:'Fish',rows:['............','............','....bbbb....','..bbbbbbb.bb','.bkbbbbbbbbb','bbbbbbbbbbb.','.bbbbbbbbbbb','..bbbbbbb.bb','....bbbb....','............','............','............']},
+  {name:'House',rows:['.....rr.....','....rrrr....','...rrrrrr...','..rrrrrrrr..','.rrrrrrrrrr.','..yyyyyyyyy.','..ybbyyybby.','..ybbyyybby.','..yyyynnyyy.','..yyyynnyyy.','gggggggggggg','gggggggggggg']}
+];
+var PXN=12;
+addMode({id:'pixel',name:'Pixel art',color:'#8e24aa',blurb:'Tap squares to paint. Copy a little picture, or make your own.',
+  icon:'<svg viewBox="0 0 40 40"><rect x="2" y="2" width="36" height="36" rx="8" fill="#f3e5f5"/><rect x="10" y="10" width="7" height="7" fill="#e53935"/><rect x="17" y="10" width="7" height="7" fill="#fdd835"/><rect x="24" y="17" width="7" height="7" fill="#1e88e5"/><rect x="10" y="24" width="7" height="7" fill="#7cb342"/><rect x="17" y="17" width="7" height="7" fill="#8e24aa"/></svg>',
+  col:'#e53935',tgt:-1,
+  grid:function(){var g=load().px;if(!g||g.length!==PXN*PXN){g=[];for(var i=0;i<PXN*PXN;i++)g.push('#ffffff')}return g},
+  init:function(){
+    var me=this,el=$('pixel');
+    on(el,'click',function(e){
+      var b=up(e.target,'data-col',el),k,g;
+      if(b){me.col=COLS[+b.getAttribute('data-col')];$('ppal').innerHTML=palette(me.col);return}
+      b=up(e.target,'data-px',el);
+      if(b){k=+b.getAttribute('data-px');if(GONE.pixel)wipeSet('pixel',0,null);g=me.grid();g[k]=g[k]===me.col?'#ffffff':me.col;keep('px',g);b.style.fill=g[k];me.check(g);return}
+      b=up(e.target,'data-t',el);if(b){me.tgt=+b.getAttribute('data-t');me.draw();return}
+      b=up(e.target,'data-do',el);if(!b)return;k=b.getAttribute('data-do');
+      if(k==='clear'){GONE.pixel={pic:0,v:me.grid()};g=[];for(var i=0;i<PXN*PXN;i++)g.push('#ffffff');keep('px',g);me.draw()}
+      else if(k==='back'){if(GONE.pixel)keep('px',GONE.pixel.v);GONE.pixel=null;me.draw()}
+      else if(k==='free'){me.tgt=-1;me.draw()}
+    });
+  },
+  start:function(){this.draw()},
+  cell:function(t,i){return PXC[PXT[t].rows[Math.floor(i/PXN)].charAt(i%PXN)]||'#ffffff'},
+  draw:function(){
+    var g=this.grid(),h='<div class="say" id="psay">'+(this.tgt<0?'Tap squares to paint. Tap again to rub out.':'Copy the '+PXT[this.tgt].name.toLowerCase()+', square by square.')+'</div><div class="row">',i,s;
+    for(i=0;i<PXT.length;i++)h+='<button type="button" class="ch'+(i===this.tgt?' on':'')+'" data-t="'+i+'" aria-label="'+PXT[i].name+'">'+this.mini(i)+'</button>';
+    h+='<button type="button" class="tb'+(this.tgt<0?' on':'')+'" data-do="free">My own</button></div><div class="pxw"><div class="box grid" id="pbox"><svg viewBox="0 0 '+PXN+' '+PXN+'">';
+    for(i=0;i<PXN*PXN;i++)h+='<rect role="button" aria-label="Square '+(i+1)+'" data-px="'+i+'" x="'+(i%PXN)+'" y="'+Math.floor(i/PXN)+'" width="1" height="1" style="fill:'+g[i]+'"/>';
+    h+='</svg></div>';
+    if(this.tgt>=0)h+='<div class="tgt">'+this.mini(this.tgt)+'<small>Copy this</small></div>';
+    h+='</div><div class="pal" id="ppal">'+palette(this.col)+'</div><div class="row">'+wipeBtn('pixel',0)+'</div>';
+    $('pixel').innerHTML=h;
+  },
+  mini:function(t){var h='<svg viewBox="0 0 '+PXN+' '+PXN+'">',i;for(i=0;i<PXN*PXN;i++)h+='<rect x="'+(i%PXN)+'" y="'+Math.floor(i/PXN)+'" width="1" height="1" fill="'+this.cell(t,i)+'"/>';return h+'</svg>'},
+  check:function(g){
+    if(this.tgt<0)return;var i,left=0;
+    for(i=0;i<PXN*PXN;i++)if(g[i].toLowerCase()!==this.cell(this.tgt,i).toLowerCase())left++;
+    if(!left){$('psay').innerHTML='You copied the '+PXT[this.tgt].name.toLowerCase()+'! Brilliant.';stars($('pbox'))}
+    else if(left<=5)$('psay').innerHTML='Nearly there: '+left+(left===1?' square':' squares')+' to go.';
+  }
+});
+
+/* =====================================================================
+   START: the picker, and going between modes with the address (#colour)
+   ===================================================================== */
+var cur=null;
+(function(){
+  var h='',i,m;
+  for(i=0;i<MODES.length;i++){m=MODES[i];if(m.init)m.init();
+    h+='<button type="button" class="mode" data-m="'+m.id+'" style="border-left-color:'+m.color+';-webkit-animation-delay:'+(i*0.07)+'s;animation-delay:'+(i*0.07)+'s"><i>'+m.icon+'</i><b>'+m.name+'</b><span>'+m.blurb+'</span></button>'}
+  $('picker').innerHTML=h;
+  on($('picker'),'click',function(e){var b=up(e.target,'data-m',$('picker'));if(b)location.hash=b.getAttribute('data-m')});
+  on($('back'),'click',function(){location.hash=''});
+  function route(){
+    var id=location.hash.slice(1),k;cur=null;
+    for(k=0;k<MODES.length;k++){$(MODES[k].id).hidden=MODES[k].id!==id;if(MODES[k].id===id)cur=MODES[k]}
+    $('picker').hidden=!!cur;$('back').hidden=!cur;$('title').innerHTML=cur?cur.name:'Colour and create';
+    if(cur)cur.start();window.scrollTo(0,0);
+  }
+  on(window,'hashchange',route);
+  sizeText();on(window,'resize',sizeText);route();
+})();
+
+/* =====================================================================
+   IDLE: after 3 quiet minutes, back to the home page (which then rests)
+   ===================================================================== */
+var IDLE_MIN=3,last=new Date().getTime();
+function poke(){last=new Date().getTime();whoKeep()}
+on(document,'touchstart',poke);on(document,'mousedown',poke);on(document,'click',poke);
+setInterval(function(){if(new Date().getTime()-last>=IDLE_MIN*60000)location.href='./'},10000);
+})();
+</script>
+<script>
+/* =====================================================================
+   TAP SCROLL: the fridge doesn't pass on swipes, so anything that scrolls
+   gets arrow buttons. A strip (left/right or up/down) goes under a box that
+   scrolls, and two round buttons at the bottom right move the whole page
+   when it is taller than the screen. Remove this script block and the
+   TAP SCROLL CSS block to take it away.
+   ===================================================================== */
+(function(){
+  'use strict';
+  var BOXES=[];   /* [css selector, 'x' or 'y'] for boxes that scroll */
+  var PAGE=null;     /* function giving the element that scrolls the page */
+  function each(sel,fn){var l=document.querySelectorAll(sel),i;for(i=0;i<l.length;i++)fn(l[i])}
+  function over(el,ax){return ax==='x'?el.scrollWidth>el.clientWidth+4:el.scrollHeight>el.clientHeight+4}
+  function bar(el,ax){
+    var b=el.nextSibling;
+    if(b&&b.nodeType===1&&b.className==='tsbar')return b;
+    b=document.createElement('div');b.className='tsbar';b.setAttribute('data-ax',ax);
+    b.innerHTML=ax==='x'?'<button type="button" data-ts="-1" aria-label="Scroll left">&#9664;</button><button type="button" data-ts="1" aria-label="Scroll right">&#9654;</button>'
+      :'<button type="button" data-ts="-1" aria-label="Scroll up">&#9650;</button><button type="button" data-ts="1" aria-label="Scroll down">&#9660;</button>';
+    el.parentNode.insertBefore(b,el.nextSibling);return b;
+  }
+  function pageEl(){var p=PAGE&&PAGE();return p||document.scrollingElement||document.documentElement}
+  function pageView(p){return p===document.documentElement||p===document.body||p===document.scrollingElement?window.innerHeight:p.clientHeight}
+  function pageTop(p){return p===document.documentElement||p===document.body||p===document.scrollingElement?(window.pageYOffset||document.documentElement.scrollTop||document.body.scrollTop||0):p.scrollTop}
+  function pageMove(p,d){
+    var v=Math.round(pageView(p)*0.7)*d;
+    if(p===document.documentElement||p===document.body||p===document.scrollingElement)window.scrollBy(0,v);else p.scrollTop+=v;
+  }
+  var pb=null;
+  function check(){
+    var i,j;
+    for(i=0;i<BOXES.length;i++)(function(ax){each(BOXES[i][0],function(el){
+      var o=over(el,ax),b=el.nextSibling;
+      if(o)bar(el,ax).hidden=false;
+      else if(b&&b.nodeType===1&&b.className==='tsbar')b.hidden=true;
+    })})(BOXES[i][1]);
+    var p=pageEl(),h=p.scrollHeight,v=pageView(p),t=pageTop(p);
+    if(!pb){pb=document.createElement('div');pb.id='tspage';pb.innerHTML='<button type="button" data-tp="-1" aria-label="Page up">&#9650;</button><button type="button" data-tp="1" aria-label="Page down">&#9660;</button>';document.body.appendChild(pb)}
+    pb.hidden=!(h>v+8)||(window.getComputedStyle(p).visibility==='hidden');
+    j=pb.getElementsByTagName('button');j[0].disabled=t<4;j[1].disabled=t+v>=h-4;
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target,el,ax,d;
+    while(b&&b.nodeType===1&&!b.getAttribute('data-ts')&&!b.getAttribute('data-tp'))b=b.parentNode;
+    if(!b||b.nodeType!==1)return;
+    if(b.getAttribute('data-tp')){pageMove(pageEl(),+b.getAttribute('data-tp'));setTimeout(check,350);return}
+    d=+b.getAttribute('data-ts');el=b.parentNode.previousSibling;ax=b.parentNode.getAttribute('data-ax');if(!el)return;
+    if(ax==='x')el.scrollLeft+=Math.round(el.clientWidth*0.75)*d;else el.scrollTop+=Math.round(el.clientHeight*0.75)*d;
+  },false);
+  window.addEventListener('resize',check,false);
+  window.addEventListener('scroll',check,false);
+  setInterval(check,1500);setTimeout(check,300);
+})();
+</script>
+<script src="pad.js?v=fe1"></script>
+</body>
+</html>
