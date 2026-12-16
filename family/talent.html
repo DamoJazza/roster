@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="core.js?v=202612170915"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Talent Night</title>
+<!--
+  FRIDGE TALENT NIGHT: our own family talent show. Sign up the acts (a family
+  name or a silly stage name, plus the kind of act), then each act gets the
+  stage: the curtain opens, a clock counts down, the curtain closes. Three
+  cartoon judges (Rex, Fridgey and Kiri the kiwi) give scores with a kind
+  word, and the family votes with stars. Rex's Golden bone sends an act
+  straight to the grand final. The Sad backstory button plays a tiny violin
+  and scores nothing: it's all about the talent. Then a grand final, a
+  winner, confetti, and a list of past winners.
+  No microphone or camera. Sounds are made on the spot at the main volume.
+  Settings and past winners are kept in 'family-talent' on this screen.
+  Taps only. Self-contained ES5. Blocks: MAIN VOLUME, HELPERS, SETTINGS,
+  SOUND, THE JUDGES, THE SHOW, TYPING PREVIEW, TAP SCROLL.
+  To remove: delete this page and the Talent Night card in games.html.
+-->
+<style>
+[hidden]{display:none!important}
+*{-webkit-box-sizing:border-box;box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#0b4f6c;background:-webkit-linear-gradient(160deg,#0b4f6c 0%,#01796f 60%,#2a9d8f 100%);background:linear-gradient(160deg,#0b4f6c 0%,#01796f 60%,#2a9d8f 100%);color:#1d2633;font-family:"SamsungOne","Samsung Sans",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:22px;font-weight:600;min-height:100vh}
+button,a{font-family:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+#top{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:12px}
+#top h1{margin:0 0 0 14px;font-size:40px;font-weight:900;color:#ffffff;-webkit-flex:1;flex:1}
+.hb{display:inline-block;background:#ffffff;border:0;color:#0b4f6c;border-radius:16px;min-height:60px;padding:14px 20px;font-weight:900;font-size:22px;text-decoration:none;margin-right:8px}
+.card{background:#ffffff;border-radius:28px;box-shadow:0 10px 28px rgba(0,0,0,.3);padding:20px 22px;margin:0 0 16px}
+.card h2{margin:0 0 8px;font-size:32px;font-weight:900}
+.card p{margin:6px 0;line-height:1.35}
+.hint{font-size:18px;color:#5b6673}
+.btn{display:inline-block;border:3px solid #cfe8e4;border-radius:18px;min-height:64px;padding:10px 20px;margin:6px 8px 6px 0;font-size:24px;font-weight:900;background:#eef8f6;color:#0b4f6c}
+.btn:active{-webkit-transform:scale(.96);transform:scale(.96)}
+.btn.go{background:#01796f;border-color:#01796f;color:#ffffff}
+.btn.sel{background:#0b4f6c;border-color:#0b4f6c;color:#ffffff}
+.btn[disabled]{opacity:.4}
+.mode{display:block;width:100%;text-align:left;border:0;border-top:12px solid #01796f;border-radius:28px;background:#ffffff;padding:22px;margin:0 0 16px;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+.mode b{display:block;font-size:36px;font-weight:900;color:#0b4f6c}
+.mode span{display:block;font-size:20px;color:#4b5664;margin-top:4px}
+.mode.soon{opacity:.75;border-top-color:#9aa5b1}
+@-webkit-keyframes pop{from{opacity:0;-webkit-transform:scale(.94)}to{opacity:1;-webkit-transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+/* ===== TYPING PREVIEW (a big copy of what you type, pinned to the top, above the on-screen keyboard) ===== */
+#tp{position:fixed;top:0;left:0;right:0;z-index:50;background:#1f2a3a;color:#ffffff;padding:12px 16px 14px;box-shadow:0 6px 18px rgba(0,0,0,.4);border-bottom:4px solid #ff5a36}
+#tp .tph{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:8px}
+#tpl{-webkit-flex:1;flex:1;font-size:18px;font-weight:800;color:#ffd7cc;text-transform:uppercase;letter-spacing:.04em}
+#tpdone{background:#ff5a36;color:#ffffff;border:0;border-radius:10px;font-size:20px;font-weight:800;padding:8px 22px;min-height:48px}
+#tpt{position:relative;background:#ffffff;color:#1f2a3a;border-radius:12px;padding:10px 14px;font-size:30px;line-height:1.3;min-height:56px;max-height:300px;overflow:hidden;white-space:pre-wrap;word-wrap:break-word}
+#tpt i{display:inline-block;width:3px;height:1.1em;vertical-align:-.15em;background:#ff5a36;margin-left:2px}
+#tpt.empty{color:#8a94a3}
+/* ===== FRIDGE TALENT NIGHT ===== */
+body{background:#2a0845;background:-webkit-linear-gradient(160deg,#1a0533 0%,#4a0e5c 50%,#8e1b3a 100%);background:linear-gradient(160deg,#1a0533 0%,#4a0e5c 50%,#8e1b3a 100%)}
+#top h1{color:#ffd54f}
+.hb{color:#4a0e5c}
+.btn.go{background:#c2185b;border-color:#c2185b;color:#ffffff}
+.btn.sel{background:#4a0e5c;border-color:#4a0e5c;color:#ffffff}
+.btn.gold{background:#ffc107;border-color:#ffa000;color:#3e2723}
+.btn.sure{background:#c62828;border-color:#c62828;color:#ffffff}
+.btn.sm{min-height:52px;font-size:18px;padding:6px 14px}
+.mode{border-top-color:#ffc107}.mode b{color:#4a0e5c}
+.mode.w2{border-top-color:#c2185b}
+.big{display:block;width:100%;min-height:90px;margin:12px 0 0;border:0;border-radius:24px;background:#c2185b;color:#ffffff;font-size:34px;font-weight:900;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.big.alt{background:#ffffff;color:#4a0e5c;border:3px solid #e1bee7;box-shadow:none}
+.big:active,.star:active,.act:active{-webkit-transform:scale(.97);transform:scale(.97)}
+.nin{width:100%;font-family:inherit;font-size:26px;font-weight:800;border:3px solid #e1bee7;border-radius:16px;padding:10px 14px;background:#fbf5fd;color:#1d2633;-webkit-appearance:none}
+.nin:focus{outline:0;border-color:#c2185b;background:#ffffff}
+.srow{margin:10px 0;font-weight:800}.srow .lbl{display:block;margin-bottom:2px}
+.acts .act{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;padding:10px 0;border-bottom:2px solid #f3e5f5}
+.act .dot{width:22px;height:22px;border-radius:50%;margin-right:10px;-webkit-flex:0 0 22px;flex:0 0 22px}
+.act b{-webkit-flex:1;flex:1;font-size:26px}
+.act small{display:block;font-size:18px;color:#5b6673;font-weight:700}
+.kinds .btn{margin:4px 6px 4px 0}
+/* stage */
+.stage{position:relative;height:300px;border-radius:26px;overflow:hidden;background:#12051f;box-shadow:inset 0 0 60px rgba(0,0,0,.8),0 10px 28px rgba(0,0,0,.4);margin:0 0 14px}
+.spot{position:absolute;left:50%;top:-40px;width:420px;margin-left:-210px;height:380px;background:-webkit-radial-gradient(50% 30%,ellipse,rgba(255,244,200,.55) 0%,rgba(255,244,200,0) 70%);background:radial-gradient(ellipse at 50% 30%,rgba(255,244,200,.55) 0%,rgba(255,244,200,0) 70%)}
+.floor{position:absolute;left:0;right:0;bottom:0;height:60px;background:#5d3a1a;border-top:6px solid #8d5524}
+.who2{position:absolute;left:0;right:0;top:80px;text-align:center;color:#ffffff;font-size:40px;font-weight:900;text-shadow:0 3px 10px rgba(0,0,0,.6);padding:0 20px}
+.who2 small{display:block;font-size:24px;color:#ffd54f;margin-top:6px}
+.clock{position:absolute;left:0;right:0;bottom:70px;text-align:center;color:#ffffff;font-size:54px;font-weight:900;text-shadow:0 3px 10px rgba(0,0,0,.6)}
+.clock.low{color:#ff8a80}
+.cur{position:absolute;top:0;bottom:0;width:51%;background:#b71c1c;background:-webkit-repeating-linear-gradient(left,#8e0000 0,#c62828 22px,#8e0000 44px);background:repeating-linear-gradient(to right,#8e0000 0,#c62828 22px,#8e0000 44px);-webkit-transition:-webkit-transform 1.4s ease-in-out;transition:transform 1.4s ease-in-out;z-index:3}
+.cur.l{left:0;-webkit-transform-origin:0 50%;transform-origin:0 50%}
+.cur.r{right:0;-webkit-transform-origin:100% 50%;transform-origin:100% 50%}
+.stage.open .cur{-webkit-transform:scaleX(.08);transform:scaleX(.08)}
+.valance{position:absolute;left:0;right:0;top:0;height:34px;background:#7f0000;border-bottom:6px solid #ffc107;z-index:4}
+/* judges */
+.judges{display:-webkit-flex;display:flex;margin:0 -6px}
+.judge{-webkit-flex:1;flex:1;margin:6px;background:#ffffff;border-radius:22px;padding:8px 8px 12px;text-align:center;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.judge svg{display:block;width:100%;height:auto;max-height:150px}
+.judge b{display:block;font-size:22px;color:#4a0e5c}
+.sc{display:inline-block;min-width:70px;margin:6px 0;padding:4px 12px;border-radius:16px;background:#4a0e5c;color:#ffd54f;font-size:40px;font-weight:900;-webkit-animation:pop .45s ease-out both;animation:pop .45s ease-out both}
+.say{font-size:18px;font-weight:700;line-height:1.3;color:#1d2633;min-height:2.6em;-webkit-animation:pop .45s ease-out both;animation:pop .45s ease-out both}
+.judge.talk svg{-webkit-animation:nod .35s ease-in-out 3 alternate;animation:nod .35s ease-in-out 3 alternate}
+@-webkit-keyframes nod{from{-webkit-transform:rotate(-4deg)}to{-webkit-transform:rotate(4deg)}}
+@keyframes nod{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.pick10 button{min-width:58px;margin:3px;min-height:56px;border-radius:14px;border:2px solid #e1bee7;background:#fbf5fd;font-size:22px;font-weight:900;color:#4a0e5c}
+.stars{text-align:center}
+.star{display:inline-block;width:76px;height:76px;margin:4px;border:0;background:transparent;font-size:62px;line-height:76px;color:#e0d4e8;padding:0}
+.star.on{color:#ffc107}
+.tot{text-align:center;font-size:30px;font-weight:900;color:#4a0e5c;margin:8px 0}
+.sob{margin:0 0 12px;padding:12px 16px;border-radius:18px;background:#e3f2fd;border-left:10px solid #1e88e5;font-size:22px;-webkit-animation:pop .45s ease-out both;animation:pop .45s ease-out both}
+.sob b{display:block;font-size:24px}
+.bone{display:block;margin:0 auto;width:200px;-webkit-animation:bonepop 1.2s ease-out both;animation:bonepop 1.2s ease-out both}
+@-webkit-keyframes bonepop{0%{opacity:0;-webkit-transform:scale(.2) rotate(-30deg)}60%{opacity:1;-webkit-transform:scale(1.2) rotate(8deg)}100%{-webkit-transform:none}}
+@keyframes bonepop{0%{opacity:0;transform:scale(.2) rotate(-30deg)}60%{opacity:1;transform:scale(1.2) rotate(8deg)}100%{transform:none}}
+.gbadge{display:inline-block;padding:2px 10px;border-radius:10px;background:#ffc107;color:#3e2723;font-size:16px;font-weight:900;margin-left:6px}
+.board{width:100%;border-collapse:collapse;font-size:24px}
+.board td{padding:8px 6px;border-top:2px solid #f3e5f5}
+.board .n{text-align:right;font-weight:900}
+.win{text-align:center}
+.win h2{font-size:46px;color:#c2185b}
+.trophy{display:block;width:170px;margin:0 auto;-webkit-animation:bonepop 1.2s ease-out both;animation:bonepop 1.2s ease-out both}
+#conf{position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none;overflow:hidden;z-index:20}
+#conf i{position:absolute;top:-30px;width:14px;height:22px;border-radius:3px;-webkit-animation:fall 3.2s linear forwards;animation:fall 3.2s linear forwards}
+@-webkit-keyframes fall{to{-webkit-transform:translateY(2300px) rotate(720deg)}}
+@keyframes fall{to{transform:translateY(2300px) rotate(720deg)}}
+.hof{font-size:20px;color:#5b6673}
+html.fit body{font-size:28px}
+html.fit #top h1{font-size:56px}
+html.fit .card h2{font-size:42px}
+html.fit .btn{font-size:30px;min-height:84px}
+html.fit .big{min-height:120px;font-size:44px}
+html.fit .mode b{font-size:48px}
+html.fit .mode span{font-size:26px}
+html.fit .stage{height:520px}
+html.fit .who2{top:150px;font-size:60px}
+html.fit .who2 small{font-size:34px}
+html.fit .clock{font-size:80px;bottom:90px}
+html.fit .judge b{font-size:30px}
+html.fit .judge svg{max-height:220px}
+html.fit .say{font-size:24px}
+html.fit .sc{font-size:54px}
+html.fit .star{width:110px;height:110px;font-size:90px;line-height:110px}
+html.fit .tot{font-size:40px}
+html.fit .act b{font-size:34px}
+html.fit .act small{font-size:24px}
+html.fit .nin{font-size:34px}
+html.fit .board{font-size:32px}
+html.fit .sob{font-size:28px}
+html.fit .hint{font-size:24px}
+html.fit .pick10 button{min-width:80px;min-height:76px;font-size:30px}
+/* ===== TAP SCROLL: arrow buttons for anything that scrolls (the fridge doesn't pass on swipes). Remove with its script block. ===== */
+.tsbar{display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center;margin:.3em 0}
+.tsbar button{min-width:3.4em;min-height:2.6em;margin:0 .3em;border-radius:.7em;background:#233142;color:#ffffff;font-weight:900;font-size:1.05em;border:0;cursor:pointer}
+#tspage{position:fixed;right:.4em;bottom:.6em;z-index:15;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
+#tspage button{width:2.9em;height:2.9em;margin-top:.35em;border-radius:50%;background:#233142;background:rgba(35,49,66,.82);color:#ffffff;font-size:1.15em;border:2px solid #ffffff;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#tspage button[disabled]{opacity:.3}
+</style>
+</head>
+<body>
+<!-- ===== TYPING PREVIEW (shows what you type, above the keyboard) ===== -->
+<div id="tp" hidden aria-hidden="true"><div class="tph"><span id="tpl"></span><button type="button" id="tpdone">Done</button></div><div id="tpt"></div></div>
+<div id="conf" aria-hidden="true"></div>
+<div class="wrap">
+  <div id="top"><a class="hb" href="./">Home</a><a class="hb" href="./#games">Games</a><h1>Talent Night</h1></div>
+  <div id="menu"></div>
+  <div id="acts" hidden></div>
+  <div id="show" hidden></div>
+  <div id="end" hidden></div>
+</div>
+<script>
+/* =====================================================================
+   MAIN VOLUME AND MICROPHONE (the same block on every fridge page)
+   One volume for every sound the pages make: games, Backwards talk,
+   Read aloud and the sound checks. It is kept on this screen in
+   'family-volume' (0 to 100 in steps of 10; 0 means sound off), and the
+   loudness is squared, so each step is easy to hear. the alarm keeps
+   its own volume, so turning the games down doesn't quiet it.
+   'family-mic' is the microphone switch: 'on' lets Backwards talk ask for
+   the microphone; anything else (including never set) keeps it off.
+   Both are changed under Edit on the roster page; volume also on Home.
+   To remove: delete this block. Pages then play at full volume and treat
+   the microphone as switched off.
+   ===================================================================== */
+var FamSound={
+  KV:'family-volume',KM:'family-mic',DEF:70,
+  vol:function(){var v=this.DEF,s;try{s=localStorage.getItem(this.KV);if(s!==null&&s!==''&&!isNaN(+s))v=Math.max(0,Math.min(100,Math.round(+s/10)*10))}catch(e){}return v},
+  setVol:function(v){v=Math.max(0,Math.min(100,Math.round(v/10)*10));try{localStorage.setItem(this.KV,String(v))}catch(e){}return v},
+  step:function(d){return this.setVol(this.vol()+d*10)},
+  level:function(){var v=this.vol()/100;return v*v},
+  label:function(){var v=this.vol();return v?v+'%':'Sound off'},
+  micOn:function(){try{return localStorage.getItem(this.KM)==='on'}catch(e){return false}},
+  setMic:function(v){try{localStorage.setItem(this.KM,v?'on':'off')}catch(e){}}
+};</script>
+<script src="family.js?v=202612170915"></script>
+<script src="fit.js?v=202612170915"></script>
+<script>
+(function(){
+'use strict';
+/* =====================================================================
+   HELPERS
+   ===================================================================== */
+function $(id){return document.getElementById(id)}
+function on(el,ev,fn){el.addEventListener(ev,fn,false)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function up(el,attr,stop){while(el&&el!==stop&&el.nodeType===1){if(el.getAttribute(attr)!==null)return el;el=el.parentNode}return null}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function trim(s){return String(s).replace(/\s+/g,' ').replace(/^\s|\s$/g,'')}
+function load(k,d){try{var o=JSON.parse(localStorage.getItem(k)||'null');return o===null?d:o}catch(e){return d}}
+function keep(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function fit(){
+  var w=window.innerWidth,h=window.innerHeight,f=h>w*1.2&&w>=1000,z=f?Math.max(0.8,Math.min(2.4,w/1080)):1;
+  document.documentElement.className=f?'fit':'';document.body.style.zoom=f?String(z):'';
+}
+fit();on(window,'resize',fit);
+var VIEWS=['menu','acts','show','end'];
+function show(v){for(var i=0;i<VIEWS.length;i++)$(VIEWS[i]).hidden=VIEWS[i]!==v;window.scrollTo(0,0)}
+/* back to Home after 10 quiet minutes, but never in the middle of a show */
+var last=new Date().getTime();
+(function(){var ev=['touchstart','mousedown','keydown'],i;for(i=0;i<ev.length;i++)document.addEventListener(ev[i],function(){last=new Date().getTime()},true)})();
+setInterval(function(){if($('show').hidden&&new Date().getTime()-last>=10*60000)location.href='./'},15000);
+var BADW=/\b(sex\w*|nude|naked|porn\w*|drug\w*|kill\w*|murder\w*|gun\w*|bomb\w*|nazi\w*|shit\w*|fuck\w*|bitch\w*|bastard\w*|dick|cock|cunt\w*|arse\w*|ass|asshole\w*|piss\w*|wank\w*|slut\w*|whore\w*|crap)\b/i;
+function people(){var w=load('family-who',{}),P=w&&w.people||{},out=[],k,G=window.Guests?Guests.list():[],i,have={};for(k in P)if(P.hasOwnProperty(k)){out.push({name:P[k].name,color:P[k].color||'#8e24aa'});have[P[k].name]=1}
+  for(i=0;i<G.length;i++)if(!have[G[i].nick])out.push({name:G[i].nick,color:G[i].col});return out} /* tonight's guests (guests.js) join the list during a visit */
+
+/* =====================================================================
+   SETTINGS (saved on this screen in 'family-talent', with the winners list)
+   ===================================================================== */
+var SK='family-talent',S=load(SK,{});
+var DEF={secs:60,score:'fun',mood:'kind',fin:2,bones:1,snd:true};
+(function(){var k;for(k in DEF)if(DEF.hasOwnProperty(k)&&typeof S[k]!==typeof DEF[k])S[k]=DEF[k];if(!S.hof||!S.hof.length)S.hof=[]})();
+function save(){keep(SK,S)}
+var OPT={
+  secs:['How long each act gets',[[30,'30 seconds'],[60,'1 minute'],[90,'1 and a half minutes'],[120,'2 minutes'],[180,'3 minutes']]],
+  score:['Who gives the judges&#8217; scores',[['fun','The judges (just for fun)'],['grown','A grown-up taps them in']]],
+  mood:['How kind the judges are',[['kind','Kind (6 to 10)'],['honest','Honest-ish (3 to 10)']]],
+  fin:['Acts in the grand final',[[0,'No final'],[2,'Top 2'],[3,'Top 3']]],
+  bones:['Golden bones per show',[[0,'None'],[1,'1'],[2,'2']]],
+  snd:['Sounds',[[true,'On'],[false,'Off']]]
+};
+function setsHtml(){
+  var h='',k,i,o;for(k in OPT){if(!OPT.hasOwnProperty(k))continue;o=OPT[k];h+='<div class="srow"><span class="lbl">'+o[0]+'</span>';
+    for(i=0;i<o[1].length;i++)h+='<button type="button" class="btn'+(S[k]===o[1][i][0]?' sel':'')+'" data-set="'+k+'" data-v="'+i+'">'+o[1][i][1]+'</button>';h+='</div>'}
+  return h+'<p class="hint">Volume follows the main volume on Home.</p>';
+}
+
+/* =====================================================================
+   SOUND: little tunes made on the spot (no recordings), at the main volume
+   ===================================================================== */
+var AC=null;
+function ac(){if(!S.snd)return null;var A=window.AudioContext||window.webkitAudioContext;if(!A)return null;try{if(!AC)AC=new A()}catch(e){return null}return AC}
+function gainNode(c){return c.createGain?c.createGain():c.createGainNode()}
+function go(o,t0,t1){if(o.start){o.start(t0);o.stop(t1)}else{o.noteOn(t0);o.noteOff(t1)}}
+function vol(){return window.FamSound?FamSound.level():1}
+/* notes: [frequency, start, length] */
+function tune(N,type,v){
+  var c=ac(),t,i,o,g,s0,s1;if(!c||vol()<=0)return;v=(v||0.2)*vol();
+  try{t=c.currentTime+0.05;
+    for(i=0;i<N.length;i++){o=c.createOscillator();g=gainNode(c);s0=t+N[i][1];s1=s0+N[i][2];
+      try{o.type=type||'triangle'}catch(e){}
+      o.frequency.value=N[i][0];g.gain.setValueAtTime(0.0001,s0);g.gain.linearRampToValueAtTime(v,s0+0.03);g.gain.linearRampToValueAtTime(0.0001,s1);
+      o.connect(g);g.connect(c.destination);go(o,s0,s1+0.05)}
+  }catch(e){}
+}
+function noise(len,v,crackle){
+  var c=ac(),b,d,i,s,g,t;if(!c||vol()<=0)return;
+  try{b=c.createBuffer(1,Math.floor(c.sampleRate*len),c.sampleRate);d=b.getChannelData(0);
+    for(i=0;i<d.length;i++){d[i]=(Math.random()*2-1)*(crackle?(Math.random()<0.08?1:0.15):1)*(1-i/d.length)}
+    s=c.createBufferSource();s.buffer=b;g=gainNode(c);g.gain.value=v*vol();s.connect(g);g.connect(c.destination);t=c.currentTime+0.02;go(s,t,t+len)}catch(e){}
+}
+var SND={
+  fanfare:function(){tune([[523,0,.18],[523,.2,.1],[523,.32,.1],[659,.45,.35],[523,.85,.18],[659,1.05,.18],[784,1.25,.7]],'square',0.09)},
+  open:function(){tune([[392,0,.2],[494,.2,.2],[587,.4,.4]],'triangle')},
+  ding:function(){tune([[880,0,.12],[1175,.12,.3]],'sine',0.25)},
+  drum:function(){var N=[],i;for(i=0;i<18;i++)N.push([110,i*0.055,0.04]);N.push([165,1.05,.3]);tune(N,'square',0.07)},
+  clap:function(){noise(2.2,0.35,true)},
+  /* the world's smallest violin: a slow, sad little tune */
+  violin:function(){tune([[659,0,.6],[622,.6,.6],[587,1.2,.6],[554,1.8,1.2]],'sawtooth',0.06)},
+  bone:function(){tune([[784,0,.12],[988,.12,.12],[1175,.24,.12],[1568,.36,.5]],'square',0.08)},
+  buzz:function(){tune([[220,0,.25],[196,.25,.4]],'sawtooth',0.07)}
+};
+
+/* =====================================================================
+   THE JUDGES: three cartoon judges, drawn here. Each has a kind word for
+   every score, and a reply for a sad backstory (which scores nothing).
+   ===================================================================== */
+var JUDGES=[
+  {name:'Rex',svg:'<svg viewBox="0 0 120 110" aria-hidden="true"><ellipse cx="60" cy="96" rx="40" ry="12" fill="#c49a6c"/><ellipse cx="60" cy="70" rx="32" ry="30" fill="#c49a6c"/><path d="M28 32 Q14 50 22 72 Q34 66 38 44z" fill="#7a5230"/><path d="M92 32 Q106 50 98 72 Q86 66 82 44z" fill="#7a5230"/><circle cx="60" cy="48" r="30" fill="#d9b48a"/><ellipse cx="60" cy="62" rx="16" ry="12" fill="#f1dcc0"/><ellipse cx="60" cy="56" rx="6" ry="4.5" fill="#2b1a10"/><path d="M60 60 v6 M52 68 q8 6 16 0" stroke="#2b1a10" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="48" cy="42" r="5" fill="#2b1a10"/><circle cx="72" cy="42" r="5" fill="#2b1a10"/><circle cx="49.5" cy="40.5" r="1.6" fill="#fff"/><circle cx="73.5" cy="40.5" r="1.6" fill="#fff"/><path d="M57 72 q3 10 6 0" fill="#e57373"/></svg>',
+   say:{lo:['I&#8217;m not sure, but I still love you.','Good try. Can I have a biscuit?','Not my favourite, but my tail is still wagging.'],
+        mid:['Woof! That was good fun.','Lots of tail wags for that!','I didn&#8217;t understand it, but I liked it.'],
+        hi:['Woof woof! I&#8217;d give you my last biscuit.','That deserves a belly rub.','Pawsome! Can we go for a walk now?']},
+   sob:'I&#8217;m not crying. I&#8217;m drooling.'},
+  {name:'Fridgey',svg:'<svg viewBox="0 0 120 110" aria-hidden="true"><rect x="28" y="4" width="64" height="104" rx="12" fill="#e3eef5" stroke="#90a4ae" stroke-width="3"/><path d="M28 40 h64" stroke="#90a4ae" stroke-width="3"/><rect x="80" y="14" width="5" height="18" rx="2" fill="#90a4ae"/><rect x="80" y="50" width="5" height="24" rx="2" fill="#90a4ae"/><circle cx="48" cy="22" r="5" fill="#263238"/><circle cx="68" cy="22" r="5" fill="#263238"/><circle cx="49.5" cy="20.5" r="1.6" fill="#fff"/><circle cx="69.5" cy="20.5" r="1.6" fill="#fff"/><path d="M50 30 q8 6 16 0" stroke="#263238" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="38" y="54" width="14" height="14" rx="2" fill="#ffd54f" transform="rotate(-8 45 61)"/><rect x="58" y="70" width="16" height="12" rx="2" fill="#f48fb1" transform="rotate(6 66 76)"/><circle cx="44" cy="88" r="5" fill="#81c784"/></svg>',
+   say:{lo:['Hmm. That one needs a bit longer in the oven.','A little bit lukewarm. Practise and come back!','Not quite chilled yet, but I see promise.'],
+        mid:['Cool! Very cool.','My light came on for that one.','I&#8217;m humming. That&#8217;s a good sign.'],
+        hi:['That was cooler than my freezer!','You gave me chills, and I make chills.','Best thing on my door all year!']},
+   sob:'Lovely story. Now show us the talent.'},
+  {name:'Kiri the kiwi',svg:'<svg viewBox="0 0 120 110" aria-hidden="true"><path d="M44 92 l-4 14 M40 106 h-8 M40 106 h8 M70 92 l2 14 M72 106 h-8 M72 106 h8" stroke="#8a7a5a" stroke-width="3.5" stroke-linecap="round" fill="none"/><ellipse cx="56" cy="68" rx="36" ry="28" fill="#7a5a3a"/><circle cx="86" cy="48" r="15" fill="#6e5135"/><path d="M98 50 Q112 62 118 84" stroke="#e0cfa6" stroke-width="4.5" stroke-linecap="round" fill="none"/><circle cx="90" cy="44" r="3.5" fill="#111"/><circle cx="91" cy="43" r="1.2" fill="#fff"/><path d="M30 62 q4 8 0 14 M40 54 q4 8 0 14 M52 50 q4 8 0 14 M64 54 q4 8 0 14" stroke="#8a6a48" stroke-width="2" fill="none"/></svg>',
+   say:{lo:['Kia kaha! Keep practising and give it another go.','Ka pai for trying. Next time, even bigger!','I&#8217;d stay up for the next one.'],
+        mid:['Sweet as!','Chur, that was choice.','Ka pai, mean as.'],
+        hi:['I can&#8217;t fly, but that made my heart soar!','I&#8217;d come out in the daytime for that!','Tumeke! That was awesome!']},
+   sob:'Backstory points: zero. Talent points: let&#8217;s see!'}
+];
+var BONE='<svg class="bone" viewBox="0 0 200 90" aria-hidden="true"><path d="M40 30 a18 18 0 1 1 18 -16 h84 a18 18 0 1 1 18 16 a18 18 0 1 1 -18 46 h-84 a18 18 0 1 1 -18 -16 a14 14 0 0 1 0 -30z" fill="#ffc107" stroke="#ff8f00" stroke-width="5"/><path d="M70 32 h60" stroke="#fff8e1" stroke-width="6" stroke-linecap="round"/></svg>';
+var TROPHY='<svg class="trophy" viewBox="0 0 120 130" aria-hidden="true"><path d="M30 10 h60 v30 a30 30 0 0 1 -60 0z" fill="#ffc107" stroke="#ff8f00" stroke-width="4"/><path d="M30 18 h-14 q0 24 18 26 M90 18 h14 q0 24 -18 26" stroke="#ff8f00" stroke-width="5" fill="none"/><rect x="52" y="68" width="16" height="24" fill="#ffb300"/><rect x="32" y="92" width="56" height="14" rx="3" fill="#8d6e63"/><rect x="26" y="106" width="68" height="16" rx="3" fill="#6d4c41"/><path d="M50 24 l5 10 11 1 -8 7 3 11 -11 -6 -11 6 3 -11 -8 -7 11 -1z" fill="#fff8e1"/></svg>';
+
+/* =====================================================================
+   THE SHOW: acts sign up, each act performs, the judges score, the family
+   votes with stars, Rex can hand out a Golden bone (straight to the final),
+   then a grand final and a winner.
+   ===================================================================== */
+var KINDS=['Singing','Dancing','Jokes','Magic','A trick with a pet','Acting','Music','Something else'];
+var STAGE1=['The Amazing','The Great','Captain','Professor','Little','Mighty','The Fabulous','Doctor','Sir','Lady'];
+var STAGE2=['Sock','Pancake','Noodle','Wobble','Biscuit','Sprinkles','Pickle','Banana','Puddle','Spoon','Waffle','Jellybean'];
+function stageName(){return pick(STAGE1)+' '+pick(STAGE2)}
+var T=null,draft={name:'',color:'#8e24aa',kind:''},tick=null;
+function score(a){var r=a.r||{},j=r.j||[0,0,0];return j[0]+j[1]+j[2]+(r.stars||0)*2}
+
+function menu(){
+  var h='<button type="button" class="mode w2" data-m="new"><b>Start a show</b><span>Sign up the acts, open the curtain, and let the judges have their say.</span></button>'
+    +'<div class="card"><h2>How it works</h2><p>Each act gets the stage for '+(S.secs<60?S.secs+' seconds':S.secs===60?'a minute':S.secs/60+' minutes')+'. Then Rex, Fridgey and Kiri the kiwi give their scores, and the family votes with stars.</p><p>Rex can give out a Golden bone, which sends an act straight to the grand final. A sad story earns no points here. It&#8217;s all about the talent!</p></div>'
+    +'<div class="card"><h2>Settings</h2>'+setsHtml()+'<p class="hint">Saved on this screen.</p></div>';
+  if(S.hof.length){var i;h+='<div class="card"><h2>Past winners</h2>';for(i=S.hof.length-1;i>=0&&i>=S.hof.length-8;i--)h+='<p class="hof"><b>'+esc(S.hof[i].name)+'</b> ('+esc(S.hof[i].kind)+'), '+new Date(S.hof[i].at).toDateString()+'</p>';h+='</div>'}
+  $('menu').innerHTML=h;show('menu');
+}
+on($('menu'),'click',function(e){
+  var b=up(e.target,'data-set',$('menu')),k;
+  if(b){k=b.getAttribute('data-set');S[k]=OPT[k][1][+b.getAttribute('data-v')][0];save();menu();return}
+  b=up(e.target,'data-m',$('menu'));if(b){T={acts:[],round:'heats',at:0,bones:S.bones};draft={name:'',color:'#8e24aa',kind:''};acts()}
+});
+
+function acts(){
+  var p=people(),h='<div class="card"><h2>Who&#8217;s performing?</h2><p class="hint">Tap a name, or make up a stage name.</p><div class="kinds">',i,a,ok;
+  for(i=0;i<p.length;i++)h+='<button type="button" class="btn'+(draft.name===p[i].name?' sel':'')+'" data-who="'+i+'">'+esc(p[i].name)+'</button>';
+  h+='<button type="button" class="btn gold" data-a="silly">Silly stage name</button></div>'
+    +'<input class="nin" id="aname" type="text" maxlength="30" placeholder="Act name" aria-label="Act name" value="'+esc(draft.name)+'">'
+    +'<p class="hint" style="margin-top:12px">What kind of act?</p><div class="kinds">';
+  for(i=0;i<KINDS.length;i++)h+='<button type="button" class="btn'+(draft.kind===KINDS[i]?' sel':'')+'" data-kind="'+i+'">'+KINDS[i]+'</button>';
+  h+='</div><button type="button" class="big" data-a="add">Add to the show</button><div id="amsg"></div></div>';
+  h+='<div class="card"><h2>Tonight&#8217;s acts</h2><div class="acts">';
+  for(i=0;i<T.acts.length;i++){a=T.acts[i];h+='<div class="act"><span class="dot" style="background:'+a.color+'"></span><b>'+esc(a.name)+'<small>'+esc(a.kind)+'</small></b><button type="button" class="btn sm" data-rm="'+i+'">Remove</button></div>'}
+  if(!T.acts.length)h+='<p class="hint">No acts yet. Add one above.</p>';
+  ok=T.acts.length>0;
+  h+='</div>'+(ok?'<button type="button" class="big" data-a="start">Start the show!</button>':'')+'<button type="button" class="big alt" data-a="menu">Back</button></div>';
+  $('acts').innerHTML=h;show('acts');
+}
+on($('acts'),'click',function(e){
+  var b,p=people(),k,n;
+  if((b=up(e.target,'data-who',$('acts')))){k=p[+b.getAttribute('data-who')];draft.name=k.name;draft.color=k.color;acts();return}
+  if((b=up(e.target,'data-kind',$('acts')))){draft.name=trim($('aname').value)||draft.name;draft.kind=KINDS[+b.getAttribute('data-kind')];acts();return}
+  if((b=up(e.target,'data-rm',$('acts')))){T.acts.splice(+b.getAttribute('data-rm'),1);acts();return}
+  b=up(e.target,'data-a',$('acts'));if(!b)return;k=b.getAttribute('data-a');
+  if(k==='silly'){draft.name=stageName();draft.color='#'+pick(['c2185b','6a1b9a','00838f','ef6c00','2e7d32','1565c0']);acts();return}
+  if(k==='add'){n=trim($('aname').value);
+    if(!n){$('amsg').innerHTML='<p class="hint">Tap a name or a stage name first.</p>';return}
+    if(BADW.test(n)){$('amsg').innerHTML='<p class="hint">Let&#8217;s pick a family-friendly name.</p>';return}
+    if(n!==draft.name)draft.color='#8e24aa';
+    T.acts.push({name:n,color:draft.color,kind:draft.kind||'Something else',r:{},bone:false});draft={name:'',color:'#8e24aa',kind:''};acts();return}
+  if(k==='start'){T.at=0;T.round='heats';SND.fanfare();stage()}
+  if(k==='menu')menu();
+});
+
+/* one act: intro, the act itself, then judging */
+function cur(){return T.list?T.list[T.at]:T.acts[T.at]}
+function list(){return T.round==='final'?T.list:T.acts}
+function stage(){
+  var a=cur(),n=list().length,h;
+  a.r={};
+  h='<div class="card" style="text-align:center"><p class="hint">'+(T.round==='final'?'Grand final':'Act')+' '+(T.at+1)+' of '+n+'</p>'
+    +'<div class="stage" id="stg"><div class="spot"></div><div class="floor"></div><div class="who2">'+esc(a.name)+'<small>'+esc(a.kind)+'</small></div><div class="clock" id="clk"></div><div class="valance"></div><div class="cur l"></div><div class="cur r"></div></div>'
+    +'<div id="ctl"><button type="button" class="big" data-s="open">Open the curtain</button><button type="button" class="big alt" data-s="sob">Sad backstory</button></div><div id="sob"></div></div>';
+  $('show').innerHTML=h;show('show');
+}
+function clockText(s){var m=Math.floor(s/60),x=s%60;return m+':'+(x<10?'0':'')+x}
+function perform(){
+  var a=cur(),left=S.secs,st=$('stg');a.started=1;
+  st.className='stage open';SND.open();
+  $('ctl').innerHTML='<button type="button" class="big" data-s="done">Finished!</button>';$('sob').innerHTML='';
+  $('clk').innerHTML=clockText(left);
+  clearInterval(tick);tick=setInterval(function(){left--;var c=$('clk');if(!c){clearInterval(tick);return}c.innerHTML=clockText(Math.max(0,left));c.className='clock'+(left<=10?' low':'');if(left===10)SND.ding();if(left<=0)finish(true)},1000);
+}
+function finish(timeUp){
+  clearInterval(tick);tick=null;var st=$('stg');if(st)st.className='stage';
+  SND.clap();$('clk').innerHTML=timeUp?'Time!':'';
+  $('ctl').innerHTML='';setTimeout(judge,1500);
+}
+function judge(){
+  var a=cur(),h='<div class="card"><h2 style="text-align:center">'+esc(a.name)+'</h2><div class="judges">',i;
+  for(i=0;i<3;i++)h+='<div class="judge" id="jd'+i+'">'+JUDGES[i].svg+'<b>'+JUDGES[i].name+'</b><div id="js'+i+'"></div></div>';
+  h+='</div><div id="jpick"></div><div id="votes"></div></div>';
+  $('show').innerHTML=h;window.scrollTo(0,0);a.r={j:[0,0,0],stars:0};
+  if(S.score==='grown')grownPick(0);else{SND.drum();setTimeout(function(){reveal(0)},1300)}
+}
+function sayFor(j,s){var d=JUDGES[j].say;return pick(s<=5?d.lo:s<=8?d.mid:d.hi)}
+function randScore(){var lo=S.mood==='kind'?6:3,s=lo+Math.floor(Math.random()*(11-lo));return s}
+function showScore(j,s){
+  var a=cur();a.r.j[j]=s;
+  $('js'+j).innerHTML='<span class="sc">'+s+'</span><div class="say">'+sayFor(j,s)+'</div>';
+  $('jd'+j).className='judge talk';SND.ding();
+}
+function reveal(j){
+  if(!$('js'+j))return;
+  showScore(j,randScore());
+  if(j<2)setTimeout(function(){reveal(j+1)},1100);else setTimeout(votes,900);
+}
+function grownPick(j){
+  var h='<p class="hint" style="text-align:center">Grown-up: tap '+JUDGES[j].name+'&#8217;s score</p><div class="pick10" style="text-align:center">',i;
+  for(i=1;i<=10;i++)h+='<button type="button" data-p10="'+i+'">'+i+'</button>';
+  $('jpick').innerHTML=h+'</div>';T.pj=j;
+}
+function votes(){
+  var a=cur(),h='<p class="tot">Family vote: tap the stars</p><div class="stars">',i,P=window.Pad,pv=a.r.pv||{},k;
+  for(i=1;i<=5;i++)h+='<button type="button" class="star'+(a.r.stars>=i?' on':'')+'" data-star="'+i+'" aria-label="'+i+(i===1?' star':' stars')+'">&#9733;</button>';
+  h+='</div>';
+  /* CONTROLLERS: every controller is a judge. Y adds a star, X takes one off; the stars are the average */
+  if(P&&P.active()){T.voting=1;P.keyPads(true);padVotes();
+    h+='<p class="hint" style="text-align:center">Judging with controllers: press Y for another star, X to take one off.'+(P.keyOn()?' Keys: R and E, or P and O.':'')+'</p><p class="tot" style="font-size:22px">';
+    for(k in pv)if(pv.hasOwnProperty(k))h+='&#127918;'+(+k+1)+' '+new Array(pv[k]+1).join('&#9733;')+'&#160;&#160; ';
+    h+='</p>'}
+  h+='<p class="tot">Score: '+score(a)+'</p>';
+  if(T.round==='heats'&&T.bones>0&&!a.bone)h+='<button type="button" class="big" style="background:#ffa000;color:#3e2723" data-s="bone">Rex&#8217;s Golden bone</button>';
+  h+=(a.bone&&T.round==='heats')?BONE+'<p class="tot">Golden bone! Straight to the grand final!</p>':'';
+  h+='<button type="button" class="big alt" data-s="next">'+(T.at+1<list().length?'Next act':'See the scores')+'</button>';
+  $('votes').innerHTML=h;
+}
+on($('show'),'click',function(e){
+  var b,a=cur(),k;
+  if((b=up(e.target,'data-p10',$('show')))){showScore(T.pj,+b.getAttribute('data-p10'));if(T.pj<2)grownPick(T.pj+1);else{$('jpick').innerHTML='';votes()}return}
+  if((b=up(e.target,'data-star',$('show')))){a.r.stars=+b.getAttribute('data-star');votes();return}
+  b=up(e.target,'data-s',$('show'));if(!b)return;k=b.getAttribute('data-s');
+  if(k==='open')perform();
+  else if(k==='done')finish(false);
+  else if(k==='sob'){
+    SND.violin();b.disabled=true;
+    $('sob').innerHTML='<div class="sob"><b>&#9835; A tiny violin plays&#8230; &#9835;</b>'+JUDGES[0].name+': '+JUDGES[0].sob+'<br>'+JUDGES[1].name+': '+JUDGES[1].sob+'<br>'+JUDGES[2].name+': '+JUDGES[2].sob+'</div>';
+  }
+  else if(k==='bone'){a.bone=true;T.bones--;SND.bone();votes()}
+  else if(k==='next'){T.voting=0;if(window.Pad)Pad.keyPads(false);T.at++;if(T.at<list().length)stage();else results()}
+});
+
+var pvOn=0;
+function padVotes(){if(pvOn||!window.Pad)return;pvOn=1;Pad.on(function(ev){
+  if(!T||!T.voting||$('show').hidden||ev.pad<0||(ev.btn!=='x'&&ev.btn!=='y'))return;
+  var a=cur(),pv=a.r.pv||(a.r.pv={}),n=0,t=0,k;
+  pv[ev.pad]=Math.max(0,Math.min(5,(pv[ev.pad]||0)+(ev.btn==='y'?1:-1)));
+  for(k in pv)if(pv.hasOwnProperty(k)&&pv[k]){n++;t+=pv[k]}
+  a.r.stars=n?Math.round(t/n):0;votes();return true;
+})}
+function order(l,key){return l.slice().sort(function(x,y){return key(y)-key(x)})}
+function results(){
+  var l=list(),h,i,a,fins,top,n;
+  if(T.round==='final'){for(i=0;i<l.length;i++)l[i].f=score(l[i]);return winner(order(l,function(x){return x.f}),'f')}
+  for(i=0;i<l.length;i++)l[i].h=score(l[i]);
+  l=order(l,function(x){return x.h});
+  h='<div class="card"><h2>The scores</h2><table class="board">';
+  for(i=0;i<l.length;i++)h+='<tr><td>'+(i+1)+'. <b>'+esc(l[i].name)+'</b>'+(l[i].bone?'<span class="gbadge">Golden bone</span>':'')+'<br><small class="hint">'+esc(l[i].kind)+'</small></td><td class="n">'+l[i].h+'</td></tr>';
+  h+='</table>';
+  /* the final: Golden bone acts, then the top scores, up to the final size */
+  fins=[];for(i=0;i<l.length;i++)if(l[i].bone)fins.push(l[i]);
+  n=Math.max(S.fin,fins.length);for(i=0;i<l.length&&fins.length<n;i++)if(!l[i].bone)fins.push(l[i]);
+  T.fins=fins;
+  if(S.fin&&l.length>2&&fins.length>=2){
+    h+='<p class="tot">In the grand final: ';for(i=0;i<fins.length;i++)h+=(i?', ':'')+esc(fins[i].name);
+    h+='</p><button type="button" class="big" data-e="final">On to the grand final!</button><button type="button" class="big alt" data-e="crown">Crown the winner now</button>';
+  }else h+='<button type="button" class="big" data-e="crown">Crown the winner!</button>';
+  $('end').innerHTML=h+'</div>';T.sorted=l;show('end');
+}
+function confetti(){
+  var c=$('conf'),i,el,cols=['#ffc107','#e91e63','#00bcd4','#8bc34a','#ff5722','#9c27b0'];c.innerHTML='';
+  for(i=0;i<70;i++){el=document.createElement('i');el.style.left=Math.floor(Math.random()*100)+'%';el.style.background=cols[i%cols.length];
+    el.style.webkitAnimationDelay=el.style.animationDelay=(Math.random()*1.6).toFixed(2)+'s';c.appendChild(el)}
+  setTimeout(function(){c.innerHTML=''},6000);
+}
+function winner(l,key){
+  var best=l[0][key],w=[],i,h;
+  for(i=0;i<l.length;i++)if(l[i][key]===best)w.push(l[i]);
+  h='<div class="card win">'+TROPHY+'<h2>'+(w.length>1?'It&#8217;s a tie!':'The winner is&#8230;')+'</h2>';
+  for(i=0;i<w.length;i++){h+='<p class="tot" style="font-size:40px">'+esc(w[i].name)+'</p><p class="hint">'+esc(w[i].kind)+', '+best+' points</p>';S.hof.push({name:w[i].name,kind:w[i].kind,at:new Date().getTime()})}
+  if(S.hof.length>30)S.hof=S.hof.slice(S.hof.length-30);save();
+  if(window.Guests&&Guests.on()){var gr=[],gi;for(gi=0;gi<l.length;gi++){if(gi&&l[gi][key]===l[gi-1][key])gr[gr.length-1].push(l[gi].name);else gr.push([l[gi].name])}if(Guests.result('Talent Night',gr))h+='<p class="hint">Points added to tonight&#8217;s board.</p>'}
+  if(window.Pad)Pad.keyPads(false);T.voting=0;
+  h+='<p>Well done to every act tonight. That took courage!</p>'
+    +'<button type="button" class="big" data-e="again">Another show, same acts</button><button type="button" class="big alt" data-e="menu">Back to the start</button></div>';
+  $('end').innerHTML=h;show('end');SND.fanfare();confetti();
+}
+on($('end'),'click',function(e){
+  var b=up(e.target,'data-e',$('end')),k,i;if(!b)return;k=b.getAttribute('data-e');
+  if(k==='final'){T.round='final';T.list=T.fins;T.at=0;for(i=0;i<T.list.length;i++)T.list[i].r={};SND.fanfare();stage()}
+  else if(k==='crown')winner(T.sorted,'h');
+  else if(k==='again'){for(i=0;i<T.acts.length;i++){T.acts[i].r={};T.acts[i].bone=false}T.list=null;T.round='heats';T.at=0;T.bones=S.bones;acts()}
+  else if(k==='menu')menu();
+});
+
+menu();
+window.__TAL={S:S,T:function(){return T},score:score,JUDGES:JUDGES};
+})();
+</script>
+<script>
+/* =====================================================================
+   TYPING PREVIEW: when a text box is in use, a big copy of what you type
+   sits at the top of the screen, so the fridge keyboard can't hide it.
+   The same as the other pages'. Remove this block, its CSS and the #tp HTML.
+   ===================================================================== */
+(function(){
+  var el=null,timer=null,d=document;
+  function $(id){return d.getElementById(id)}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+  function wants(t){if(!t||!t.tagName)return false;var g=t.tagName,ty=(t.getAttribute('type')||'text').toLowerCase();if(g==='TEXTAREA')return true;return g==='INPUT'&&(ty==='text'||ty==='search'||ty==='')}
+  function draw(){
+    var box=$('tpt'),v,at,c=d.createElement('i');if(!el)return;v=el.value||'';
+    at=typeof el.selectionStart==='number'?el.selectionStart:v.length;if(at>v.length)at=v.length;
+    box.innerHTML='';
+    if(v){box.appendChild(d.createTextNode(v.slice(0,at)));box.appendChild(c);box.appendChild(d.createTextNode(v.slice(at)));box.className=''}
+    else{box.appendChild(c);box.appendChild(d.createTextNode(el.getAttribute('placeholder')||'Start typing'));box.className='empty'}
+  }
+  function show(t){el=t;$('tpl').innerHTML=esc(t.getAttribute('aria-label')||t.getAttribute('placeholder')||'Typing').replace(/&amp;#8217;/g,'&#8217;');draw();$('tp').hidden=false;
+    clearInterval(timer);timer=setInterval(function(){if(d.activeElement!==el)hide();else draw()},400)}
+  function hide(){clearInterval(timer);timer=null;el=null;$('tp').hidden=true}
+  function inn(e){var t=e.target;if(wants(t)&&el!==t)show(t)}
+  function out(e){if(e.target===el)setTimeout(function(){if(d.activeElement!==el)hide()},50)}
+  d.addEventListener('focus',inn,true);d.addEventListener('focusin',inn,false);
+  d.addEventListener('blur',out,true);d.addEventListener('focusout',out,false);
+  function typed(e){if(e.target===el)draw()}
+  d.addEventListener('input',typed,false);d.addEventListener('keyup',typed,false);
+  $('tp').addEventListener('mousedown',function(e){e.preventDefault()},false);
+  $('tp').addEventListener('click',function(){var t=el;hide();if(t&&t.blur)t.blur()},false);
+})();
+</script>
+<script>
+/* =====================================================================
+   TAP SCROLL: the fridge doesn't pass on swipes, so two round buttons at
+   the bottom right move the page when it is taller than the screen.
+   Remove this script block and the TAP SCROLL CSS block to take it away.
+   ===================================================================== */
+(function(){
+  'use strict';
+  var pb=null;
+  function top(){return window.pageYOffset||document.documentElement.scrollTop||document.body.scrollTop||0}
+  function check(){
+    var h=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight),v=window.innerHeight,t=top(),j;
+    if(!pb){pb=document.createElement('div');pb.id='tspage';pb.innerHTML='<button type="button" data-tp="-1" aria-label="Page up">&#9650;</button><button type="button" data-tp="1" aria-label="Page down">&#9660;</button>';document.body.appendChild(pb)}
+    pb.hidden=!(h>v+8);j=pb.getElementsByTagName('button');j[0].disabled=t<4;j[1].disabled=t+v>=h-4;
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target;while(b&&b.nodeType===1&&!b.getAttribute('data-tp'))b=b.parentNode;
+    if(!b||b.nodeType!==1)return;window.scrollBy(0,Math.round(window.innerHeight*0.7)*(+b.getAttribute('data-tp')));setTimeout(check,350);
+  },false);
+  window.addEventListener('resize',check,false);window.addEventListener('scroll',check,false);
+  setInterval(check,1500);setTimeout(check,300);
+})();
+</script>
+<script src="pad.js?v=202612170915"></script>
+</body>
+</html>

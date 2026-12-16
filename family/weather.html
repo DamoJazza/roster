@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="core.js?v=202612170915"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Weather</title>
+<!--
+  Weather for the family fridge: today and tomorrow, with what to wear.
+  One self-contained page: ES5 JavaScript and plain CSS for the 2016 fridge browser.
+  Forecasts come from Open-Meteo (open-meteo.com, free, no account, CC BY 4.0 data).
+  The town is picked on this screen and kept only in this screen's own storage;
+  the public page holds no address. Only the town's map point is sent to Open-Meteo.
+  Blocks (each can be removed alone):
+    TOWNS: the list of towns to pick from (add a line to add a town)
+    FETCH: asks Open-Meteo every 30 minutes, keeps the last answer for when the internet is down
+    SHOW: now, today, tomorrow, the next hours, what to wear
+    IDLE: after 3 quiet minutes, back to the home page
+-->
+<style>
+/* ===== BASE ===== */
+[hidden]{display:none!important}
+*{-webkit-box-sizing:border-box;box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#eaf3fb;background:-webkit-linear-gradient(170deg,#e3f2fd 0%,#fff8e1 60%,#fde9de 100%);background:linear-gradient(170deg,#e3f2fd 0%,#fff8e1 60%,#fde9de 100%);background-attachment:fixed;color:#1d2633;font-family:"SamsungOne","Samsung Sans",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:18px;font-weight:500;line-height:1.4;min-height:100vh}
+button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+.card{background:rgba(255,255,255,.92);border:2px solid #dbe6f0;border-radius:26px;box-shadow:0 8px 22px rgba(20,40,70,.12);padding:20px;margin-bottom:16px;-webkit-animation:rise .5s ease-out both;animation:rise .5s ease-out both}
+@-webkit-keyframes rise{from{opacity:0;-webkit-transform:translateY(22px)}to{opacity:1;-webkit-transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@-webkit-keyframes bob{0%,100%{-webkit-transform:translateY(0)}50%{-webkit-transform:translateY(-6px)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+/* ===== TOP BAR ===== */
+#top{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:14px}
+#top h1{margin:0 0 0 14px;font-size:40px;font-weight:900}
+.hb{display:inline-block;background:#233142;border:2px solid #56657a;color:#ffffff;border-radius:14px;min-height:56px;padding:10px 18px;font-weight:800;font-size:20px;text-decoration:none}
+.hb svg{width:22px;height:22px;vertical-align:-4px;margin-right:6px}
+#town{margin-left:auto;background:#1e6fd9;border-color:#64a0ee}
+
+/* ===== TOWNS ===== */
+#pickt .q{font-size:28px;font-weight:900;margin:0 0 12px}
+.towns{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -5px}
+.towns button{-webkit-flex:1 1 30%;flex:1 1 30%;margin:5px;min-height:64px;border:2px solid #dbe6f0;border-radius:16px;background:#ffffff;font-size:22px;font-weight:800}
+.towns button.on{background:#1e6fd9;color:#ffffff;border-color:#1e6fd9}
+
+/* ===== SHOW ===== */
+.now{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center}
+.now .wi{width:150px;height:150px;-webkit-flex:none;flex:none;-webkit-animation:bob 4s ease-in-out infinite;animation:bob 4s ease-in-out infinite}
+.now .nt{margin-left:18px}
+.now .deg{font-size:96px;font-weight:900;line-height:1}
+.now .lab{font-size:28px;font-weight:800}
+.now .sub{font-size:20px;font-weight:700;color:#4b5664}
+.days{display:-webkit-flex;display:flex;margin:0 -8px}
+.day{-webkit-flex:1 1 0;flex:1 1 0;margin:0 8px 16px}
+.day h2{margin:0 0 6px;font-size:26px;font-weight:900}
+.day .wi{width:80px;height:80px;float:right}
+.day .hl{font-size:40px;font-weight:900}
+.day .hl span{font-size:.6em;color:#6b7684;margin-left:8px}
+.day p{margin:6px 0 0;font-size:20px;font-weight:700;color:#3b4654}
+.wear{border-left:10px solid #f29d12}
+.wear h2{margin:0 0 6px;font-size:26px;font-weight:900}
+.wear p{margin:0;font-size:24px;font-weight:700}
+.hours{display:-webkit-flex;display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px}
+.hr{-webkit-flex:none;flex:none;width:86px;text-align:center;font-weight:800}
+.hr .t{font-size:16px;color:#6b7684}
+.hr .wi{width:48px;height:48px;display:block;margin:4px auto}
+.hr .d{font-size:22px}
+.hr .r{font-size:15px;color:#1e6fd9}
+.note{font-size:15px;font-weight:700;color:#6b7684;text-align:center;margin:4px 0 12px}
+.err{border-left:10px solid #c62828;font-size:22px;font-weight:700}
+/* weather pictures */
+.wi .su{fill:#ffc83d}
+.wi .sr{stroke:#ffb300;stroke-width:3;stroke-linecap:round}
+.wi .mo{fill:#ffe9a8}
+.wi .cl{fill:#ffffff;stroke:#90a4ae;stroke-width:2.5}
+.wi .cd{fill:#b0bec5;stroke:#78909c;stroke-width:2.5}
+.wi .rn{stroke:#1e6fd9;stroke-width:3;stroke-linecap:round}
+.wi .sn{fill:#90caf9}
+.wi .bt{fill:#ffb300}
+.wi .fg{stroke:#90a4ae;stroke-width:4;stroke-linecap:round}
+
+/* ===== FRIDGE FIT ===== */
+html.fit .now .wi{width:200px;height:200px}
+html.fit .now .deg{font-size:130px}
+@media (max-width:640px){.days{display:block}.now .deg{font-size:72px}.now .wi{width:110px;height:110px}}
+/* ===== TAP SCROLL: arrow buttons for anything that scrolls (the fridge doesn't pass on swipes). Remove with its script block. ===== */
+.tsbar{display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center;margin:.3em 0}
+.tsbar button{min-width:3.4em;min-height:2.6em;margin:0 .3em;border-radius:.7em;background:#233142;color:#ffffff;font-weight:900;font-size:1.05em;border:0;cursor:pointer}
+#tspage{position:fixed;right:.4em;bottom:.6em;z-index:15;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
+#tspage button{width:2.9em;height:2.9em;margin-top:.35em;border-radius:50%;background:#233142;background:rgba(35,49,66,.82);color:#ffffff;font-size:1.15em;border:2px solid #ffffff;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#tspage button[disabled]{opacity:.3}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="top">
+    <a class="hb" href="./"><svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Home</a>
+    <h1>Weather</h1>
+    <button type="button" class="hb" id="town" hidden>Change town</button>
+  </div>
+  <div id="pickt" class="card" hidden></div>
+  <div id="show"></div>
+</div>
+<script src="family.js?v=202612170915"></script>
+<script src="fit.js?v=202612170915"></script>
+<script>
+(function(){
+'use strict';
+function $(id){return document.getElementById(id)}
+function on(el,ev,fn){el.addEventListener(ev,fn,false)}
+function pad(n){return (n<10?'0':'')+n}
+function fit(){
+  var w=window.innerWidth,h=window.innerHeight,f=h>w*1.2&&w>=1000,z=f?Math.max(0.8,Math.min(2.4,w/1080)):1;
+  document.documentElement.className=f?'fit':'';document.body.style.zoom=f?String(z):'';
+}
+
+/* =====================================================================
+   TOWNS: [name, latitude, longitude]. Town centres only.
+   ===================================================================== */
+var TOWNS=[['Whang&#257;rei',-35.73,174.32],['Auckland',-36.85,174.76],['Pukekohe',-37.20,174.90],['Hamilton',-37.79,175.28],['Tauranga',-37.69,176.17],
+  ['Rotorua',-38.14,176.25],['Taup&#333;',-38.69,176.07],['Gisborne',-38.66,178.02],['Napier',-39.49,176.91],['Hastings',-39.64,176.84],
+  ['New Plymouth',-39.06,174.08],['Whanganui',-39.93,175.05],['Palmerston North',-40.35,175.61],['Masterton',-40.95,175.66],['Wellington',-41.29,174.78],
+  ['Nelson',-41.27,173.28],['Blenheim',-41.51,173.96],['Greymouth',-42.45,171.21],['Christchurch',-43.53,172.64],['Timaru',-44.40,171.25],
+  ['Queenstown',-45.03,168.66],['Dunedin',-45.87,170.50],['Invercargill',-46.41,168.35]];
+var KEY='family-weather';
+function store(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){return {}}}
+function keep(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+function pickTowns(){
+  var s=store(),h='<div class="q">Which town is closest?</div><div class="towns">',i;
+  for(i=0;i<TOWNS.length;i++)h+='<button type="button" data-t="'+i+'"'+(s.town===i?' class="on"':'')+'>'+TOWNS[i][0]+'</button>';
+  $('pickt').innerHTML=h+'</div><p class="note">Kept on this screen only.</p>';$('pickt').hidden=false;$('show').innerHTML='';$('town').hidden=true;
+}
+on($('pickt'),'click',function(e){
+  var b=e.target;while(b&&b!==this&&!b.getAttribute('data-t'))b=b.parentNode;if(!b||b===this)return;
+  var s=store();s.town=+b.getAttribute('data-t');s.data=null;s.at=0;keep(s);$('pickt').hidden=true;load(true);
+});
+on($('town'),'click',pickTowns);
+
+/* =====================================================================
+   FETCH: Open-Meteo, every 30 minutes; the last answer is kept
+   ===================================================================== */
+function load(force){
+  var s=store(),t=TOWNS[s.town],x;
+  if(!t){pickTowns();return}
+  $('town').hidden=false;
+  if(s.data)show(s);
+  if(!force&&s.data&&new Date().getTime()-s.at<30*60000)return;
+  x=new XMLHttpRequest();
+  x.open('GET','https://api.open-meteo.com/v1/forecast?latitude='+t[1]+'&longitude='+t[2]
+    +'&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day'
+    +'&hourly=temperature_2m,precipitation_probability,weather_code,is_day'
+    +'&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max,wind_speed_10m_max'
+    +'&timezone=Pacific%2FAuckland&forecast_days=3',true);
+  x.timeout=15000;
+  x.onreadystatechange=function(){
+    if(x.readyState!==4)return;
+    var d=null;try{if(x.status===200)d=JSON.parse(x.responseText)}catch(e){}
+    var s2=store();
+    if(d&&d.daily&&d.current){s2.data=d;s2.at=new Date().getTime();keep(s2);show(s2)}
+    else if(!s2.data)$('show').innerHTML='<div class="card err">The weather didn&#8217;t load. Is the internet on? I&#8217;ll try again in a minute.</div>';
+  };
+  try{x.send()}catch(e){}
+}
+
+/* =====================================================================
+   SHOW: now, today, tomorrow, the next hours, what to wear
+   ===================================================================== */
+function kind(c){
+  if(c===0)return ['Clear','sun'];if(c===1)return ['Mostly clear','sun'];if(c===2)return ['Partly cloudy','part'];if(c===3)return ['Cloudy','cloud'];
+  if(c===45||c===48)return ['Foggy','fog'];if(c>=51&&c<=57)return ['Drizzle','rain'];if(c>=61&&c<=67)return ['Rain','rain'];
+  if(c>=71&&c<=77)return ['Snow','snow'];if(c>=80&&c<=82)return ['Showers','rain'];if(c===85||c===86)return ['Snow showers','snow'];
+  if(c>=95)return ['Thunderstorms','storm'];return ['Cloudy','cloud'];
+}
+function icon(c,day){
+  var k=kind(c)[1],sun='<g class="sr"><path d="M34 6v6M34 48v6M10 30h6M52 30h6M17 13l4 4M47 43l4 4M17 47l4-4M47 17l4-4"/></g><circle class="su" cx="34" cy="30" r="12"/>',
+    cl='<path class="cl" d="M22 58h34a11 11 0 0 0 0-22 15 15 0 0 0-28 4 9 9 0 0 0-6 18z"/>',cd='<path class="cd" d="M22 54h34a11 11 0 0 0 0-22 15 15 0 0 0-28 4 9 9 0 0 0-6 18z"/>',
+    h='<svg class="wi" viewBox="0 0 80 80" aria-hidden="true">';
+  if(day===0&&(k==='sun'||k==='part'))sun='<path class="mo" d="M40 12a18 18 0 1 0 14 30 15 15 0 0 1-14-30z"/>';
+  if(k==='sun')h+=sun;
+  else if(k==='part')h+=sun+cl;
+  else if(k==='cloud')h+=cl;
+  else if(k==='fog')h+='<g class="fg"><path d="M14 30h52M10 42h60M18 54h44"/></g>';
+  else if(k==='rain')h+=cd+'<g class="rn"><path d="M28 62l-3 8M40 62l-3 8M52 62l-3 8"/></g>';
+  else if(k==='snow')h+=cd+'<circle class="sn" cx="28" cy="66" r="3.5"/><circle class="sn" cx="40" cy="70" r="3.5"/><circle class="sn" cx="52" cy="66" r="3.5"/>';
+  else if(k==='storm')h+=cd+'<path class="bt" d="M42 56l-8 12h7l-4 10 12-15h-7l4-7z"/>';
+  return h+'</svg>';
+}
+function wear(mx,rain,uv,wind){
+  var a=[];
+  if(mx<12)a.push('Wear a warm jacket.');else if(mx<17)a.push('Wear a jumper or a jacket.');else if(mx<22)a.push('Wear a T-shirt, and take a jumper for later.');else a.push('Wear a T-shirt and shorts.');
+  if(rain>=50)a.push('Take a raincoat.');else if(rain>=30)a.push('Pop a raincoat in your bag, just in case.');
+  if(uv>=6)a.push('Put on sunscreen and a hat, because the sun is strong.');else if(uv>=3)a.push('Put on sunscreen and a hat.');
+  if(wind>=40)a.push('Hold on to your hat: it&#8217;s windy.');
+  return a.join(' ');
+}
+function show(s){
+  var d=s.data,t=TOWNS[s.town],c=d.current,dl=d.daily,h='',i,k,now=new Date(),hh=d.hourly,start=-1,n=0,at=new Date(s.at);
+  k=kind(c.weather_code);
+  h+='<div class="card"><div class="now">'+icon(c.weather_code,c.is_day)+'<div class="nt"><div class="deg">'+Math.round(c.temperature_2m)+'&#176;</div>'
+    +'<div class="lab">'+k[0]+' in '+t[0]+'</div><div class="sub">Feels like '+Math.round(c.apparent_temperature)+'&#176;, wind '+Math.round(c.wind_speed_10m)+' km/h</div></div></div></div>';
+  h+='<div class="card wear"><h2>What to wear today</h2><p>'+wear(dl.temperature_2m_max[0],dl.precipitation_probability_max[0]||0,dl.uv_index_max[0]||0,dl.wind_speed_10m_max[0]||0)+'</p></div>';
+  h+='<div class="days">';
+  for(i=0;i<2;i++){
+    h+='<div class="card day"><h2>'+(i?'Tomorrow':'Today')+'</h2>'+icon(dl.weather_code[i],1)
+      +'<div class="hl">'+Math.round(dl.temperature_2m_max[i])+'&#176;<span>'+Math.round(dl.temperature_2m_min[i])+'&#176;</span></div>'
+      +'<p>'+kind(dl.weather_code[i])[0]+'</p><p>Rain chance '+(dl.precipitation_probability_max[i]||0)+'%</p><p>UV '+Math.round(dl.uv_index_max[i]||0)+'</p></div>';
+  }
+  h+='</div>';
+  /* the next 12 hours (times are New Zealand time, as Open-Meteo sends them) */
+  var nz=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate())+'T'+pad(now.getHours());
+  for(i=0;i<hh.time.length;i++)if(hh.time[i].slice(0,13)>=nz){start=i;break}
+  if(start>=0){
+    h+='<div class="card"><div class="hours">';
+    for(i=start;i<hh.time.length&&n<12;i++,n++){
+      var hr=+hh.time[i].slice(11,13);
+      h+='<div class="hr"><div class="t">'+(n?(hr%12||12)+(hr<12?'am':'pm'):'Now')+'</div>'+icon(hh.weather_code[i],hh.is_day[i])+'<div class="d">'+Math.round(hh.temperature_2m[i])+'&#176;</div><div class="r">'+(hh.precipitation_probability[i]||0)+'%</div></div>';
+    }
+    h+='</div></div>';
+  }
+  h+='<p class="note">Updated '+(at.getHours()%12||12)+':'+pad(at.getMinutes())+(at.getHours()<12?'am':'pm')+'. Weather data by Open-Meteo.com</p>';
+  $('show').innerHTML=h;
+}
+
+/* =====================================================================
+   IDLE: after 3 quiet minutes, back to the home page
+   ===================================================================== */
+var last=new Date().getTime();
+function poke(){last=new Date().getTime()}
+on(document,'touchstart',poke);on(document,'mousedown',poke);
+setInterval(function(){if(new Date().getTime()-last>=3*60000)location.href='./';else load(false)},60000);
+
+fit();on(window,'resize',fit);load(false);
+})();
+</script>
+<script>
+/* =====================================================================
+   TAP SCROLL: the fridge doesn't pass on swipes, so anything that scrolls
+   gets arrow buttons. A strip (left/right or up/down) goes under a box that
+   scrolls, and two round buttons at the bottom right move the whole page
+   when it is taller than the screen. Remove this script block and the
+   TAP SCROLL CSS block to take it away.
+   ===================================================================== */
+(function(){
+  'use strict';
+  var BOXES=[['.hours','x']];   /* [css selector, 'x' or 'y'] for boxes that scroll */
+  var PAGE=null;     /* function giving the element that scrolls the page */
+  function each(sel,fn){var l=document.querySelectorAll(sel),i;for(i=0;i<l.length;i++)fn(l[i])}
+  function over(el,ax){return ax==='x'?el.scrollWidth>el.clientWidth+4:el.scrollHeight>el.clientHeight+4}
+  function bar(el,ax){
+    var b=el.nextSibling;
+    if(b&&b.nodeType===1&&b.className==='tsbar')return b;
+    b=document.createElement('div');b.className='tsbar';b.setAttribute('data-ax',ax);
+    b.innerHTML=ax==='x'?'<button type="button" data-ts="-1" aria-label="Scroll left">&#9664;</button><button type="button" data-ts="1" aria-label="Scroll right">&#9654;</button>'
+      :'<button type="button" data-ts="-1" aria-label="Scroll up">&#9650;</button><button type="button" data-ts="1" aria-label="Scroll down">&#9660;</button>';
+    el.parentNode.insertBefore(b,el.nextSibling);return b;
+  }
+  function pageEl(){var p=PAGE&&PAGE();return p||document.scrollingElement||document.documentElement}
+  function pageView(p){return p===document.documentElement||p===document.body||p===document.scrollingElement?window.innerHeight:p.clientHeight}
+  function pageTop(p){return p===document.documentElement||p===document.body||p===document.scrollingElement?(window.pageYOffset||document.documentElement.scrollTop||document.body.scrollTop||0):p.scrollTop}
+  function pageMove(p,d){
+    var v=Math.round(pageView(p)*0.7)*d;
+    if(p===document.documentElement||p===document.body||p===document.scrollingElement)window.scrollBy(0,v);else p.scrollTop+=v;
+  }
+  var pb=null;
+  function check(){
+    var i,j;
+    for(i=0;i<BOXES.length;i++)(function(ax){each(BOXES[i][0],function(el){
+      var o=over(el,ax),b=el.nextSibling;
+      if(o)bar(el,ax).hidden=false;
+      else if(b&&b.nodeType===1&&b.className==='tsbar')b.hidden=true;
+    })})(BOXES[i][1]);
+    var p=pageEl(),h=p.scrollHeight,v=pageView(p),t=pageTop(p);
+    if(!pb){pb=document.createElement('div');pb.id='tspage';pb.innerHTML='<button type="button" data-tp="-1" aria-label="Page up">&#9650;</button><button type="button" data-tp="1" aria-label="Page down">&#9660;</button>';document.body.appendChild(pb)}
+    pb.hidden=!(h>v+8)||(window.getComputedStyle(p).visibility==='hidden');
+    j=pb.getElementsByTagName('button');j[0].disabled=t<4;j[1].disabled=t+v>=h-4;
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target,el,ax,d;
+    while(b&&b.nodeType===1&&!b.getAttribute('data-ts')&&!b.getAttribute('data-tp'))b=b.parentNode;
+    if(!b||b.nodeType!==1)return;
+    if(b.getAttribute('data-tp')){pageMove(pageEl(),+b.getAttribute('data-tp'));setTimeout(check,350);return}
+    d=+b.getAttribute('data-ts');el=b.parentNode.previousSibling;ax=b.parentNode.getAttribute('data-ax');if(!el)return;
+    if(ax==='x')el.scrollLeft+=Math.round(el.clientWidth*0.75)*d;else el.scrollTop+=Math.round(el.clientHeight*0.75)*d;
+  },false);
+  window.addEventListener('resize',check,false);
+  window.addEventListener('scroll',check,false);
+  setInterval(check,1500);setTimeout(check,300);
+})();
+</script>
+<script src="pad.js?v=202612170915"></script>
+</body>
+</html>
