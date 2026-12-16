@@ -48,7 +48,10 @@ var SDEF={
   owe:1,               /* giving a walk away writes an IOU back */
   iouBoth:0,           /* using an IOU also needs the PIN of the kid who owes */
   home:1,              /* show balances on the Home tile */
-  cap:0                /* biggest game ask in dollars (0 = no limit) */
+  cap:0,               /* biggest game ask in dollars (0 = no limit) */
+  xlock:1,             /* presents wrapped in Nov or Dec wait for Christmas morning (0 = open any time) */
+  xday:25,             /* the day in December they open: 25, or 24 for Christmas Eve */
+  xhr:6                /* the hour they open, 24-hour clock */
 };
 function now(){return new Date().getTime()}
 function lsg(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}}
@@ -179,11 +182,29 @@ function week(start){
 /* ------------------------------- MONEY ------------------------------ */
 function money(c){c=Math.round(c||0);var neg=c<0,x=Math.abs(c),d=Math.floor(x/100),r=x%100;return (neg?'-':'')+'$'+String(d).replace(/\B(?=(\d{3})+(?!\d))/g,',')+(r?'.'+pad(r):'')}
 
+/* --------------------------- CHRISTMAS LOCK --------------------------
+   A present wrapped in November or December, before the opening time,
+   stays shut until Christmas morning (day and hour under Settings; a
+   grown-up can switch the lock off there to let presents open now).
+   Presents wrapped at other times of year open straight away.
+   To remove: delete this block and the two lines in api that name it;
+   the pages check that giftLocked exists before using it.
+   -------------------------------------------------------------------- */
+function giftOpens(g){var S=sets(),w,o;if(!S.xlock||!g||!g.t)return 0;w=new Date(g.t);if(w.getMonth()<10)return 0;
+  o=new Date(w.getFullYear(),11,S.xday,S.xhr,0,0).getTime();return g.t<o?o:0}
+function giftLocked(g){var o=giftOpens(g);return o&&now()<o?o:0}
+function hourWords(h){return h===0?'midnight':h===12?'midday':(h%12)+(h<12?'am':'pm')}
+function opensWords(o){var d=Math.round((day0(new Date(o)).getTime()-day0(new Date()).getTime())/86400000),S=sets(),day=S.xday===24?'Christmas Eve':'Christmas Day';
+  if(d<=0)return 'opens at '+hourWords(new Date(o).getHours())+' today';
+  return 'opens on '+day+', '+d+' '+(d===1?'sleep':'sleeps')+' to go'}
+function lockedCount(st,kid){var i,n=0,g=st.gifts;for(i=0;i<g.length;i++)if(!g[i].open&&(!kid||g[i].kid===kid)&&giftLocked(g[i]))n++;return n}
+
 /* ------------------------------ HOME TILE --------------------------- */
 function tileText(){
   var s=state(),i,n=0,w=0,a=[],k;
   for(i=0;i<s.gifts.length;i++)if(!s.gifts[i].open)n++;
   for(i=0;i<s.req.length;i++)if(s.req[i].st==='wait')w++;
+  if(n&&lockedCount(s)===n){for(i=0;i<s.gifts.length;i++)if(!s.gifts[i].open){k=giftLocked(s.gifts[i]);break}return n+' '+(n===1?'present':'presents')+' under the tree, '+opensWords(k)}
   if(n)return n+' '+(n===1?'present':'presents')+' to open';
   if(w)return w+' game '+(w===1?'ask':'asks')+' waiting for a grown-up';
   if(!sets().home)return 'Game credit and walk swaps';
@@ -206,6 +227,7 @@ function restore(b){
 var api={KIDS:KIDS,GROWN:GROWN,sets:sets,setSet:setSet,SDEF:SDEF,person:person,nm:nm,
   log:logAll,add:add,check:check,state:state,bal:bal,
   baseWalker:baseWalker,swapFor:swapFor,walker:walker,ticked:ticked,week:week,money:money,tileText:tileText,
-  backup:backup,restore:restore,dkey:dkey,fromKey:fromKey,addDays:addDays,day0:day0};
+  backup:backup,restore:restore,dkey:dkey,fromKey:fromKey,addDays:addDays,day0:day0,
+  giftOpens:giftOpens,giftLocked:giftLocked,opensWords:opensWords,lockedCount:lockedCount};
 window.Wallet=api;
 })();
