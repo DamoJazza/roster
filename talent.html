@@ -215,7 +215,8 @@ var last=new Date().getTime();
 (function(){var ev=['touchstart','mousedown','keydown'],i;for(i=0;i<ev.length;i++)document.addEventListener(ev[i],function(){last=new Date().getTime()},true)})();
 setInterval(function(){if($('show').hidden&&new Date().getTime()-last>=10*60000)location.href='./'},15000);
 var BADW=/\b(sex\w*|nude|naked|porn\w*|drug\w*|kill\w*|murder\w*|gun\w*|bomb\w*|nazi\w*|shit\w*|fuck\w*|bitch\w*|bastard\w*|dick|cock|cunt\w*|arse\w*|ass|asshole\w*|piss\w*|wank\w*|slut\w*|whore\w*|crap)\b/i;
-function people(){var w=load('family-who',{}),P=w&&w.people||{},out=[],k;for(k in P)if(P.hasOwnProperty(k))out.push({name:P[k].name,color:P[k].color||'#8e24aa'});return out}
+function people(){var w=load('family-who',{}),P=w&&w.people||{},out=[],k,G=window.Guests?Guests.list():[],i,have={};for(k in P)if(P.hasOwnProperty(k)){out.push({name:P[k].name,color:P[k].color||'#8e24aa'});have[P[k].name]=1}
+  for(i=0;i<G.length;i++)if(!have[G[i].nick])out.push({name:G[i].nick,color:G[i].col});return out} /* tonight's guests (guests.js) join the list during a visit */
 
 /* =====================================================================
    SETTINGS (saved on this screen in 'family-talent', with the winners list)
@@ -403,9 +404,15 @@ function grownPick(j){
   $('jpick').innerHTML=h+'</div>';T.pj=j;
 }
 function votes(){
-  var a=cur(),h='<p class="tot">Family vote: tap the stars</p><div class="stars">',i;
+  var a=cur(),h='<p class="tot">Family vote: tap the stars</p><div class="stars">',i,P=window.Pad,pv=a.r.pv||{},k;
   for(i=1;i<=5;i++)h+='<button type="button" class="star'+(a.r.stars>=i?' on':'')+'" data-star="'+i+'" aria-label="'+i+(i===1?' star':' stars')+'">&#9733;</button>';
-  h+='</div><p class="tot">Score: '+score(a)+'</p>';
+  h+='</div>';
+  /* CONTROLLERS: every controller is a judge. Y adds a star, X takes one off; the stars are the average */
+  if(P&&P.active()){T.voting=1;P.keyPads(true);padVotes();
+    h+='<p class="hint" style="text-align:center">Judging with controllers: press Y for another star, X to take one off.'+(P.keyOn()?' Keys: R and E, or P and O.':'')+'</p><p class="tot" style="font-size:22px">';
+    for(k in pv)if(pv.hasOwnProperty(k))h+='&#127918;'+(+k+1)+' '+new Array(pv[k]+1).join('&#9733;')+'&#160;&#160; ';
+    h+='</p>'}
+  h+='<p class="tot">Score: '+score(a)+'</p>';
   if(T.round==='heats'&&T.bones>0&&!a.bone)h+='<button type="button" class="big" style="background:#ffa000;color:#3e2723" data-s="bone">Ted&#8217;s Golden bone</button>';
   h+=(a.bone&&T.round==='heats')?BONE+'<p class="tot">Golden bone! Straight to the grand final!</p>':'';
   h+='<button type="button" class="big alt" data-s="next">'+(T.at+1<list().length?'Next act':'See the scores')+'</button>';
@@ -423,9 +430,17 @@ on($('show'),'click',function(e){
     $('sob').innerHTML='<div class="sob"><b>&#9835; A tiny violin plays&#8230; &#9835;</b>'+JUDGES[0].name+': '+JUDGES[0].sob+'<br>'+JUDGES[1].name+': '+JUDGES[1].sob+'<br>'+JUDGES[2].name+': '+JUDGES[2].sob+'</div>';
   }
   else if(k==='bone'){a.bone=true;T.bones--;SND.bone();votes()}
-  else if(k==='next'){T.at++;if(T.at<list().length)stage();else results()}
+  else if(k==='next'){T.voting=0;if(window.Pad)Pad.keyPads(false);T.at++;if(T.at<list().length)stage();else results()}
 });
 
+var pvOn=0;
+function padVotes(){if(pvOn||!window.Pad)return;pvOn=1;Pad.on(function(ev){
+  if(!T||!T.voting||$('show').hidden||ev.pad<0||(ev.btn!=='x'&&ev.btn!=='y'))return;
+  var a=cur(),pv=a.r.pv||(a.r.pv={}),n=0,t=0,k;
+  pv[ev.pad]=Math.max(0,Math.min(5,(pv[ev.pad]||0)+(ev.btn==='y'?1:-1)));
+  for(k in pv)if(pv.hasOwnProperty(k)&&pv[k]){n++;t+=pv[k]}
+  a.r.stars=n?Math.round(t/n):0;votes();return true;
+})}
 function order(l,key){return l.slice().sort(function(x,y){return key(y)-key(x)})}
 function results(){
   var l=list(),h,i,a,fins,top,n;
@@ -457,6 +472,8 @@ function winner(l,key){
   h='<div class="card win">'+TROPHY+'<h2>'+(w.length>1?'It&#8217;s a tie!':'The winner is&#8230;')+'</h2>';
   for(i=0;i<w.length;i++){h+='<p class="tot" style="font-size:40px">'+esc(w[i].name)+'</p><p class="hint">'+esc(w[i].kind)+', '+best+' points</p>';S.hof.push({name:w[i].name,kind:w[i].kind,at:new Date().getTime()})}
   if(S.hof.length>30)S.hof=S.hof.slice(S.hof.length-30);save();
+  if(window.Guests&&Guests.on()){var gr=[],gi;for(gi=0;gi<l.length;gi++){if(gi&&l[gi][key]===l[gi-1][key])gr[gr.length-1].push(l[gi].name);else gr.push([l[gi].name])}if(Guests.result('Talent Night',gr))h+='<p class="hint">Points added to tonight&#8217;s board.</p>'}
+  if(window.Pad)Pad.keyPads(false);T.voting=0;
   h+='<p>Well done to every act tonight. That took courage!</p>'
     +'<button type="button" class="big" data-e="again">Another show, same acts</button><button type="button" class="big alt" data-e="menu">Back to the start</button></div>';
   $('end').innerHTML=h;show('end');SND.fanfare();confetti();
@@ -527,5 +544,7 @@ window.__TAL={S:S,T:function(){return T},score:score,JUDGES:JUDGES};
   setInterval(check,1500);setTimeout(check,300);
 })();
 </script>
+<script src="guests.js?v=1"></script>
+<script src="pad.js?v=2"></script>
 </body>
 </html>

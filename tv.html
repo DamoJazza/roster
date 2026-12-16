@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Couch mode</title>
+<!-- =====================================================================
+     COUCH MODE (tv.html): the family screen for the TV in the lounge.
+     Big text you can read from the couch: whose day it is, who walks Ted,
+     the week's jobs, what's coming up and the Family bank. Big tiles open
+     the buzzer games and the rest of the site.
+     Driven by a game controller (d-pad, A, B), a TV remote or keyboard
+     (arrows, Enter, Esc), or a mouse. The control is pad.js.
+     Opening this page sets Couch mode on this screen only, so B and Start
+     come back here from any page. The fridge never opens it, so the fridge
+     is unchanged. Turn it off again under Settings on this page.
+     Calendar events and the bank are saved on each screen, so this shows
+     what was added on this computer. The roster is worked out the same
+     everywhere. To remove Couch mode, delete this file (and pad.js's line
+     on each page if pads are no longer wanted).
+     ===================================================================== -->
+<style>
+html,body{margin:0;height:100%;background:#120d1f;overflow:hidden;font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#fff7ea}
+*{box-sizing:border-box}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;-webkit-transform-origin:0 0;transform-origin:0 0;
+  background:radial-gradient(ellipse at 15% 0%,#3b2a6e 0%,rgba(59,42,110,0) 55%),radial-gradient(ellipse at 100% 100%,#6e2a4f 0%,rgba(110,42,79,0) 50%),#140f24;padding:44px 56px;font-size:20px}
+html.sz2 #stage{font-size:22.5px}html.sz3 #stage{font-size:25px}
+#top{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:end;-webkit-align-items:flex-end;align-items:flex-end;-webkit-box-pack:justify;-webkit-justify-content:space-between;justify-content:space-between;margin-bottom:30px}
+#greet{font-size:2.9em;font-weight:800;letter-spacing:.01em}
+#date{font-size:1.5em;color:#d9c8ff;margin-top:4px}
+#clock{font-size:5.2em;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:#ffe7a8}
+#grid{display:-webkit-box;display:-webkit-flex;display:flex;height:450px}
+.panel{background:rgba(255,255,255,.07);border:3px solid rgba(255,255,255,.12);border-radius:30px;padding:26px 32px;margin-right:28px;overflow:hidden;-webkit-box-flex:1;-webkit-flex:1;flex:1}
+.panel:last-child{margin-right:0}
+#ptoday{-webkit-box-flex:1.35;-webkit-flex:1.35;flex:1.35}
+.panel h2{margin:0 0 14px;font-size:1.25em;letter-spacing:.08em;text-transform:uppercase;color:#bfa9ff}
+.big{font-size:2.6em;font-weight:800;line-height:1.1;margin-bottom:14px}
+.big .who{padding:0 .2em;border-radius:.3em}
+.row{font-size:1.45em;line-height:1.35;margin:8px 0}
+.row b{color:#ffe7a8}
+.note{font-size:1.1em;color:#cdbfe6;margin-top:10px}
+.ev{font-size:1.35em;line-height:1.3;padding:8px 0;border-bottom:2px solid rgba(255,255,255,.08)}
+.ev .d{display:inline-block;min-width:5.4em;color:#bfa9ff;font-weight:700}
+.kid{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-pack:justify;-webkit-justify-content:space-between;justify-content:space-between;font-size:1.7em;padding:10px 0;border-bottom:2px solid rgba(255,255,255,.08)}
+.kid .n{font-weight:800}.kid .m{font-weight:800;color:#a8ffc8}
+.kid .g{font-size:.65em;color:#ffd37a;display:block;font-weight:600}
+#tiles{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin-top:28px}
+.tile{display:block;width:185px;height:236px;margin:0 16px 16px 0;border-radius:28px;text-decoration:none;color:#fff;padding:22px 18px;position:relative;
+  border:4px solid rgba(255,255,255,.18);-webkit-transition:-webkit-transform .15s;transition:transform .15s;font:inherit;text-align:left;cursor:pointer}
+.tile:nth-child(9){margin-right:0}
+.tile .ic{font-size:2.6em;line-height:1}
+.tile .t{display:block;font-size:1.22em;font-weight:800;margin-top:14px;line-height:1.1}
+.tile .s{display:block;font-size:.85em;opacity:.85;margin-top:6px}
+.tile.padf,.tile:hover{-webkit-transform:scale(1.07);transform:scale(1.07)}
+#foot{position:absolute;left:56px;right:56px;bottom:26px;font-size:1.05em;color:#cdbfe6;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-pack:justify;-webkit-justify-content:space-between;justify-content:space-between}
+#foot b{color:#ffe7a8}
+#set{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(10,6,20,.86);display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center;z-index:20}
+#set[hidden]{display:none}
+#setbox{background:#241a40;border-radius:28px;padding:30px 40px;width:900px;max-width:94vw;max-height:94vh;overflow:auto;font-size:22px}
+#setbox h2{margin:0 0 16px;font-size:1.6em}
+.srow{margin:16px 0}.srow .l{font-weight:700;margin-bottom:8px}
+.srow button{font:inherit;font-size:1em;padding:12px 22px;margin:0 10px 8px 0;border-radius:16px;border:3px solid #6c58a8;background:#33285a;color:#fff;cursor:pointer}
+.srow button.on{background:#ffd400;color:#241a40;border-color:#ffd400;font-weight:800}
+.sh{font-size:.85em;color:#cdbfe6;margin-top:4px}
+#setclose{font:inherit;font-size:1.1em;padding:14px 34px;border-radius:18px;border:0;background:#ffd400;color:#241a40;font-weight:800;margin-top:10px;cursor:pointer}
+.gp{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;font-size:1.55em;padding:6px 0;border-bottom:2px solid rgba(255,255,255,.08)}
+.gp .a{font-size:1.4em;margin-right:12px}.gp .n{font-weight:800;-webkit-box-flex:1;-webkit-flex:1;flex:1}.gp .m{font-weight:800;color:#ffe7a8}
+.gp .r{width:1.8em;color:#bfa9ff;font-weight:800}
+.dlg{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(10,6,20,.9);z-index:30;overflow:auto;text-align:center;padding:30px 20px}
+.dlg[hidden]{display:none}
+.dbox{display:inline-block;background:#241a40;border-radius:30px;padding:26px 36px;width:1100px;max-width:96%;text-align:left;font-size:22px}
+.dbox h2{margin:0 0 10px;font-size:1.7em}
+.avs button{font-size:46px;width:96px;height:96px;margin:0 10px 10px 0;border-radius:22px;border:4px solid transparent;background:#33285a;cursor:pointer}
+.avs button.on{border-color:#ffd400;background:#4b3d80}
+.nick{font-size:2.2em;font-weight:800;color:#ffe7a8;margin:10px 0}
+.dbtn{font:inherit;font-size:1.05em;padding:14px 26px;margin:6px 12px 6px 0;border-radius:18px;border:3px solid #6c58a8;background:#33285a;color:#fff;cursor:pointer;font-weight:700}
+.dbtn.go{background:#ffd400;border-color:#ffd400;color:#241a40;font-weight:800}
+.chips button{font:inherit;font-size:.95em;border:0;border-radius:999px;padding:8px 16px;margin:0 8px 8px 0;color:#fff;font-weight:800;cursor:pointer}
+.dmsg{min-height:1.4em;color:#ffd37a;font-weight:700;margin:6px 0}
+#finbox{text-align:center;width:1000px;position:relative;overflow:hidden}
+.champ{display:inline-block;margin:10px auto 16px;padding:24px 50px;border-radius:30px;background:-webkit-linear-gradient(top,#ffe082,#ffb300);background:linear-gradient(#ffe082,#ffb300);color:#3e2400;-webkit-animation:pop 1s ease-out;animation:pop 1s ease-out}
+.champ .a{font-size:120px;line-height:1.1;display:block}.champ .n{font-size:58px;font-weight:900;display:block}.champ .s{font-size:26px;font-weight:700}
+.champ .lab{font-size:26px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+.runs{font-size:1.4em;margin:6px 0}
+@-webkit-keyframes pop{0%{-webkit-transform:scale(.3);opacity:0}70%{-webkit-transform:scale(1.08);opacity:1}100%{-webkit-transform:scale(1)}}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+#conf{position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none;z-index:40;overflow:hidden}
+#conf i{position:absolute;top:-20px;width:14px;height:22px;-webkit-animation:fall 3.2s linear forwards;animation:fall 3.2s linear forwards}
+@-webkit-keyframes fall{to{-webkit-transform:translateY(1150px) rotate(540deg);opacity:.2}}
+@keyframes fall{to{transform:translateY(1150px) rotate(540deg);opacity:.2}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="top">
+    <div><div id="greet"></div><div id="date"></div></div>
+    <div id="clock"></div>
+  </div>
+  <div id="grid">
+    <div class="panel" id="ptoday"><h2>Today</h2><div id="today"></div></div>
+    <div class="panel" id="pcal"><h2>Coming up</h2><div id="cal"></div></div>
+    <div class="panel" id="pbank"><h2>Family bank</h2><div id="bank"></div></div>
+  </div>
+  <div id="tiles"></div>
+  <div id="foot"><span id="pads"></span><span id="keys"></span></div>
+</div>
+
+<div id="join" class="dlg" hidden role="dialog" aria-modal="true" aria-label="Join the game">
+  <div class="dbox">
+    <h2>Join the game</h2>
+    <p>Pick your animal. Your game name comes with it, and you can change it.</p>
+    <div class="avs" id="avs"></div>
+    <div class="nick" id="nick"></div>
+    <button type="button" class="dbtn" id="renick">Another name</button>
+    <button type="button" class="dbtn go" id="jgo">Join the game</button>
+    <div class="dmsg" id="jmsg"></div>
+    <div id="jfam"></div>
+    <div id="jnow"></div>
+    <button type="button" class="dbtn" id="jdone" data-back>Done</button>
+  </div>
+</div>
+<div id="fin" class="dlg" hidden role="dialog" aria-modal="true" aria-label="Finale">
+  <div class="dbox" id="finbox"></div>
+</div>
+<div id="conf"></div>
+
+<div id="set" hidden role="dialog" aria-modal="true" aria-label="Couch mode settings">
+  <div id="setbox">
+    <h2>Couch mode settings</h2>
+    <div id="setrows"></div>
+    <button type="button" id="setclose" data-back>Done</button>
+  </div>
+</div>
+
+<script src="calendar-data.js?v=2"></script>
+<script src="trust.js?v=1"></script>
+<script src="wallet-data.js?v=2"></script>
+<script src="guests.js?v=1"></script>
+<script src="pad.js?v=2"></script>
+<script>
+(function(){
+var $=function(id){return document.getElementById(id)};
+var SK='family-couch-set',SDEF={size:2,bank:1,cal:1};
+function lsg(k,d){try{var o=JSON.parse(localStorage.getItem(k)||'null');return o===null?d:o}catch(e){return d}}
+function lss(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function sets(){var o=lsg(SK,{})||{},r={},k;for(k in SDEF)r[k]=typeof o[k]===typeof SDEF[k]?o[k]:SDEF[k];return r}
+function setSet(k,v){var o=lsg(SK,{})||{};o[k]=v;lss(SK,o)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var C=window.Cal,W=window.Wallet,P=window.Pad,G=window.Guests,TR=window.Trust;
+if(P)P.setCouch(true);
+
+/* ------------------------------ FIT ------------------------------ */
+function fit(){var tb=document.getElementById('trbar'),w=window.innerWidth||1920,h=(window.innerHeight||1080)-(tb?tb.offsetHeight:0),s=Math.min(w/1920,h/1080),st=$('stage'),
+  x=Math.max(0,(w-1920*s)/2),y=Math.max(0,(h-1080*s)/2),t='translate('+x+'px,'+y+'px) scale('+s+')';
+  st.style.webkitTransform=t;st.style.transform=t}
+window.addEventListener('resize',fit,false);
+
+/* ------------------------------ PEOPLE ------------------------------ */
+function who(id){var p=C&&C.person?C.person(id):null;return p||{id:id,name:'?',color:'#666'}}
+function tag(id){var p=who(id);return '<span class="who" style="background:'+esc(p.color)+'">'+esc(p.name)+'</span>'}
+function nm(id){return esc(who(id).name)}
+var TED=['Ted','Teddle','Teddle Doggle Woggle','Woggly Boy','Wogs','Woggle'];
+function tedName(d){var n=Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()/864e5);return TED[((n*7)%TED.length+TED.length)%TED.length]}
+function poss(n){return /s$/.test(n)?n+"'":n+"'s"}
+
+/* ------------------------------ HEADER ------------------------------ */
+function head(){
+  var d=new Date(),h=d.getHours(),m=d.getMinutes(),g=h<12?'Mōrena':h<18?'Kia ora':'Pō mārie';
+  var tw=lsg('family-cal-set',{}),c24=tw&&tw.clock===24;
+  $('greet').innerHTML=g+', whānau';
+  $('date').innerHTML=C?esc(C.DAYS[d.getDay()]+' '+d.getDate()+' '+C.MONTHS[d.getMonth()]):'';
+  $('clock').innerHTML=c24?(h<10?'0':'')+h+':'+(m<10?'0':'')+m:(h%12||12)+':'+(m<10?'0':'')+m+'<span style="font-size:.4em;margin-left:.15em">'+(h<12?'am':'pm')+'</span>';
+}
+
+/* ------------------------------ TODAY ------------------------------ */
+function today(){
+  if(!C||!C.rot){$('today').innerHTML='<div class="row">The roster could not load.</div>';return}
+  var d=C.today(),r=C.rot(d),t=C.rot(C.add(d,1)),o=[],wk=W&&W.walker?W.walker(d):(r.holder==='p5'?r.poo:r.holder),
+      base=W&&W.baseWalker?W.baseWalker(d):wk,ted=tedName(d),hol=C.holiday(d),sc=C.school?C.school(d):null;
+  o.push('<div class="big">'+tag(r.holder)+(who(r.holder).name.slice(-1)==='s'?"'":"'s")+' day</div>');
+  o.push('<div class="row">🐕 <b>'+nm(wk)+'</b> walks '+esc(ted)+(wk!==base?' (swapped with '+nm(base)+')':'')+(W&&W.ticked&&W.ticked(d)?' ✔ done':'')+'</div>');
+  o.push('<div class="row">🍽️ Dishwasher this week: <b>'+nm(r.dish)+'</b></div>');
+  o.push('<div class="row">💩 Ted’s poo this week: <b>'+nm(r.poo)+'</b></div>');
+  o.push('<div class="row">Tomorrow is <b>'+esc(poss(who(t.holder).name))+'</b> day</div>');
+  if(hol)o.push('<div class="note">🎉 '+esc(hol)+'</div>');
+  else if(sc&&(sc.first||sc.last))o.push('<div class="note">🏫 '+esc(sc.first||sc.last)+'</div>');
+  $('today').innerHTML=o.join('');
+}
+
+/* ------------------------------ CALENDAR ------------------------------ */
+function cal(){
+  var S=sets();$('pcal').style.display=S.cal?'':'none';if(!S.cal||!C)return;
+  var d=C.today(),o=[],i,L,j,h,n=0,dd,lab;
+  for(i=0;i<8&&n<7;i++){dd=C.add(d,i);L=C.on(dd);h=C.holiday(dd);lab=C.dayName(dd);
+    if(h&&n<7){o.push('<div class="ev"><span class="d">'+esc(lab)+'</span>🎉 '+esc(h)+'</div>');n++}
+    for(j=0;j<L.length&&n<7;j++){o.push('<div class="ev"><span class="d">'+esc(lab)+'</span>'+(L[j].tm?esc(C.time(L[j].tm))+' ':'')+esc(L[j].t)+'</div>');n++}}
+  if(!n)o.push('<div class="row">Nothing coming up in the next week.</div>');
+  o.push('<div class="note">Shows the calendar saved on this computer.</div>');
+  $('cal').innerHTML=o.join('');
+}
+
+/* ------------------------------ BANK ------------------------------ */
+function bank(){
+  var S=sets(),ph=$('pbank').getElementsByTagName('h2')[0];
+  if(G&&G.on()){$('pbank').style.display='';ph.innerHTML='Tonight&#8217;s players';board();return}
+  ph.innerHTML='Family bank';
+  $('pbank').style.display=S.bank?'':'none';if(!S.bank||!W)return;
+  var st=W.state(),o=[],i,k,g,n;
+  for(i=0;i<W.KIDS.length;i++){k=W.KIDS[i];n=0;for(g=0;g<st.gifts.length;g++)if(st.gifts[g].kid===k&&!st.gifts[g].open)n++;
+    o.push('<div class="kid"><span class="n" style="color:'+esc(who(k).color)+'">'+nm(k)+(n?'<span class="g">🎁 '+n+' '+(n===1?'present':'presents')+' to open</span>':'')+'</span><span class="m">'+esc(W.money(st.bal[k]))+'</span></div>')}
+  for(i=0;i<st.ious.length;i++)if(st.ious[i].open)o.push('<div class="note">'+nm(st.ious[i].owes)+' owes '+nm(st.ious[i].to)+' a walk</div>');
+  $('bank').innerHTML=o.join('');
+}
+
+/* ------------------------- VISIT LEADERBOARD ------------------------ */
+function board(){
+  var b=G.board(),o=[],i,R=['🥇','🥈','🥉'];
+  if(!b.length)o.push('<div class="row">Nobody has joined yet. Pick <b>Join the game</b> below.</div>');
+  for(i=0;i<b.length&&i<7;i++)o.push('<div class="gp"><span class="r">'+(R[i]&&b[i].pts?R[i]:(i+1))+'</span><span class="a">'+G.avatar(b[i])+'</span><span class="n" style="color:'+esc(b[i].col)+'">'+esc(b[i].nick)+'</span><span class="m">'+b[i].pts+'</span></div>');
+  if(b.length>7)o.push('<div class="note">And '+(b.length-7)+' more.</div>');
+  o.push('<div class="note">Points: 3 for first, 2 for second, 1 for playing. All forgotten when the visit ends.</div>');
+  $('bank').innerHTML=o.join('');
+}
+
+/* ------------------------------ TILES ------------------------------ */
+var TILES=[
+  {id:'tvis',ic:'🎉',t:'Guests are here',s:'Start a visit',bg:'#d4387a'},
+  {go:'quiz.html?buzz=1',ic:'🔔',t:'Buzzer trivia',s:'A controller each',bg:'#e2513b'},
+  {go:'minds.html',ic:'🧠',t:'Great Minds',s:'Guess what people said',bg:'#2f8f6b'},
+  {go:'talent.html',ic:'🎤',t:'Talent Night',s:'Judge with controllers',bg:'#b0408d'},
+  {go:'bird.html#game',ic:'🐦',t:'Whose call?',s:'Guess the bird',bg:'#3f8f2f'},
+  {go:'games.html',ic:'🎲',t:'All games',s:'Pets, maps and more',bg:'#3c6fd1'},
+  {go:'calendar.html',ic:'📅',t:'Calendar',s:'Look ahead',bg:'#c27b16'},
+  {go:'index.html',ic:'🧽',t:'Roster',s:'Jobs and the bank',bg:'#6a4bb5'},
+  {id:'tset',ic:'⚙️',t:'Settings',s:'Text size and more',bg:'#4a4560'}
+];
+function tiles(){
+  var o=[],i,x,on=G&&G.on(),L=TILES.slice(),f=document.activeElement,fid=f&&f.getAttribute?f.getAttribute('data-ti'):null;
+  if(on){L[0]={id:'tvis',ic:'➕',t:'Join the game',s:'Add a player',bg:'#d4387a'};L[6]={id:'tfin',ic:'🏆',t:'Finale',s:'Crown the champion',bg:'#c99400'}}
+  for(i=0;i<L.length;i++){x=L[i];
+    o.push(x.id?'<button type="button" class="tile" data-ti="'+i+'" id="'+x.id+'" style="background:'+x.bg+'">':'<a class="tile" data-ti="'+i+'" href="'+x.go+'" style="background:'+x.bg+'">');
+    o.push('<span class="ic">'+x.ic+'</span><span class="t">'+esc(x.t)+'</span><span class="s">'+esc(x.s)+'</span>'+(x.id?'</button>':'</a>'))}
+  $('tiles').innerHTML=o.join('');
+  $('tset').onclick=openSet;$('tvis').onclick=visit;if($('tfin'))$('tfin').onclick=finale;
+  if(fid!==null&&P){var nb=document.querySelector('[data-ti="'+fid+'"]');if(nb)P.focus(nb)}
+}
+
+/* ------------------------------ THE VISIT ------------------------------ */
+var J={av:0,nick:''},armed=null;
+function visit(){
+  if(!G||!TR){return}
+  if(G.on()){openJoin();return}
+  if(TR.session()){G.begin();tiles();all();openJoin();return}
+  TR.startUI(function(){G.begin();tiles();all();openJoin()});
+}
+function openJoin(){J.av=Math.floor(Math.random()*G.ANI.length);J.nick=G.nick(J.av);$('jmsg').innerHTML='';drawJoin();$('join').hidden=false;setTimeout(function(){if(P)P.focus($('jgo'))},40)}
+function drawJoin(){
+  var o=[],i,L=G.list(),F=C&&C.people?C.people():[],have={};
+  for(i=0;i<G.ANI.length;i++)o.push('<button type="button" data-av="'+i+'"'+(i===J.av?' class="on"':'')+' aria-label="'+G.ANI[i][1]+'">'+G.ANI[i][0]+'</button>');
+  $('avs').innerHTML=o.join('');$('nick').innerHTML=G.ANI[J.av][0]+' '+esc(J.nick);
+  for(i=0;i<L.length;i++)have[L[i].nick]=1;o=[];
+  for(i=0;i<F.length;i++)if(!have[F[i].name])o.push('<button type="button" data-fam="'+esc(F[i].name)+'" style="background:'+esc(F[i].color)+'">'+esc(F[i].name)+'</button>');
+  $('jfam').innerHTML=o.length?'<p>Family playing too? Pick an animal, then tap your name.</p><div class="chips">'+o.join('')+'</div>':'';
+  o=[];for(i=0;i<L.length;i++)o.push('<button type="button" data-out="'+esc(L[i].id)+'" style="background:'+esc(L[i].col)+'">'+G.avatar(L[i])+' '+esc(L[i].nick)+(armed===L[i].id?' ✕ tap again to take off':'')+'</button>');
+  $('jnow').innerHTML=L.length?'<p>Playing tonight ('+L.length+'). Tap a name twice to take it off.</p><div class="chips">'+o.join('')+'</div>':'';
+}
+$('join').onclick=function(e){
+  var b=e.target,k;while(b&&b!==this&&b.tagName!=='BUTTON')b=b.parentNode;if(!b||b===this)return;
+  if((k=b.getAttribute('data-av'))!==null){J.av=+k;J.nick=G.nick(J.av);drawJoin();if(P)P.focus($('avs').querySelector('[data-av="'+k+'"]'));return}
+  if(b.id==='renick'){J.nick=G.nick(J.av);drawJoin();return}
+  if(b.id==='jgo'||(k=b.getAttribute('data-fam'))!==null){
+    var p=G.join(b.id==='jgo'?J.nick:k,J.av,b.id!=='jgo');
+    $('jmsg').innerHTML=p?'Welcome, '+G.ANI[p.av][0]+' '+esc(p.nick)+'! Next player: pick an animal.':'That’s the most players for one visit (12).';
+    J.av=Math.floor(Math.random()*G.ANI.length);J.nick=G.nick(J.av);drawJoin();all();if(P)P.focus($('jgo'));return}
+  if((k=b.getAttribute('data-out'))!==null){if(armed===k){G.leave(k);armed=null}else armed=k;drawJoin();all();return}
+  if(b.id==='jdone'){$('join').hidden=true;armed=null;tiles();if(P)P.focus($('tvis'))}
+};
+
+/* ------------------------------ FINALE ------------------------------ */
+function confetti(){var c=$('conf'),i,el,cols=['#ffc107','#e91e63','#00bcd4','#8bc34a','#ff5722','#9c27b0'];c.innerHTML='';
+  for(i=0;i<80;i++){el=document.createElement('i');el.style.left=Math.floor(Math.random()*100)+'%';el.style.background=cols[i%cols.length];el.style.webkitAnimationDelay=el.style.animationDelay=(Math.random()*1.8).toFixed(2)+'s';c.appendChild(el)}
+  setTimeout(function(){c.innerHTML=''},6000)}
+function finale(){
+  var b=G.board(),h='',i,top=[],w;
+  for(i=0;i<b.length;i++)if(b[i].pts&&b[i].pts===b[0].pts)top.push(b[i]);
+  if(!top.length)h='<h2>Finale</h2><p class="runs">No games have been scored yet. Play a game with tonight&#8217;s names, then come back to crown the champion.</p>';
+  else{w=top.length>1;
+    h='<div class="champ"><span class="lab">'+(w?'Joint champions':(top[0].fam?'Tonight&#8217;s champion':'Guest champion'))+'</span>';
+    for(i=0;i<top.length;i++)h+='<span class="a">'+G.avatar(top[i])+'</span><span class="n">'+esc(top[i].nick)+'</span>';
+    h+='<span class="s">'+top[0].pts+' points'+(top[0].wins?', '+top[0].wins+(top[0].wins===1?' win':' wins'):'')+'</span></div>';
+    for(i=top.length;i<b.length&&i<top.length+4;i++)h+='<div class="runs">'+(i+1)+'. '+G.avatar(b[i])+' '+esc(b[i].nick)+': '+b[i].pts+'</div>';
+    h+='<p class="runs">Thanks for playing! Come back soon for a rematch.</p>';confetti();try{fanfare()}catch(e){}}
+  h+='<button type="button" class="dbtn go" data-back id="fkeep">Keep playing</button><button type="button" class="dbtn" id="fend">End the visit</button><div class="dmsg" id="fmsg"></div>';
+  $('finbox').innerHTML=h;$('fin').hidden=false;setTimeout(function(){if(P)P.focus($('fkeep'))},40);
+}
+var endArm=0;
+$('fin').onclick=function(e){
+  var b=e.target;while(b&&b!==this&&b.tagName!=='BUTTON')b=b.parentNode;if(!b||b===this)return;
+  if(b.id==='fkeep'){$('fin').hidden=true;endArm=0;if(P)P.focus($('tfin')||$('tvis'));return}
+  if(b.id==='fend'){if(!endArm){endArm=1;$('fmsg').innerHTML='Tap End the visit again to clear tonight&#8217;s names and points.';return}
+    endArm=0;G.clear();if(TR)TR.end();$('fin').hidden=true;tiles();all();if(P)P.focus($('tvis'))}
+};
+/* a short tune for the champion, at the family volume */
+function fanfare(){var A2=window.AudioContext||window.webkitAudioContext,v=0.2,ac,t,i,N=[523,659,784,1047];if(!A2)return;ac=new A2();t=ac.currentTime+.05;
+  for(i=0;i<N.length;i++){var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=N[i];g.gain.setValueAtTime(0.0001,t+i*.16);g.gain.linearRampToValueAtTime(v,t+i*.16+.02);g.gain.linearRampToValueAtTime(0.0001,t+i*.16+(i===3?.6:.15));o.connect(g);g.connect(ac.destination);o.start(t+i*.16);o.stop(t+i*.16+.7)}}
+
+/* ------------------------------ FOOTER ------------------------------ */
+function foot(){
+  var L=P?P.list():[],s;
+  if(!P||!P.api)s='This browser can’t see game controllers. Arrow keys and Enter work.';
+  else if(!L.length)s='No controllers yet: plug one in and press any button.';
+  else s='🎮 '+L.length+' controller'+(L.length===1?'':'s')+' ready. <b>D-pad</b> moves, <b>A</b> picks, <b>B</b> goes back';
+  $('pads').innerHTML=s;
+  $('keys').innerHTML='Keyboard: <b>arrows</b> move, <b>Enter</b> picks, <b>Esc</b> goes back';
+}
+
+/* ------------------------------ SETTINGS ------------------------------ */
+var lastFocus=null;
+function row(lab,key,opts,cur,hint){
+  var o='<div class="srow"><div class="l">'+lab+'</div>',i;
+  for(i=0;i<opts.length;i++)o+='<button type="button" data-k="'+key+'" data-v="'+opts[i][0]+'"'+(String(opts[i][0])===String(cur)?' class="on"':'')+'>'+opts[i][1]+'</button>';
+  return o+(hint?'<div class="sh">'+hint+'</div>':'')+'</div>';
+}
+function drawSet(){
+  var S=sets(),ps=P?P.sets():{rep:400,kb:1};
+  $('setrows').innerHTML=
+    row('Text size','size',[[1,'Normal'],[2,'Bigger'],[3,'Biggest']],S.size)+
+    row('Show the Family bank','bank',[[1,'Show'],[0,'Hide']],S.bank)+
+    row('Show what’s coming up','cal',[[1,'Show'],[0,'Hide']],S.cal)+
+    row('Hold a direction to keep moving after','rep',[[250,'Quick'],[400,'Normal'],[650,'Slow']],ps.rep,'For the d-pad and the stick.')+
+    row('Keyboard buzzers in games','kb',[[1,'On'],[0,'Off']],ps.kb,'Q W E R for player 1 and U I O P for player 2, when there aren’t enough controllers.')+
+    row('Couch mode on this screen','off',[[1,'On'],[0,'Turn it off']],1,'Turning it off goes to the Roster. Open this page again to turn it back on.');
+}
+function openSet(){lastFocus=document.activeElement;drawSet();$('set').hidden=false;setTimeout(function(){if(P)P.first()},30)}
+function closeSet(){$('set').hidden=true;if(lastFocus&&P)P.focus(lastFocus)}
+$('setclose').onclick=closeSet;
+$('setrows').onclick=function(e){
+  var b=e.target;while(b&&b!==this&&!b.getAttribute('data-k'))b=b.parentNode;if(!b||b===this)return;
+  var k=b.getAttribute('data-k'),v=+b.getAttribute('data-v');
+  if(k==='rep'){if(P)P.setSet('rep',v)}
+  else if(k==='kb'){if(P)P.setSet('kb',v)}
+  else if(k==='off'){if(!v){if(P)P.setCouch(false);location.href='index.html';return}}
+  else setSet(k,v);
+  size();drawSet();all();
+  var nb=$('setrows').querySelector('[data-k="'+k+'"][data-v="'+v+'"]');if(nb&&P)P.focus(nb);
+};
+function size(){var s=sets().size;document.documentElement.className=document.documentElement.className.replace(/\s*\bsz\d\b/g,'')+' sz'+s}
+
+/* ------------------------------ RUN ------------------------------ */
+function all(){head();today();cal();bank();foot();setTimeout(fit,30)}
+if(TR){TR.hooks.end=function(){if(G)G.clear();setTimeout(function(){tiles();all()},50)}}
+size();fit();tiles();all();
+var wasOn=G&&G.on();
+setInterval(head,5000);setInterval(function(){var o=G&&G.on();if(TR)TR.session();o=G&&G.on();if(o!==wasOn){wasOn=o;tiles()}today();cal();bank();foot()},30000);
+if(P)setTimeout(function(){P.focus(document.querySelector('.tile'))},300);
+window.addEventListener('gamepadconnected',function(){setTimeout(foot,200)},false);
+window.addEventListener('storage',function(){all();if((G&&G.on())!==wasOn){wasOn=G&&G.on();tiles()}},false);
+})();
+</script>
+</body>
+</html>
