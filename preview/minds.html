@@ -496,7 +496,7 @@ function setup(){
   h+='<p class="hint">How many teams?</p><div class="prow">';for(i=2;i<=4;i++)h+='<button type="button" class="btn'+(S.teams===i?' sel':'')+'" data-nt="'+i+'">'+i+'</button>';h+='</div><p class="hint">Team names are only for this game.</p>';
   for(i=0;i<TN.length;i++)h+='<div class="nrow"><span class="ndot" style="background:'+TCOL[i]+'"></span><input type="text" class="nin" maxlength="24" autocomplete="off" value="'+esc(TN[i])+'" aria-label="Team '+(i+1)+'&#8217;s name"><button type="button" class="btn" data-tf="'+i+'">Fun name</button></div>';
   h+='<div id="sm"></div><button type="button" class="big" id="go">Start</button></div><button type="button" class="big alt" data-back="menu">Back</button>';
-  $('setup').innerHTML=h;show('setup');
+  $('setup').innerHTML=h;show('setup');if(window.Guests)Guests.quickFill($('setup'));if(window.Pad)Pad.only(null);
 }
 function readTeams(){var ins=$('setup').getElementsByTagName('input'),i;for(i=0;i<ins.length;i++)TN[i]=trim(ins[i].value).slice(0,24)}
 on($('setup'),'click',function(e){
@@ -548,7 +548,16 @@ function paint(){
   if(!over)h+='<div class="card ask" style="border-top-color:'+t.color+'"><p><b style="color:'+t.color+'">'+esc(t.name)+'</b>, what did people say?</p><input type="text" class="nin wide" id="gin" maxlength="40" autocomplete="off" aria-label="'+esc(t.name)+'&#8217;s guess" placeholder="Your guess"><button type="button" class="big lock" id="glk">Lock it in</button><button type="button" class="big alt" id="gpass">Pass (melts an ice cube)</button></div>';
   else h+='<button type="button" class="big" id="gnext">'+(G.r+1<G.bs.length?'Next round':'See who won')+'</button>';
   h+='<button type="button" class="big alt" id="gquit">'+(over?'End the game here':'Show the answers and end the round')+'</button>';
-  $('play').innerHTML=h;
+  $('play').innerHTML=h;padTurn(over);
+}
+/* CONTROLLERS: with one controller per team, only the team whose turn it
+   is can steer (controller 1 is the first team, and so on). Guesses are
+   typed on the keyboard, so the guess box is ready for typing each turn. */
+function padTurn(over){
+  var P=window.Pad,mine=P&&P.count()>=teams.length&&teams.length>1,t=teams[G.ti],gi=$('gin'),n;
+  if(!P)return;P.only(mine&&!over?G.ti:null);
+  if(mine&&!over){n=document.createElement('p');n.className='hint';n.style.textAlign='center';n.innerHTML='&#127918; Controller '+(G.ti+1)+' is '+esc(t.name)+'&#8217;s. Type the guess, then press A on Lock it in.';$('play').insertBefore(n,$('play').firstChild.nextSibling)}
+  if(gi&&P.active())setTimeout(function(){try{gi.focus()}catch(e){}},60);
 }
 function icecubes(n){var h='',i;for(i=0;i<S.misses;i++)h+='<i class="cube'+(i<n?'':' melt')+'"></i>';return h}
 function nextTeam(){var n=teams.length,i,k;for(i=1;i<=n;i++){k=(G.ti+i)%n;if(inPlay(k))return k}return G.ti}
@@ -578,6 +587,8 @@ function end(){
   var b=teams.slice().sort(function(p,q){return q.s-p.s}),h='<div class="card"><h2>'+(b.length>1&&b[0].s===b[1].s?'It&#8217;s a tie!':esc(b[0].name)+' win!')+'</h2><table class="tbl">',i,M=['1st','2nd','3rd','4th'];
   for(i=0;i<b.length;i++)h+='<tr><td>'+M[i]+'</td><td><span class="ndot" style="display:inline-block;vertical-align:middle;background:'+b[i].color+'"></span> '+esc(b[i].name)+'</td><td class="n">'+b[i].s+'</td></tr>';
   h+='</table><p class="hint">Great minds think alike.</p></div><button type="button" class="big" id="eagain">Play again</button><button type="button" class="big alt" data-back="menu">Great Minds menu</button>';
+  if(window.Pad)Pad.only(null);
+  if(window.Guests&&Guests.on()){var gr=[],gi;for(gi=0;gi<b.length;gi++){if(gi&&b[gi].s===b[gi-1].s)gr[gr.length-1].push(b[gi].name);else gr.push([b[gi].name])}if(Guests.result('Great Minds',gr))h=h.replace('<p class="hint">Great minds think alike.</p>','<p class="hint">Great minds think alike. Points added to tonight&#8217;s board.</p>')}
   $('end').innerHTML=h;show('end');ding(2);
 }
 on($('end'),'click',function(e){if(e.target.id==='eagain'){setup();return}if(up(e.target,'data-back',this))back()});
@@ -585,7 +596,7 @@ on($('end'),'click',function(e){if(e.target.id==='eagain'){setup();return}if(up(
 /* =====================================================================
    MENU and NAVIGATION
    ===================================================================== */
-function back(){paintMenu();show('menu')}
+function back(){if(window.Pad)Pad.only(null);paintMenu();show('menu')}
 function paintMenu(){var o=data(),ready=0,ans=0,i;for(i=0;i<o.p.length;i++){var n=count(o,o.p[i].id);if(n>=S.min)ready++;ans+=n}
   $('mstat').innerHTML=ready?ready+(ready===1?' family prompt is':' family prompts are')+' ready to play.':ans?'Family answers so far: '+ans+'. A prompt is ready once '+S.min+' people have answered it.':'No family answers yet. Add yours to play with them.'}
 on($('menu'),'click',function(e){var b=up(e.target,'data-go',this);if(!b)return;var g=b.getAttribute('data-go');if(g==='play')setup();else if(g==='ans')ansWho();else if(g==='own')ownPaint()});
@@ -659,5 +670,7 @@ sets();paintMenu();
   setInterval(check,1500);setTimeout(check,300);
 })();
 </script>
+<script src="guests.js?v=1"></script>
+<script src="pad.js?v=1"></script>
 </body>
 </html>

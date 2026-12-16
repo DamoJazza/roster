@@ -100,6 +100,12 @@ body{background:#4a148c;background:-webkit-linear-gradient(160deg,#4a148c 0%,#6a
 .opt.right{background:#2e7d32;border-color:#2e7d32;color:#ffffff}
 .opt.wrong{background:#c62828;border-color:#c62828;color:#ffffff}
 .opt.dim{opacity:.45}
+/* BUZZERS: button letters on the choices, and who buzzed wrong */
+.bl{display:inline-block;width:1.5em;height:1.5em;line-height:1.5em;border-radius:50%;color:#fff;font-weight:900;margin-right:.4em;text-align:center}
+.bl0{background:#43a047}.bl1{background:#e53935}.bl2{background:#1e88e5}.bl3{background:#f9a825}
+.opt em{display:inline-block;font-style:normal;font-size:.6em;color:#fff;border-radius:10px;padding:2px 8px;margin:4px 4px 0 0}
+.bzk{display:inline-block;border-radius:12px;color:#fff;font-weight:900;padding:4px 12px;margin:3px 6px 3px 0}
+.bzhint{text-align:center;font-size:20px;font-weight:700;margin:6px 0 10px}
 .fr{display:inline-block;vertical-align:middle;text-align:center;line-height:1;margin:0 .1em}
 .fr i{display:block;font-style:normal;padding:0 .15em}
 .fr i+i{border-top:3px solid currentColor}
@@ -734,13 +740,18 @@ var MODES=[
   {id:'speed',t:'Speed round',s:'As many as you can before the clock runs out. One player at a time, and the best scores are kept.',solo:1},
   {id:'sudden',t:'Sudden death',s:'Keep going until wrong answers knock you out. With more players, the last one in wins.'},
   {id:'marathon',t:'Marathon',s:'No end. Keep going for as long as you like, then tap Stop.'},
-  {id:'h2h',t:'Head to head',s:'Two players answer the same question. A right answer wins a point, and the faster right answer wins a bonus point.',two:1}
+  {id:'h2h',t:'Head to head',s:'Two players answer the same question. A right answer wins a point, and the faster right answer wins a bonus point.',two:1},
+  {id:'buzz',t:'Buzzers',s:'Two to four players answer every question at once, with a game controller each (or the keys on a laptop). Press the button that matches your answer. The first right answer wins the point, and a wrong press puts you out of that question.',buzz:1}
 ];
+/* BUZZERS: which controller and keys each player uses */
+var BZK=[['A','B','X','Y'],['Q','W','E','R'],['U','I','O','P']];
+function buzzKeys(i){var P=window.Pad,k=P&&P.keyOn()&&i<2?' or keys '+BZK[i+1].join(' '):'';return 'controller '+(i+1)+k}
 function modeOf(id){for(var i=0;i<MODES.length;i++)if(MODES[i].id===id)return MODES[i];return MODES[0]}
 var NAMES=[],players=[];
 function setup(){
   var m=modeOf(CUR.fixed?'classic':S.mode),i,h='',L;
-  if(CUR.fixed||m.solo)S.players=1;else if(m.two)S.players=2;else if(S.players<1)S.players=1;
+  if(window.Pad)Pad.keyPads(false);
+  if(CUR.fixed||m.solo)S.players=1;else if(m.two)S.players=2;else if(m.buzz)S.players=Math.max(2,Math.min(4,S.players));else if(S.players<1)S.players=1;
   if(!NAMES.length)NAMES=[SK&&!SK.who().everyone?SK.who().name:''];while(NAMES.length<S.players)NAMES.push('');NAMES=NAMES.slice(0,S.players);
   h+='<h2>'+esc(CUR.name)+'</h2>';
   if(!CUR.fixed){
@@ -748,13 +759,15 @@ function setup(){
     for(i=0;i<MODES.length;i++)h+='<button type="button" class="btn'+(m.id===MODES[i].id?' sel':'')+'" data-md="'+MODES[i].id+'">'+MODES[i].t+'</button>';
     h+='</div><p class="mdesc">'+(m.id==='speed'?m.s.replace('the clock runs out','the clock runs out ('+S.speed+' seconds)'):m.id==='sudden'?m.s+' '+(S.lives===1?'One wrong answer and you&#8217;re out.':S.lives+' lives each.'):m.s)+'</p>';
   }else h+='<p class="mdesc">'+(CUR.daily?'The same ten questions for everyone today. Your first go goes on today&#8217;s board.':'Questions you missed before. Get one right and it comes off the pile.')+'</p>';
-  if(!CUR.fixed&&!m.solo&&!m.two){h+='<p class="hint">How many players?</p><div class="prow">';for(i=1;i<=6;i++)h+='<button type="button" class="btn'+(S.players===i?' sel':'')+'" data-np="'+i+'">'+i+'</button>';h+='</div>'}
+  if(!CUR.fixed&&!m.solo&&!m.two){h+='<p class="hint">How many players?</p><div class="prow">';for(i=m.buzz?2:1;i<=(m.buzz?4:6);i++)h+='<button type="button" class="btn'+(S.players===i?' sel':'')+'" data-np="'+i+'">'+i+'</button>';h+='</div>'}
   h+='<p class="hint">Type a name, or tap Fun name. Names are only for this game.</p>';
   for(i=0;i<NAMES.length;i++)h+='<div class="nrow"><span class="ndot" style="background:'+PCOL[i]+'"></span><input type="text" class="nin" maxlength="24" autocomplete="off" value="'+esc(NAMES[i])+'" aria-label="Player '+(i+1)+'&#8217;s name" placeholder="Player '+(i+1)+'"><button type="button" class="btn" data-fun="'+i+'">Fun name</button></div>';
   L=life();if(L)h+='<p class="hint">'+esc(me().name)+'&#8217;s wisdom age: '+yrs(L.w)+', '+titleOf(L.w)+'.'+(NAMES[0]===me().name?'':' Keep '+esc(me().name)+' as a player&#8217;s name to grow it.')+'</p>';
   else if(SK)h+='<p class="hint">Sign in with the family box at the top to grow a wisdom age.</p>';
+  if(m.buzz&&!CUR.fixed){h+='<p class="hint">Each player has a game controller, in the order they were plugged in.'+(window.Pad&&Pad.keyOn()?' On a laptop with no controllers, player 1 uses the keys Q W E R and player 2 uses U I O P.':'')+'</p>';
+    if(window.Pad&&Pad.api)h+='<p class="hint">'+(Pad.count()?Pad.count()+(Pad.count()===1?' controller is':' controllers are')+' ready.':'No controllers found yet. Plug them in and press a button on each.')+'</p>'}
   h+='<button type="button" class="big" id="pgo">Start</button><button type="button" class="big alt" data-back="trivia">Back to topics</button>';
-  $('setc').innerHTML=h;show('setup');
+  $('setc').innerHTML=h;show('setup');if(window.Guests)Guests.quickFill($('setc'));
 }
 function readNames(){var ins=$('setc').getElementsByTagName('input'),i;for(i=0;i<ins.length;i++)NAMES[i]=ins[i].value.replace(/^\s+|\s+$/g,'').slice(0,24)}
 on($('setc'),'click',function(e){
@@ -787,13 +800,17 @@ function start(qs){
 }
 function go(qs){
   var L=plus()?life():null,i;
-  R={qs:qs,i:0,done:false,miss:[],right:0,pi:0,kv:'',mode:MODE==='trivia'?(CUR.mode||'classic'):'classic',streak:0,inR:{},sel:-1,w0:L?L.w:0,usual:L&&L.r?L.tr/L.r:0,over:false,ags:0};
+  R={qs:qs,i:0,done:false,miss:[],right:0,pi:0,kv:'',bout:{},mode:MODE==='trivia'?(CUR.mode||'classic'):'classic',streak:0,inR:{},sel:-1,w0:L?L.w:0,usual:L&&L.r?L.tr/L.r:0,over:false,ags:0};
   for(i=0;i<qs.length;i++)R.inR[qs[i].q]=1;
   if(MODE==='school'||!players.length)players=[{name:'You',color:PCOL[1]}];
+  if(R.mode==='buzz'&&players.length<2)R.mode='classic';
+  if(window.Pad){Pad.keyPads(R.mode==='buzz');bzListen()}
   for(i=0;i<players.length;i++){var p=players[i];p.s=0;p.nr=0;p.n=0;p.tr=0;p.fast=0;p.out=0;p.lives=S.lives}
   paintQ();show('play');
 }
 function paintTurn(){
+  if(R.mode==='buzz'){var hb='',j;for(j=0;j<players.length;j++)hb+='<span class="who" style="background:'+players[j].color+(R.bout[j]?';opacity:.4':'')+'">'+esc(players[j].name)+' '+players[j].s+'</span>';
+    $('turn').innerHTML=hb+'<span>Question '+(R.i+1)+' of '+R.qs.length+'</span>'+(plus()&&S.timer?'<span class="tclk" id="tclk"></span>':'');tick();return}
   var p=players[R.pi],h=players.length>1?'<span class="who" style="background:'+p.color+'">'+esc(p.name)+'&#8217;s go</span>':'<span>'+esc(CUR.name)+'</span>',L;
   h+='<span>Question '+(R.i+1)+(endless()?'':' of '+R.qs.length)+'</span><span>Score '+(players.length>1?p.s:R.right)+'</span>';
   if(R.mode==='sudden')h+='<span class="lives">'+Array(p.lives+1).join('&#9829;')+'</span>';
@@ -803,12 +820,14 @@ function paintTurn(){
   $('turn').innerHTML=h;tick();
 }
 function paintQ(){
-  var q=R.qs[R.i],h='',i;R.done=false;R.kv='';R.sel=-1;R.t0=now();if(R.mode==='speed'&&!R.until)R.until=R.t0+S.speed*1000;paintTurn();
+  var q=R.qs[R.i],h='',i,bz=R.mode==='buzz';R.done=false;R.kv='';R.sel=-1;R.t0=now();R.bout={};if(R.mode==='speed'&&!R.until)R.until=R.t0+S.speed*1000;paintTurn();
   if(R.mode==='h2h'&&players.length>1)h+='<div class="note">'+esc(players[R.pi].name)+'&#8217;s turn. '+esc(players[1-R.pi].name)+', no peeking!</div>';
   if(q.passage)h+='<div class="passage"><b>'+q.passage.t+'</b>'+q.passage.p+'</div>';
   h+='<div class="q">'+q.q+'</div>'+(q.pic||'');
   if(q.ag&&plus())h+='<p class="hint agn">From the Again pile</p>';
-  if(q.key&&S.keypad){h+='<div class="kpv empty" id="kpv">Type your answer</div><div class="kp">';var K=['7','8','9','4','5','6','1','2','3','.','0','⌫'];if(/\//.test(q.a))K[9]='/';for(i=0;i<K.length;i++)h+='<button type="button" data-k="'+K[i]+'">'+K[i]+'</button>';h+='</div><button type="button" class="big" data-kok="1">Check</button>'}
+ if(bz){h+='<div class="bzhint">Buzz in! ';for(i=0;i<players.length;i++)h+='<span class="bzk" style="background:'+players[i].color+'">'+esc(players[i].name)+': '+buzzKeys(i)+'</span>';h+='</div><div class="opts">';
+    for(i=0;i<q.opts.length;i++)h+='<button type="button" class="opt" data-o="'+i+'"><span class="bl bl'+i+'">'+BZK[0][i]+'</span>'+disp(q.opts[i])+'<span class="bzw"></span></button>';h+='</div>'}
+  else if(q.key&&S.keypad){h+='<div class="kpv empty" id="kpv">Type your answer</div><div class="kp">';var K=['7','8','9','4','5','6','1','2','3','.','0','⌫'];if(/\//.test(q.a))K[9]='/';for(i=0;i<K.length;i++)h+='<button type="button" data-k="'+K[i]+'">'+K[i]+'</button>';h+='</div><button type="button" class="big" data-kok="1">Check</button>'}
   else{h+='<div class="opts">';for(i=0;i<q.opts.length;i++)h+='<button type="button" class="opt" data-o="'+i+'">'+disp(q.opts[i])+'</button>';h+='</div>';if(lockOn())h+='<button type="button" class="big lock" id="lk" hidden>Lock it in</button>'}
   h+='<div id="res"></div>';$('stage').innerHTML=h;
 }
@@ -870,6 +889,29 @@ function answer(given,btn){
   if(R.mode==='speed'){var rr=R,ii=R.i;setTimeout(function(){if(R===rr&&R.i===ii&&!R.over)nextQ()},ok?700:1500);return}
   showNx();
 }
+/* BUZZERS: a press from controller pi on choice oi (A B X Y) */
+function buzzHit(pi,oi){
+  var q=R.qs[R.i],p=players[pi],dt=now()-R.t0,ok,bt,i,left=0,h;
+  if(R.done||R.over||!p||R.bout[pi]||oi>=q.opts.length)return;
+  ok=norm(q.opts[oi])===norm(q.a);bt=optBtn(oi);
+  if(!ok){R.bout[pi]=1;p.n++;if(bt){var w=bt.getElementsByTagName('span');w=w[w.length-1];if(w)w.innerHTML+='<em style="background:'+p.color+'">'+esc(p.name)+'</em>'}
+    for(i=0;i<players.length;i++)if(!R.bout[i])left++;
+    SND.play(TUNE.no);paintTurn();
+    if(left){$('res').innerHTML='<div class="note">'+esc(p.name)+' is out of this question.</div>';return}
+    R.done=true;R.streak=0;R.miss.push(q);marks(q,[]);
+    h='<div class="res no"><b>Nobody got it!</b>The answer is <b style="display:inline">'+disp(q.a)+'</b>.'+(S.why&&q.why?'<span class="why">'+q.why+'</span>':'')+'</div>'+nextBtn();
+    $('res').innerHTML=h;showNx();bzFocus();return}
+  R.done=true;R.right++;R.pi=pi;score(p,q,true,dt);marks(q,[]);
+  h='<div class="res"><b>'+esc(p.name)+' got it!</b>The answer is <b style="display:inline">'+disp(q.a)+'</b>.'+(plus()&&S.timer?'<span class="tm">'+secs(dt)+' seconds</span>':'')+'</div>'+nextBtn();
+  $('res').innerHTML=h;paintTurn();var c=$('tclk');if(c)c.innerHTML=secs(dt)+' s';SND.play(TUNE.yes);showNx();bzFocus();
+}
+function bzFocus(){setTimeout(function(){var n=$('nx');if(n&&window.Pad&&Pad.active())Pad.focus(n)},60)}
+var bzOn=0;function bzListen(){if(bzOn||!window.Pad)return;bzOn=1;Pad.on(function(ev){
+  if(!R||R.mode!=='buzz'||R.over||$('play').hidden)return;
+  var oi={a:0,b:1,x:2,y:3}[ev.btn];if(oi===undefined||ev.pad<0)return;
+  if(R.done)return ev.btn!=='a'; /* between questions, A presses Next; the other buzz buttons do nothing */
+  buzzHit(ev.pad,oi);return true;
+})}
 function finished(){
   if(R.mode==='sudden'){var left=0,i;for(i=0;i<players.length;i++)if(!players[i].out)left++;return players.length>1?left<=1:left===0}
   return !endless()&&R.i+1>=R.qs.length;
@@ -891,6 +933,7 @@ function nextQ(){
 }
 on($('stage'),'click',function(e){
   var t=e.target,b=up(t,'data-o',this);
+  if(b&&R.mode==='buzz'){if(!R.done&&!R.over){var rs0=$('res');rs0.innerHTML='<div class="note">Buzz with your controller or your keys. Tapping doesn&#8217;t count, so it stays fair.</div>'}return}
   if(b){if(R.done||R.over)return;var oi=+b.getAttribute('data-o');if(lockOn()){selOpt(oi);return}answer(R.qs[R.i].opts[oi],b);return}
   if(t.id==='lk'){if(!R.done&&R.sel>=0)answer(R.qs[R.i].opts[R.sel],optBtn(R.sel));return}
   if(t.id==='hb'){R.pi=1-R.pi;R.done=false;paintQ();return}
@@ -908,12 +951,13 @@ on($('stage'),'click',function(e){
    ===================================================================== */
 function avgOf(p){return p.nr?p.tr/p.nr:0}
 function end(){
-  if(R.over)return;R.over=true;
+  if(R.over)return;R.over=true;if(window.Pad)Pad.keyPads(false);
   var h='',i,n=R.qs.length,solo=players.length<2,p0=players[0],L=plus()?life():null,M=['1st','2nd','3rd'],tm=plus()&&(S.timer||R.mode==='speed'),bkey,pos;
   if(R.mode!=='classic'||R.i+1<n)n=R.i+(R.done?1:0); /* questions actually answered */
   if(!solo){var b=players.slice().sort(function(a,c){return (a.out||0)-(c.out||0)||c.s-a.s||avgOf(a)-avgOf(c)});
     var lastIn=null;if(R.mode==='sudden')for(i=0;i<b.length;i++)if(!b[i].out)lastIn=lastIn?'':b[i];
     h+='<h2>'+(lastIn?esc(lastIn.name)+' is the last one in!':'Scores')+'</h2><table class="board">'+(tm?'<tr class="th"><td></td><td></td><td class="n">Score</td><td class="n">Usual answer</td><td class="n">Fastest</td></tr>':'');
+ if(window.Guests&&Guests.on()){var gr=[],gi;for(gi=0;gi<b.length;gi++){if(gi&&b[gi].s===b[gi-1].s&&(b[gi].out||0)===(b[gi-1].out||0))gr[gr.length-1].push(b[gi].name);else gr.push([b[gi].name])}if(Guests.result('Trivia',gr))h+='<p class="hint" style="text-align:center">Points added to tonight&#8217;s board.</p>'}
     for(i=0;i<b.length;i++)h+='<tr><td>'+(M[i]||'')+'</td><td><span class="ndot" style="display:inline-block;vertical-align:middle;background:'+b[i].color+'"></span> '+esc(b[i].name)+'</td><td class="n">'+b[i].s+'</td>'+(tm?'<td class="n">'+(b[i].nr?secs(avgOf(b[i]))+' s':'')+'</td><td class="n">'+(b[i].fast?secs(b[i].fast)+' s':'')+'</td>':'')+'</tr>';
     h+='</table>';if(tm)h+='<p class="hint">Usual answer is the average time for a right answer.</p>'}
   else if(R.mode==='speed')h+='<h2>'+R.right+' right in '+S.speed+' seconds</h2><p style="text-align:center">'+(R.right>=20?'Lightning fast!':R.right>=10?'Speedy work!':'Every go gets quicker.')+'</p>';
@@ -999,7 +1043,8 @@ var SND={ac:null,
 var TUNE={yes:[[660,0,0.1],[990,0.1,0.2]],no:[[330,0,0.15,0.6],[262,0.15,0.25,0.6]],end:[[392,0,0.15],[523,0.16,0.15],[659,0.32,0.15],[784,0.48,0.35]]};
 
 sets();paintWishes();
-if(/[?&]school/.test(location.search))schoolPick();else if(/[?&]trivia/.test(location.search))triviaPick();
+if(/[?&]buzz/.test(location.search)){S.mode='buzz';S.players=Math.max(2,Math.min(4,S.players));saveS();triviaPick()}
+else if(/[?&]school/.test(location.search))schoolPick();else if(/[?&]trivia/.test(location.search))triviaPick();
 })();
 </script>
 
@@ -1058,6 +1103,8 @@ if(/[?&]school/.test(location.search))schoolPick();else if(/[?&]trivia/.test(loc
   setInterval(check,1500);setTimeout(check,300);
 })();
 </script>
+<script src="guests.js?v=1"></script>
+<script src="pad.js?v=1"></script>
 </body>
 </html>
 </body>
