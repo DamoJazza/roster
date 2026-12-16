@@ -214,7 +214,7 @@ var FamSound={
 <script src="fit.js?v=2"></script>
 <script src="calendar-data.js?v=2"></script>
 <script src="trust.js?v=1"></script>
-<script src="wallet-data.js?v=3"></script>
+<script src="wallet-data.js?v=4"></script>
 <script>
 (function(){
 'use strict';
@@ -351,10 +351,12 @@ function takeBack(id){
 function firstGift(st,kid){var i;for(i=0;i<st.gifts.length;i++)if(st.gifts[i].kid===kid&&!st.gifts[i].open)return st.gifts[i];return null}
 function isXmas(){var d=new Date(),S=W.sets();return d.getMonth()===11&&(d.getDate()===25||d.getDate()===S.xday)}
 function unwrap(kid){
-  var st=W.state(),g=null,i,lk=0;for(i=0;i<st.gifts.length;i++)if(st.gifts[i].kid===kid&&!st.gifts[i].open){if(W.giftLocked&&W.giftLocked(st.gifts[i])){lk=lk||W.giftLocked(st.gifts[i]);continue}g=st.gifts[i];break}
-  if(!g&&lk){toast('Not yet, '+esc(nm(kid))+'! Your present '+esc(W.opensWords(lk))+'. No peeking!');return paintMain()}
+  var st=W.state(),g=null,i,lk=0,pk=0;for(i=0;i<st.gifts.length;i++)if(st.gifts[i].kid===kid&&!st.gifts[i].open){if(W.giftLocked&&W.giftLocked(st.gifts[i])){lk=lk||W.giftLocked(st.gifts[i]);pk=pk||st.gifts[i].peek;continue}g=st.gifts[i];break}
+  if(!g&&lk){toast((pk?'Nice try, '+esc(nm(kid))+'! The elves wrapped it back up. It ':'Not yet, '+esc(nm(kid))+'! Your present ')+esc(W.opensWords(lk))+'. No peeking!');return paintMain()}
   if(!g)return paintMain();
   T.askPin([kid],nm(kid)+', this present is for you',function(pid,via){
+    /* X-REVEAL: on the day, the Christmas morning show (xmas.js) opens every present this kid has */
+    if(window.Xmas&&Xmas.bank(kid,function(x){put({a:'unwrap',ref:x.id},[kid],via)},paintMain))return;
     put({a:'unwrap',ref:g.id},[kid],via);
     var o=$('gift'),from=g.by&&g.by.length?and(g.by):'the grown-ups';
     o.innerHTML='<h2>'+(isXmas()?'Merry Christmassy, '+nm(kid)+'!':nm(kid)+', this is for you')+'</h2><button type="button" class="box wob" id="box"><span class="bb"></span><span class="rv"></span><span class="rh"></span><span class="bl"></span><span class="bw"><i class="l"></i><i class="r"></i></span></button><div class="gtap" id="gtap">Tap the present to open it</div>'
@@ -529,7 +531,7 @@ var REQ={};
 function say(e){
   var a=e.a,r=e.ref?entry(e.ref):null,amt=M(Math.abs(e.amt||0));
   if(a==='load')return e.amt<0?and(e.by)+' took '+amt+' off '+poss(e.kid)+' credit'+(e.note?': '+q(e.note):''):and(e.by)+' added '+amt+' to '+poss(e.kid)+' wallet'+(e.wrap?', wrapped as a present':'')+(e.note?': '+q(e.note):'');
-  if(a==='unwrap')return nm(r?r.kid:'')+' opened a present'+(r?' of '+M(r.amt):'');
+  if(a==='unwrap')return nm(r?r.kid:'')+' opened a present'+(r?' of '+M(r.amt):'')+(r&&W.early&&W.early(r,e.t)?' early, so it was wrapped back up for Christmas':'');
   if(a==='ask')return nm(e.kid)+' asked for '+q(e.title)+', '+amt;
   if(a==='ok')return and(e.by)+' said yes to '+(r?poss(r.kid)+' '+q(r.title)+', '+M(r.amt):'an ask')+(e.need>1&&!e.last?' (one of two)':'');
   if(a==='no')return and(e.by)+' said no to '+(r?poss(r.kid)+' '+q(r.title):'an ask')+(e.why?': '+esc(e.why):'');
@@ -601,6 +603,13 @@ var OPTS=[
   {k:'xlock',t:'Presents wrapped in November or December wait for Christmas',o:[[1,'Yes'],[0,'No, open any time']]},
   {k:'xday',t:'They open on',o:[[25,'Christmas Day'],[24,'Christmas Eve']]},
   {k:'xhr',t:'From',o:[[5,'5am'],[6,'6am'],[7,'7am'],[8,'8am'],[18,'6pm'],[0,'Midnight']]},
+  {k:'xreveal',t:'Christmas morning show when a kid first signs in',o:[[1,'Yes'],[0,'No, plain unwrap']]},
+  {k:'xwrap',t:'Present wrapper',o:[['both','Kid picks'],['pinata','Pi&#241;ata'],['stocking','Stocking']]},
+  {k:'xtaps',t:'Whacks to burst the pi&#241;ata',o:[[3,'3'],[5,'5'],[8,'8'],[12,'12']]},
+  {k:'xcoin',t:'Each coin is worth',o:[[1,'$1'],[2,'$2'],[5,'$5']]},
+  {k:'xspeed',t:'Coins pour',o:[['slow','Slowly'],['normal','Normal'],['fast','Fast']]},
+  {k:'xsound',t:'Show sounds',o:[[1,'On'],[0,'Off']]},
+  {k:'xsnow',t:'Snow on Home that day',o:[[1,'Yes'],[0,'No']]},
   {k:'cap',t:'Most for one game',o:[[0,'No limit'],[20,'$20'],[50,'$50'],[100,'$100']]},
   {k:'steps',t:'The &#8722; and + buttons',o:[['1,5,10','$1 $5 $10'],['5,10,20','$5 $10 $20']]},
   {k:'quick',t:'Quick amounts when adding',o:[['10,20,50','$10 $20 $50'],['5,10,20','$5 $10 $20'],['20,50,100','$20 $50 $100']]},
@@ -697,6 +706,20 @@ paintMain();
   setInterval(check,1500);setTimeout(check,300);
 })();
 </script>
+<script>
+/* FRESH PAGE: if this page has sat open on the fridge for over 30 minutes
+   and nobody has tapped it for 5, it quietly reloads, so the fridge always
+   runs the newest version (an old copy left open is how a present got
+   opened before Christmas). Settings: OLD and IDLE below, in minutes.
+   To remove: delete this script block. */
+(function(){
+  var OLD=30,IDLE=5,born=new Date().getTime(),last=born;
+  function busy(){var i,ids=['gift'],o;for(i=0;i<ids.length;i++){o=document.getElementById(ids[i]);if(o&&!o.hidden&&o.innerHTML)return true}return false}
+  document.addEventListener('click',function(){last=new Date().getTime()},true);
+  setInterval(function(){var n=new Date().getTime();if(n-born>OLD*60000&&n-last>IDLE*60000&&!busy())location.reload()},60000);
+})();
+</script>
+<script src="xmas.js?v=3"></script>
 <script src="pad.js?v=2"></script>
 </body>
 </html>

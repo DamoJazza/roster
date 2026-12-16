@@ -288,9 +288,9 @@ function slots(n,C){
 }
 function coins(sx,sy){
   var s=S(),each=Math.max(1,+s.coin||1),total=Math.round(O.amt/100),n=Math.ceil(total/each),C=Math.max(40,Math.round(Wd/12.5)),pl=slots(Math.min(n,170),C),
-    sp=s.speed==='fast'?[150,30]:s.speed==='slow'?[280,90]:[210,50],got=0,landed=0,i=0,dly=sp[0],
+    sp=s.speed==='fast'?[180,45]:s.speed==='slow'?[340,150]:[260,90],got=0,landed=0,i=0,dly=sp[0],
     cnt=fs(mk('div','xcount','$0',R),190),of=fs(mk('div','xof','of $'+total+' game credit',R),40);
-  cnt.style.top=Math.round(Hd*0.34)+'px';of.style.top=Math.round(Hd*0.34+F(220))+'px';
+  cnt.style.top=Math.round(Hd*0.42)+'px';of.style.top=Math.round(Hd*0.42+F(220))+'px';
   if(n<=0)return later(end,600);
   function one(){
     if(i>=n)return;var k=i++,val=Math.min(each,total-k*each),p=pl[k<pl.length?k:Math.floor(rnd(pl.length*0.6,pl.length))],ox=mk('div','xcx','',R),oy=mk('div','xcy','',ox),c=mk('div','xcoin fly','$'+each,oy),d=Math.round(rnd(650,950));
@@ -319,6 +319,7 @@ function confetti(n){var C=['#ffd54f','#ffffff','#e53935','#43a047','#1e88e5','#
   for(i=0;i<n;i++){c=mk('i','xconf','',R);c.style.left=Math.floor(Math.random()*100)+'%';c.style.background=C[i%C.length];c.style.webkitAnimationDelay=c.style.animationDelay=(Math.random()*1.2).toFixed(2)+'s'}}
 function sizeEnd(e){var x;if((x=e.querySelector('.xbig')))fs(x,96);if((x=e.querySelector('.xnana')))fs(x,64);if((x=e.querySelector('p')))fs(x,38);if((x=e.querySelector('.xbtn')))fs(x,44)}
 function end(){
+  var q=R.querySelectorAll('.xcount,.xof'),z;for(z=0;z<q.length;z++)q[z].style.display='none';
   SND.ta();confetti(50);fireworks(7);
   var total=Math.round(O.amt/100),notes=[],i,e;for(i=0;i<O.gifts.length;i++)if(O.gifts[i].note)notes.push(esc(O.gifts[i].note));
   e=mk('div','xend','<div class="xbig">Nice and Christmassy!</div><div class="xnana">Have a great day at Nana&#8217;s</div>'
