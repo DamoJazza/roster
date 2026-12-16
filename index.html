@@ -764,7 +764,8 @@ html.fit #myday .wb{font-size:28px;min-height:72px}
 
 <script src="family.js?v=3"></script>
 <script src="birds-data.js?v=2"></script>
-<script src="news-data.js?v=3"></script>
+<script src="news-data.js?v=4"></script>
+<script src="calendar-data.js?v=2"></script>
 <script>
 /* =====================================================================
    MAIN VOLUME AND MICROPHONE (the same block on every fridge page)
@@ -1779,7 +1780,10 @@ var ICON={
 };
 var TILES=[
   {id:'roster',name:'Roster',color:'#ff5a36',go:'#roster'},
-  {id:'calendar',name:'Calendar',color:'#1e6fd9',soon:'What&#8217;s on this week'},
+  /* CALENDAR tile (calendar.html and calendar-data.js). To take it away, swap this line back to:
+     {id:'calendar',name:'Calendar',color:'#1e6fd9',soon:'What&#8217;s on this week'},
+     and remove the calendar-data.js script line and the CALENDAR TILE LINE in the roster render. */
+  {id:'calendar',name:'Calendar',color:'#1e6fd9',go:'calendar.html',sub:'What&#8217;s on this week'},
   {id:'weather',name:'Weather',color:'#f29d12',go:'weather.html',sub:'Today, tomorrow and what to wear'},
   {id:'whiteboard',name:'Whiteboard',color:'#00838f',go:'board.html',sub:'Draw, colour in, dot to dot and pixel art'},
   {id:'todo',name:'To-do',color:'#2e7d32',soon:'Lists to tick off'},
@@ -1856,6 +1860,8 @@ App.add({
     if($('hcount'))$('hcount').innerHTML=h;
     ch=list(App.S.chores);
     for(i=0;i<ch.length;i++){if(App.person((ch[i].days||[])[d])){tot++;if(App.S.ticks[wk+'_'+ch[i].id+'_'+d])done++}}
+    /* CALENDAR TILE LINE: today's things from the family calendar (fridge-only) */
+    var cs=$('tsub_calendar');if(cs&&window.Cal)try{cs.innerHTML=String(Cal.tileText()).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}catch(e){}
     var s=$('tsub_roster');
     if(s)s.innerHTML=!tot?'No jobs on today':done>=tot?'All of today&#8217;s jobs are done &#10003;':done+' of '+tot+' jobs done today';
   }
