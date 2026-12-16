@@ -52,7 +52,13 @@ var SDEF={
   xlock:1,             /* presents wrapped in Nov or Dec wait for Christmas morning (0 = open any time) */
   xday:25,             /* the day in December they open: 25, or 24 for Christmas Eve */
   xhr:6,               /* the hour they open, 24-hour clock */
-  xcrack:1             /* Christmas crackers on Home on the opening day (xmas.js; 0 = off) */
+  xreveal:1,           /* Christmas morning show on first sign-in (xmas.js; 0 = plain unwrap) */
+  xwrap:'both',        /* 'both' (kid picks), 'pinata' or 'stocking' */
+  xtaps:5,             /* taps to burst the pinata (stocking needs about half) */
+  xcoin:1,             /* dollars per coin as they pile up */
+  xspeed:'normal',     /* 'slow', 'normal' or 'fast' coins */
+  xsound:1,            /* sounds in the show (follows the Home volume) */
+  xsnow:1              /* snow on Home on the day */
 };
 function now(){return new Date().getTime()}
 function lsg(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}}

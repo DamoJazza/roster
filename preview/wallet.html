@@ -355,6 +355,8 @@ function unwrap(kid){
   if(!g&&lk){toast((pk?'Nice try, '+esc(nm(kid))+'! The elves wrapped it back up. It ':'Not yet, '+esc(nm(kid))+'! Your present ')+esc(W.opensWords(lk))+'. No peeking!');return paintMain()}
   if(!g)return paintMain();
   T.askPin([kid],nm(kid)+', this present is for you',function(pid,via){
+    /* X-REVEAL: on the day, the Christmas morning show (xmas.js) opens every present this kid has */
+    if(window.Xmas&&Xmas.bank(kid,function(x){put({a:'unwrap',ref:x.id},[kid],via)},paintMain))return;
     put({a:'unwrap',ref:g.id},[kid],via);
     var o=$('gift'),from=g.by&&g.by.length?and(g.by):'the grown-ups';
     o.innerHTML='<h2>'+(isXmas()?'Merry Christmassy, '+nm(kid)+'!':nm(kid)+', this is for you')+'</h2><button type="button" class="box wob" id="box"><span class="bb"></span><span class="rv"></span><span class="rh"></span><span class="bl"></span><span class="bw"><i class="l"></i><i class="r"></i></span></button><div class="gtap" id="gtap">Tap the present to open it</div>'
@@ -601,7 +603,13 @@ var OPTS=[
   {k:'xlock',t:'Presents wrapped in November or December wait for Christmas',o:[[1,'Yes'],[0,'No, open any time']]},
   {k:'xday',t:'They open on',o:[[25,'Christmas Day'],[24,'Christmas Eve']]},
   {k:'xhr',t:'From',o:[[5,'5am'],[6,'6am'],[7,'7am'],[8,'8am'],[18,'6pm'],[0,'Midnight']]},
-  {k:'xcrack',t:'Christmas crackers on Home that day',o:[[1,'Yes'],[0,'No']]},
+  {k:'xreveal',t:'Christmas morning show when a kid first signs in',o:[[1,'Yes'],[0,'No, plain unwrap']]},
+  {k:'xwrap',t:'Present wrapper',o:[['both','Kid picks'],['pinata','Pi&#241;ata'],['stocking','Stocking']]},
+  {k:'xtaps',t:'Whacks to burst the pi&#241;ata',o:[[3,'3'],[5,'5'],[8,'8'],[12,'12']]},
+  {k:'xcoin',t:'Each coin is worth',o:[[1,'$1'],[2,'$2'],[5,'$5']]},
+  {k:'xspeed',t:'Coins pour',o:[['slow','Slowly'],['normal','Normal'],['fast','Fast']]},
+  {k:'xsound',t:'Show sounds',o:[[1,'On'],[0,'Off']]},
+  {k:'xsnow',t:'Snow on Home that day',o:[[1,'Yes'],[0,'No']]},
   {k:'cap',t:'Most for one game',o:[[0,'No limit'],[20,'$20'],[50,'$50'],[100,'$100']]},
   {k:'steps',t:'The &#8722; and + buttons',o:[['1,5,10','$1 $5 $10'],['5,10,20','$5 $10 $20']]},
   {k:'quick',t:'Quick amounts when adding',o:[['10,20,50','$10 $20 $50'],['5,10,20','$5 $10 $20'],['20,50,100','$20 $50 $100']]},
@@ -711,6 +719,7 @@ paintMain();
   setInterval(function(){var n=new Date().getTime();if(n-born>OLD*60000&&n-last>IDLE*60000&&!busy())location.reload()},60000);
 })();
 </script>
+<script src="xmas.js?v=2"></script>
 <script src="pad.js?v=2"></script>
 </body>
 </html>
