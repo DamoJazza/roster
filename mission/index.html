@@ -72,7 +72,12 @@ var view='plan',addOpen=false,confirmDel=false,shareOut='';
 function load(k,d){try{var s=localStorage.getItem(k);return s?JSON.parse(s):d}catch(e){return d}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function plans(){return load(KEY,{})}
-function settings(){var s=load(SET,{});if(s.chime==null)s.chime=1;if(s.big==null)s.big=0;if(s.ahead==null)s.ahead=10;return s}
+function settings(){var s=load(SET,{});if(s.chime==null)s.chime=1;if(s.big==null)s.big=0;if(s.ahead==null)s.ahead=10;if(s.ted==null)s.ted=1;return s}
+/* ---------- Ted's names: as is tradition, each "Ted" on screen shows one of his names. Display only; the plan and the link keep plain Ted. Switch off in Settings. ---------- */
+var TEDN=['Ted','Teddle','Teddle Doggle Woggle','Woggly Boy','Wogs','Woggle'],TEDR=[],tedC=0;
+(function(){for(var i=0;i<60;i++)TEDR.push(TEDN[Math.floor(Math.random()*TEDN.length)])})();
+function tn(t){if(!settings().ted)return t;return t.replace(/\bTed\b/g,function(){return TEDR[(tedC++)%TEDR.length]})}
+function et(v){return tn(esc(v))}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 
 /* ---------- plan in the link ---------- */
@@ -118,20 +123,20 @@ function getRaw(){return current()}
 /* ---------- drawing ---------- */
 function draw(){
   var s=settings();document.documentElement.className=s.big?'big':'';
-  var p=current(),h='';
+  var p=current(),h='';tedC=0;
   if(view==='settings'){drawSettings();return}
   if(!p){app.innerHTML='<h1>Today&#8217;s mission</h1><div class="empty">No plan on this phone yet.<br>Open the link you were texted to load one.</div>'+foot();return}
   var list=sorted(p),nm=nowMin(),isToday=p.d===today(),nxt=null,i,x,k;
   for(i=0;i<list.length;i++){x=list[i];if(!p.done||!p.done[x.id||x._i]){}}
-  h+='<h1>'+esc(p.ti)+'</h1><div class="sub">'+esc(dayName(p.d))+(isToday?' (today)':'')+'</div>';
+  h+='<h1>'+et(p.ti)+'</h1><div class="sub">'+esc(dayName(p.d))+(isToday?' (today)':'')+'</div>';
   // next up
   for(i=0;i<list.length;i++){x=list[i];k=key(x);if(!(p.tk&&p.tk[k])){nxt=x;break}}
-  if(nxt)h+='<div class="card" id="next"><b>Next up</b><div class="nx">'+(nxt.t?esc(nice(nxt.t))+': ':'')+esc(nxt.h)+'</div></div>';
+  if(nxt)h+='<div class="card" id="next"><b>Next up</b><div class="nx">'+(nxt.t?esc(nice(nxt.t))+': ':'')+et(nxt.h)+'</div></div>';
   else h+='<div class="card" id="next"><b>All done</b><div class="nx">Mission complete. Well done, team!</div></div>';
   for(i=0;i<list.length;i++){x=list[i];k=key(x);var dn=p.tk&&p.tk[k];
     h+='<div class="card it'+(dn?' done':'')+(x===nxt&&isToday?' now':'')+'"><div class="tm">'+esc(nice(x.t))+'</div><div class="bd">'
-      +(x.mine?'<span class="mine">Added by you</span>':'')+'<h2>'+esc(x.h)+'</h2>'+(x.n?'<p>'+esc(x.n).replace(/\n/g,'<br>')+'</p>':'');
-    if(x.p&&x.p.length){for(var j=0;j<x.p.length;j++){var q=x.p[j];h+='<div class="pl"><b>'+esc(q[0])+'</b>'+(q[1]?'<span>'+esc(q[1])+'</span>':'')
+      +(x.mine?'<span class="mine">Added by you</span>':'')+'<h2>'+et(x.h)+'</h2>'+(x.n?'<p>'+et(x.n).replace(/\n/g,'<br>')+'</p>':'');
+    if(x.p&&x.p.length){for(var j=0;j<x.p.length;j++){var q=x.p[j];h+='<div class="pl"><b>'+et(q[0])+'</b>'+(q[1]?'<span>'+et(q[1])+'</span>':'')
       +(q[2]?'<a class="map" href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(q[2])+'" target="_blank" rel="noopener">Show on map</a>':'')+'</div>'}}
     if(x.mine)h+='<button type="button" class="btn w" data-a="del" data-k="'+esc(k)+'">Remove</button>';
     h+='</div><button type="button" class="tick" data-a="tick" data-k="'+esc(k)+'" aria-label="'+(dn?'Not done':'Done')+': '+esc(x.h)+'">&#10003;</button></div>'}
@@ -156,7 +161,8 @@ function drawSettings(){
   +'<label>Reminder alert and chime</label><button type="button" class="btn'+(s.chime?'':' w')+'" data-a="ch1">On</button><button type="button" class="btn'+(s.chime?' w':'')+'" data-a="ch0">Off</button>'
   +'<label>Calendar reminders go off before each step</label>';
   var opts=[0,5,10,15,30];for(var i=0;i<opts.length;i++)h+='<button type="button" class="btn'+(s.ahead===opts[i]?'':' w')+'" data-a="ah" data-v="'+opts[i]+'">'+(opts[i]?opts[i]+' min':'On time')+'</button>';
-  h+='<p class="hint">Bigger text, the chime and the calendar timing are saved on this phone.</p></div>';
+  h+='<label>Ted&#8217;s fun names (a different one each time you open the plan)</label><button type="button" class="btn'+(s.ted?'':' w')+'" data-a="td1">On</button><button type="button" class="btn'+(s.ted?' w':'')+'" data-a="td0">Off</button>';
+  h+='<p class="hint">Bigger text, Ted&#8217;s names, the chime and the calendar timing are saved on this phone.</p></div>';
   h+='<div class="card"><label>Remove this plan from this phone</label>'+(confirmDel?'<button type="button" class="btn r" data-a="wipe2">Yes, remove it</button><button type="button" class="btn w" data-a="wipex">Keep it</button>':'<button type="button" class="btn w" data-a="wipe">Remove plan</button>')+'</div>';
   h+='<button type="button" class="btn" data-a="back">Back to the plan</button>';
   app.innerHTML=h;
@@ -181,6 +187,7 @@ app.addEventListener('click',function(e){
   if(a==='set'){view='settings';confirmDel=false;draw();return}
   if(a==='back'){view='plan';draw();return}
   if(a==='big1'||a==='big0'){s.big=a==='big1'?1:0;save(SET,s);draw();return}
+  if(a==='td1'||a==='td0'){s.ted=a==='td1'?1:0;save(SET,s);draw();return}
   if(a==='ch1'||a==='ch0'){s.chime=a==='ch1'?1:0;save(SET,s);draw();return}
   if(a==='ah'){s.ahead=+b.getAttribute('data-v');save(SET,s);draw();return}
   if(a==='wipe'){confirmDel=true;draw();return}
@@ -217,7 +224,7 @@ function check(){
   var p=current(),s=settings();if(!p||!s.chime||p.d!==today())return;
   var nm=nowMin(),list=sorted(p),i,x,k;p.rung=p.rung||{};
   for(i=0;i<list.length;i++){x=list[i];k=key(x);var n=mins(x.t);if(n<0||p.rung[k]||(p.tk&&p.tk[k]))continue;
-    if(nm>=n&&nm<n+15){p.rung[k]=1;put(p);alertEl.hidden=false;alertEl.innerHTML=esc(nice(x.t))+': '+esc(x.h)+'<br><button type="button" class="btn w" id="ok" style="margin-top:10px">OK</button>';chime();draw();return}}
+    if(nm>=n&&nm<n+15){p.rung[k]=1;put(p);alertEl.hidden=false;alertEl.innerHTML=esc(nice(x.t))+': '+et(x.h)+'<br><button type="button" class="btn w" id="ok" style="margin-top:10px">OK</button>';chime();draw();return}}
 }
 alertEl.addEventListener('click',function(e){if(e.target&&e.target.id==='ok')alertEl.hidden=true});
 
