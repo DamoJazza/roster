@@ -2,7 +2,7 @@
 <html lang="en-NZ">
 <head>
 <meta charset="utf-8">
-<script src="core.js?v=202612172215"></script>
+<script src="core.js?v=202612172300"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -68,7 +68,7 @@ html[data-ori=landscape][data-dev=tablet] .cols .right{-webkit-box-flex:1;-webki
 .card h2,h2.sec{margin:0 0 10px;font-size:21px}
 h2.sec{margin:6px 4px 10px}
 .tabs{float:right}
-.tabs button{border:2px solid #d9e2ec;background:#f5f7fa;border-radius:999px;padding:5px 12px;font-weight:800;font-size:14px;margin-left:4px;color:#52606d}
+.tabs button{border:2px solid #d9e2ec;background:#f5f7fa;border-radius:999px;padding:8px 14px;min-height:44px;font-weight:800;font-size:16px;margin-left:4px;color:#52606d}
 .tabs button.on{background:#1f2933;border-color:#1f2933;color:#fff}
 .bar{height:12px;border-radius:999px;background:#e4e7eb;overflow:hidden;margin:4px 0 10px}
 .bar i{display:block;height:100%;width:100%;background:#43a047;-webkit-transform-origin:0 0;transform-origin:0 0;-webkit-transition:-webkit-transform .5s;transition:transform .5s}
@@ -76,13 +76,13 @@ h2.sec{margin:6px 4px 10px}
 .job:first-child{border-top:0}
 .job .dot{width:16px;height:16px;border-radius:50%;margin-right:10px;-webkit-flex-shrink:0;flex-shrink:0}
 .job .what{-webkit-box-flex:1;-webkit-flex:1;flex:1;font-weight:700}
-.job .what small{display:block;font-weight:600;color:#7b8794;font-size:13px}
+.job .what small{display:block;font-weight:700;color:#52606d;font-size:15px}
 .job .whom{font-weight:900;margin:0 10px}
 .job .tick{width:48px;height:48px;border-radius:50%;border:3px solid #cbd2d9;background:#fff;font-size:24px;line-height:1;color:transparent;-webkit-flex-shrink:0;flex-shrink:0}
 .job.done .tick{background:#43a047;border-color:#43a047;color:#fff;-webkit-animation:pop .35s ease-out;animation:pop .35s ease-out}
 .job.done .what{color:#9aa5b1;text-decoration:line-through}
 @-webkit-keyframes pop{0%{-webkit-transform:scale(.6)}70%{-webkit-transform:scale(1.15)}100%{-webkit-transform:scale(1)}}@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
-.empty{color:#7b8794;font-weight:600;margin:6px 0}
+.empty{color:#52606d;font-weight:600;margin:6px 0}
 .names button{display:inline-block;margin:4px;padding:12px 18px;border:0;border-radius:16px;color:#fff;font-weight:900;font-size:17px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
 .names button.gst{background:#52606d}
 .names .now{display:block;margin:2px 4px 8px;font-weight:800;color:#52606d}
@@ -97,7 +97,7 @@ html[data-dev=tablet][data-ori=landscape] .tile{width:30%;width:-webkit-calc(33.
 .tile:active{-webkit-transform:scale(.96);transform:scale(.96)}
 .tile .ic{font-size:38px;line-height:1;display:block;margin-bottom:6px}
 .tile b{display:block;font-size:18px}
-.tile span{display:block;font-size:13px;color:#616e7c;font-weight:600;margin-top:2px}
+.tile span{display:block;font-size:15px;color:#52606d;font-weight:600;margin-top:2px}
 .tile.big{background:#c62828;color:#fff}
 .tile.big span{color:#ffe0e0}
 .tile.gold{background:#ffd54f}
@@ -105,11 +105,11 @@ html[data-dev=tablet][data-ori=landscape] .tile{width:30%;width:-webkit-calc(33.
 .tile .ic{-webkit-animation:wig 3s ease-in-out infinite;animation:wig 3s ease-in-out infinite}
 @-webkit-keyframes wig{0%,86%,100%{-webkit-transform:rotate(0)}90%{-webkit-transform:rotate(-12deg)}95%{-webkit-transform:rotate(10deg)}}@keyframes wig{0%,86%,100%{transform:rotate(0)}90%{transform:rotate(-12deg)}95%{transform:rotate(10deg)}}
 
-.foot{text-align:center;margin:18px 0 0;font-size:14px;font-weight:600;color:#52606d}
+.foot{text-align:center;margin:18px 0 0;font-size:16px;font-weight:600;color:#52606d}
 html[data-theme=xmas] .foot{color:#dbe7ff}
 html[data-theme=xmas] .foot .note{color:#b9c8e6}
-html[data-dev=phone] #count{font-size:14px;padding:6px 12px}
-.foot button{margin:8px 4px 0;border:2px solid rgba(0,0,0,.12);background:#fff;border-radius:999px;padding:10px 18px;font-weight:800;font-size:15px}
+html[data-dev=phone] #count{font-size:16px;padding:6px 12px}
+.foot button{margin:8px 4px 0;border:2px solid rgba(0,0,0,.12);background:#fff;border-radius:999px;padding:12px 20px;min-height:48px;font-weight:800;font-size:17px;color:#1f2933}
 
 /* ------------------------------ SHEETS (setup and settings) ------------------------------ */
 .sheet{position:fixed;left:0;top:0;right:0;bottom:0;z-index:50;background:#eef2f7;overflow:auto;-webkit-overflow-scrolling:touch}
@@ -221,7 +221,7 @@ html[data-dev=phone] #count{font-size:14px;padding:6px 12px}
     </div>
   </div>
   <div class="foot">
-    Everything you add stays on this device. Nothing is sent anywhere.<br>
+    Everything you add stays on this device. Nothing you add is sent anywhere.<br>
     <button type="button" data-a="settings">&#9881;&#65039; Settings</button><button type="button" data-a="event">&#9201;&#65039; Event mode</button>
     <div class="note" id="ver" style="margin-top:8px"></div>
   </div>
@@ -229,14 +229,18 @@ html[data-dev=phone] #count{font-size:14px;padding:6px 12px}
 <div class="sheet" id="sheet" hidden><div class="in" id="sheetin"></div></div>
 <div id="tp" hidden></div>
 
-<script src="family.js?v=202612172215"></script>
-<script src="xmas.js?v=202612172215"></script>
-<script src="event.js?v=202612172215"></script>
+<script src="family.js?v=202612172300"></script>
+<script src="xmas.js?v=202612172300"></script>
+<script src="event.js?v=202612172300"></script>
 <script>
 (function(){
 'use strict';
 var doc=document,root=doc.documentElement;
 function $(id){return doc.getElementById(id)}
+function ink(c){var m=/^#?([0-9a-f]{6})$/i.exec(String(c||''));if(!m)return '#1f2933';var n=parseInt(m[1],16),r=n>>16&255,g=n>>8&255,b=n&255,k,i;
+  function lum(r,g,b){function f(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)}return .2126*f(r)+.7152*f(g)+.0722*f(b)}
+  for(i=0;i<20&&1.05/(lum(r,g,b)+.05)<4.6;i++){k=.88;r=Math.round(r*k);g=Math.round(g*k);b=Math.round(b*k)}
+  return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function up(el,attr,stop){while(el&&el!==stop&&el.getAttribute){if(el.getAttribute(attr)!==null)return el;el=el.parentNode}return null}
 function clone(o){return JSON.parse(JSON.stringify(o))}
@@ -278,7 +282,7 @@ function jobs(){
   $('jobsh').innerHTML=showDay?'Tomorrow&#8217;s jobs':'Today&#8217;s jobs';
   for(i=0;i<c.chores.length;i++){ch=c.chores[i];p=Fam.whoFor(ch,d,i);if(!p)continue;n++;if(t[ch.id])done++;
     h+='<div class="job'+(t[ch.id]?' done':'')+'"><i class="dot" style="background:'+esc(p.color)+'"></i><div class="what">'+esc(ch.name)+(ch.every==='week'?'<small>This week</small>':'')+'</div>'
-      +'<div class="whom" style="color:'+esc(p.color)+'">'+esc(p.name)+'</div>'
+      +'<div class="whom" style="color:'+esc(ink(p.color))+'">'+esc(p.name)+'</div>'
       +(showDay?'':'<button type="button" class="tick" data-tick="'+esc(ch.id)+'" aria-label="Done">&#10003;</button>')+'</div>'}
   if(!n)h='<p class="empty">No jobs yet. Add some under Settings.</p>';
   $('jobs').innerHTML=h;
@@ -290,7 +294,7 @@ function jobs(){
 function who(){
   var c=Fam.cfg(),cur=window.FamBar&&FamBar.current(),h='',i,p;
   if(cur)h+='<span class="now">'+esc(cur.guest?'Guest':cur.name)+' is playing</span>';
-  for(i=0;i<c.people.length;i++){p=c.people[i];if(cur&&cur.id===p.id)continue;h+='<button type="button" data-who="'+esc(p.id)+'" style="background:'+esc(p.color)+'">'+esc(p.name)+'</button>'}
+  for(i=0;i<c.people.length;i++){p=c.people[i];if(cur&&cur.id===p.id)continue;h+='<button type="button" data-who="'+esc(p.id)+'" style="background:'+esc(ink(p.color))+'">'+esc(p.name)+'</button>'}
   if(!cur||!cur.guest)h+='<button type="button" class="gst" data-a="guest">Guest</button>';
   if(cur)h+='<button type="button" class="out" data-a="signout">Stop playing</button>';
   $('who').innerHTML=h;
@@ -428,7 +432,7 @@ function onOff(k,v){return '<button type="button" class="pill'+(v?' on':'')+'" d
 function draw(){
   var h='',x=W.xmas,i,p;
   if(mode==='setup'){
-    if(step===0)h='<p class="steps">Welcome</p><h1>Let&#8217;s set up your family</h1><p class="lead">It takes about a minute. Everything you add stays on this device. Nothing is sent anywhere, and nobody else can see it.</p>'
+    if(step===0)h='<p class="steps">Welcome</p><h1>Let&#8217;s set up your family</h1><p class="lead">It takes about a minute. Everything you add stays on this device. Nothing you add is sent anywhere, and nobody else can see it.</p>'
       +'<button type="button" class="go" data-e="next">Start</button>';
     if(step===1)h='<p class="steps">Step 1 of 2</p><h1>Who&#8217;s in your family?</h1><p class="lead">Add everyone who lives with you, or everyone who&#8217;ll be playing today.</p>'
       +'<h3>Family name (optional)</h3><div class="row"><input type="text" maxlength="30" placeholder="For example: The Champions" value="'+esc(W.name)+'" data-f="fname"></div>'
@@ -450,7 +454,7 @@ function draw(){
       +setRow('Chocolate coins','x.coins',x.coins)
       +'<div class="set"><span>Coin speed</span>'+pills('x.speed',[['slow','Slow'],['normal','Normal'],['fast','Fast']],x.speed)+'</div>'
       +'<p class="note">A message for each person shows at the end of their show, for example a clue to where their real present is hiding.</p>';
-    for(i=0;i<W.people.length;i++){p=W.people[i];h+='<div class="msgrow"><b style="color:'+esc(p.color)+'">'+esc(p.name)+'</b><input type="text" maxlength="80" placeholder="Optional message" value="'+esc(x.msg[p.id]||'')+'" data-f="xmsg" data-p="'+esc(p.id)+'"></div>'}
+    for(i=0;i<W.people.length;i++){p=W.people[i];h+='<div class="msgrow"><b style="color:'+esc(ink(p.color))+'">'+esc(p.name)+'</b><input type="text" maxlength="80" placeholder="Optional message" value="'+esc(x.msg[p.id]||'')+'" data-f="xmsg" data-p="'+esc(p.id)+'"></div>'}
     h+='<button type="button" class="add" data-e="tryshow">Try the Christmas show</button>'
       +'<h3>Event mode</h3><p class="note">A play timer for busy days: an hour of play (or what you choose), then a break with things to do away from the screen. Off until you switch it on.</p><button type="button" class="add" data-e="event">Open Event mode</button>'
       +'<h3>PINs</h3><div class="set"><span>Ask each person for their own PIN when they start playing</span>'+onOff('pins',W.pins)+'</div>'

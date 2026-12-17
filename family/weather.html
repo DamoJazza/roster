@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script src="core.js?v=202612172215"></script>
+<script src="core.js?v=202612172300"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Weather</title>
@@ -67,8 +67,8 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer;-webki
 .hr .t{font-size:16px;color:#6b7684}
 .hr .wi{width:48px;height:48px;display:block;margin:4px auto}
 .hr .d{font-size:22px}
-.hr .r{font-size:15px;color:#1e6fd9}
-.note{font-size:15px;font-weight:700;color:#6b7684;text-align:center;margin:4px 0 12px}
+.hr .r{font-size:16px;color:#1e6fd9}
+.note{font-size:16px;font-weight:700;color:#6b7684;text-align:center;margin:4px 0 12px}
 .err{border-left:10px solid #c62828;font-size:22px;font-weight:700}
 /* weather pictures */
 .wi .su{fill:#ffc83d}
@@ -103,9 +103,9 @@ html.fit .now .deg{font-size:130px}
   <div id="pickt" class="card" hidden></div>
   <div id="show"></div>
 </div>
-<script src="family.js?v=202612172215"></script>
-<script src="event.js?v=202612172215"></script>
-<script src="fit.js?v=202612172215"></script>
+<script src="family.js?v=202612172300"></script>
+<script src="event.js?v=202612172300"></script>
+<script src="fit.js?v=202612172300"></script>
 <script>
 (function(){
 'use strict';
@@ -213,7 +213,7 @@ function show(s){
   var nz=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate())+'T'+pad(now.getHours());
   for(i=0;i<hh.time.length;i++)if(hh.time[i].slice(0,13)>=nz){start=i;break}
   if(start>=0){
-    h+='<div class="card"><div class="hours">';
+    h+='<div class="card"><div class="hours" tabindex="0" role="region" aria-label="Hour by hour">';
     for(i=start;i<hh.time.length&&n<12;i++,n++){
       var hr=+hh.time[i].slice(11,13);
       h+='<div class="hr"><div class="t">'+(n?(hr%12||12)+(hr<12?'am':'pm'):'Now')+'</div>'+icon(hh.weather_code[i],hh.is_day[i])+'<div class="d">'+Math.round(hh.temperature_2m[i])+'&#176;</div><div class="r">'+(hh.precipitation_probability[i]||0)+'%</div></div>';
@@ -290,6 +290,6 @@ fit();on(window,'resize',fit);load(false);
   setInterval(check,1500);setTimeout(check,300);
 })();
 </script>
-<script src="pad.js?v=202612172215"></script>
+<script src="pad.js?v=202612172300"></script>
 </body>
 </html>

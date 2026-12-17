@@ -73,14 +73,14 @@ var t=null;function later(ms){clearTimeout(t);t=setTimeout(fitNow,ms||150)}
 
 function css(){
   var st=doc.createElement('style');
-  st.innerHTML='#fsfit{display:inline-block;border:2px solid rgba(0,0,0,.14);background:rgba(255,255,255,.94);color:#1f2933;border-radius:999px;padding:6px 14px;font:800 16px/1.2 inherit;font-family:inherit;box-shadow:0 2px 8px rgba(0,0,0,.15);cursor:pointer}'
+  st.innerHTML='#fsfit{display:inline-block;border:2px solid rgba(0,0,0,.14);background:rgba(255,255,255,.94);color:#1f2933;border-radius:999px;padding:10px 18px;min-height:48px;font-weight:800;font-size:18px;line-height:1.2;font-family:inherit;box-shadow:0 2px 8px rgba(0,0,0,.15);cursor:pointer}'
   +'#fsfit i{font-style:normal;margin-right:6px}'
   +'#fsfit[aria-pressed="true"]{background:#233142;color:#ffffff;border-color:#233142}'
   +'html.fit #fsfit{font-size:30px;padding:12px 28px;border-width:3px}'
   +'#fsfitb{position:absolute;left:10px;top:6px;z-index:61}html.fit #fsfitb{left:20px;top:12px}'
-  +'.fsfold{display:block;margin:14px auto;min-height:56px;padding:10px 26px;border:2px solid #d9e2ec;background:#ffffff;color:#1f2933;border-radius:999px;font:800 20px/1.2 inherit;font-family:inherit;box-shadow:0 2px 8px rgba(0,0,0,.12);cursor:pointer}'
+  +'.fsfold{display:block;margin:14px auto;min-height:56px;padding:10px 26px;border:2px solid #d9e2ec;background:#ffffff;color:#1f2933;border-radius:999px;font-weight:800;font-size:20px;line-height:1.2;font-family:inherit;box-shadow:0 2px 8px rgba(0,0,0,.12);cursor:pointer}'
   +'html.fit .fsfold{font-size:30px;min-height:84px;padding:14px 40px}'
-  +'.fsset .fsrow{margin:12px 0}.fsset .fsrow b{display:block;margin-bottom:6px}.fsset .fsrow button{min-width:64px;min-height:52px;margin:0 8px 8px 0;border:2px solid #d9e2ec;background:#f5f7fa;border-radius:14px;font:900 20px/1 inherit;font-family:inherit;cursor:pointer}'
+  +'.fsset .fsrow{margin:12px 0}.fsset .fsrow b{display:block;margin-bottom:6px}.fsset .fsrow button{min-width:64px;min-height:52px;margin:0 8px 8px 0;border:2px solid #d9e2ec;background:#f5f7fa;border-radius:14px;font-weight:900;font-size:20px;line-height:1;font-family:inherit;cursor:pointer}'
   +'.fsset .fsrow button.on{background:#233142;color:#ffffff;border-color:#233142}'
   +'html.fit .fsset .fsrow button{min-width:96px;min-height:80px;font-size:30px}';
   doc.getElementsByTagName('head')[0].appendChild(st);
