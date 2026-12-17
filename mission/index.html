@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Today's mission</title>
+<!--
+  MISSION PAGE (one self-contained block; remove this folder to remove it).
+  A shared plan for a day out: a timeline with times, places and ticks.
+  The plan itself never lives on this public site. It travels inside the
+  link (after the #, which browsers never send to the server), so a plan
+  is "pushed" by texting its link. Opening the link saves the plan on that
+  phone; ticks and the reminders someone adds stay on their phone only.
+  ES5 only, taps only, so it also runs on the 2016 fridge.
+-->
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#0d3b66;color:#1f2933;font-size:18px;line-height:1.35}
+html.big body{font-size:21px}
+.wrap{max-width:640px;margin:0 auto;padding:16px 14px 60px}
+h1{color:#fff;font-size:1.6em;margin:4px 0 2px}
+.sub{color:#d6e4f5;font-weight:700;margin-bottom:14px}
+.card{background:#fff;border-radius:20px;padding:14px 16px;margin-bottom:12px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+#next{background:#ffd54f;color:#3e2723}
+#next b{display:block;font-size:.85em;text-transform:uppercase;letter-spacing:.04em}
+#next .nx{font-size:1.25em;font-weight:900;margin-top:2px}
+.it{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:start;-webkit-align-items:flex-start;align-items:flex-start}
+.it .tm{width:4.6em;-webkit-flex-shrink:0;flex-shrink:0;font-weight:900;color:#0d3b66;padding-top:2px}
+.it .bd{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0}
+.it h2{font-size:1.1em;margin:0 0 4px}
+.it p{margin:4px 0;color:#3e4c59}
+.it.done h2{text-decoration:line-through;color:#7b8794}
+.it.now{outline:4px solid #ffb300;outline-offset:-4px}
+.mine{font-size:.8em;font-weight:800;color:#6a1b9a;background:#f3e5f5;border-radius:999px;padding:2px 10px;display:inline-block;margin-bottom:4px}
+.tick{width:56px;height:56px;margin-left:10px;border-radius:50%;border:3px solid #9aa5b1;background:#fff;font-size:28px;line-height:1;color:transparent;-webkit-flex-shrink:0;flex-shrink:0}
+.done .tick{background:#2e7d32;border-color:#2e7d32;color:#fff}
+.pl{border-top:1px solid #e4e7eb;padding:10px 0 4px;margin-top:8px}
+.pl b{display:block}
+.pl span{display:block;color:#52606d;font-size:.9em}
+.btn,.map{display:inline-block;min-height:48px;padding:12px 18px;border-radius:14px;border:0;font:inherit;font-weight:800;text-decoration:none;margin:6px 6px 0 0;cursor:pointer}
+.map{background:#e3f2fd;color:#0d47a1;font-size:.9em;padding:10px 14px}
+.btn{background:#0d3b66;color:#fff}
+.btn.w{background:#fff;color:#0d3b66;border:2px solid #0d3b66}
+.btn.r{background:#b71c1c;color:#fff}
+.row{margin-top:10px}
+label{display:block;font-weight:800;margin:10px 0 4px}
+input[type=text],input[type=time],textarea{width:100%;font:inherit;padding:12px;border:2px solid #9aa5b1;border-radius:12px;background:#fff;color:#1f2933}
+.hint{font-size:.85em;color:#52606d}
+.foot{color:#d6e4f5;font-size:.9em;text-align:center;margin-top:16px}
+#alert{position:fixed;left:10px;right:10px;top:10px;z-index:80;background:#b71c1c;color:#fff;border-radius:18px;padding:16px;font-weight:900;font-size:1.15em;box-shadow:0 8px 24px rgba(0,0,0,.4);text-align:center}
+#tp{position:fixed;left:0;right:0;top:0;z-index:90;background:#1f2933;color:#fff;font-size:26px;font-weight:800;padding:12px 16px;min-height:56px;text-align:center;word-wrap:break-word}
+#tp small{display:block;font-size:13px;opacity:.8}
+.empty{color:#fff;text-align:center;padding:30px 10px}
+.link{word-break:break-all;font-size:.8em;background:#f5f7fa;border-radius:10px;padding:8px;margin-top:8px}
+@media (prefers-reduced-motion:reduce){*{-webkit-transition:none!important;transition:none!important;-webkit-animation:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div id="alert" hidden></div>
+<div id="tp" hidden></div>
+<script>
+(function(){
+'use strict';
+var KEY='mission:plans',CUR='mission:current',SET='mission:settings';
+var app=document.getElementById('app');
+var view='plan',addOpen=false,confirmDel=false,shareOut='';
+
+/* ---------- storage ---------- */
+function load(k,d){try{var s=localStorage.getItem(k);return s?JSON.parse(s):d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function plans(){return load(KEY,{})}
+function settings(){var s=load(SET,{});if(s.chime==null)s.chime=1;if(s.big==null)s.big=0;if(s.ahead==null)s.ahead=10;return s}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+/* ---------- plan in the link ---------- */
+function readHash(){
+  var h=location.hash||'',m=/[#&]p=([^&]+)/.exec(h);if(!m)return null;
+  try{var p=unpack(JSON.parse(unshort(m[1])));if(!p||typeof p!=='object'||!p.id||!p.it||!p.it.length)return null;
+    // only keep the fields we know, so a link can't carry anything else
+    var out={v:1,id:String(p.id).slice(0,40),ti:String(p.ti||'Today\u2019s mission').slice(0,80),d:String(p.d||'').slice(0,10),it:[]},i,x,j;
+    for(i=0;i<p.it.length&&i<40;i++){x=p.it[i]||{};var o={t:String(x.t||'').slice(0,5),h:String(x.h||'').slice(0,120),n:String(x.n||'').slice(0,400),p:[]};
+      if(x.p)for(j=0;j<x.p.length&&j<12;j++){var q=x.p[j]||[];o.p.push([String(q[0]||'').slice(0,60),String(q[1]||'').slice(0,120),String(q[2]||'').slice(0,120)])}
+      out.it.push(o)}
+    return out}catch(e){return null}}
+function linkFor(p){
+  var c={v:1,id:p.id,ti:p.ti,d:p.d,it:[]},i,x;
+  for(i=0;i<p.it.length;i++){x=p.it[i];c.it.push({t:x.t,h:x.h,n:x.n,p:x.p||[]})}
+  return location.href.split('#')[0]+'#p='+short(JSON.stringify(pack(c)))+'&end=1'}  // the ending stops text apps trimming the last brackets
+/* Short links: the plan as arrays, then the characters a text message
+   would mangle swapped for ones a link keeps as they are. */
+function pack(c){var a=[2,c.id,c.ti,c.d,[]],i,x;for(i=0;i<c.it.length;i++){x=c.it[i];a[4].push([x.t,x.h,x.n,x.p||[]])}return a}
+function unpack(a){if(!a||a[0]!==2)return null;var p={id:a[1],ti:a[2],d:a[3],it:[]},i,x;for(i=0;i<(a[4]||[]).length;i++){x=a[4][i]||[];p.it.push({t:x[0],h:x[1],n:x[2],p:x[3]||[]})}return p}
+var SW=[['"','~'],[' ','_'],['{','('],['}',')'],['[','!'],[']',"'"]];
+function short(s){var i;s=s.replace(/\*/g,'*0');for(i=0;i<SW.length;i++)s=s.split(SW[i][1]).join('*'+(i+1));for(i=0;i<SW.length;i++)s=s.split(SW[i][0]).join(SW[i][1]);
+  return encodeURIComponent(s).replace(/%3A/g,':').replace(/%2C/g,',').replace(/%2F/g,'/')}
+function unshort(s){s=decodeURIComponent(s);var out='',i,c,j;for(i=0;i<s.length;i++){c=s.charAt(i);
+  if(c==='*'){var n=+s.charAt(++i);out+=n===0?'*':SW[n-1][1];continue}
+  for(j=0;j<SW.length;j++)if(SW[j][1]===c){c=SW[j][0];break}
+  out+=c}return out}
+
+/* ---------- time ---------- */
+function mins(t){var m=/^(\d{1,2}):(\d{2})$/.exec(t||'');return m?(+m[1])*60+(+m[2]):-1}
+function nice(t){var n=mins(t);if(n<0)return '';var h=Math.floor(n/60),m=n%60,ap=h<12?'am':'pm';h=h%12;if(!h)h=12;return h+(m?':'+(m<10?'0':'')+m:'')+ap}
+function today(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()<9?'0':'')+(d.getMonth()+1)+'-'+(d.getDate()<10?'0':'')+d.getDate()}
+function nowMin(){var d=new Date();return d.getHours()*60+d.getMinutes()}
+var DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function dayName(s){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');if(!m)return '';var d=new Date(+m[1],+m[2]-1,+m[3]);return DAYS[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()]}
+function sorted(p){var a=p.it.slice(0),i;for(i=0;i<a.length;i++)a[i]._i=i;a.sort(function(x,y){var u=mins(x.t),v=mins(y.t);if(u<0)u=9999;if(v<0)v=9999;return u-v||x._i-y._i});return a}
+
+/* ---------- current plan ---------- */
+function current(){var all=plans(),id=load(CUR,'');return all[id]||null}
+function put(p){var all=plans();all[p.id]=p;save(KEY,all);save(CUR,p.id)}
+function getRaw(){return current()}
+
+/* ---------- drawing ---------- */
+function draw(){
+  var s=settings();document.documentElement.className=s.big?'big':'';
+  var p=current(),h='';
+  if(view==='settings'){drawSettings();return}
+  if(!p){app.innerHTML='<h1>Today&#8217;s mission</h1><div class="empty">No plan on this phone yet.<br>Open the link you were texted to load one.</div>'+foot();return}
+  var list=sorted(p),nm=nowMin(),isToday=p.d===today(),nxt=null,i,x,k;
+  for(i=0;i<list.length;i++){x=list[i];if(!p.done||!p.done[x.id||x._i]){}}
+  h+='<h1>'+esc(p.ti)+'</h1><div class="sub">'+esc(dayName(p.d))+(isToday?' (today)':'')+'</div>';
+  // next up
+  for(i=0;i<list.length;i++){x=list[i];k=key(x);if(!(p.tk&&p.tk[k])){nxt=x;break}}
+  if(nxt)h+='<div class="card" id="next"><b>Next up</b><div class="nx">'+(nxt.t?esc(nice(nxt.t))+': ':'')+esc(nxt.h)+'</div></div>';
+  else h+='<div class="card" id="next"><b>All done</b><div class="nx">Mission complete. Well done, team!</div></div>';
+  for(i=0;i<list.length;i++){x=list[i];k=key(x);var dn=p.tk&&p.tk[k];
+    h+='<div class="card it'+(dn?' done':'')+(x===nxt&&isToday?' now':'')+'"><div class="tm">'+esc(nice(x.t))+'</div><div class="bd">'
+      +(x.mine?'<span class="mine">Added by you</span>':'')+'<h2>'+esc(x.h)+'</h2>'+(x.n?'<p>'+esc(x.n).replace(/\n/g,'<br>')+'</p>':'');
+    if(x.p&&x.p.length){for(var j=0;j<x.p.length;j++){var q=x.p[j];h+='<div class="pl"><b>'+esc(q[0])+'</b>'+(q[1]?'<span>'+esc(q[1])+'</span>':'')
+      +(q[2]?'<a class="map" href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(q[2])+'" target="_blank" rel="noopener">Show on map</a>':'')+'</div>'}}
+    if(x.mine)h+='<button type="button" class="btn w" data-a="del" data-k="'+esc(k)+'">Remove</button>';
+    h+='</div><button type="button" class="tick" data-a="tick" data-k="'+esc(k)+'" aria-label="'+(dn?'Not done':'Done')+': '+esc(x.h)+'">&#10003;</button></div>'}
+  // add a reminder
+  if(addOpen){h+='<div class="card"><h2 style="margin:0">Add a milestone or reminder</h2>'
+    +'<label for="at">Time</label><input type="time" id="at" value="'+esc(defTime())+'">'
+    +'<label for="ah">What</label><input type="text" id="ah" maxlength="120" placeholder="For example: Ring Dad">'
+    +'<div class="row"><button type="button" class="btn" data-a="addgo">Add it</button><button type="button" class="btn w" data-a="addx">Cancel</button></div></div>'}
+  else h+='<button type="button" class="btn" data-a="add">+ Add a milestone or reminder</button>';
+  h+='<div class="row"><button type="button" class="btn w" data-a="cal">Add to my phone&#8217;s calendar</button><button type="button" class="btn w" data-a="share">Send this plan</button><button type="button" class="btn w" data-a="set">Settings</button></div>';
+  if(shareOut)h+='<div class="card">'+shareOut+'</div>';
+  h+=foot();
+  app.innerHTML=h;
+}
+function foot(){return '<div class="foot">Ticks and anything you add stay on this phone.<br>Reminders sound only while this page is open.</div>'}
+function key(x){return x.mine?('m'+x.mid):('i'+x._i)}
+function defTime(){var n=nowMin()+30;n=Math.min(n,23*60+30);n=n-n%15;var h=Math.floor(n/60),m=n%60;return (h<10?'0':'')+h+':'+(m<10?'0':'')+m}
+
+function drawSettings(){
+  var s=settings(),h='<h1>Settings</h1><div class="card">'
+  +'<label>Bigger text</label><button type="button" class="btn'+(s.big?'':' w')+'" data-a="big1">On</button><button type="button" class="btn'+(s.big?' w':'')+'" data-a="big0">Off</button>'
+  +'<label>Reminder alert and chime</label><button type="button" class="btn'+(s.chime?'':' w')+'" data-a="ch1">On</button><button type="button" class="btn'+(s.chime?' w':'')+'" data-a="ch0">Off</button>'
+  +'<label>Calendar reminders go off before each step</label>';
+  var opts=[0,5,10,15,30];for(var i=0;i<opts.length;i++)h+='<button type="button" class="btn'+(s.ahead===opts[i]?'':' w')+'" data-a="ah" data-v="'+opts[i]+'">'+(opts[i]?opts[i]+' min':'On time')+'</button>';
+  h+='<p class="hint">Bigger text, the chime and the calendar timing are saved on this phone.</p></div>';
+  h+='<div class="card"><label>Remove this plan from this phone</label>'+(confirmDel?'<button type="button" class="btn r" data-a="wipe2">Yes, remove it</button><button type="button" class="btn w" data-a="wipex">Keep it</button>':'<button type="button" class="btn w" data-a="wipe">Remove plan</button>')+'</div>';
+  h+='<button type="button" class="btn" data-a="back">Back to the plan</button>';
+  app.innerHTML=h;
+}
+
+/* ---------- taps ---------- */
+function up(el){while(el&&el!==document&&!(el.getAttribute&&el.getAttribute('data-a')))el=el.parentNode;return el&&el.getAttribute?el:null}
+app.addEventListener('click',function(e){
+  var b=up(e.target);if(!b)return;var a=b.getAttribute('data-a'),p=current(),s=settings(),k=b.getAttribute('data-k');
+  if(a==='tick'&&p){p.tk=p.tk||{};if(p.tk[k])delete p.tk[k];else p.tk[k]=1;put(p);draw();return}
+  if(a==='add'){addOpen=true;shareOut='';draw();var f=document.getElementById('ah');if(f)f.focus();return}
+  if(a==='addx'){addOpen=false;tp('');draw();return}
+  if(a==='addgo'&&p){var t=document.getElementById('at').value,hh=document.getElementById('ah').value.replace(/^\s+|\s+$/g,'');
+    if(!hh){document.getElementById('ah').focus();return}
+    p.mineN=(p.mineN||0)+1;p.it.push({t:/^\d{1,2}:\d{2}$/.test(t)?t:'',h:hh.slice(0,120),n:'',p:[],mine:1,mid:p.mineN});put(p);addOpen=false;tp('');draw();return}
+  if(a==='del'&&p){for(var i=0;i<p.it.length;i++)if(p.it[i].mine&&('m'+p.it[i].mid)===k){p.it.splice(i,1);break}if(p.tk)delete p.tk[k];put(p);draw();return}
+  if(a==='share'&&p){var L=linkFor(p);
+    if(navigator.share){navigator.share({title:p.ti,url:L})['catch'](function(){});return}
+    shareOut='<b>Copy this link and text it:</b><div class="link" id="lk">'+esc(L)+'</div><button type="button" class="btn" data-a="copy">Copy the link</button>';draw();return}
+  if(a==='copy'){var L2=linkFor(p);try{navigator.clipboard.writeText(L2).then(function(){b.textContent='Copied'})}catch(er){var r=document.createRange();r.selectNodeContents(document.getElementById('lk'));var sel=window.getSelection();sel.removeAllRanges();sel.addRange(r)}return}
+  if(a==='cal'&&p){ics(p);return}
+  if(a==='set'){view='settings';confirmDel=false;draw();return}
+  if(a==='back'){view='plan';draw();return}
+  if(a==='big1'||a==='big0'){s.big=a==='big1'?1:0;save(SET,s);draw();return}
+  if(a==='ch1'||a==='ch0'){s.chime=a==='ch1'?1:0;save(SET,s);draw();return}
+  if(a==='ah'){s.ahead=+b.getAttribute('data-v');save(SET,s);draw();return}
+  if(a==='wipe'){confirmDel=true;draw();return}
+  if(a==='wipex'){confirmDel=false;draw();return}
+  if(a==='wipe2'){var all=plans(),id=load(CUR,'');delete all[id];save(KEY,all);save(CUR,'');confirmDel=false;view='plan';draw();return}
+});
+
+/* ---------- typing preview (every text box, never PINs) ---------- */
+var tpEl=document.getElementById('tp');
+function tp(v){if(!v){tpEl.hidden=true;return}tpEl.hidden=false;tpEl.innerHTML='<small>You&#8217;re typing</small>'+esc(v)}
+app.addEventListener('input',function(e){if(e.target&&e.target.type==='text')tp(e.target.value)});
+app.addEventListener('focusout',function(e){if(e.target&&e.target.type==='text')setTimeout(function(){tp('')},150)});
+
+/* ---------- phone calendar (.ics) ---------- */
+function pad(n){return (n<10?'0':'')+n}
+function icsEsc(s){return String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n')}
+function ics(p){
+  var s=settings(),d=(p.d||today()).replace(/-/g,''),list=sorted(p),out=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Family roster//Mission//EN','CALSCALE:GREGORIAN'],i,x,n,st=new Date(),stamp=st.getUTCFullYear()+pad(st.getUTCMonth()+1)+pad(st.getUTCDate())+'T'+pad(st.getUTCHours())+pad(st.getUTCMinutes())+'00Z';
+  for(i=0;i<list.length;i++){x=list[i];n=mins(x.t);if(n<0)continue;var e=n+15,desc=x.n||'';
+    if(x.p&&x.p.length){for(var j=0;j<x.p.length;j++)desc+=(desc?'\n':'')+x.p[j][0]+(x.p[j][1]?': '+x.p[j][1]:'')}
+    out.push('BEGIN:VEVENT','UID:'+p.id+'-'+key(x)+'@roster','DTSTAMP:'+stamp,'DTSTART:'+d+'T'+pad(Math.floor(n/60))+pad(n%60)+'00','DTEND:'+d+'T'+pad(Math.floor(e/60))+pad(e%60)+'00','SUMMARY:'+icsEsc(x.h));
+    if(desc)out.push('DESCRIPTION:'+icsEsc(desc));
+    out.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(x.h),'TRIGGER:-PT'+s.ahead+'M','END:VALARM','END:VEVENT')}
+  out.push('END:VCALENDAR');
+  var txt=out.join('\r\n'),name=(p.id||'mission')+'.ics';
+  try{var blob=new Blob([txt],{type:'text/calendar'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(u)},2000)}
+  catch(er){location.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(txt)}
+}
+
+/* ---------- reminders while the page is open ---------- */
+var alertEl=document.getElementById('alert');
+function chime(){try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return;var c=new C(),o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(c.destination);o.start();setTimeout(function(){o.frequency.value=660},250);setTimeout(function(){o.stop();c.close&&c.close()},600)}catch(e){}}
+function check(){
+  var p=current(),s=settings();if(!p||!s.chime||p.d!==today())return;
+  var nm=nowMin(),list=sorted(p),i,x,k;p.rung=p.rung||{};
+  for(i=0;i<list.length;i++){x=list[i];k=key(x);var n=mins(x.t);if(n<0||p.rung[k]||(p.tk&&p.tk[k]))continue;
+    if(nm>=n&&nm<n+15){p.rung[k]=1;put(p);alertEl.hidden=false;alertEl.innerHTML=esc(nice(x.t))+': '+esc(x.h)+'<br><button type="button" class="btn w" id="ok" style="margin-top:10px">OK</button>';chime();draw();return}}
+}
+alertEl.addEventListener('click',function(e){if(e.target&&e.target.id==='ok')alertEl.hidden=true});
+
+/* ---------- start ---------- */
+var inc=readHash();
+if(inc){var all=plans(),had=all[inc.id];
+  if(had){ // keep their ticks and added steps; take the sender's steps
+    var mine=[],i;for(i=0;i<had.it.length;i++)if(had.it[i].mine)mine.push(had.it[i]);
+    inc.it=inc.it.concat(mine);inc.tk=had.tk||{};inc.rung=had.rung||{};inc.mineN=had.mineN||0}
+  put(inc);
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+}
+draw();check();setInterval(function(){check();if(view==='plan'&&!addOpen&&!shareOut)draw()},30000);
+})();
+</script>
+</body>
+</html>
