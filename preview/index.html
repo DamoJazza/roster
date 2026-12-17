@@ -765,6 +765,8 @@ html.fit #myday .wb{font-size:28px;min-height:72px}
 </div></div>
 
 <script src="family.js?v=3"></script>
+<script>window.EventIdeas=["Take Ted for a walk","Throw the ball for Ted"];</script>
+<script src="event.js?v=1"></script>
 <script src="birds-data.js?v=2"></script>
 <script src="news-data.js?v=5"></script>
 <script src="calendar-data.js?v=2"></script>
@@ -2015,7 +2017,7 @@ App.add({
     h+='<div class="wsec"><div class="wl">My settings</div><button type="button" class="wb" data-wa="pin">Change my PIN</button>'
       +(this.lastScores?'<button type="button" class="wb wgo" data-wa="back">Bring my scores back</button>':'<button type="button" class="wb" data-wa="scores">Clear my best scores</button>')+'</div>';
     if(this.grown(p.id)){
-      h+='<div class="wsec"><div class="wl">Grown-ups</div><button type="button" class="wb wgo" data-wa="edit">Open Edit</button>'+(window.FamBar?'<button type="button" class="wb" data-wa="ages">Ages and skill</button>':'')+(window.Xmas?'<button type="button" class="wb" data-wa="xtest">Secret Christmas test</button>':'');
+      h+='<div class="wsec"><div class="wl">Grown-ups</div><button type="button" class="wb wgo" data-wa="edit">Open Edit</button>'+(window.FamBar?'<button type="button" class="wb" data-wa="ages">Ages and skill</button>':'')+(window.Xmas?'<button type="button" class="wb" data-wa="xtest">Secret Christmas test</button>':'')+(window.EventMode?'<button type="button" class="wb" data-wa="event">Event mode</button>':'');
       for(i=0;i<ps.length;i++)if(!this.grown(ps[i].id)&&d.pins[ps[i].id]){n++;h+='<button type="button" class="wb" data-wa="reset" data-id="'+esc(ps[i].id)+'">Reset '+esc(ps[i].name)+'&#8217;s PIN</button>'}
       if(!n)h+='<p class="hint">No kids&#8217; PINs to reset yet.</p>';
       h+='</div>';
@@ -2026,6 +2028,7 @@ App.add({
     var me=this,p=App.S.people[me.id],d,k,o;
     if(a==='x'){me.close();return}
     if(a==='ages'){me.close();if(window.FamBar)FamBar.settings();return}
+    if(a==='event'){var ge=me.grown(me.id);me.close();if(window.EventMode&&ge)EventMode.panel(true);return} /* EVENT MODE */
     if(a==='xtest'){var gx=me.grown(me.id);me.close();if(window.Xmas&&gx)Xmas.test();return} /* CHRISTMAS MORNING REVEAL */
     if(!p)return;
     if(a==='col'){p.color=b.getAttribute('data-c');App.changed();var c=me.cur();if(c){c.color=p.color;try{localStorage.setItem(WHONOW,JSON.stringify(c))}catch(e){}}me.draw();me.paint();return}

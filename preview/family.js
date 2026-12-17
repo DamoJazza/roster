@@ -248,7 +248,9 @@ var Pin={
 
 /* the home page has its own Who's here strip; it borrows these */
 function show(v){Bar.open=true;Bar.view=v;Bar.paint()}
-window.FamBar={guest:function(){show('guest')},board:function(){show('board')},settings:function(){show('sets')},signOut:signOut,wipeGuest:wipeGuest};
+/* EVENT MODE helper: every grown-up PIN on this screen (the family edition adds its Settings PIN as gpin) */
+function grownPins(){var d=data(),k,a=[],v,pp;for(k in d.people)if(d.people.hasOwnProperty(k)){pp=d.people[k];if(isGrown(pp.name)||pp.grown){v=pinOf(k);if(v)a.push(String(v))}}if(d.gpin)a.push(String(d.gpin));return a}
+window.FamBar={grownPins:grownPins,guest:function(){show('guest')},board:function(){show('board')},settings:function(){show('sets')},signOut:signOut,wipeGuest:wipeGuest};
 
 function init(){
   addCss();
