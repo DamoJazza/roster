@@ -294,7 +294,7 @@ function jobs(){
 function who(){
   var c=Fam.cfg(),cur=window.FamBar&&FamBar.current(),h='',i,p;
   if(cur)h+='<span class="now">'+esc(cur.guest?'Guest':cur.name)+' is playing</span>';
-  for(i=0;i<c.people.length;i++){p=c.people[i];if(cur&&cur.id===p.id)continue;h+='<button type="button" data-who="'+esc(p.id)+'" style="background:'+esc(p.color)+'">'+esc(p.name)+'</button>'}
+  for(i=0;i<c.people.length;i++){p=c.people[i];if(cur&&cur.id===p.id)continue;h+='<button type="button" data-who="'+esc(p.id)+'" style="background:'+esc(ink(p.color))+'">'+esc(p.name)+'</button>'}
   if(!cur||!cur.guest)h+='<button type="button" class="gst" data-a="guest">Guest</button>';
   if(cur)h+='<button type="button" class="out" data-a="signout">Stop playing</button>';
   $('who').innerHTML=h;
