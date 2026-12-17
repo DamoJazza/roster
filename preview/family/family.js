@@ -122,11 +122,9 @@ var css='#fbar{position:relative;z-index:60;display:-webkit-box;display:-webkit-
 +'html.fit .fbsk{font-size:26px;padding:14px 18px}html.fit .fbsk b{font-size:28px}'
 +'html.fit #fpin .fpb{width:600px;padding:32px;border-radius:32px}html.fit #fpin .fpd i{width:30px;height:30px;margin:0 12px}html.fit #fpin .fpm{font-size:26px;min-height:36px}'
 +'html.fit #fpin .fpk button{height:110px;font-size:44px;border-radius:22px}html.fit #fpin .fpk button.s{font-size:30px}'
-/* UI pass: calm motion when the device asks for it (WCAG 2.3.3), and a clear
-   ring on whatever a keyboard or remote has reached (WCAG 2.4.7). Taps never
-   show the ring. Old fridge browsers skip these rules safely. */
+/* UI pass: calm motion when the device asks for it (WCAG 2.3.3). Old fridge
+   browsers skip this rule safely. Couch mode keeps its own focus ring. */
 +'@media (prefers-reduced-motion:reduce){*,*:before,*:after{-webkit-animation-duration:.01ms!important;animation-duration:.01ms!important;-webkit-animation-iteration-count:1!important;animation-iteration-count:1!important;-webkit-transition-duration:.01ms!important;transition-duration:.01ms!important}}'
-+':focus-visible{outline:4px solid #1565c0;outline-offset:3px}'
 +'html.fit .fskb{font-size:24px;padding:6px 18px}html.fit #fskt{font-size:34px;padding:26px 40px;bottom:60px;border-radius:30px}';
 function addCss(){var s=doc.createElement('style');s.type='text/css';if(s.styleSheet)s.styleSheet.cssText=css;else s.appendChild(doc.createTextNode(css));(doc.head||doc.getElementsByTagName('head')[0]).appendChild(s)}
 
