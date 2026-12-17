@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>UI check (temporary)</title>
+<meta name="robots" content="noindex">
+<style>body{font:14px monospace;margin:8px}iframe{width:1080px;height:1920px;border:1px solid #999;position:absolute;left:-2000px;top:0}pre{white-space:pre-wrap}</style>
+</head><body>
+<h1>UI check (temporary test page)</h1>
+<p id="st">Starting...</p>
+<pre id="out"></pre>
+<iframe id="fr"></iframe>
+<script>
+/* Temporary accessibility check page for the test copy. Not linked anywhere; removed after the check. */
+var Q=new URLSearchParams(location.search);
+var W=+(Q.get('w')||1080),H=+(Q.get('h')||1920);
+var ROOT=['index','games','quiz','minds','talent','geo','bird','weather','calendar','wallet','board','colour','chaos','backwards','eat','new','note','check','tv'];
+var FAM=['family/index','family/quiz','family/minds','family/talent','family/geo','family/bird','family/weather','family/board','family/colour'];
+var pages=(Q.get('set')==='fam'?FAM:Q.get('set')==='one'?[Q.get('p')]:ROOT);
+var fr=document.getElementById('fr');fr.style.width=W+'px';fr.style.height=H+'px';
+var out=document.getElementById('out'),st=document.getElementById('st');
+var AXE='https://cdnjs.cloudflare.com/ajax/libs/axe-core/4.10.2/axe.min.js';
+var agg={};
+function log(s){out.textContent+=s+'\n'}
+function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function load(u){return new Promise(function(r){fr.onload=function(){r()};fr.src=u})}
+function inject(d){return new Promise(function(r,j){var s=d.createElement('script');s.src=AXE;s.onload=r;s.onerror=j;d.head.appendChild(s)})}
+function txt(e){return (e.getAttribute('aria-label')||e.textContent||e.value||e.tagName).replace(/\s+/g,' ').trim().slice(0,28)}
+function vis(w,e){var r=e.getBoundingClientRect();if(r.width<1||r.height<1)return null;var cs=w.getComputedStyle(e);if(cs.visibility==='hidden'||cs.display==='none'||+cs.opacity===0)return null;return r}
+async function one(p){
+  await load(p+'.html?audit=1&r='+Date.now());await wait(2500);
+  var w=fr.contentWindow,d=fr.contentDocument;
+  try{await inject(d)}catch(e){log('## '+p+': axe failed to load');return}
+  var res=await w.axe.run(d,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice']},resultTypes:['violations']});
+  log('## '+p+'  ('+res.violations.length+' rules)');
+  res.violations.forEach(function(v){
+    agg[v.id]=(agg[v.id]||0)+v.nodes.length;
+    var s='- '+v.id+' ['+v.impact+'] x'+v.nodes.length+': ';
+    s+=v.nodes.slice(0,4).map(function(n){var dd=(n.any[0]&&n.any[0].data)||{};var c=dd.contrastRatio?(' '+dd.fgColor+'/'+dd.bgColor+' '+dd.contrastRatio+' '+dd.fontSize):'';return n.target.join(' ').slice(0,60)+c}).join(' | ');
+    log(s);
+  });
+  var els=d.querySelectorAll('button,a[href],input,select,textarea,[role=button],[onclick],[data-a],[tabindex]'),sm=[],tiny=[];
+  for(var i=0;i<els.length;i++){var r=vis(w,els[i]);if(!r)continue;var m=Math.min(r.width,r.height);if(m<24)tiny.push(txt(els[i])+' '+Math.round(r.width)+'x'+Math.round(r.height));else if(m<44)sm.push(txt(els[i])+' '+Math.round(r.width)+'x'+Math.round(r.height))}
+  log('- taps under 24px: '+tiny.length+(tiny.length?' e.g. '+tiny.slice(0,6).join('; '):''));
+  log('- taps 24-43px: '+sm.length+(sm.length?' e.g. '+sm.slice(0,8).join('; '):''));
+  var all=d.body.querySelectorAll('*'),small={},n=0;
+  for(i=0;i<all.length;i++){var e=all[i],k,has=false;for(k=0;k<e.childNodes.length;k++)if(e.childNodes[k].nodeType===3&&e.childNodes[k].nodeValue.trim()){has=true;break}if(!has||!vis(w,e))continue;var fs=parseFloat(w.getComputedStyle(e).fontSize);if(fs<16){n++;var key=Math.round(fs)+'px';small[key]=small[key]||[];if(small[key].length<3)small[key].push(txt(e))}}
+  log('- text under 16px: '+n+' '+Object.keys(small).map(function(k){return k+'('+small[k].join(', ')+')'}).join(' '));
+}
+(async function(){
+  for(var i=0;i<pages.length;i++){st.textContent='Checking '+pages[i]+' ('+(i+1)+'/'+pages.length+')';try{await one(pages[i])}catch(e){log('## '+pages[i]+' error '+e.message)}}
+  log('');log('== Totals by rule ==');Object.keys(agg).sort(function(a,b){return agg[b]-agg[a]}).forEach(function(k){log(k+': '+agg[k])});
+  st.textContent='Done';
+})();
+</script>
+</body></html>
