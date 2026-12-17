@@ -63,7 +63,7 @@ function css(){
   +'@-webkit-keyframes evi{from{opacity:0;-webkit-transform:translateY(20px)}to{opacity:1;-webkit-transform:none}}@keyframes evi{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}'
   +'#evb button,#evp button{border:0;border-radius:999px;padding:12px 22px;margin:8px 6px;font-weight:900;font-size:17px;background:#ffd54f;color:#3e2723;box-shadow:0 4px 0 #c49000}'
   +'#evb button.ghost{background:rgba(255,255,255,.18);color:#fff;box-shadow:none;border:2px solid rgba(255,255,255,.5)}'
-  +'#evp{background:rgba(15,23,42,.55)}'
+  +'#evp{background:rgba(15,23,42,.55);z-index:9600}'
   +'#evp .ebox{background:#fff;color:#1f2933;border-radius:24px;max-width:560px;margin:40px auto;padding:20px 18px;text-align:left;box-shadow:0 12px 40px rgba(0,0,0,.35)}'
   +'#evp h3{margin:0 0 6px;font-size:24px}#evp p{margin:6px 0;color:#52606d;font-weight:600}'
   +'#evp .erow{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;-webkit-flex-wrap:wrap;flex-wrap:wrap;padding:10px 0;border-top:1px solid #edf0f3;font-weight:800}'
