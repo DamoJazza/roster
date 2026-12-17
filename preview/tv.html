@@ -88,12 +88,14 @@ html.sz2 #stage{font-size:22.5px}html.sz3 #stage{font-size:25px}
 #conf i{position:absolute;top:-20px;width:14px;height:22px;-webkit-animation:fall 3.2s linear forwards;animation:fall 3.2s linear forwards}
 @-webkit-keyframes fall{to{-webkit-transform:translateY(1150px) rotate(540deg);opacity:.2}}
 @keyframes fall{to{transform:translateY(1150px) rotate(540deg);opacity:.2}}
+/* UI pass: calm motion when the screen asks for it; ring for pad/keyboard focus */
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{-webkit-animation-duration:.01ms!important;animation-duration:.01ms!important;-webkit-animation-iteration-count:1!important;animation-iteration-count:1!important;-webkit-transition-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
 <div id="stage">
   <div id="top">
-    <div><div id="greet"></div><div id="date"></div></div>
+    <div><h1 id="greet" style="margin:0"></h1><div id="date"></div></div>
     <div id="clock"></div>
   </div>
   <div id="grid">

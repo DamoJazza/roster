@@ -91,16 +91,16 @@ window.Skill=Skill;
 
 /* ------------------------------ STYLE ------------------------------ */
 var css='#fbar{position:relative;z-index:60;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-pack:end;-webkit-justify-content:flex-end;justify-content:flex-end;padding:6px 10px 0;box-sizing:border-box}'
-+'#fbar .fbt{display:inline-block;border:2px solid rgba(0,0,0,.14);background:rgba(255,255,255,.94);color:#1f2933;border-radius:999px;padding:6px 14px;font:800 16px/1.2 inherit;font-family:inherit;box-shadow:0 2px 8px rgba(0,0,0,.15);cursor:pointer}'
++'#fbar .fbt{display:inline-block;border:2px solid rgba(0,0,0,.14);background:rgba(255,255,255,.94);color:#1f2933;border-radius:999px;padding:10px 18px;min-height:48px;font-weight:800;font-size:18px;line-height:1.2;font-family:inherit;box-shadow:0 2px 8px rgba(0,0,0,.15);cursor:pointer}'
 +'#fbar .fbt i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px;vertical-align:-2px;border:2px solid #ffffff;box-shadow:0 0 0 1px rgba(0,0,0,.2)}'
 +'#fbar .fbt b{margin-left:8px;font-weight:900;opacity:.6}'
 +'#fbp{position:absolute;right:10px;top:100%;margin-top:6px;width:340px;max-width:92vw;background:#ffffff;color:#1f2933;border-radius:18px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.3);box-sizing:border-box;text-align:left}'
 +'#fbp h3,#fpin h3{margin:0 0 8px;font-size:18px}#fbp p,#fpin p{margin:4px 0 8px;font-size:14px;color:#52606d}'
-+'.fbn{display:inline-block;margin:4px;padding:10px 16px;border:0;border-radius:14px;color:#ffffff;font:800 16px/1.2 inherit;font-family:inherit;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.2)}'
-+'.fbn.gst{background:#52606d}.fbw{display:block;width:100%;margin:6px 0 0;padding:10px;border:2px solid #d9e2ec;background:#f5f7fa;color:#1f2933;border-radius:14px;font:800 15px/1.2 inherit;font-family:inherit;cursor:pointer;text-align:center}'
++'.fbn{display:inline-block;margin:4px;padding:10px 16px;border:0;border-radius:14px;color:#ffffff;font-weight:800;font-size:16px;line-height:1.2;font-family:inherit;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.2)}'
++'.fbn.gst{background:#52606d}.fbw{display:block;width:100%;margin:6px 0 0;padding:10px;border:2px solid #d9e2ec;background:#f5f7fa;color:#1f2933;border-radius:14px;font-weight:800;font-size:15px;line-height:1.2;font-family:inherit;cursor:pointer;text-align:center}'
 +'.fbw.go{background:#2e7d32;border-color:#2e7d32;color:#ffffff}.fbw.warn{background:#fff3e0;border-color:#ef6c00;color:#e65100}'
 +'.fbrow{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin:6px 0;font-size:15px}.fbrow span{-webkit-box-flex:1;-webkit-flex:1;flex:1}'
-+'.fbrow button{min-width:44px;height:40px;margin-left:6px;border:2px solid #d9e2ec;background:#f5f7fa;border-radius:12px;font:900 18px/1 inherit;font-family:inherit;cursor:pointer}.fbrow em{font-style:normal;font-weight:900;min-width:64px;text-align:center}'
++'.fbrow button{min-width:44px;height:40px;margin-left:6px;border:2px solid #d9e2ec;background:#f5f7fa;border-radius:12px;font-weight:900;font-size:18px;line-height:1;font-family:inherit;cursor:pointer}.fbrow em{font-style:normal;font-weight:900;min-width:64px;text-align:center}'
 +'.fbsk{margin:6px 0;padding:8px 10px;border-radius:12px;background:#f5f7fa;font-size:14px}.fbsk b{display:block;font-size:15px}'
 +'#fbov{position:fixed;left:0;top:0;right:0;bottom:0;z-index:8900;background:rgba(0,0,0,.45);display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center}#fbov #fbp{position:relative;right:auto;top:auto;margin:0;max-height:90vh;overflow:auto}'
 /* the home page hides everything but its own screen; these stay visible */
@@ -110,7 +110,7 @@ var css='#fbar{position:relative;z-index:60;display:-webkit-box;display:-webkit-
 +'#fpin .fpd{margin:6px 0;font-size:0}#fpin .fpd i{display:inline-block;width:16px;height:16px;margin:0 6px;border-radius:50%;border:3px solid #9aa5b1}#fpin .fpd i.on{background:#1f2933;border-color:#1f2933}'
 +'#fpin .fpm{min-height:20px;font-size:14px;color:#c62828;font-weight:800}'
 +'#fpin .fpk{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center}'
-+'#fpin .fpk button{width:30%;margin:1.5%;height:58px;border:2px solid #d9e2ec;background:#f5f7fa;border-radius:14px;font:900 24px/1 inherit;font-family:inherit;cursor:pointer}#fpin .fpk button.s{font-size:16px}'
++'#fpin .fpk button{width:30%;margin:1.5%;height:58px;border:2px solid #d9e2ec;background:#f5f7fa;border-radius:14px;font-weight:900;font-size:24px;line-height:1;font-family:inherit;cursor:pointer}#fpin .fpk button.s{font-size:16px}'
 +'.fskb{display:inline-block;padding:3px 10px;border-radius:999px;background:#fff8e1;color:#8d6e00;font-weight:900;font-size:13px;border:2px solid #ffe082;white-space:nowrap}'
 +'#fskt{position:fixed;left:50%;bottom:30px;z-index:9100;max-width:90vw;padding:14px 22px;border-radius:18px;background:#2e7d32;color:#ffffff;font-weight:800;font-size:18px;box-shadow:0 8px 24px rgba(0,0,0,.3);opacity:0;-webkit-transform:translate(-50%,30px);transform:translate(-50%,30px);-webkit-transition:opacity .3s,-webkit-transform .3s;transition:opacity .3s,transform .3s;pointer-events:none}'
 +'#fskt.on{opacity:1;-webkit-transform:translate(-50%,0);transform:translate(-50%,0)}#fskt b{color:#ffeb3b}'
@@ -122,6 +122,11 @@ var css='#fbar{position:relative;z-index:60;display:-webkit-box;display:-webkit-
 +'html.fit .fbsk{font-size:26px;padding:14px 18px}html.fit .fbsk b{font-size:28px}'
 +'html.fit #fpin .fpb{width:600px;padding:32px;border-radius:32px}html.fit #fpin .fpd i{width:30px;height:30px;margin:0 12px}html.fit #fpin .fpm{font-size:26px;min-height:36px}'
 +'html.fit #fpin .fpk button{height:110px;font-size:44px;border-radius:22px}html.fit #fpin .fpk button.s{font-size:30px}'
+/* UI pass: calm motion when the device asks for it (WCAG 2.3.3), and a clear
+   ring on whatever a keyboard or remote has reached (WCAG 2.4.7). Taps never
+   show the ring. Old fridge browsers skip these rules safely. */
++'@media (prefers-reduced-motion:reduce){*,*:before,*:after{-webkit-animation-duration:.01ms!important;animation-duration:.01ms!important;-webkit-animation-iteration-count:1!important;animation-iteration-count:1!important;-webkit-transition-duration:.01ms!important;transition-duration:.01ms!important}}'
++':focus-visible{outline:4px solid #1565c0;outline-offset:3px}'
 +'html.fit .fskb{font-size:24px;padding:6px 18px}html.fit #fskt{font-size:34px;padding:26px 40px;bottom:60px;border-radius:30px}';
 function addCss(){var s=doc.createElement('style');s.type='text/css';if(s.styleSheet)s.styleSheet.cssText=css;else s.appendChild(doc.createTextNode(css));(doc.head||doc.getElementsByTagName('head')[0]).appendChild(s)}
 

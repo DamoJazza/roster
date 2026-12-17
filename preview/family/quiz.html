@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script src="core.js?v=202612172210"></script>
+<script src="core.js?v=202612172250"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Quiz time</title>
@@ -198,7 +198,7 @@ html.fit .wis1 b{font-size:34px}
     <button type="button" class="mode sch" data-go="school"><b>School mode</b><span>Pick a subject you want to work on, then a topic and a level. Wrong answers show you the right one and why.</span></button>
     <div class="card" id="wishc"></div>
     <div class="card"><h2>Settings</h2><div id="sets"></div><p class="hint">Saved on this screen.</p></div>
-    <p class="src">Some internet questions come from the <a href="https://opentdb.com/">Open Trivia Database</a> (CC BY-SA 4.0).</p>
+    <p class="src">Some internet questions come from the Open Trivia Database, opentdb.com (CC BY-SA 4.0).</p>
   </div>
 
   <!-- ===== PICKING (trivia topics, school subjects, school topics, levels) ===== -->
@@ -241,10 +241,10 @@ var FamSound={
   micOn:function(){try{return localStorage.getItem(this.KM)==='on'}catch(e){return false}},
   setMic:function(v){try{localStorage.setItem(this.KM,v?'on':'off')}catch(e){}}
 };</script>
-<script src="family.js?v=202612172210"></script>
-<script src="event.js?v=202612172210"></script>
-<script src="fit.js?v=202612172210"></script>
-<script src="quiz-data.js?v=202612172210" charset="utf-8"></script>
+<script src="family.js?v=202612172250"></script>
+<script src="event.js?v=202612172250"></script>
+<script src="fit.js?v=202612172250"></script>
+<script src="quiz-data.js?v=202612172250" charset="utf-8"></script>
 <script>
 (function(){
 'use strict';
@@ -1105,7 +1105,7 @@ else if(/[?&]school/.test(location.search))schoolPick();else if(/[?&]trivia/.tes
   setInterval(check,1500);setTimeout(check,300);
 })();
 </script>
-<script src="pad.js?v=202612172210"></script>
+<script src="pad.js?v=202612172250"></script>
 </body>
 </html>
 </body>
