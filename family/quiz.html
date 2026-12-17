@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script src="core.js?v=202612170915"></script>
+<script src="core.js?v=202612172215"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Quiz time</title>
@@ -241,9 +241,10 @@ var FamSound={
   micOn:function(){try{return localStorage.getItem(this.KM)==='on'}catch(e){return false}},
   setMic:function(v){try{localStorage.setItem(this.KM,v?'on':'off')}catch(e){}}
 };</script>
-<script src="family.js?v=202612170915"></script>
-<script src="fit.js?v=202612170915"></script>
-<script src="quiz-data.js?v=202612170915" charset="utf-8"></script>
+<script src="family.js?v=202612172215"></script>
+<script src="event.js?v=202612172215"></script>
+<script src="fit.js?v=202612172215"></script>
+<script src="quiz-data.js?v=202612172215" charset="utf-8"></script>
 <script>
 (function(){
 'use strict';
@@ -1104,7 +1105,7 @@ else if(/[?&]school/.test(location.search))schoolPick();else if(/[?&]trivia/.tes
   setInterval(check,1500);setTimeout(check,300);
 })();
 </script>
-<script src="pad.js?v=202612170915"></script>
+<script src="pad.js?v=202612172215"></script>
 </body>
 </html>
 </body>

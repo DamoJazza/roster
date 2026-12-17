@@ -2,7 +2,7 @@
 <html lang="en-NZ">
 <head>
 <meta charset="utf-8">
-<script src="core.js?v=202612170915"></script>
+<script src="core.js?v=202612172215"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -222,15 +222,16 @@ html[data-dev=phone] #count{font-size:14px;padding:6px 12px}
   </div>
   <div class="foot">
     Everything you add stays on this device. Nothing is sent anywhere.<br>
-    <button type="button" data-a="settings">&#9881;&#65039; Settings</button>
+    <button type="button" data-a="settings">&#9881;&#65039; Settings</button><button type="button" data-a="event">&#9201;&#65039; Event mode</button>
     <div class="note" id="ver" style="margin-top:8px"></div>
   </div>
 </div>
 <div class="sheet" id="sheet" hidden><div class="in" id="sheetin"></div></div>
 <div id="tp" hidden></div>
 
-<script src="family.js?v=202612170915"></script>
-<script src="xmas.js?v=202612170915"></script>
+<script src="family.js?v=202612172215"></script>
+<script src="xmas.js?v=202612172215"></script>
+<script src="event.js?v=202612172215"></script>
 <script>
 (function(){
 'use strict';
@@ -451,6 +452,7 @@ function draw(){
       +'<p class="note">A message for each person shows at the end of their show, for example a clue to where their real present is hiding.</p>';
     for(i=0;i<W.people.length;i++){p=W.people[i];h+='<div class="msgrow"><b style="color:'+esc(p.color)+'">'+esc(p.name)+'</b><input type="text" maxlength="80" placeholder="Optional message" value="'+esc(x.msg[p.id]||'')+'" data-f="xmsg" data-p="'+esc(p.id)+'"></div>'}
     h+='<button type="button" class="add" data-e="tryshow">Try the Christmas show</button>'
+      +'<h3>Event mode</h3><p class="note">A play timer for busy days: an hour of play (or what you choose), then a break with things to do away from the screen. Off until you switch it on.</p><button type="button" class="add" data-e="event">Open Event mode</button>'
       +'<h3>PINs</h3><div class="set"><span>Ask each person for their own PIN when they start playing</span>'+onOff('pins',W.pins)+'</div>'
       +'<p class="note">Off is easiest for a party. When it&#8217;s on, each person chooses their own four numbers the first time.</p>'
       +'<div class="set"><span>Grown-up PIN for Settings</span><button type="button" class="pill" data-e="gpin">'+(W.gpin?'Change':'Set one')+'</button>'+(W.gpin?'<button type="button" class="pill" data-e="gpinoff">Remove</button>':'')+'</div>'
@@ -496,6 +498,7 @@ on($('sheet'),'click',function(e){
   if(a==='opt'){if(k.indexOf('x.')===0)W.xmas[k.slice(2)]=v;else W[k]=v}
   if(a==='tog'){if(k.indexOf('x.')===0)W.xmas[k.slice(2)]=W.xmas[k.slice(2)]?0:1;else W[k]=W[k]?0:1}
   if(a==='num'){var d=+b.getAttribute('data-d'),kk=k.slice(2);if(kk==='taps')W.xmas.taps=Math.max(2,Math.min(12,W.xmas.taps+d));if(kk==='coins')W.xmas.coins=Math.max(5,Math.min(100,W.xmas.coins+d*5))}
+  if(a==='event'){keep();if(window.EventMode)EventMode.panel(true);return}
   if(a==='tryshow'){keep();if(window.Xmas)Xmas.tryIt();return}
   if(a==='gpin'){var first='';askPin('Choose a grown-up PIN',function(x){if(!first){first=x;return 'Now tap it again.'}if(x!==first){first='';return 'Those didn&#8217;t match. Start again.'}W.gpin=x;keep();draw();return true});return}
   if(a==='gpinoff'){W.gpin='';}
@@ -523,6 +526,7 @@ on($('home'),'click',function(e){
   if(a==='crackers'){crackers();return}
   if(a==='guest'){if(window.FamBar)FamBar.guest();return}
   if(a==='signout'){if(window.FamBar)FamBar.signOut();return}
+  if(a==='event'){if(window.EventMode)EventMode.panel(false);return}
   if(a==='settings'){var g=Fam.cfg().gpin;if(g)askPin('Grown-up PIN',function(x){if(x===g){openSheet('settings');return true}return false});else openSheet('settings');return}
 });
 

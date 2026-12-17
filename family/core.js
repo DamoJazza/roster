@@ -91,7 +91,7 @@ function sync(){
   var w=lsg('family-who')||{},i,p,ps={};
   if(!w.pins)w.pins={};if(!w.ages)w.ages={};
   for(i=0;i<CFG.people.length;i++){p=CFG.people[i];ps[p.id]={name:p.name,color:p.color,grown:p.grown?1:0}}
-  w.people=ps;w.usePins=CFG.pins?1:0;
+  w.people=ps;w.usePins=CFG.pins?1:0;w.gpin=CFG.gpin||'';
   /* forget PINs and ages of people who were removed */
   for(i in w.pins)if(!ps[i])delete w.pins[i];
   for(i in w.ages)if(!ps[i])delete w.ages[i];
