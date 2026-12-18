@@ -166,14 +166,14 @@ function build(pid,day){
   return {day:day,fid:f.id,t:f.t,from:f.from,age:f.age,moral:f.moral,means:f.means,ask:f.ask,keep:keep,giftKeep:g&&g.keep?g.keep:'',
     panels:P,xp:xp,lv0:lv0,chore:cd,adv:adv,world:shift,twist:D.twist||'',ver:1};
 }
-/* make the tales that are due: today (after story time) and any missed days */
+/* make the tales that are due: today (after story time, or straight away on the day a hero is made) and any missed days */
 function storyReady(d){var S=sets();return S.always||d.getHours()>=S.hour}
 function due(pid){
   var h=hero(pid);if(!h)return [];
   var now=new Date(),S=sets(),list=DB.tales[pid]||(DB.tales[pid]=[]),last=list.length?list[list.length-1].day:'',out=[],d,k,i;
   var start=addDays(now,-(S.catchup||0)),born=parse(h.born||dkey(now));if(born>start)start=born;
   if(last){var nx=addDays(parse(last),1);if(nx>start)start=nx}
-  for(i=0;i<400;i++){d=addDays(start,i);k=dkey(d);if(k>dkey(now))break;if(k===dkey(now)&&!storyReady(now))break;out.push(k)}
+  for(i=0;i<400;i++){d=addDays(start,i);k=dkey(d);if(k>dkey(now))break;if(k===dkey(now)&&!storyReady(now)&&k!==h.born)break;out.push(k)}
   return out;
 }
 function finishOld(pid){

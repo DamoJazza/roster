@@ -49,6 +49,7 @@ button,a{font-family:inherit;color:inherit;cursor:pointer}
 .btn.go{background:#ffca28}
 .btn.big{font-size:30px;min-height:84px;padding:14px 28px}
 .btn.sel{background:#5b2a86;color:#ffffff}
+.btn.sel .hint{color:#e6d6ff}
 .btn.sm{min-height:50px;font-size:19px;padding:6px 14px}
 .btn.sure{background:#c62828;color:#ffffff}
 .btn[disabled]{opacity:.4}
@@ -326,7 +327,9 @@ function saveHero(){
   var q=null,i;for(i=0;i<R.QUESTIONS.length;i++)if(R.QUESTIONS[i].id==='weak')q=R.QUESTIONS[i];
   var proQ=R.QUESTIONS[R.QUESTIONS.length-1],pro=(proQ.a[B.answers.pro]||{}).pro||'they';
   E.makeHero(B.pid,{name:B.name,title:B.title,cls:B.cls,answers:B.answers,look:B.look,pet:B.pet,petAcc:B.petAcc,pro:pro,weak:(q.a[B.answers.weak]||{}).w||''});
-  E.update(B.pid);B=null;home();
+  var pid=B.pid,ed=B.edit;E.update(pid);B=null;
+  if(!ed&&E.today(pid)&&!E.today(pid).seen){play(pid,E.dkey(new Date()));return}
+  home();
 }
 function makeClick(b){
   var a,k,list,i,ix;
