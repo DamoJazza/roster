@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Hero Tales</title>
+<!--
+  HERO TALES: each of us makes a hero based on ourselves. The hero goes
+  off with a sidekick (Ted, Toons, Buck or Bandy) and has an adventure
+  every day while we're busy. After story time, the day's tale plays as an
+  animated comic, starring our own heroes, and stops once for us to choose
+  what the hero does. Choices move the hero's compass (good and kind, or
+  bold and brave). Every tale is an old folk tale or fable, retold, with
+  what it means and where it came from.
+
+  Files (all in this folder, each one removable or growable on its own):
+    home-defaults.js  our family's pets (the only family-specific file)
+    classes.js        abilities, classes, the hero questions, levels
+    fables.js         the tales, one a day for everyone
+    choices.js        the choice in each tale and the compass
+    art.js            every drawing, made in code
+    engine.js         the Dungeon Master: dice, tales, saving
+    index.html        this page: the screens
+
+  Saved on this screen only, never in the repo or Copy backup:
+    'family-heroes', 'family-heroes-set', 'family-heroes-dm'.
+  Taps only. ES5. Blocks: HOME, MAKE A HERO, PLAYER, TALES BOOK,
+  GROWN-UP PIN, DUNGEON MASTER, SOUND, TYPING PREVIEW, TAP SCROLL.
+  To remove the game: delete this folder and the Hero tales tile on Home.
+-->
+<style>
+[hidden]{display:none!important}
+*{-webkit-box-sizing:border-box;box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#2b1b4a;background:-webkit-linear-gradient(160deg,#2b1b4a 0%,#5b2a86 55%,#c2185b 100%);background:linear-gradient(160deg,#2b1b4a 0%,#5b2a86 55%,#c2185b 100%);color:#1d2633;font-family:"SamsungOne","Samsung Sans",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:22px;font-weight:600;min-height:100vh}
+button,a{font-family:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1000px;margin:0 auto;padding:16px 16px 120px}
+#top{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:12px;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+#top h1{margin:0 0 0 14px;font-size:42px;font-weight:900;color:#ffffff;-webkit-flex:1;flex:1;font-family:"Arial Black",Impact,sans-serif;letter-spacing:.02em;text-shadow:3px 3px 0 #1b1b22}
+.hb{display:inline-block;background:#ffffff;border:0;color:#5b2a86;border-radius:16px;min-height:60px;padding:14px 20px;font-weight:900;font-size:22px;text-decoration:none;margin-right:8px}
+.card{background:#ffffff;border-radius:26px;box-shadow:0 10px 28px rgba(0,0,0,.35);padding:20px 22px;margin:0 0 16px;border:4px solid #1b1b22}
+.card h2{margin:0 0 8px;font-size:32px;font-weight:900}
+.card h3{margin:14px 0 6px;font-size:26px;font-weight:900}
+.card p{margin:6px 0;line-height:1.35}
+.hint{font-size:19px;color:#5b6673}
+.btn{display:inline-block;border:3px solid #1b1b22;border-radius:16px;min-height:62px;padding:10px 20px;margin:6px 8px 6px 0;font-size:23px;font-weight:900;background:#fff8e1;color:#1b1b22;box-shadow:0 4px 0 #1b1b22}
+.btn:active{-webkit-transform:translateY(3px);transform:translateY(3px);box-shadow:0 1px 0 #1b1b22}
+.btn.go{background:#ffca28}
+.btn.big{font-size:30px;min-height:84px;padding:14px 28px}
+.btn.sel{background:#5b2a86;color:#ffffff}
+.btn.sel .hint{color:#e6d6ff}
+.btn.sm{min-height:50px;font-size:19px;padding:6px 14px}
+.btn.sure{background:#c62828;color:#ffffff}
+.btn[disabled]{opacity:.4}
+.row{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+.grow{-webkit-flex:1;flex:1;min-width:0}
+/* ===== HOME ===== */
+.today{background:#fff59d;border-color:#1b1b22}
+.today .tt{font-size:34px;font-weight:900;font-family:"Arial Black",Impact,sans-serif}
+.hcard{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center}
+.hpic{width:190px;height:200px;position:relative;-webkit-flex:0 0 190px;flex:0 0 190px;margin-right:16px}
+.hpic .hero{position:absolute;left:0;top:0;width:150px;height:190px}
+.hpic .pet{position:absolute;right:0;bottom:0;width:80px;height:72px}
+.hname{font-size:32px;font-weight:900;line-height:1.1}
+.hsub{font-size:20px;color:#4b5664;margin:4px 0 8px}
+.xp{height:16px;border-radius:8px;background:#e1e4ea;border:2px solid #1b1b22;overflow:hidden;margin:6px 0}
+.xp i{display:block;height:100%;background:#43a047}
+.pulse{-webkit-animation:pulse 1.4s ease-in-out infinite;animation:pulse 1.4s ease-in-out infinite}
+@-webkit-keyframes pulse{50%{-webkit-transform:scale(1.05)}}@keyframes pulse{50%{transform:scale(1.05)}}
+.newb{display:inline-block;background:#c62828;color:#fff;border-radius:12px;padding:2px 10px;font-size:18px;margin-left:8px}
+/* ===== MAKE A HERO ===== */
+.mk{display:-webkit-flex;display:flex;-webkit-align-items:flex-start;align-items:flex-start}
+.mkpic{-webkit-flex:0 0 330px;flex:0 0 330px;width:330px;height:420px;position:relative;margin-right:18px;background:#e3f2fd;background:-webkit-linear-gradient(top,#bbdefb,#e3f2fd 70%,#a5d6a7 70%);background:linear-gradient(to bottom,#bbdefb,#e3f2fd 70%,#a5d6a7 70%);border:4px solid #1b1b22;border-radius:22px;overflow:hidden}
+.mkpic .hero{position:absolute;left:10px;bottom:10px;width:250px;height:320px}
+.mkpic .pet{position:absolute;right:6px;bottom:8px;width:120px;height:108px}
+.mkpic .nm{position:absolute;left:0;right:0;top:8px;text-align:center;font-size:24px;font-weight:900}
+.mkr{-webkit-flex:1;flex:1;min-width:0}
+.steps{margin:0 0 10px}.steps b{display:inline-block;width:22px;height:22px;border-radius:50%;background:#e1e4ea;border:2px solid #1b1b22;margin-right:6px}.steps b.on{background:#ffca28}.steps b.done{background:#43a047}
+.ans{display:block;width:100%;text-align:left;margin:0 0 10px}
+.cyc{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin:8px 0}
+.cyc .lb{width:110px;font-size:20px;font-weight:900}
+.cyc .v{-webkit-flex:1;flex:1;text-align:center;font-size:24px;font-weight:900;background:#f4f6f9;border-radius:12px;padding:12px 6px;margin:0 8px}
+.cyc .btn{margin:0;min-width:70px}
+.sw{display:inline-block;width:54px;height:54px;border-radius:50%;border:3px solid #1b1b22;margin:5px 8px 5px 0;vertical-align:middle}
+.sw.sel{box-shadow:0 0 0 5px #ffca28}
+.tabs .btn{margin:4px 6px 4px 0}
+.pets{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+.pt{width:47%;margin:0 3% 12px 0;text-align:center;padding:10px}
+.pt svg{width:150px;height:135px;display:block;margin:0 auto}
+.nin{width:100%;font-family:inherit;font-size:30px;font-weight:800;border:3px solid #1b1b22;border-radius:16px;padding:12px 14px;background:#fffde7;color:#1d2633;-webkit-appearance:none}
+.bar{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin:6px 0}
+.bar .lb{width:120px;font-weight:900}.bar .bg{-webkit-flex:1;flex:1;height:26px;background:#eceff1;border:2px solid #1b1b22;border-radius:13px;overflow:hidden}.bar .bg i{display:block;height:100%}.bar .n{width:50px;text-align:right;font-weight:900}
+/* ===== PLAYER (the animated comic) ===== */
+#stage{position:relative;width:100%;padding-top:66%;overflow:hidden;border:6px solid #1b1b22;border-radius:20px;background:#ffffff;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+#bg,#bg svg{position:absolute;left:0;top:0;width:100%;height:100%}
+.act{position:absolute;bottom:3%}
+.act svg{width:100%;height:100%;display:block}
+#aHero{left:8%;width:27%;height:58%}
+#aPet{left:33%;width:15%;height:22%}
+#aWho{right:6%;width:28%;height:40%}
+#aWho.person{height:50%;width:22%}
+#aCam{right:36%;width:11%;height:16%}
+#aPal{left:48%;width:19%;height:42%}
+#cap{position:absolute;left:3%;right:3%;top:3%;max-height:52%;overflow:hidden;background:#fff59d;border:4px solid #1b1b22;border-radius:6px;padding:12px 16px;font-size:26px;line-height:1.32;font-weight:700;box-shadow:4px 4px 0 #1b1b22}
+#cap .res{display:block;margin-top:8px;color:#1a237e;font-weight:900}
+#cap .tw{display:inline-block;background:#c62828;color:#fff;padding:2px 10px;border-radius:8px;font-size:19px;margin-bottom:4px}
+#cap .ttl{display:block;font-family:"Arial Black",Impact,sans-serif;font-size:36px;line-height:1.1;margin-bottom:4px}
+#cap .src{font-size:19px;color:#5d4037}
+#fx{position:absolute;right:30%;top:40%;width:28%;height:20%}
+#fx svg{width:100%;height:100%}
+#die{position:absolute;left:50%;top:40%;width:150px;margin-left:-75px;text-align:center}
+#die svg{width:120px;height:120px}
+#die .sum{background:#ffffff;border:3px solid #1b1b22;border-radius:12px;font-size:20px;font-weight:900;padding:4px 8px;margin-top:-6px;white-space:nowrap;margin-left:-60px;margin-right:-60px}
+#die .sum.ok{background:#c8e6c9}#die .sum.no{background:#ffccbc}
+#dots{text-align:center;margin:10px 0}#dots b{display:inline-block;width:16px;height:16px;border-radius:50%;background:#ffffff;opacity:.4;margin:0 4px}#dots b.on{opacity:1;background:#ffca28}
+.ctl{display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+.ctl .btn{min-width:130px}
+#choose .btn{display:block;width:100%;text-align:left;font-size:26px}
+#choose .btn.was{background:#ffca28}
+/* animations (prefixed for the fridge's old browser) */
+.walkin{-webkit-animation:walkin 1s ease-out both;animation:walkin 1s ease-out both}
+@-webkit-keyframes walkin{from{-webkit-transform:translateX(-120%)}to{-webkit-transform:none}}@keyframes walkin{from{transform:translateX(-120%)}to{transform:none}}
+.enter{-webkit-animation:enter .9s ease-out both;animation:enter .9s ease-out both}
+@-webkit-keyframes enter{from{-webkit-transform:translateX(140%)}to{-webkit-transform:none}}@keyframes enter{from{transform:translateX(140%)}to{transform:none}}
+.jump{-webkit-animation:jump .7s ease-out 2;animation:jump .7s ease-out 2}
+@-webkit-keyframes jump{40%{-webkit-transform:translateY(-16%)}}@keyframes jump{40%{transform:translateY(-16%)}}
+.wobble{-webkit-animation:wob .25s linear 4;animation:wob .25s linear 4}
+@-webkit-keyframes wob{25%{-webkit-transform:rotate(-6deg)}75%{-webkit-transform:rotate(6deg)}}@keyframes wob{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+.bob{-webkit-animation:bob 2.4s ease-in-out infinite;animation:bob 2.4s ease-in-out infinite}
+@-webkit-keyframes bob{50%{-webkit-transform:translateY(-3%)}}@keyframes bob{50%{transform:translateY(-3%)}}
+.peek{-webkit-animation:peek 1.2s ease-out both;animation:peek 1.2s ease-out both}
+@-webkit-keyframes peek{from{-webkit-transform:translateY(120%)}to{-webkit-transform:none}}@keyframes peek{from{transform:translateY(120%)}to{transform:none}}
+.pop{-webkit-animation:pop .5s cubic-bezier(.2,1.6,.4,1) both;animation:pop .5s cubic-bezier(.2,1.6,.4,1) both}
+@-webkit-keyframes pop{from{opacity:0;-webkit-transform:scale(.2) rotate(-20deg)}to{opacity:1;-webkit-transform:none}}@keyframes pop{from{opacity:0;transform:scale(.2) rotate(-20deg)}to{opacity:1;transform:none}}
+.spin{-webkit-animation:spin .3s linear infinite;animation:spin .3s linear infinite}
+@-webkit-keyframes spin{to{-webkit-transform:rotate(360deg)}}@keyframes spin{to{transform:rotate(360deg)}}
+.fade{-webkit-animation:fade .5s ease-out both;animation:fade .5s ease-out both}
+@-webkit-keyframes fade{from{opacity:0}}@keyframes fade{from{opacity:0}}
+/* the moral card after the tale */
+.moral{background:#fffde7}
+.moral .big{font-size:34px;font-weight:900;font-family:Georgia,"Times New Roman",serif;font-style:italic;margin:6px 0 10px}
+.gainx{display:inline-block;background:#43a047;color:#fff;border:3px solid #1b1b22;border-radius:14px;padding:6px 14px;margin:4px 8px 4px 0;font-weight:900}
+.gainx.lv{background:#ffca28;color:#1b1b22}
+/* compass */
+.cmp{width:170px;height:170px;-webkit-flex:0 0 170px;flex:0 0 170px;margin-right:14px}
+/* tales book */
+.tl{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;border-bottom:2px solid #eceff1;padding:8px 0}
+.tl .d{width:120px;font-size:19px;color:#5b6673}
+.tl .n{-webkit-flex:1;flex:1;font-weight:900}
+.tl .n span{display:block;font-weight:600;font-size:18px;color:#5b6673}
+.keep{display:inline-block;background:#f3e5f5;border:2px solid #1b1b22;border-radius:12px;padding:4px 10px;margin:3px 6px 3px 0;font-size:18px}
+/* grown-up PIN pad */
+#pin{position:fixed;left:0;right:0;top:0;bottom:0;z-index:40;background:rgba(20,10,40,.85)}
+#pin .card{max-width:420px;margin:12vh auto 0;text-align:center}
+#pin .dots{font-size:44px;letter-spacing:.3em;min-height:56px}
+#pin .k{width:30%;margin:1.5%;font-size:34px}
+/* DM panel */
+.dmrow{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin:8px 0;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+.dmrow .lb{width:190px;font-weight:900}
+.sim{background:#e8f5e9;border-radius:14px;padding:10px 14px;margin:8px 0;font-size:20px}
+/* ===== TYPING PREVIEW (a big copy of what you type, pinned to the top, above the on-screen keyboard) ===== */
+#tp{position:fixed;top:0;left:0;right:0;z-index:50;background:#1f2a3a;color:#ffffff;padding:12px 16px 14px;box-shadow:0 6px 18px rgba(0,0,0,.4);border-bottom:4px solid #ff5a36}
+#tp .tph{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:8px}
+#tpl{-webkit-flex:1;flex:1;font-size:18px;font-weight:800;color:#ffd7cc;text-transform:uppercase;letter-spacing:.04em}
+#tpdone{background:#ff5a36;color:#ffffff;border:0;border-radius:10px;font-size:20px;font-weight:800;padding:8px 22px;min-height:48px}
+#tpt{position:relative;background:#ffffff;color:#1f2a3a;border-radius:12px;padding:10px 14px;font-size:30px;line-height:1.3;min-height:56px;max-height:300px;overflow:hidden;white-space:pre-wrap;word-wrap:break-word}
+#tpt i{display:inline-block;width:3px;height:1.1em;vertical-align:-.15em;background:#ff5a36;margin-left:2px}
+#tpt.empty{color:#8a94a3}
+/* ===== TAP SCROLL ===== */
+#tspage{position:fixed;right:.4em;bottom:.6em;z-index:15;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
+#tspage button{width:2.9em;height:2.9em;margin-top:.35em;border-radius:50%;background:#233142;background:rgba(35,49,66,.82);color:#ffffff;font-size:1.15em;border:2px solid #ffffff;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#tspage button[disabled]{opacity:.3}
+@media (max-width:760px){.mk{display:block}.mkpic{margin:0 auto 14px}.hpic{width:130px;-webkit-flex-basis:130px;flex-basis:130px}.hpic .hero{width:100px;height:130px}#cap{font-size:20px}}
+</style>
+</head>
+<body>
+<!-- ===== TYPING PREVIEW (shows what you type, above the keyboard) ===== -->
+<div id="tp" hidden aria-hidden="true"><div class="tph"><span id="tpl"></span><button type="button" id="tpdone">Done</button></div><div id="tpt"></div></div>
+<div class="wrap">
+  <div id="top"><a class="hb" href="../">Home</a><h1>Hero Tales</h1><a class="hb" href="battle.html" style="background:#ffca28;color:#1b1b22">&#9876; Dinner battle</a><button type="button" class="hb" data-go="dm">Grown-ups</button></div>
+  <div id="vHome"></div>
+  <div id="vMake" hidden></div>
+  <div id="vPlay" hidden>
+    <div id="stage"><div id="bg"></div><div class="act" id="aPal"></div><div class="act" id="aWho"></div><div class="act" id="aCam"></div><div class="act" id="aPet"></div><div class="act" id="aHero"></div><div id="fx"></div><div id="cap"></div><div id="die" hidden></div></div>
+    <div id="dots"></div>
+    <div id="choose" class="card" hidden></div>
+    <div class="ctl"><button type="button" class="btn" data-pl="back">&#9664; Back</button><button type="button" class="btn go" data-pl="pause" id="plp">Pause</button><button type="button" class="btn" data-pl="next">Next &#9654;</button><button type="button" class="btn" data-pl="again">Start again</button><button type="button" class="btn" data-pl="close">Close</button></div>
+    <div id="moral" class="card moral" hidden></div>
+  </div>
+  <div id="vBook" hidden></div>
+  <div id="vDm" hidden></div>
+</div>
+<div id="pin" hidden><div class="card"><h2>Grown-up PIN</h2><div class="dots" id="pind"></div><div id="pink"></div><p class="hint" id="pinm"></p></div></div>
+
+<script src="../family.js?v=7"></script>
+<script src="../hub.js?v=1"></script>
+<script>window.EventIdeas=["Act out today's tale with Ted","Draw your hero on paper"];</script>
+<script src="../event.js?v=2"></script>
+<script src="../fit.js?v=3"></script>
+<script src="home-defaults.js?v=1"></script>
+<script src="classes.js?v=1"></script>
+<script src="fables.js?v=1"></script>
+<script src="choices.js?v=1"></script>
+<script src="art.js?v=1"></script>
+<script src="engine.js?v=2"></script>
+<script>
+(function(){
+'use strict';
+var E=window.HeroEngine,A=window.HeroArt,R=window.HeroRules,F=window.Fables,CH=window.HeroChoices,d=document;
+function $(id){return d.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+var VIEWS=['vHome','vMake','vPlay','vBook','vDm'];
+function view(v){for(var i=0;i<VIEWS.length;i++)$(VIEWS[i]).hidden=VIEWS[i]!==v;window.scrollTo(0,0);if(v!=='vPlay')stopPlay()}
+var DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function nice(k){var x=E.parse(k);return DAYS[x.getDay()]+' '+x.getDate()+' '+MON[x.getMonth()]}
+function hourTxt(h){return h===0?'midnight':h===12?'midday':h<12?h+'am':(h-12)+'pm'}
+function who(){try{return window.Skill?Skill.who():{}}catch(e){return {}}}
+function petOf(h){return E.pet(h.pet)}
+function heroPic(h,pose){return A.hero(h.look||{},pose||'stand')}
+function petPic(h,pose){return A.pet(petOf(h),pose||'stand',h.petAcc)}
+
+/* =====================================================================
+   SOUND: tiny made-up sounds (no files). Off with the Sound setting.
+   ===================================================================== */
+var AC=null;
+function tone(f,t,len,type,vol){if(!E.sets().sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime+(t||0);
+  o.type=type||'square';o.frequency.setValueAtTime(f,n);g.gain.setValueAtTime(vol||.06,n);g.gain.exponentialRampToValueAtTime(.0001,n+(len||.15));o.connect(g);g.connect(AC.destination);o.start(n);o.stop(n+(len||.15)+.02)}catch(e){}}
+var SFX={tick:function(){tone(900,0,.03,'square',.03)},ok:function(){tone(523,0,.12);tone(659,.12,.12);tone(784,.24,.25)},
+  no:function(){tone(330,0,.18,'sawtooth',.05);tone(262,.18,.3,'sawtooth',.05)},crit:function(){tone(523,0,.1);tone(659,.1,.1);tone(784,.2,.1);tone(1047,.3,.35)},
+  fum:function(){tone(200,0,.12,'triangle',.08);tone(150,.12,.12,'triangle',.08);tone(110,.24,.3,'triangle',.08)},lv:function(){var i;for(i=0;i<6;i++)tone(440*Math.pow(1.26,i),i*.09,.14,'square',.05)}};
+
+/* =====================================================================
+   HOME: today's tale for everyone, then each hero's card.
+   ===================================================================== */
+function home(){
+  var ps=E.people(),S=E.sets(),now=new Date(),dk=E.dkey(now),f=E.fableFor(dk),h='',i,p,hr,t,lv,need0,need1,pc,unseen,w=who();
+  for(i=0;i<ps.length;i++)if(E.hero(ps[i].id))E.update(ps[i].id);
+  h+='<div class="card today"><div class="hint">Today&#8217;s tale for every hero</div><div class="tt">'+esc(f.t)+'</div><div class="hint">'+esc(f.from)+' &#183; '+esc(f.age)+'</div>';
+  h+=E.storyReady(now)?'<p>The heroes are back with their tales. Tap a hero to watch.</p>':'<p>The heroes are out on today&#8217;s adventure. Their tales are ready at '+hourTxt(S.hour)+'.</p>';
+  h+='</div>';
+  for(i=0;i<ps.length;i++){p=ps[i];hr=E.hero(p.id);
+    if(!hr){h+='<div class="card"><div class="row"><div class="grow"><div class="hname" style="color:'+esc(p.color)+'">'+esc(p.name)+'</div><div class="hsub">No hero yet.</div></div><button type="button" class="btn go big" data-make="'+esc(p.id)+'">Make '+esc(p.name)+'&#8217;s hero</button></div></div>';continue}
+    t=E.today(p.id);lv=E.level(hr);need0=R.need(lv);need1=R.need(lv+1);pc=lv>=R.MAXLV?100:Math.max(0,Math.min(100,Math.round((hr.xp-need0)*100/(need1-need0))));
+    unseen=E.tales(p.id).filter(function(x){return !x.seen&&x.day!==dk}).length;
+    h+='<div class="card'+(w&&w.id===p.id?' today':'')+'" style="border-left:16px solid '+esc(p.color)+'"><div class="hcard"><div class="hpic">'+heroPic(hr,'stand')+petPic(hr,'stand')+'</div><div class="grow">';
+    h+='<div class="hname">'+esc(hr.name)+' '+esc(hr.title||'')+'</div><div class="hsub">Level '+lv+' '+esc(R.cls(hr.cls).name)+' &#183; '+R.rank(lv)+' &#183; with '+esc(petOf(hr).name)+' &#183; '+esc(CH.name(hr.al||{}))+'</div>';
+    h+='<div class="xp"><i style="width:'+pc+'%"></i></div>';
+    if(t)h+='<button type="button" class="btn go big'+(t.seen?'':' pulse')+'" data-play="'+esc(p.id)+'" data-day="'+dk+'">'+(t.seen?'&#9654; Watch again':'&#9654; Today&#8217;s tale!')+'</button>';
+    else h+='<button type="button" class="btn" disabled>Back at '+hourTxt(S.hour)+'</button>';
+    h+='<button type="button" class="btn" data-book="'+esc(p.id)+'">Tales book'+(unseen?'<span class="newb">'+unseen+' new</span>':'')+'</button><button type="button" class="btn" data-edit="'+esc(p.id)+'">Change my hero</button>';
+    h+='</div></div></div>';
+  }
+  h+='<p class="hint" style="color:#fff">Every tale is a real old folk tale or fable, retold for our heroes. Dice decide how each part goes, and the hero&#8217;s choices shape what kind of hero they become.</p>';
+  $('vHome').innerHTML=h;view('vHome');
+}
+
+/* =====================================================================
+   MAKE A HERO: questions, look, sidekick, name. The drawing on the left
+   changes with every pick. Old heroes open here too, to change.
+   ===================================================================== */
+var B=null,STEPS=['love','trouble','friends','look','pet','name','done'],BOOTS=['#4e342e','#212121','#795548','#1565c0','#c62828','#f5f5f5','#2e7d32'];
+var TABS=[['face','Face'],['hair','Hair'],['hat','Hat'],['outfit','Outfit'],['cape','Cape'],['carry','Carry']];
+function startMake(pid){
+  var hr=E.hero(pid),p=E.person(pid)||{name:'Hero'},c,cl;
+  if(hr){B={pid:pid,edit:1,step:3,tab:'face',answers:JSON.parse(JSON.stringify(hr.answers||{})),look:JSON.parse(JSON.stringify(hr.look||{})),pet:hr.pet,petAcc:hr.petAcc||'none',name:hr.name,title:hr.title||'',pro:hr.pro||'they',cls:hr.cls,touch:1}}
+  else{cl=R.CLASSES[0];B={pid:pid,step:0,tab:'face',answers:{},look:{},pet:E.pets()[0].id,petAcc:'none',name:p.name,title:'',pro:'they',cls:cl.id,touch:0};randomLook(1)}
+  makeDraw();view('vMake');
+}
+function pick(list,r){return list[Math.floor(r()*list.length)]}
+function randomLook(keepCls){
+  var r=Math.random,O=A.OPTIONS,L=B.look,c=R.cls(B.cls);
+  L.skin=pick(R.SKIN,r);L.hairCol=pick(R.HAIR,r);L.hair=pick(O.hair,r)[0];L.eyes=pick(O.eyes,r)[0];L.mouth=pick(O.mouth,r)[0];
+  L.extra=r()<.5?'none':pick(O.extra,r)[0];L.outfit=pick(A.OUTFIT,r);L.boots=pick(BOOTS,r);L.emblem=pick(O.emblem,r)[0];
+  L.cape=keepCls?c.c:pick(R.CAPES,r);L.capeOn=true;L.hat=keepCls?c.hat:pick(O.hat,r)[0];L.hatCol=pick(R.CAPES,r);L.thing=keepCls?c.thing:pick(O.thing,r)[0];L.thingCol=pick(R.CAPES,r);
+}
+function stepDots(){var h='<div class="steps">',i;for(i=0;i<STEPS.length;i++)h+='<b class="'+(i===B.step?'on':i<B.step?'done':'')+'"></b>';return h+'</div>'}
+function cyc(lb,key,list){var L=B.look,ix=0,i;for(i=0;i<list.length;i++)if(list[i][0]===L[key])ix=i;
+  return '<div class="cyc"><span class="lb">'+lb+'</span><button type="button" class="btn" data-cyc="'+key+'" data-d="-1">&#9664;</button><span class="v">'+esc(list[ix][1])+'</span><button type="button" class="btn" data-cyc="'+key+'" data-d="1">&#9654;</button></div>'}
+function sws(key,cols){var h='<div>',i;for(i=0;i<cols.length;i++)h+='<button type="button" class="sw'+(B.look[key]===cols[i]?' sel':'')+'" style="background:'+cols[i]+'" data-sw="'+key+'" data-c="'+cols[i]+'" aria-label="Colour"></button>';return h+'</div>'}
+function makeDraw(){
+  var st=STEPS[B.step],h='',q,i,O=A.OPTIONS,L=B.look,p=E.person(B.pid)||{name:'Hero'},stats,c=R.cls(B.cls),ps=E.pets();
+  h+='<div class="card"><div class="mk"><div class="mkpic"><div class="nm">'+esc(B.name)+' '+esc(B.title)+'</div>'+A.hero(L,st==='done'?'cheer':'stand')+A.pet(E.pet(B.pet),st==='done'?'cheer':'stand',B.petAcc)+'</div><div class="mkr">';
+  h+=stepDots();
+  if(st==='love'||st==='trouble'||st==='friends'){
+    q=null;for(i=0;i<R.QUESTIONS.length;i++)if(R.QUESTIONS[i].id===st)q=R.QUESTIONS[i];
+    h+='<h2>'+esc(q.q)+'</h2>';
+    if(st==='love')h+='<p class="hint">This picks what kind of hero '+esc(p.name)+' will be.</p>';
+    for(i=0;i<q.a.length;i++)h+='<button type="button" class="btn ans'+(B.answers[st]===i?' sel':'')+'" data-ans="'+st+'" data-i="'+i+'">'+esc(q.a[i].t)+(q.a[i].cls?' <span class="hint">('+esc(R.cls(q.a[i].cls).name)+')</span>':'')+'</button>';
+  } else if(st==='look'){
+    h+='<h2>How does your hero look?</h2><div class="tabs">';
+    for(i=0;i<TABS.length;i++)h+='<button type="button" class="btn sm'+(B.tab===TABS[i][0]?' sel':'')+'" data-tab="'+TABS[i][0]+'">'+TABS[i][1]+'</button>';
+    h+='</div>';
+    if(B.tab==='face')h+='<h3>Skin</h3>'+sws('skin',R.SKIN)+cyc('Eyes','eyes',O.eyes)+cyc('Mouth','mouth',O.mouth)+cyc('Extra','extra',O.extra);
+    if(B.tab==='hair')h+=cyc('Style','hair',O.hair)+'<h3>Colour</h3>'+sws('hairCol',R.HAIR.concat(['#7b1fa2','#1565c0','#2e7d32','#f06292']));
+    if(B.tab==='hat')h+=cyc('Hat','hat',O.hat)+'<h3>Colour</h3>'+sws('hatCol',R.CAPES.concat(['#eceff1','#ffd54f']));
+    if(B.tab==='outfit')h+='<h3>Clothes</h3>'+sws('outfit',A.OUTFIT)+'<h3>Boots</h3>'+sws('boots',BOOTS)+cyc('Badge','emblem',O.emblem);
+    if(B.tab==='cape')h+='<div class="cyc"><span class="lb">Cape</span><button type="button" class="btn'+(L.capeOn!==false?' sel':'')+'" data-cape="1">Cape on</button><button type="button" class="btn'+(L.capeOn===false?' sel':'')+'" data-cape="0">No cape</button></div><h3>Colour</h3>'+sws('cape',R.CAPES);
+    if(B.tab==='carry')h+=cyc('Carry','thing',O.thing)+'<h3>Colour</h3>'+sws('thingCol',R.CAPES.concat(['#8d6e63','#ffd54f']));
+    h+='<p><button type="button" class="btn" data-rnd="1">&#127922; Surprise me</button></p>';
+  } else if(st==='pet'){
+    h+='<h2>Pick a sidekick</h2><p class="hint">The others pop up in the tales too.</p><div class="pets">';
+    for(i=0;i<ps.length;i++)h+='<button type="button" class="btn pt'+(B.pet===ps[i].id?' sel':'')+'" data-pet="'+esc(ps[i].id)+'">'+A.pet(ps[i],'stand',B.pet===ps[i].id?B.petAcc:'none')+esc(ps[i].name)+'</button>';
+    h+='</div><h3>Bandana for '+esc(E.pet(B.pet).name)+'</h3><div><button type="button" class="btn sm'+(B.petAcc==='none'?' sel':'')+'" data-acc="none">None</button></div>'+sws('__acc',R.CAPES).replace(/data-sw="__acc"/g,'data-acc="x"').replace(/ sel"/g,'"');
+  } else if(st==='name'){
+    h+='<h2>Your hero&#8217;s name</h2><input class="nin" id="hnm" type="text" maxlength="20" autocomplete="off" aria-label="Your hero&#8217;s name" value="'+esc(B.name)+'">';
+    h+='<h3>A title</h3><div>';var tt=[''].concat(c.titles);
+    for(i=0;i<tt.length;i++)h+='<button type="button" class="btn sm'+(B.title===tt[i]?' sel':'')+'" data-title="'+esc(tt[i])+'">'+(tt[i]?esc(tt[i]):'No title')+'</button>';
+    h+='</div>';
+    for(i=0;i<R.QUESTIONS.length;i++){q=R.QUESTIONS[i];if(q.id!=='weak'&&q.id!=='pro')continue;
+      h+='<h3>'+esc(q.q)+'</h3>';for(var j=0;j<q.a.length;j++)h+='<button type="button" class="btn sm'+(B.answers[q.id]===j?' sel':'')+'" data-ans="'+q.id+'" data-i="'+j+'">'+esc(q.a[j].t)+'</button>'}
+  } else {
+    stats=R.stats(B.cls,B.answers);
+    h+='<h2>'+esc(B.name)+' '+esc(B.title)+'</h2><p><b>'+esc(c.name)+'.</b> '+esc(c.about)+'</p>';
+    for(i=0;i<R.STATS.length;i++){var s=R.STATS[i];h+='<div class="bar"><span class="lb">'+s.name+'</span><span class="bg"><i style="width:'+Math.round(stats[s.id]*100/20)+'%;background:'+s.c+'"></i></span><span class="n">'+stats[s.id]+'</span></div>'}
+    h+='<p class="hint">Higher numbers help the dice. Mighty is for lifting and pushing, Quick for dodging and sneaking, Tough for keeping going, Clever for plans, Wise for noticing, and Heart for kindness and making friends.</p>';
+    h+='<p><button type="button" class="btn go big" data-save="1">'+(B.edit?'Save my hero':'Begin the adventure!')+'</button></p>';
+  }
+  h+='<div class="row" style="margin-top:14px"><button type="button" class="btn" data-mk="back">&#9664; '+(B.step===0||(B.edit&&B.step===3)?'Cancel':'Back')+'</button>';
+  if(st!=='done')h+='<button type="button" class="btn go" data-mk="next"'+(canNext()?'':' disabled')+'>Next &#9654;</button>';
+  if(B.edit&&st!=='done')h+='<button type="button" class="btn" data-mk="jump">Questions again</button>';
+  h+='</div></div></div></div>';
+  $('vMake').innerHTML=h;
+}
+function canNext(){var st=STEPS[B.step];if(st==='love'||st==='trouble'||st==='friends')return typeof B.answers[st]==='number';if(st==='name')return !!B.name&&typeof B.answers.weak==='number'&&typeof B.answers.pro==='number';return true}
+function readName(){var el=$('hnm');if(el){var v=el.value.replace(/\s+/g,' ').replace(/^\s|\s$/g,'');if(v)B.name=v.charAt(0).toUpperCase()+v.slice(1)}}
+function saveHero(){
+  var q=null,i;for(i=0;i<R.QUESTIONS.length;i++)if(R.QUESTIONS[i].id==='weak')q=R.QUESTIONS[i];
+  var proQ=R.QUESTIONS[R.QUESTIONS.length-1],pro=(proQ.a[B.answers.pro]||{}).pro||'they';
+  E.makeHero(B.pid,{name:B.name,title:B.title,cls:B.cls,answers:B.answers,look:B.look,pet:B.pet,petAcc:B.petAcc,pro:pro,weak:(q.a[B.answers.weak]||{}).w||''});
+  var pid=B.pid,ed=B.edit;E.update(pid);B=null;
+  if(!ed&&E.today(pid)&&!E.today(pid).seen){play(pid,E.dkey(new Date()));return}
+  home();
+}
+function makeClick(b){
+  var a,k,list,i,ix;
+  if((a=b.getAttribute('data-ans'))){B.answers[a]=+b.getAttribute('data-i');
+    if(a==='love'){var c=R.QUESTIONS[0].a[B.answers.love].cls,cl=R.cls(c);if(c!==B.cls){B.cls=c;if(!B.edit){B.look.hat=cl.hat;B.look.thing=cl.thing;B.look.cape=cl.c}B.title=''}}
+    if(a==='love'||a==='trouble'||a==='friends'){makeDraw();setTimeout(function(){if(B&&canNext()&&B.step<3){B.step++;makeDraw()}},350);return}
+    readName();makeDraw();return}
+  if((k=b.getAttribute('data-cyc'))){list=A.OPTIONS[k];ix=0;for(i=0;i<list.length;i++)if(list[i][0]===B.look[k])ix=i;ix=(ix+(+b.getAttribute('data-d'))+list.length)%list.length;B.look[k]=list[ix][0];makeDraw();return}
+  if((k=b.getAttribute('data-sw'))){B.look[k]=b.getAttribute('data-c');makeDraw();return}
+  if((k=b.getAttribute('data-tab'))){B.tab=k;makeDraw();return}
+  if(b.getAttribute('data-cape')){B.look.capeOn=b.getAttribute('data-cape')==='1';makeDraw();return}
+  if(b.getAttribute('data-rnd')){randomLook(0);makeDraw();return}
+  if((k=b.getAttribute('data-pet'))){B.pet=k;makeDraw();return}
+  if((k=b.getAttribute('data-acc'))){B.petAcc=k==='none'?'none':b.getAttribute('data-c');makeDraw();return}
+  if(b.hasAttribute('data-title')){readName();B.title=b.getAttribute('data-title');makeDraw();return}
+  if(b.getAttribute('data-save')){saveHero();return}
+  if((k=b.getAttribute('data-mk'))){readName();
+    if(k==='next'&&canNext()){B.step=Math.min(STEPS.length-1,B.step+1);makeDraw()}
+    else if(k==='back'){if(B.step===0||(B.edit&&B.step===3)){B=null;home()}else{B.step--;makeDraw()}}
+    else if(k==='jump'){B.step=0;makeDraw()}
+    window.scrollTo(0,0);return}
+}
+
+/* =====================================================================
+   PLAYER: the day's tale as an animated comic, acted out by the hero,
+   the sidekick and whoever is in the story. Plays by itself (speed is a
+   setting), with Back, Pause and Next. Stops at the choice.
+   ===================================================================== */
+var PL=null;
+function stopPlay(){if(PL){clearTimeout(PL.tm);clearInterval(PL.dt);PL.tm=null}}
+function play(pid,day){
+  var hr=E.hero(pid),t=E.tale(pid,day);if(!hr||!t)return;
+  stopPlay();PL={pid:pid,day:day,i:0,paused:false,sc:'',tm:null};
+  $('moral').hidden=true;$('choose').hidden=true;$('plp').innerHTML='Pause';view('vPlay');show(0,true);
+}
+function cls(el,c){el.className='act';void el.offsetWidth;el.className='act '+c}
+function words(s){return (String(s||'').match(/\S+/g)||[]).length}
+function show(i,first){
+  var hr=E.hero(PL.pid),t=E.tale(PL.pid,PL.day),pn=t.panels[i],S=E.sets(),h='',dots='',j,cr,wh;
+  stopPlay();PL.i=i;$('die').hidden=true;$('fx').innerHTML='';$('choose').hidden=true;
+  if(pn.sc!==PL.sc||first){$('bg').innerHTML=A.scene(pn.sc);$('bg').className='fade';PL.sc=pn.sc;first=true}
+  $('aHero').innerHTML=heroPic(hr,pn.k==='choice'&&pn.pick<0?'stand':(pn.roll&&!pn.res)?'stand':pn.pose);
+  $('aPet').innerHTML=A.pet(petOf(hr),pn.pet==='walk'?'stand':pn.pet,hr.petAcc);
+  if(first){cls($('aHero'),'walkin');cls($('aPet'),'walkin')}else{cls($('aHero'),'bob');cls($('aPet'),'')}
+  wh=$('aWho');if(pn.w&&A.CRITTERS[pn.w]){cr=A.CRITTERS[pn.w];wh.innerHTML=A.critter(pn.w,'stand');wh.hidden=false;cls(wh,'enter');wh.className+=(cr.kind==='person'?' person':'')}else{wh.hidden=true}
+  if(pn.cam){$('aCam').innerHTML=A.pet(E.pet(pn.cam),'stand');$('aCam').hidden=false;cls($('aCam'),'peek')}else $('aCam').hidden=true;
+  if(pn.pal&&E.hero(pn.pal)){var ph=E.hero(pn.pal);$('aPal').innerHTML=heroPic(ph,'cheer');$('aPal').hidden=false;cls($('aPal'),'enter jump')}else $('aPal').hidden=true;
+  if(pn.k==='open')h='<span class="ttl">'+esc(t.t)+'</span><span class="src">'+esc(t.from)+'</span><br>'+esc(pn.txt);
+  else if(pn.k==='choice')h=esc(pn.q);
+  else h=(pn.twist?'<span class="tw">Twist: '+esc(pn.twist)+'</span><br>':'')+esc(pn.txt)+(pn.camTxt?' '+esc(pn.camTxt):'');
+  $('cap').innerHTML=h;$('cap').className='fade';
+  for(j=0;j<t.panels.length;j++)dots+='<b class="'+(j===i?'on':'')+'"></b>';$('dots').innerHTML=dots;
+  if(pn.k==='choice'){if(pn.pick<0){showChoice(pn,t);return}renderChoiceDone(pn);rollThen(pn,function(){resultShow(pn);later(pn)});return}
+  if(pn.roll){later0(function(){rollThen(pn,function(){resultShow(pn);later(pn)})},Math.max(1800,words(pn.txt)*220));return}
+  if(pn.fx)later0(function(){burst(pn.fx)},900);
+  if(pn.k==='pet'||pn.k==='end'||pn.k==='dm'){cls($('aHero'),'jump');cls($('aPet'),'jump')}
+  later(pn);
+}
+function later0(fn,ms){PL.tm=setTimeout(fn,ms)}
+function later(pn){
+  var t=E.tale(PL.pid,PL.day),S=E.sets(),ms=Math.max(S.speed*1000,(words(pn.txt||pn.q)+words(pn.res))*330+1500);
+  if(PL.i>=t.panels.length-1){PL.tm=setTimeout(endTale,Math.min(ms,6000));return}
+  if(PL.paused||!S.auto)return;
+  PL.tm=setTimeout(function(){show(PL.i+1)},ms);
+}
+function burst(w,col){$('fx').innerHTML=A.burst(w,col);$('fx').firstChild.setAttribute('class','burst pop')}
+/* the dice: spins through numbers, lands, shows the sum */
+function rollThen(pn,fn){
+  var r=pn.roll;if(!r){fn();return}
+  var die=$('die'),n=0,st=R.stat(r.r),adv=r.adv?' (rolled twice, '+r.d.join(' and ')+')':'';
+  die.hidden=false;die.innerHTML=A.d20(1+Math.floor(Math.random()*20))+'<div class="sum">Rolling for '+esc(st.name)+'&#8230;</div>';die.firstChild.setAttribute('class','die spin');
+  clearInterval(PL.dt);PL.dt=setInterval(function(){n++;SFX.tick();die.innerHTML=A.d20(1+Math.floor(Math.random()*20))+die.innerHTML.slice(die.innerHTML.indexOf('<div'));die.firstChild.setAttribute('class','die spin');
+    if(n>=10){clearInterval(PL.dt);
+      die.innerHTML=A.d20(r.v,r.crit?'#ffd54f':r.fum?'#ffab91':'#ffffff')+'<div class="sum '+(r.ok?'ok':'no')+'">'+r.v+' + '+r.b+' '+esc(st.name)+' = '+r.tot+(r.crit?' &#183; Twenty!':r.fum?' &#183; Oops, a one!':r.ok?' &#183; Done it!':' &#183; Not quite')+'</div>';
+      die.firstChild.setAttribute('class','die pop');
+      (r.crit?SFX.crit:r.fum?SFX.fum:r.ok?SFX.ok:SFX.no)();
+      PL.tm=setTimeout(function(){fn()},adv?1600:1100);if(adv)die.lastChild.innerHTML+='<br>Chore power: rolled twice!';}
+  },90);
+}
+function resultShow(pn){
+  var hr=E.hero(PL.pid);
+  if(pn.res)$('cap').innerHTML+='<span class="res fade">'+esc(pn.res)+'</span>';
+  $('aHero').innerHTML=heroPic(hr,pn.pose);cls($('aHero'),pn.pose==='cheer'?'jump':pn.pose==='oops'?'wobble':'bob');
+  $('aPet').innerHTML=A.pet(petOf(hr),pn.pet==='walk'?'stand':pn.pet,hr.petAcc);cls($('aPet'),pn.pet==='cheer'?'jump':'');
+  if(pn.fx)burst(pn.fx,pn.roll&&pn.roll.crit?'#ffd54f':'');
+  if(pn.keep)$('cap').innerHTML+='<span class="res">Found: '+esc(pn.keep.name)+'!</span>';
+}
+function showChoice(pn,t){
+  var h='<h2>You decide!</h2>',i,did=t.done;
+  for(i=0;i<pn.a.length;i++)h+='<button type="button" class="btn" data-pick="'+i+'">'+esc(pn.a[i])+'</button>';
+  h+='<p class="hint">Your choice shapes what kind of hero '+esc(E.hero(PL.pid).name)+' becomes. There&#8217;s no wrong answer, but good heroes earn a little more.</p>';
+  $('choose').innerHTML=h;$('choose').hidden=false;
+}
+function renderChoiceDone(pn){
+  var h='<h2>'+(pn.auto?esc(E.hero(PL.pid).name)+' chose (nobody was around to decide):':'You chose:')+'</h2>',i;
+  for(i=0;i<pn.a.length;i++)if(i===pn.pick)h+='<div class="btn was">'+esc(pn.a[i])+'</div>';
+  $('choose').innerHTML=h;$('choose').hidden=false;
+}
+function picked(ix){
+  var t=E.choose(PL.pid,PL.day,ix,false),pn=t.panels[PL.i];
+  renderChoiceDone(pn);rollThen(pn,function(){resultShow(pn);later(pn)});
+}
+function endTale(){
+  stopPlay();var hr=E.hero(PL.pid),t=E.tale(PL.pid,PL.day),h='',al=hr.al||{},cn=CH.name(al);
+  var first=!t.seen;t.seen=1;E.save();
+  if(!t.done){$('moral').hidden=true;return}
+  h+='<div class="hint">'+esc(t.from)+' &#183; '+esc(t.age)+'</div><h2>The meaning of &#8220;'+esc(t.t)+'&#8221;</h2>';
+  h+='<div class="big">&#8220;'+esc(t.moral)+'&#8221;</div><p>'+esc(t.means)+'</p>';
+  h+='<p><b>Ask at dinner:</b> '+esc(t.ask)+'</p>';
+  h+='<p><span class="gainx">+'+t.xp+' XP</span>'+(t.lv1>t.lv0?'<span class="gainx lv">Level up! Now level '+t.lv1+'</span>':'')+'<span class="keep">Keepsake: '+esc(t.keep.name)+'</span>'+(t.giftKeep?'<span class="keep">A gift: '+esc(t.giftKeep)+'</span>':'')+'</p>';
+  h+='<div class="row">'+compass(al)+'<div class="grow"><b>'+esc(hr.name)+'&#8217;s compass: '+esc(cn)+'</b><p class="hint">'+esc(E.fill(CH.about(cn),hr))+'</p></div></div>';
+  if(t.chore&&t.chore.has)h+='<p class="hint">'+(t.adv?'Chore power! A chore was ticked on the Roster today, so one roll was made twice.':'Tick a chore on the Roster before story time for chore power: one roll made twice, keeping the best.')+'</p>';
+  $('moral').innerHTML=h;$('moral').hidden=false;
+  if(first&&t.lv1>t.lv0)SFX.lv();
+  setTimeout(function(){var m=$('moral');if(m&&m.scrollIntoView)m.scrollIntoView(true)},300);
+}
+/* the compass: up is good, down is selfish; left is gentle, right is bold */
+function compass(al){
+  var x=100+(al.bold||0)*8,y=100-(al.good||0)*8;
+  return '<svg class="cmp" viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" fill="#fffde7" stroke="#1b1b22" stroke-width="5"/><path d="M100 14 V186 M14 100 H186" stroke="#90a4ae" stroke-width="3"/>'+
+  '<text x="100" y="34" text-anchor="middle" font-size="18" font-weight="900">GOOD</text><text x="100" y="180" text-anchor="middle" font-size="15" font-weight="900" fill="#78909c">FOR ME</text>'+
+  '<text x="24" y="96" font-size="15" font-weight="900" fill="#2e7d32">GENTLE</text><text x="176" y="96" text-anchor="end" font-size="15" font-weight="900" fill="#c62828">BOLD</text>'+
+  '<circle cx="'+x+'" cy="'+y+'" r="13" fill="#ffca28" stroke="#1b1b22" stroke-width="4"/></svg>';
+}
+function plClick(k){
+  if(!PL)return;var t=E.tale(PL.pid,PL.day);
+  if(k==='next'){if(PL.i<t.panels.length-1&&!(t.panels[PL.i].k==='choice'&&t.panels[PL.i].pick<0))show(PL.i+1);else if(PL.i>=t.panels.length-1)endTale()}
+  else if(k==='back'){if(PL.i>0)show(PL.i-1)}
+  else if(k==='again'){$('moral').hidden=true;show(0,true)}
+  else if(k==='pause'){PL.paused=!PL.paused;$('plp').innerHTML=PL.paused?'Play':'Pause';if(!PL.paused){var pn=t.panels[PL.i];if(!(pn.k==='choice'&&pn.pick<0))PL.tm=setTimeout(function(){show(PL.i+1<t.panels.length?PL.i+1:PL.i)},800)}else stopPlay()}
+  else if(k==='close'){stopPlay();PL=null;home()}
+}
+
+/* =====================================================================
+   TALES BOOK: every tale this hero has had, to watch again, plus the
+   hero's abilities, compass and keepsakes.
+   ===================================================================== */
+function book(pid){
+  var hr=E.hero(pid),list=E.tales(pid).slice(0).reverse(),h='',i,t,ch,lv=E.level(hr),st=hr.stats||{},kp={},k,w=who();
+  h+='<div class="card"><div class="hcard"><div class="hpic">'+heroPic(hr,'cheer')+petPic(hr,'cheer')+'</div><div class="grow"><div class="hname">'+esc(hr.name)+' '+esc(hr.title||'')+'</div>';
+  h+='<div class="hsub">Level '+lv+' '+esc(R.cls(hr.cls).name)+' &#183; '+R.rank(lv)+' &#183; '+hr.xp+' XP'+(lv<R.MAXLV?' (next level at '+R.need(lv+1)+')':'')+'</div>';
+  for(i=0;i<R.STATS.length;i++){var s=R.STATS[i];h+='<div class="bar"><span class="lb">'+s.name+'</span><span class="bg"><i style="width:'+Math.round((st[s.id]||10)*5)+'%;background:'+s.c+'"></i></span><span class="n">'+(st[s.id]||10)+'</span></div>'}
+  h+='</div></div><div class="row" style="margin-top:10px">'+compass(hr.al||{})+'<div class="grow"><b>Compass: '+esc(CH.name(hr.al||{}))+'</b><p class="hint">'+esc(E.fill(CH.about(CH.name(hr.al||{})),hr))+' Every choice moves it a little, so a hero can always change course.</p></div></div>';
+  for(i=0;i<(hr.keeps||[]).length;i++){k=hr.keeps[i].name;kp[k]=(kp[k]||0)+1}
+  h+='<h3>Keepsakes</h3><div>';var any=0;for(k in kp)if(kp.hasOwnProperty(k)){any=1;h+='<span class="keep">'+esc(k)+(kp[k]>1?' &#215;'+kp[k]:'')+'</span>'}
+  h+=(any?'':'<span class="hint">None yet. Each tale gives one.</span>')+'</div><p class="hint">Keepsakes help: two or more for the same ability add a bonus to its rolls.</p></div>';
+  h+='<div class="card"><h2>Tales book</h2>';
+  if(!list.length)h+='<p class="hint">No tales yet. The first one comes after story time.</p>';
+  for(i=0;i<list.length;i++){t=list[i];ch=null;for(var j=0;j<t.panels.length;j++)if(t.panels[j].k==='choice')ch=t.panels[j];
+    h+='<div class="tl"><span class="d">'+nice(t.day)+'</span><span class="n">'+esc(t.t)+(t.seen?'':'<span class="newb" style="display:inline-block">new</span>')+'<span>'+(ch&&ch.pick>-1?'Chose: '+esc(ch.a[ch.pick])+' &#183; ':'Still to choose &#183; ')+'+'+t.xp+' XP</span></span><button type="button" class="btn" data-play="'+esc(pid)+'" data-day="'+t.day+'">&#9654; '+(t.seen?'Watch':'Watch now')+'</button></div>'}
+  h+='</div><div class="card"><h2>Retire this hero</h2><p class="hint">Takes '+esc(hr.name)+' and all their tales off this screen for good. Needs a grown-up PIN.</p><button type="button" class="btn" data-retire="'+esc(pid)+'">Retire '+esc(hr.name)+'</button></div>';
+  h+='<p><button type="button" class="btn" data-home="1">&#9664; Back to the heroes</button></p>';
+  $('vBook').innerHTML=h;view('vBook');
+}
+
+/* =====================================================================
+   GROWN-UP PIN: a number pad (no text box, so the typing preview never
+   shows a PIN). Takes any grown-up's PIN from Who's here, or the
+   Roster's Edit PIN.
+   ===================================================================== */
+var PIN={v:'',fn:null};
+function pins(){var a=[],r;try{a=window.FamBar&&FamBar.grownPins?FamBar.grownPins():[]}catch(e){}try{r=JSON.parse(localStorage.getItem('family-roster-v2')||'{}');a.push(String(r.pin||'0000'))}catch(e){a.push('0000')}return a}
+function askPin(msg,fn){PIN.v='';PIN.fn=fn;var h='',i,k=['1','2','3','4','5','6','7','8','9','Clear','0','Cancel'];for(i=0;i<k.length;i++)h+='<button type="button" class="btn k" data-pk="'+k[i]+'">'+k[i]+'</button>';
+  $('pink').innerHTML=h;$('pinm').innerHTML=esc(msg||'');$('pind').innerHTML='';$('pin').hidden=false}
+function pinKey(k){
+  if(k==='Cancel'){$('pin').hidden=true;PIN.fn=null;return}
+  if(k==='Clear'){PIN.v=''}else if(PIN.v.length<8)PIN.v+=k;
+  $('pind').innerHTML=new Array(PIN.v.length+1).join('&#9679;');
+  if(PIN.v.length>=4&&pins().indexOf(PIN.v)>-1){$('pin').hidden=true;var f=PIN.fn;PIN.fn=null;if(f)f()}
+  else if(PIN.v.length>=8){PIN.v='';$('pind').innerHTML='';$('pinm').innerHTML='That PIN didn&#8217;t match. Try again.'}
+}
+
+/* =====================================================================
+   DUNGEON MASTER: for grown-ups. Pick a day, then change its tale, make
+   it easier or harder, add a twist, write a special moment for one hero,
+   give a gift, or run a tale again. The simulator runs 100 pretend tales
+   to show how a hero is doing. Settings for the whole game are here too.
+   ===================================================================== */
+var DMS={off:1};
+function dmOpen(){askPin('Grown-ups only: the Dungeon Master&#8217;s screen.',function(){DMS={off:1,sim:{}};dmDraw();view('vDm')})}
+function dmDraw(){
+  var day=E.dkey(E.addDays(new Date(),DMS.off)),o=E.dm(),D=o.days[day]||{},f=E.fableFor(day),S=E.sets(),h='',i,ps=E.heroes(),k,tw;
+  h+='<div class="card"><h2>Dungeon Master</h2><p class="hint">Changes apply to tales that haven&#8217;t been made yet. A tale already made stays as it is unless you run it again.</p>';
+  h+='<div class="dmrow"><span class="lb">Day</span><button type="button" class="btn" data-dm="day" data-d="-1">&#9664;</button><b style="min-width:220px;text-align:center">'+nice(day)+(DMS.off===0?' (today)':DMS.off===1?' (tomorrow)':'')+'</b><button type="button" class="btn" data-dm="day" data-d="1">&#9654;</button></div>';
+  h+='<div class="dmrow"><span class="lb">Tale</span><button type="button" class="btn" data-dm="tale" data-d="-1">&#9664;</button><b style="min-width:300px;text-align:center">'+esc(f.t)+(D.fid?' (your pick)':'')+'</b><button type="button" class="btn" data-dm="tale" data-d="1">&#9654;</button>'+(D.fid?'<button type="button" class="btn sm" data-dm="tale0">Back to the usual</button>':'')+'</div>';
+  h+='<p class="hint">'+esc(f.from)+'. '+esc(f.moral)+'</p>';
+  h+='<div class="dmrow"><span class="lb">Difficulty</span>';var dl=[[-4,'Much easier'],[-2,'Easier'],[0,'Usual'],[2,'Harder'],[4,'Much harder']];
+  for(i=0;i<dl.length;i++)h+='<button type="button" class="btn sm'+((D.dc||0)===dl[i][0]?' sel':'')+'" data-dm="dc" data-v="'+dl[i][0]+'">'+dl[i][1]+'</button>';h+='</div>';
+  h+='<div class="dmrow"><span class="lb">Twist</span><button type="button" class="btn sm'+(!D.twist?' sel':'')+'" data-dm="tw" data-v="">None</button>';
+  for(k in E.TWISTS)if(E.TWISTS.hasOwnProperty(k)){tw=E.TWISTS[k];h+='<button type="button" class="btn sm'+(D.twist===k?' sel':'')+'" data-dm="tw" data-v="'+k+'">'+esc(tw.t)+'</button>'}
+  h+='</div><p class="hint">The Shadow Goblin is the one real baddie: heroes may use force against it, because it spoils things for everyone. Everyone else in the tales gets kindness first.</p></div>';
+  for(i=0;i<ps.length;i++){var hr=ps[i],note=(D.note||{})[hr.pid]||'',g=(D.gift||{})[hr.pid]||{},t=E.tale(hr.pid,day),sim=DMS.sim[hr.pid];
+    h+='<div class="card"><h3>'+esc(hr.name)+' '+esc(hr.title||'')+' (level '+E.level(hr)+')</h3>';
+    h+='<p class="hint">A special moment, told near the end of '+esc(hr.name)+'&#8217;s tale on this day (kind things only).</p><input class="nin" type="text" maxlength="160" data-note="'+esc(hr.pid)+'" aria-label="Special moment for '+esc(hr.name)+'" placeholder="e.g. A wise old owl gave '+esc(hr.name)+' a silver feather for being kind to Emi." value="'+esc(note)+'">';
+    h+='<div class="dmrow"><span class="lb">Gift XP</span>';var gx=[0,25,50,100];for(var j=0;j<gx.length;j++)h+='<button type="button" class="btn sm'+((g.xp||0)===gx[j]?' sel':'')+'" data-dm="gx" data-p="'+esc(hr.pid)+'" data-v="'+gx[j]+'">'+(gx[j]?'+'+gx[j]:'None')+'</button>';h+='</div>';
+    h+='<div class="dmrow"><span class="lb">Gift keepsake</span><input class="nin" style="width:auto;-webkit-flex:1;flex:1" type="text" maxlength="40" data-gk="'+esc(hr.pid)+'" aria-label="Gift keepsake for '+esc(hr.name)+'" placeholder="e.g. A golden bone from Ted" value="'+esc(g.keep||'')+'"></div>';
+    h+='<div class="dmrow">'+(t?'<button type="button" class="btn" data-dm="rr" data-p="'+esc(hr.pid)+'">'+(DMS.sure===hr.pid?'Sure? Run it again':'Run this day&#8217;s tale again')+'</button>':'')+'<button type="button" class="btn" data-dm="peek" data-p="'+esc(hr.pid)+'">Peek at the tale</button><button type="button" class="btn" data-dm="sim" data-p="'+esc(hr.pid)+'">Simulate 100 days</button></div>';
+    if(sim)h+='<div class="sim">'+sim+'</div>';
+    h+='</div>';
+  }
+  if(!ps.length)h+='<div class="card"><p>No heroes yet. Make one first.</p></div>';
+  h+='<div class="card"><h2>Game settings</h2>';
+  function set(lb,key,vals){var s='<div class="dmrow"><span class="lb">'+lb+'</span>',x;for(x=0;x<vals.length;x++)s+='<button type="button" class="btn sm'+(S[key]===vals[x][0]?' sel':'')+'" data-set="'+key+'" data-v="'+vals[x][0]+'">'+vals[x][1]+'</button>';return s+'</div>'}
+  h+=set('Story time','hour',[[7,'7am'],[9,'9am'],[12,'Midday'],[15,'3pm'],[17,'5pm'],[19,'7pm']]);
+  h+=set('Any time','always',[[0,'Wait for story time'],[1,'Tales ready all day']]);
+  h+=set('Comic speed','speed',[[3,'Fast'],[5,'Usual'],[8,'Slow']]);
+  h+=set('Play by itself','auto',[[1,'On'],[0,'Tap Next']]);
+  h+=set('World','world',[[-2,'Gentle'],[0,'Usual'],[2,'Tough']]);
+  h+=set('Chore power','chore',[[1,'On'],[0,'Off']]);
+  h+=set('Pets and heroes pop in','cameo',[[1,'On'],[0,'Off']]);
+  h+=set('Sound','sound',[[1,'On'],[0,'Off']]);
+  h+=set('Missed days','catchup',[[0,'Skip them'],[3,'Up to 3'],[7,'Up to 7']]);
+  h+='<p class="hint">Missed days: the hero still goes on the adventures and chooses by their own compass. Those tales wait in the Tales book.</p></div>';
+  h+='<p><button type="button" class="btn" data-home="1">&#9664; Back to the heroes</button></p>';
+  $('vDm').innerHTML=h;
+}
+function dmEdit(fn){var o=E.dm(),day=E.dkey(E.addDays(new Date(),DMS.off));if(!o.days[day])o.days[day]={};fn(o.days[day]);
+  var D=o.days[day],k,e=1;for(k in D)if(D.hasOwnProperty(k)&&D[k]!==''&&D[k]!=null&&!(typeof D[k]==='object'&&!Object.keys(D[k]).length))e=0;if(e)delete o.days[day];E.dmSave(o)}
+function dmClick(b){
+  var k=b.getAttribute('data-dm'),v=b.getAttribute('data-v'),p=b.getAttribute('data-p'),day=E.dkey(E.addDays(new Date(),DMS.off));
+  if(k!=='rr')DMS.sure=null;
+  if(k==='day'){DMS.off=Math.max(-7,Math.min(14,DMS.off+(+b.getAttribute('data-d'))));DMS.sim={}}
+  else if(k==='tale'){var f=E.fableFor(day),L=F.LIST,ix=0,i;for(i=0;i<L.length;i++)if(L[i].id===f.id)ix=i;ix=(ix+(+b.getAttribute('data-d'))+L.length)%L.length;dmEdit(function(D){D.fid=L[ix].id})}
+  else if(k==='tale0')dmEdit(function(D){delete D.fid});
+  else if(k==='dc')dmEdit(function(D){D.dc=+v;if(!D.dc)delete D.dc});
+  else if(k==='tw')dmEdit(function(D){if(v)D.twist=v;else delete D.twist});
+  else if(k==='gx')dmEdit(function(D){D.gift=D.gift||{};D.gift[p]=D.gift[p]||{};D.gift[p].xp=+v;if(!+v)delete D.gift[p].xp;if(!Object.keys(D.gift[p]).length)delete D.gift[p]});
+  else if(k==='rr'){if(DMS.sure!==p){DMS.sure=p}else{DMS.sure=null;E.reroll(p,day);DMS.sim[p]='Done. '+esc(E.hero(p).name)+'&#8217;s tale for '+nice(day)+' has been run again with your changes.'}}
+  else if(k==='peek'){var t=E.preview(p,day);if(t){var s='<b>'+esc(t.t)+'</b>: ',j,pn;for(j=0;j<t.panels.length;j++){pn=t.panels[j];if(pn.roll)s+=esc(R.stat(pn.roll.r).name)+' '+(pn.roll.ok?'&#10003;':'&#10007;')+' &#183; ';if(pn.k==='choice')s+='choice &#183; '}
+    DMS.sim[p]=s+(t.twist?' twist: '+esc(E.TWISTS[t.twist].t)+' &#183; ':'')+'about '+t.xp+' XP plus the choice.'+(E.tale(p,day)?' (This day&#8217;s tale is already made, so these changes need &#8220;Run again&#8221;.)':'')}}
+  else if(k==='sim'){var r=E.simulate(p,100);DMS.sim[p]='100 pretend days with these settings: the dice go '+esc(E.hero(p).name)+'&#8217;s way '+r.ok+'% of the time, with '+r.crit+' twenties and '+r.fum+' ones. About '+r.xp+' XP a day, so the next level is about '+r.days+' days away. (Nothing was saved.)'}
+  dmDraw();
+}
+function dmText(el){
+  var p,day=E.dkey(E.addDays(new Date(),DMS.off)),v=el.value.replace(/^\s+|\s+$/g,'');
+  if((p=el.getAttribute('data-note')))dmEdit(function(D){D.note=D.note||{};if(v)D.note[p]=v;else delete D.note[p]});
+  if((p=el.getAttribute('data-gk')))dmEdit(function(D){D.gift=D.gift||{};D.gift[p]=D.gift[p]||{};if(v)D.gift[p].keep=v;else delete D.gift[p].keep;if(!Object.keys(D.gift[p]).length)delete D.gift[p]});
+}
+
+/* ---------- taps ---------- */
+d.addEventListener('click',function(e){
+  var b=e.target,k;while(b&&b.nodeType===1&&b.tagName!=='BUTTON')b=b.parentNode;if(!b||b.nodeType!==1)return;
+  if((k=b.getAttribute('data-pk'))){pinKey(k);return}
+  if(b.getAttribute('data-go')==='dm'){dmOpen();return}
+  if(b.getAttribute('data-home')){home();return}
+  if((k=b.getAttribute('data-make'))){startMake(k);return}
+  if((k=b.getAttribute('data-edit'))){startMake(k);return}
+  if((k=b.getAttribute('data-play'))){play(k,b.getAttribute('data-day'));return}
+  if((k=b.getAttribute('data-book'))){book(k);return}
+  if((k=b.getAttribute('data-retire'))){var pid=k;askPin('Retire '+E.hero(pid).name+'? This can&#8217;t be undone.',function(){E.retire(pid);home()});return}
+  if((k=b.getAttribute('data-pl'))){plClick(k);return}
+  if(b.hasAttribute('data-pick')&&PL){$('choose').hidden=true;picked(+b.getAttribute('data-pick'));return}
+  if(b.getAttribute('data-dm')){dmClick(b);return}
+  if((k=b.getAttribute('data-set'))){E.setSet(k,+b.getAttribute('data-v'));dmDraw();return}
+  if(B&&!$('vMake').hidden){makeClick(b);return}
+},false);
+d.addEventListener('change',function(e){var t=e.target;if(t&&(t.getAttribute('data-note')||t.getAttribute('data-gk')))dmText(t)},false);
+d.addEventListener('input',function(e){var t=e.target;if(t&&t.id==='hnm'){var v=t.value.replace(/^\s+|\s+$/g,'');if(v&&B){B.name=v;var n=d.querySelector('.mkpic .nm');if(n)n.innerHTML=esc(B.name+' '+B.title)}}},false);
+
+/* open a hero straight away with ?play=p3 (for a future Home shortcut) */
+home();
+var m=/[?&]play=([^&]+)/.exec(location.search);if(m&&E.today(m[1]))play(m[1],E.dkey(new Date()));
+/* tales arrive at story time even if the page stays open */
+setInterval(function(){if(!$('vHome').hidden)home()},5*60*1000);
+})();
+</script>
+<script>
+/* =====================================================================
+   TYPING PREVIEW: when a text box is in use, a big copy of what you type
+   sits at the top of the screen, so the fridge keyboard can't hide it.
+   The same as the other pages'. Remove this block, its CSS and the #tp HTML.
+   ===================================================================== */
+(function(){
+  var el=null,timer=null,d=document;
+  function $(id){return d.getElementById(id)}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+  function wants(t){if(!t||!t.tagName)return false;var g=t.tagName,ty=(t.getAttribute('type')||'text').toLowerCase();if(g==='TEXTAREA')return true;return g==='INPUT'&&(ty==='text'||ty==='search'||ty==='')}
+  function draw(){
+    var box=$('tpt'),v,at,c=d.createElement('i');if(!el)return;v=el.value||'';
+    at=typeof el.selectionStart==='number'?el.selectionStart:v.length;if(at>v.length)at=v.length;
+    box.innerHTML='';
+    if(v){box.appendChild(d.createTextNode(v.slice(0,at)));box.appendChild(c);box.appendChild(d.createTextNode(v.slice(at)));box.className=''}
+    else{box.appendChild(c);box.appendChild(d.createTextNode(el.getAttribute('placeholder')||'Start typing'));box.className='empty'}
+  }
+  function show(t){el=t;$('tpl').innerHTML=esc(t.getAttribute('aria-label')||t.getAttribute('placeholder')||'Typing').replace(/&amp;#8217;/g,'&#8217;');draw();$('tp').hidden=false;
+    clearInterval(timer);timer=setInterval(function(){if(d.activeElement!==el)hide();else draw()},400)}
+  function hide(){clearInterval(timer);timer=null;el=null;$('tp').hidden=true}
+  function inn(e){var t=e.target;if(wants(t)&&el!==t)show(t)}
+  function out(e){if(e.target===el)setTimeout(function(){if(d.activeElement!==el)hide()},50)}
+  d.addEventListener('focus',inn,true);d.addEventListener('focusin',inn,false);
+  d.addEventListener('blur',out,true);d.addEventListener('focusout',out,false);
+  function typed(e){if(e.target===el)draw()}
+  d.addEventListener('input',typed,false);d.addEventListener('keyup',typed,false);
+  $('tp').addEventListener('mousedown',function(e){e.preventDefault()},false);
+  $('tp').addEventListener('click',function(){var t=el;hide();if(t&&t.blur)t.blur()},false);
+})();
+</script>
+<script>
+/* =====================================================================
+   TAP SCROLL: the fridge doesn't pass on swipes, so two round buttons at
+   the bottom right move the page when it is taller than the screen.
+   Remove this script block and the TAP SCROLL CSS block to take it away.
+   ===================================================================== */
+(function(){
+  'use strict';
+  var pb=null;
+  function top(){return window.pageYOffset||document.documentElement.scrollTop||document.body.scrollTop||0}
+  function check(){
+    var h=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight),v=window.innerHeight,t=top(),j;
+    if(!pb){pb=document.createElement('div');pb.id='tspage';pb.innerHTML='<button type="button" data-tp="-1" aria-label="Page up">&#9650;</button><button type="button" data-tp="1" aria-label="Page down">&#9660;</button>';document.body.appendChild(pb)}
+    pb.hidden=!(h>v+8);j=pb.getElementsByTagName('button');j[0].disabled=t<4;j[1].disabled=t+v>=h-4;
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target;while(b&&b.nodeType===1&&!b.getAttribute('data-tp'))b=b.parentNode;
+    if(!b||b.nodeType!==1)return;window.scrollBy(0,Math.round(window.innerHeight*0.7)*(+b.getAttribute('data-tp')));setTimeout(check,350);
+  },false);
+  window.addEventListener('resize',check,false);window.addEventListener('scroll',check,false);
+  setInterval(check,1500);setTimeout(check,300);
+})();
+</script>
+<script src="../guests.js?v=1"></script>
+<script src="../pad.js?v=2"></script>
+</body>
+</html>

@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Dinner Battle</title>
+<!--
+  DINNER BATTLE: an add-on for Hero tales. Our heroes and their pets march
+  along and handle waves of silly enemies by themselves, so it can play
+  while we eat. Set it up (or tap Surprise setup), tap Start, and watch.
+  Tap Cheer to power a hero up.
+
+  Files (all in this folder):
+    battle-data.js  the enemy teams, the helper teams, twists and jokes
+    battle.js       the game and the drawing
+    battle.html     this page: setup, the battle, the results
+  It reads the heroes from Hero tales (heroes/engine.js and friends) and
+  never changes them.
+
+  Saved on this screen only: 'family-heroes-battle' (the setup and the
+  records). Taps only. ES5. Blocks: SETUP, BATTLE, RESULTS, TAP SCROLL.
+  To remove it: delete battle.html, battle.js and battle-data.js, and the
+  Dinner battle button on the Hero tales home (one line in index.html).
+-->
+<style>
+[hidden]{display:none!important}
+*{-webkit-box-sizing:border-box;box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#1b2a49;background:-webkit-linear-gradient(160deg,#1b2a49 0%,#2e7d32 60%,#f9a825 100%);background:linear-gradient(160deg,#1b2a49 0%,#2e7d32 60%,#f9a825 100%);color:#1d2633;font-family:"SamsungOne","Samsung Sans",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:22px;font-weight:600;min-height:100vh}
+button,a{font-family:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1100px;margin:0 auto;padding:14px 14px 120px}
+#top{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:12px;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+#top h1{margin:0 0 0 14px;font-size:40px;font-weight:900;color:#ffffff;-webkit-flex:1;flex:1;font-family:"Arial Black",Impact,sans-serif;letter-spacing:.02em;text-shadow:3px 3px 0 #1b1b22}
+.hb{display:inline-block;background:#ffffff;border:0;color:#1b5e20;border-radius:16px;min-height:60px;padding:14px 20px;font-weight:900;font-size:22px;text-decoration:none;margin-right:8px}
+.card{background:#ffffff;border-radius:26px;box-shadow:0 10px 28px rgba(0,0,0,.35);padding:18px 22px;margin:0 0 16px;border:4px solid #1b1b22}
+.card h2{margin:0 0 8px;font-size:32px;font-weight:900}
+.card h3{margin:12px 0 6px;font-size:25px;font-weight:900}
+.card p{margin:6px 0;line-height:1.35}
+.hint{font-size:19px;color:#5b6673}
+.btn{display:inline-block;border:3px solid #1b1b22;border-radius:16px;min-height:62px;padding:10px 20px;margin:6px 8px 6px 0;font-size:23px;font-weight:900;background:#fff8e1;color:#1b1b22;box-shadow:0 4px 0 #1b1b22;vertical-align:middle}
+.btn:active{-webkit-transform:translateY(3px);transform:translateY(3px);box-shadow:0 1px 0 #1b1b22}
+.btn.go{background:#ffca28}
+.btn.big{font-size:32px;min-height:88px;padding:14px 30px}
+.btn.sel{background:#2e7d32;color:#ffffff}
+.btn.sm{min-height:50px;font-size:19px;padding:6px 14px}
+.btn[disabled]{opacity:.4}
+.row{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+.grow{-webkit-flex:1;flex:1;min-width:0}
+/* ===== SETUP ===== */
+.cyc{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin:8px 0}
+.cyc .lb{width:190px;font-size:21px;font-weight:900}
+.cyc .v{-webkit-flex:1;flex:1;text-align:center;font-size:23px;font-weight:900;background:#f4f6f9;border-radius:12px;padding:12px 6px;margin:0 8px}
+.cyc .btn{margin:0;min-width:70px}
+.sub{margin:-2px 0 8px 198px;font-size:18px;color:#5b6673}
+.party{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+.pc{width:170px;margin:0 12px 12px 0;padding:8px;text-align:center;position:relative}
+.pc .pics{position:relative;height:150px}
+.pc .pics svg.hero{position:absolute;left:4px;top:0;width:110px;height:142px}
+.pc .pics svg.pet{position:absolute;right:0;bottom:0;width:64px;height:58px}
+.pc .nm{font-size:20px;line-height:1.1}
+.pc .tk{position:absolute;right:8px;top:8px;width:34px;height:34px;border-radius:50%;background:#fff;border:3px solid #1b1b22;font-size:22px;line-height:28px}
+.pc.sel,.pc.sel:active{background:#fff8e1;color:#1b1b22;border-color:#2e7d32;box-shadow:0 4px 0 #2e7d32}
+.pc.sel .tk{background:#ffca28}
+.pc.off{opacity:.45}
+.pv{display:-webkit-flex;display:flex;-webkit-align-items:flex-end;align-items:flex-end;background:#e8f5e9;border-radius:18px;padding:8px 12px;margin:4px 0 10px;min-height:120px}
+.pv .pp{width:86px;height:100px;position:relative;margin-right:6px}
+.pv .pp svg{position:absolute;left:0;top:0;width:100%;height:100%}
+.pv .pp.bs{width:130px;height:130px}
+.pv .tx{-webkit-flex:1;flex:1;margin-left:10px;font-size:19px}
+.pv .tx b{display:block;font-size:24px}
+.pv .tx i{display:block;color:#5b6673;font-style:normal;font-size:17px;margin-top:4px}
+.chips .btn{margin:4px 6px 4px 0}
+.go-row{text-align:center}
+#toast{position:fixed;left:50%;top:20px;z-index:60;margin-left:-260px;width:520px;background:#1b1b22;color:#fff;border-radius:18px;padding:14px 18px;font-size:22px;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+/* ===== BATTLE ===== */
+#stage{position:relative;width:100%;padding-top:56.25%;overflow:hidden;border:6px solid #1b1b22;border-radius:20px;background:#90caf9;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+#stage .bgs{position:absolute;left:0;top:0;width:300%;height:100%}
+#stage .bgc{float:left;width:33.3334%;height:100%;position:relative}
+#stage .bgc.mir svg{-webkit-transform:scaleX(-1);transform:scaleX(-1)}
+#stage .bgc svg{position:absolute;left:-.2%;top:0;width:100.4%;height:100%;display:block}
+#stage .field{position:absolute;left:0;top:0;right:0;bottom:0}
+.u{position:absolute;left:0;top:0}
+.u .bd{position:absolute;left:0;top:0;width:100%;height:100%;-webkit-transform-origin:50% 100%;transform-origin:50% 100%}
+.u .art{position:absolute;left:0;top:0;width:100%;height:100%}
+.u .art svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+.u .bd.flip .art{-webkit-transform:scaleX(-1);transform:scaleX(-1)}
+.hpb{position:absolute;left:20%;right:20%;top:-.5em;height:.32em;background:#1b1b22;border-radius:.2em;overflow:hidden;z-index:2}
+.hpb i{display:block;height:100%;width:100%;background:#66bb6a}
+.foe .hpb i{background:#ef5350}
+.k-boss .hpb{left:5%;right:5%;height:.5em}
+.pal .hpb i{background:#f48fb1}
+.bd.mv{-webkit-animation:bob .42s ease-in-out infinite;animation:bob .42s ease-in-out infinite}
+@-webkit-keyframes bob{50%{-webkit-transform:translateY(-5%)}}@keyframes bob{50%{transform:translateY(-5%)}}
+.bd.hit .art{-webkit-animation:hitf .22s linear;animation:hitf .22s linear}
+@-webkit-keyframes hitf{0%{opacity:.4;-webkit-transform:translateX(-4%)}50%{opacity:1;-webkit-transform:translateX(4%)}}@keyframes hitf{0%{opacity:.4;transform:translateX(-4%)}50%{opacity:1;transform:translateX(4%)}}
+.bd.flip.hit .art{-webkit-animation:none;animation:none;opacity:.6}
+.bd.stn{-webkit-transform:rotate(-10deg);transform:rotate(-10deg)}
+.u.dz .bd{-webkit-transform:rotate(-82deg) translateX(-10%);transform:rotate(-82deg) translateX(-10%)}
+.u.dz:after{content:"\2605 \2605 \2605";position:absolute;left:0;right:0;top:40%;text-align:center;color:#ffeb3b;font-size:1.1em;text-shadow:0 0 3px #1b1b22;-webkit-animation:stars 1s linear infinite;animation:stars 1s linear infinite}
+@-webkit-keyframes stars{50%{-webkit-transform:translateY(-12%) scaleX(.6)}}@keyframes stars{50%{transform:translateY(-12%) scaleX(.6)}}
+.u.sh .bd:before{content:"";position:absolute;left:-12%;right:-12%;top:-8%;bottom:-6%;border-radius:50%;border:.18em solid #4fc3f7;background:rgba(129,212,250,.18)}
+.bd.buf:before{content:"";position:absolute;left:5%;right:5%;bottom:-6%;height:14%;border-radius:50%;background:#ffeb3b;opacity:.8;box-shadow:0 0 .6em #ffeb3b}
+.u.fly .bd{-webkit-animation:fly .9s ease-in forwards;animation:fly .9s ease-in forwards}
+@-webkit-keyframes fly{to{-webkit-transform:translate(260%,-320%) rotate(540deg) scale(.4);opacity:0}}@keyframes fly{to{transform:translate(260%,-320%) rotate(540deg) scale(.4);opacity:0}}
+.u.moonfly .bd{-webkit-animation:moon 2s ease-out forwards;animation:moon 2s ease-out forwards}
+@-webkit-keyframes moon{to{-webkit-transform:translate(140%,-420%) rotate(200deg);opacity:0}}@keyframes moon{to{transform:translate(140%,-420%) rotate(200deg);opacity:0}}
+.u.bye .bd{-webkit-animation:byeR 1s ease-in forwards;animation:byeR 1s ease-in forwards}
+.u.hero.bye .bd,.u.pal.bye .bd{-webkit-animation-name:byeL;animation-name:byeL}
+@-webkit-keyframes byeR{to{-webkit-transform:translateX(300%);opacity:0}}@keyframes byeR{to{transform:translateX(300%);opacity:0}}
+@-webkit-keyframes byeL{to{-webkit-transform:translateX(-300%);opacity:0}}@keyframes byeL{to{transform:translateX(-300%);opacity:0}}
+.u.hop .bd{-webkit-animation:hop .45s ease-out;animation:hop .45s ease-out}
+@-webkit-keyframes hop{40%{-webkit-transform:translateY(-22%)}}@keyframes hop{40%{transform:translateY(-22%)}}
+.bd.slp{-webkit-animation:slip .9s ease-out;animation:slip .9s ease-out}
+@-webkit-keyframes slip{20%{-webkit-transform:rotate(70deg) translateY(-20%)}70%{-webkit-transform:rotate(80deg)}}@keyframes slip{20%{transform:rotate(70deg) translateY(-20%)}70%{transform:rotate(80deg)}}
+.ft{position:absolute;z-index:200;white-space:nowrap;font-weight:900;font-size:1em;color:#ffffff;text-shadow:2px 2px 0 #1b1b22,-1px -1px 0 #1b1b22,1px -1px 0 #1b1b22,-1px 1px 0 #1b1b22;-webkit-transform:translate(-50%,-100%);transform:translate(-50%,-100%);-webkit-animation:rise 1s ease-out forwards;animation:rise 1s ease-out forwards;pointer-events:none}
+@-webkit-keyframes rise{to{-webkit-transform:translate(-50%,-260%);opacity:0}}@keyframes rise{to{transform:translate(-50%,-260%);opacity:0}}
+.ft.ouch{color:#ffccbc}.ft.crit{color:#ffeb3b;font-size:1.35em}.ft.dodge{color:#b3e5fc;font-size:.85em}.ft.sp{color:#fff59d;font-size:1.15em}.ft.heal{color:#c5e1a5}.ft.hic{color:#e1bee7}.ft.zzz{color:#bbdefb;font-size:1.2em}
+.ft.hrt{color:#f06292;font-size:1.6em}.ft.nte{color:#7e57c2;font-size:1.6em}
+.ft.drp .pd{display:inline-block;width:1.4em;height:1.1em;border-radius:50% 50% 10% 10%;background:#6d4c41;border:.12em solid #1b1b22;box-shadow:inset 0 .3em 0 #fff8e1}
+.ft.drp{-webkit-animation-name:drop;animation-name:drop}
+@-webkit-keyframes drop{from{-webkit-transform:translate(-50%,-400%)}to{-webkit-transform:translate(-50%,0);opacity:.2}}@keyframes drop{from{transform:translate(-50%,-400%)}to{transform:translate(-50%,0);opacity:.2}}
+.say{position:absolute;z-index:210;max-width:15em;background:#ffffff;border:.13em solid #1b1b22;border-radius:.8em;padding:.3em .6em;font-size:.95em;font-weight:800;line-height:1.2;-webkit-transform:translate(-50%,-100%);transform:translate(-50%,-100%);box-shadow:.12em .12em 0 #1b1b22;text-align:center;-webkit-animation:pop .3s ease-out both;animation:pop .3s ease-out both}
+.say.foe{background:#ffe0e0}
+.say.mid{left:50%;top:22%;font-size:1.05em;background:#fff59d}
+@-webkit-keyframes pop{from{opacity:0;-webkit-transform:translate(-50%,-100%) scale(.4)}}@keyframes pop{from{opacity:0;transform:translate(-50%,-100%) scale(.4)}}
+.bst{position:absolute;z-index:190;margin-left:-6%;margin-top:-4%;pointer-events:none;-webkit-animation:bst .9s ease-out forwards;animation:bst .9s ease-out forwards}
+.bst svg{width:100%;height:100%}
+@-webkit-keyframes bst{0%{-webkit-transform:scale(.3)}25%{-webkit-transform:scale(1.1)}100%{-webkit-transform:scale(1);opacity:0}}@keyframes bst{0%{transform:scale(.3)}25%{transform:scale(1.1)}100%{transform:scale(1);opacity:0}}
+.boom{position:absolute;z-index:180;width:2em;height:2em;margin:-1em 0 0 -1em;border-radius:50%;border:.3em solid #ce93d8;-webkit-animation:boom .65s ease-out forwards;animation:boom .65s ease-out forwards}
+@-webkit-keyframes boom{to{-webkit-transform:scale(8);opacity:0}}@keyframes boom{to{transform:scale(8);opacity:0}}
+.pj{position:absolute;left:0;top:0;z-index:150;margin:-.45em 0 0 -.45em;border:.1em solid #1b1b22;border-radius:50%;background:#fff}
+.pj-sock{background:#ab47bc}.pj-chip{background:#ffd54f;border-radius:20%}.pj-custard{background:#ffe082}.pj-yarn{background:#e53935}.pj-turnip{background:#f3e5f5;border-color:#7b1fa2}
+.pj-plane{background:#ffffff;border-radius:0 60% 0 60%}.pj-spark{background:#e1bee7;box-shadow:0 0 .5em #ce93d8}.pj-acorn{background:#8d6e63}.pj-cog{background:#90a4ae;border-style:dashed}.pj-ink{background:#263238}
+.pj-shoe{background:#6d4c41;border-radius:60% 20% 20% 20%}.pj-scone{background:#ffe0b2}.pj-ball{background:#ffeb3b}
+.pj-note,.pj-beep{border:0;background:none;color:#4527a0;font-weight:900;text-shadow:1px 1px 0 #fff;margin:-.6em 0 0 -.4em}
+.pj-beep{color:#00838f;font-size:.7em}
+.peel{position:absolute;z-index:5;background:#ffeb3b;border:.1em solid #1b1b22;border-radius:60% 60% 20% 20%}
+.ban{position:absolute;left:0;right:0;top:28%;z-index:220;text-align:center;pointer-events:none}
+.ban span{display:inline-block;background:#ffca28;border:.15em solid #1b1b22;border-radius:.5em;padding:.25em .8em;font-family:"Arial Black",Impact,sans-serif;font-size:1.5em;box-shadow:.15em .15em 0 #1b1b22;-webkit-animation:pop2 .4s cubic-bezier(.2,1.6,.4,1) both;animation:pop2 .4s cubic-bezier(.2,1.6,.4,1) both;max-width:90%}
+.ban.big span{background:#ef5350;color:#fff}.ban.boss span{background:#6a1b9a;color:#fff}.ban.snack span{background:#fff8e1;font-size:1.1em}.ban.win span{background:#66bb6a;color:#fff;font-size:1.9em}.ban.friend span{background:#f8bbd0}.ban.clear span{background:#c5e1a5;font-size:1.2em}.ban.bosssp span{background:#ffab91;font-size:1.2em}
+@-webkit-keyframes pop2{from{opacity:0;-webkit-transform:scale(.3)}}@keyframes pop2{from{opacity:0;transform:scale(.3)}}
+#stage.shk{-webkit-animation:shk .5s linear;animation:shk .5s linear}
+@-webkit-keyframes shk{20%{-webkit-transform:translate(-6px,3px)}40%{-webkit-transform:translate(6px,-3px)}60%{-webkit-transform:translate(-4px,2px)}80%{-webkit-transform:translate(4px,-2px)}}@keyframes shk{20%{transform:translate(-6px,3px)}40%{transform:translate(6px,-3px)}60%{transform:translate(-4px,2px)}80%{transform:translate(4px,-2px)}}
+.hud{position:absolute;left:0;right:0;top:0;z-index:230;padding:.4em .6em;display:-webkit-flex;display:flex;-webkit-align-items:flex-start;align-items:flex-start;pointer-events:none}
+.hud .wv{background:rgba(27,27,34,.78);color:#fff;border-radius:.5em;padding:.25em .6em;font-size:.95em;min-width:12em}
+.hud .wv b{font-family:"Arial Black",Impact,sans-serif}
+.wbar{position:relative;height:.6em;background:#455a64;border-radius:.3em;margin-top:.3em;overflow:visible}
+.wbar i{display:block;height:100%;background:#8bc34a;border-radius:.3em}
+.wbar s{position:absolute;top:-.45em;width:0;height:0;text-decoration:none}
+.wbar s:after{content:"\2691";position:absolute;left:-.3em;top:0;color:#ef5350;font-size:.9em;text-shadow:0 0 2px #000}
+.hud .sc{margin-left:auto;background:rgba(27,27,34,.78);color:#fff;border-radius:.5em;padding:.25em .6em;font-size:.95em;text-align:right}
+.hud .tw{margin-top:.3em}
+.hud .tw span{display:inline-block;background:#fff59d;color:#1b1b22;border-radius:.4em;padding:0 .4em;margin:0 .2em .2em 0;font-size:.75em}
+#fps{position:absolute;left:.4em;bottom:.4em;z-index:240;background:#000;color:#0f0;font-size:.7em;padding:.1em .4em}
+.ctl{display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-align-items:center;align-items:center;margin-top:10px}
+.ctl .spd{display:inline-block;min-width:120px;text-align:center;color:#fff;font-size:24px;font-weight:900;text-shadow:2px 2px 0 #1b1b22}
+.cheers{display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin-top:6px}
+.ch{position:relative;width:150px;min-height:120px;margin:6px;padding:6px 6px 8px;background:#ffffff;border:3px solid #1b1b22;border-radius:18px;box-shadow:0 4px 0 #1b1b22;text-align:center;overflow:hidden}
+.ch svg{width:60px;height:72px;display:block;margin:0 auto}
+.ch .n{font-size:17px;font-weight:900;line-height:1.1}
+.ch .c{font-size:19px;color:#c62828;font-weight:900}
+.ch .wait{position:absolute;left:0;right:0;bottom:0;background:rgba(27,27,34,.25)}
+.ch[disabled]{opacity:.75}
+.ch:active{-webkit-transform:translateY(3px);transform:translateY(3px)}
+/* ===== RESULTS ===== */
+.res{text-align:center}
+.nums{display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+.nums div{background:#f4f6f9;border-radius:16px;padding:10px 16px;margin:6px;min-width:140px}
+.nums b{display:block;font-size:40px;font-family:"Arial Black",Impact,sans-serif}
+.aw{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;text-align:left;background:#fff8e1;border-radius:16px;padding:10px 14px;margin:8px 0}
+.aw .tr{font-size:36px;margin-right:12px}
+.aw .t{font-size:18px;color:#5b6673}.aw .w{font-size:25px;font-weight:900}
+.rec{display:inline-block;background:#c62828;color:#fff;border-radius:12px;padding:2px 10px;font-size:18px;margin-left:8px}
+/* ===== TAP SCROLL ===== */
+#tspage{position:fixed;right:.4em;bottom:.6em;z-index:15;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
+#tspage button{width:2.9em;height:2.9em;margin-top:.35em;border-radius:50%;background:#233142;background:rgba(35,49,66,.82);color:#ffffff;font-size:1.15em;border:2px solid #ffffff;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#tspage button[disabled]{opacity:.3}
+@media (max-width:760px){.cyc .lb{width:120px;font-size:18px}.sub{margin-left:0}.pc{width:140px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="top"><a class="hb" href="./">&#9664; Hero tales</a><h1>Dinner Battle</h1></div>
+  <div id="vSetup"></div>
+  <div id="vBattle" hidden>
+    <div id="stage"><div class="bgs"></div><div class="field"></div>
+      <div class="hud"><div class="wv" id="hWave"></div><div class="sc" id="hScore"></div></div>
+      <div class="ban" id="ban" hidden></div><div id="fps" hidden></div></div>
+    <div class="ctl">
+      <button type="button" class="btn go" data-b="pause" id="bPause">Pause</button>
+      <button type="button" class="btn" data-b="slower">&#9664; Slower</button><span class="spd" id="bSpd"></span><button type="button" class="btn" data-b="faster">Faster &#9654;</button>
+      <button type="button" class="btn" data-b="sound" id="bSnd"></button>
+      <button type="button" class="btn" data-b="stop">Stop</button>
+    </div>
+    <div class="cheers" id="cheers"></div>
+  </div>
+  <div id="vResults" hidden></div>
+</div>
+<div id="toast" hidden></div>
+
+<script src="../family.js?v=7"></script>
+<script src="../hub.js?v=1"></script>
+<script src="../fit.js?v=3"></script>
+<script src="home-defaults.js?v=1"></script>
+<script src="classes.js?v=1"></script>
+<script src="fables.js?v=1"></script>
+<script src="choices.js?v=1"></script>
+<script src="art.js?v=1"></script>
+<script src="engine.js?v=2"></script>
+<script src="battle-data.js?v=1"></script>
+<script src="battle.js?v=2"></script>
+<script>
+(function(){
+'use strict';
+var E=window.HeroEngine,A=window.HeroArt,R=window.HeroRules,D=window.BattleData,BG=window.BattleGame,d=document;
+function $(id){return d.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+var KEY='family-heroes-battle';
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'null')||{}}catch(e){return {}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}}
+var ST=load();if(!ST.set)ST.set={};if(!ST.best)ST.best={};ST.v=1;
+
+/* =====================================================================
+   SETTINGS: each one has a sensible default. Change the defaults here.
+   ===================================================================== */
+var LEN=[['5 waves',5,0],['10 waves',10,0],['20 waves',20,0],['Endless (until you tap Stop)',0,0],['Dinner: 10 minutes',0,10],['Dinner: 15 minutes',0,15],['Dinner: 20 minutes',0,20],['Dinner: 30 minutes',0,30]];
+var SPEED=[['Relaxed',.75],['Normal',1],['Fast',1.4],['Zoomy',2]];
+var DIFF=['Easy','Normal','Hard','Auto (adjusts as it goes)'];
+var JOKES=['A few','Some','Lots'];
+var TWIST=['None','One surprise twist','Two surprise twists','A new twist every 5 waves','Pick my own'];
+var ONOFF=['Off','On'];
+var MOTION=['Gentle (for slow screens)','Smooth','Extra smooth'];
+var SCENES=['match','random','meadow','forest','farm','winter','hills','town','village','castle','river','sea','night','workshop','dike','savanna'];
+var SCN={match:'Match the enemies',random:'Surprise me',meadow:'Meadow',forest:'Forest',farm:'Farm',winter:'Snowy woods',hills:'Hills',town:'Town',village:'Village',castle:'Castle',river:'River',sea:'Seaside',night:'Night',workshop:'Workshop',dike:'Dutch dike',savanna:'Savanna'};
+var DEF={len:6,speed:1,diff:3,jokes:1,twist:3,friends:1,spare:1,sound:1,motion:1,foe:'turns',ally:'random',place:'match',mine:[],off:{}};
+function S(k){return ST.set[k]==null?DEF[k]:ST.set[k]}
+function setS(k,v){ST.set[k]=v;save()}
+function foeList(){var a=[['turns','Take turns (a new team every 5 waves)'],['random','Surprise me']],i;for(i=0;i<D.FACTIONS.length;i++)a.push([D.FACTIONS[i].id,D.FACTIONS[i].name]);a.push(['mixed',D.MIXED.name]);return a}
+function allyList(){var a=[['random','Surprise me'],['none','Nobody, just us']],i;for(i=0;i<D.ALLIES.length;i++)a.push([D.ALLIES[i].id,D.ALLIES[i].name]);return a}
+function ixOf(list,v){for(var i=0;i<list.length;i++)if(list[i][0]===v)return i;return 0}
+
+/* ---------- the party: saved heroes, or practice heroes ---------- */
+var BOOTS=['#4e342e','#212121','#795548','#1565c0','#c62828'];
+function practice(p,i){
+  var r=Math.random,O=A.OPTIONS,cl=R.CLASSES[(i*4+2)%R.CLASSES.length],L={skin:pick(R.SKIN),hairCol:pick(R.HAIR),hair:pick(O.hair)[0],eyes:pick(O.eyes)[0],mouth:pick(O.mouth)[0],extra:'none',
+    outfit:pick(A.OUTFIT),boots:pick(BOOTS),emblem:pick(O.emblem)[0],cape:cl.c,capeOn:true,hat:cl.hat,hatCol:pick(R.CAPES),thing:cl.thing,thingCol:pick(R.CAPES)};
+  var ps=E.pets(),h={pid:p.id,name:p.name,title:'',cls:cl.id,look:L,pet:ps[i%ps.length].id,answers:{},xp:0,al:{good:0},practice:1,color:p.color};
+  h.stats=R.stats(cl.id,{});return h;
+}
+var PRACTICE=null;
+function party(){
+  var hs=E.heroes(),out=[],i,ps;
+  if(hs.length){for(i=0;i<hs.length;i++){var p=E.person(hs[i].pid);hs[i].color=p?p.color:'#455a64';out.push(hs[i])}return out}
+  if(!PRACTICE){ps=E.people();PRACTICE=[];for(i=0;i<ps.length&&i<4;i++)PRACTICE.push(practice(ps[i],i))}
+  return PRACTICE;
+}
+function chosen(){var a=party(),off=S('off'),out=[],i;for(i=0;i<a.length;i++)if(!off[a[i].pid])out.push(a[i]);return out}
+
+/* =====================================================================
+   SETUP
+   ===================================================================== */
+function cyc(lb,key,list,ix,sub){
+  return '<div class="cyc"><span class="lb">'+lb+'</span><button type="button" class="btn" data-cyc="'+key+'" data-d="-1" aria-label="Back">&#9664;</button><span class="v">'+list[ix]+'</span><button type="button" class="btn" data-cyc="'+key+'" data-d="1" aria-label="Next">&#9654;</button></div>'+(sub?'<div class="sub">'+sub+'</div>':'');
+}
+function names(list){return list.map(function(x){return x[1]})}
+function foePreview(id){
+  var f=null,i,h='';
+  if(id==='turns'||id==='random'){h='<div class="pv">';for(i=0;i<D.FACTIONS.length;i++)h+='<div class="pp">'+BG.foeArt(D.FACTIONS[i].foes[0].art)+'</div>';
+    return h+'<div class="tx"><b>'+(id==='turns'?'Every team, one after another':'A surprise team')+'</b>'+(id==='turns'?'A new enemy team arrives every 5 waves.':'You find out who when the battle starts.')+'</div></div>'}
+  if(id==='mixed'){h='<div class="pv">';for(i=0;i<D.FACTIONS.length;i++)h+='<div class="pp">'+BG.foeArt(D.FACTIONS[i].foes[0].art)+'</div>';return h+'<div class="tx"><b>'+D.MIXED.name+'</b>'+D.MIXED.tag+'</div></div>'}
+  for(i=0;i<D.FACTIONS.length;i++)if(D.FACTIONS[i].id===id)f=D.FACTIONS[i];if(!f)return '';
+  h='<div class="pv">';for(i=0;i<f.foes.length;i++)h+='<div class="pp">'+BG.foeArt(f.foes[i].art)+'</div>';
+  h+='<div class="pp bs">'+BG.foeArt(f.boss.art)+'</div><div class="tx"><b>'+f.name+'</b>'+f.tag+'<i>Boss: '+f.boss.name+'. '+f.from+'</i></div></div>';
+  return h;
+}
+function allyPreview(id){
+  var a=null,i,h='';
+  if(id==='none')return '<div class="pv"><div class="tx"><b>Just our heroes and pets</b>Nobody else comes along.</div></div>';
+  if(id==='random')return '<div class="pv"><div class="tx"><b>A surprise team of helpers</b>You find out who when the battle starts.</div></div>';
+  for(i=0;i<D.ALLIES.length;i++)if(D.ALLIES[i].id===id)a=D.ALLIES[i];if(!a)return '';
+  h='<div class="pv">';for(i=0;i<a.units.length;i++)h+='<div class="pp" style="-webkit-transform:scaleX(-1);transform:scaleX(-1)">'+A.critter(a.units[i].art,'stand')+'</div>';
+  return h+'<div class="tx"><b>'+a.name+'</b>'+a.units.map(function(u){return u.name}).join(', ')+'.<i>'+a.from+'</i></div></div>';
+}
+function setup(){
+  var h='',a=party(),off=S('off'),i,hr,isP=!E.heroes().length,fl=foeList(),al=allyList(),tw=S('twist'),mine=S('mine');
+  h+='<div class="card"><h2>Who&#8217;s fighting?</h2>';
+  if(isP)h+='<p class="hint">Nobody has made a hero yet, so these are practice heroes. Make your own hero in Hero tales to fight as yourself.</p>';
+  else h+='<p class="hint">Tap a hero to leave them out. Each hero brings their sidekick.</p>';
+  h+='<div class="party">';
+  for(i=0;i<a.length;i++){hr=a[i];h+='<button type="button" class="btn pc'+(off[hr.pid]?' off':' sel')+'" data-who="'+esc(hr.pid)+'"><span class="tk">'+(off[hr.pid]?'':'&#10003;')+'</span><div class="pics">'+A.hero(hr.look||{},'stand')+A.pet(E.pet(hr.pet),'stand',hr.petAcc)+'</div><div class="nm">'+esc(hr.name)+'</div><div class="hint">'+esc(R.cls(hr.cls).name)+' &#183; '+esc(E.pet(hr.pet).name)+'</div></button>'}
+  h+='</div>'+cyc('Spare pets','spare',ONOFF,S('spare'),'Pets nobody picked as a sidekick come along too.')+'</div>';
+
+  h+='<div class="card"><h2>Who are we battling?</h2>'+cyc('Enemies','foe',names(fl),ixOf(fl,S('foe')))+foePreview(S('foe'));
+  h+='<h3>Bring some helpers</h3>'+cyc('Helpers','ally',names(al),ixOf(al,S('ally')))+allyPreview(S('ally'))+'</div>';
+
+  h+='<div class="card"><h2>Battle settings</h2>';
+  h+=cyc('How long','len',LEN.map(function(x){return x[0]}),S('len'),'Dinner mode keeps the waves coming, then ends with one last boss.');
+  h+=cyc('Speed','speed',SPEED.map(function(x){return x[0]}),S('speed'),'You can also change it during the battle.');
+  h+=cyc('Difficulty','diff',DIFF,S('diff'),'Nobody ever loses: a dizzy hero gets back up.');
+  h+=cyc('Jokes','jokes',JOKES,S('jokes'),'How often everyone says something silly.');
+  h+=cyc('Twists','twist',TWIST,tw,'Silly rules, like banana peels or tiny mode.');
+  if(tw===4){h+='<div class="chips">';for(i=0;i<D.TWISTS.length;i++)h+='<button type="button" class="btn sm'+(mine.indexOf(D.TWISTS[i].id)>-1?' sel':'')+'" data-tw="'+D.TWISTS[i].id+'">'+D.TWISTS[i].name+'</button>';h+='</div>'}
+  h+=cyc('Making friends','friends',ONOFF,S('friends'),'Kind heroes can win enemies over instead of bonking them.');
+  h+=cyc('Place','place',SCENES.map(function(x){return SCN[x]}),SCENES.indexOf(S('place'))<0?0:SCENES.indexOf(S('place')));
+  h+=cyc('Sound','sound',ONOFF,S('sound'));
+  h+=cyc('Motion','motion',MOTION,S('motion'),'Gentle draws less often, for slow screens. Extra smooth tests how far the screen can go.');
+  h+='<p><button type="button" class="btn sm" data-reset="1">Back to the usual settings</button></p></div>';
+
+  var n=chosen().length;
+  h+='<div class="go-row"><button type="button" class="btn" data-rnd="1">&#127922; Surprise setup</button><button type="button" class="btn go big" data-start="1"'+(n?'':' disabled')+'>&#9876; Start the battle!</button>'+(n?'':'<p class="hint" style="color:#fff">Pick at least one hero.</p>')+'</div>';
+  if(ST.best.waves)h+='<p class="hint" style="color:#fff;text-align:center">Records on this screen: '+ST.best.waves+' waves, '+(ST.best.bonks||0)+' bonks and '+(ST.best.friends||0)+' friends in one battle.</p>';
+  $('vSetup').innerHTML=h;show('vSetup');
+}
+function show(v){$('vSetup').hidden=v!=='vSetup';$('vBattle').hidden=v!=='vBattle';$('vResults').hidden=v!=='vResults';window.scrollTo(0,0)}
+var CYC={spare:[ONOFF.length],foe:[0],ally:[0],len:[LEN.length],speed:[SPEED.length],diff:[DIFF.length],jokes:[JOKES.length],twist:[TWIST.length],friends:[ONOFF.length],place:[SCENES.length],sound:[ONOFF.length],motion:[MOTION.length]};
+function turn(k,dir){
+  var n,ix;
+  if(k==='foe'){var fl=foeList();ix=(ixOf(fl,S('foe'))+dir+fl.length)%fl.length;setS('foe',fl[ix][0]);return}
+  if(k==='ally'){var al=allyList();ix=(ixOf(al,S('ally'))+dir+al.length)%al.length;setS('ally',al[ix][0]);return}
+  if(k==='place'){ix=(Math.max(0,SCENES.indexOf(S('place')))+dir+SCENES.length)%SCENES.length;setS('place',SCENES[ix]);return}
+  n=CYC[k][0];setS(k,(S(k)+dir+n)%n);
+}
+function toast(t){var el=$('toast');el.innerHTML=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){el.hidden=true},3200)}
+function surprise(){
+  var fl=foeList(),al=allyList(),f=pick(fl.slice(2)),a=pick(al.slice(2)),tw=1+Math.floor(Math.random()*3),pl=Math.random()<.6?'match':pick(SCENES.slice(2));
+  setS('foe',f[0]);setS('ally',a[0]);setS('twist',tw);setS('place',pl);
+  setup();toast('Surprise! '+f[1]+', with the '+a[1]+' helping. '+TWIST[tw]+'.');
+}
+
+/* =====================================================================
+   THE BATTLE
+   ===================================================================== */
+var GAME=null,VIEW=null,timer=null,paused=false,last=0,realSec=0,fpsN=0,fpsT=0,raf=window.requestAnimationFrame||window.webkitRequestAnimationFrame;
+function cfg(){
+  var al=S('ally'),ally=null,i,ln=LEN[S('len')]||LEN[6];
+  if(al==='random')ally=pick(D.ALLIES);else for(i=0;i<D.ALLIES.length;i++)if(D.ALLIES[i].id===al)ally=D.ALLIES[i];
+  return {heroes:chosen(),sparePets:!!S('spare'),ally:ally,foe:S('foe'),waves:ln[1],minutes:ln[2],speed:SPEED[S('speed')][1],diff:S('diff'),jokes:S('jokes'),twist:S('twist'),mine:S('mine'),friends:!!S('friends')};
+}
+function start(){
+  stop();var st=$('stage');show('vBattle');
+  var pl=S('place');if(pl==='random')pl=pick(SCENES.slice(2));
+  st.style.fontSize=Math.max(11,Math.round((st.offsetWidth||900)/1000*22))+'px';
+  VIEW=new window.BattleView(st,{scene:pl,sound:!!S('sound'),light:S('motion')===0,hud:{banner:$('ban'),wave:hudWave,frame:hudFrame,twists:hudWave,finish:finished}});
+  GAME=new BG.Game(cfg(),VIEW);
+  paused=false;realSec=0;drawCheers();ctl();
+  $('fps').hidden=location.search.indexOf('fps')<0;
+  last=Date.now();
+  if(S('motion')===2&&raf){var loop=function(){if(!GAME||GAME.done&&!timer)return;tick();if(timer)raf(loop)};timer=1;raf(loop)}
+  else timer=setInterval(tick,50);
+}
+function stop(){if(timer&&timer!==1)clearInterval(timer);timer=null}
+function tick(){
+  var now=Date.now(),dt=Math.min(.1,(now-last)/1000);last=now;
+  if(paused||!GAME)return;
+  realSec+=dt;GAME.step(dt);
+  fpsN++;if(now-fpsT>1000){if(!$('fps').hidden)$('fps').innerHTML=fpsN+' fps, '+GAME.units.length+' on screen';fpsN=0;fpsT=now}
+}
+function mmss(s){s=Math.max(0,Math.round(s));var m=Math.floor(s/60),x=s%60;return m+':'+(x<10?'0':'')+x}
+function hudWave(g){
+  if(!g.faction)return;
+  var max=g.cfg.waves,i,h='<b>'+(g.finale?'Final boss!':'Wave '+Math.max(1,g.wave)+(max?' of '+max:''))+'</b> &#183; '+g.faction.name;
+  if(max){h+='<div class="wbar"><i style="width:'+Math.round(Math.min(1,(g.wave-1)/max)*100)+'%"></i>';for(i=5;i<=max;i+=5)h+='<s style="left:'+Math.round(i/max*100)+'%"></s>';h+='</div>'}
+  if(g.twistList.length){h+='<div class="tw">';for(i=0;i<g.twistList.length;i++)h+='<span>'+g.twistList[i].name+'</span>';h+='</div>'}
+  $('hWave').innerHTML=h;
+}
+var lastScore='';
+function hudFrame(g){
+  var s='Bonks '+g.bonks+' &#183; Friends '+g.friends;
+  if(g.timerSec)s+='<br>'+(g.timeUp?'Last boss!':mmss(g.timerSec-g.realT)+' left');
+  if(s!==lastScore){lastScore=s;$('hScore').innerHTML=s}
+  cheerTick(g);
+}
+function heroUnits(){var a=[],i;if(!GAME)return a;for(i=0;i<GAME.units.length;i++)if(GAME.units[i].kind==='hero')a.push(GAME.units[i]);return a}
+function drawCheers(){var a=heroUnits(),h='',i;for(i=0;i<a.length;i++)h+='<button type="button" class="ch" data-cheer="'+a[i].id+'">'+A.hero(a[i].look||{},'cheer')+'<div class="n">'+esc(a[i].name)+'</div><div class="c">Cheer!</div><div class="wait" style="height:0"></div></button>';$('cheers').innerHTML=h}
+var lastCheer=0;
+function cheerTick(g){var now=Date.now();if(now-lastCheer<400)return;lastCheer=now;
+  var bs=$('cheers').getElementsByTagName('button'),i,u,w,left;
+  for(i=0;i<bs.length;i++){u=find(+bs[i].getAttribute('data-cheer'));if(!u)continue;left=Math.max(0,(u.cheerT||0)-g.t);w=bs[i].lastChild;
+    w.style.height=Math.round(left/12*100)+'%';bs[i].disabled=left>0;bs[i].childNodes[2].innerHTML=left>0?'Ready soon':(u.dizzy?'Cheer them up!':'Cheer!')}}
+function find(id){var i;if(!GAME)return null;for(i=0;i<GAME.units.length;i++)if(GAME.units[i].id===id)return GAME.units[i];return null}
+function ctl(){$('bPause').innerHTML=paused?'&#9654; Go':'Pause';$('bSpd').innerHTML=GAME?speedName(GAME.speed):'';$('bSnd').innerHTML='Sound: '+(S('sound')?'on':'off')}
+function speedName(v){var i;for(i=0;i<SPEED.length;i++)if(SPEED[i][1]===v)return SPEED[i][0];return 'x'+v}
+function changeSpeed(dir){var i,ix=1;for(i=0;i<SPEED.length;i++)if(SPEED[i][1]===GAME.speed)ix=i;ix=Math.max(0,Math.min(SPEED.length-1,ix+dir));GAME.speed=SPEED[ix][1];setS('speed',ix);ctl()}
+
+/* =====================================================================
+   RESULTS
+   ===================================================================== */
+function finished(g){setTimeout(function(){results(g,true)},2600)}
+function results(g,won){
+  stop();if(!g)return setup();
+  var cleared=won?g.wave:Math.max(0,g.wave-1),rec=[],h='',aw=g.awards(),i,b=ST.best;
+  if(cleared>(b.waves||0)){b.waves=cleared;rec.push('waves')}if(g.bonks>(b.bonks||0)){b.bonks=g.bonks;rec.push('bonks')}if(g.friends>(b.friends||0)){b.friends=g.friends;rec.push('friends')}
+  save();
+  function rb(k){return rec.indexOf(k)>-1?'<span class="rec">Record!</span>':''}
+  h+='<div class="card res"><h2>'+(won?'Victory! Dinner is saved.':'Battle over')+'</h2>';
+  h+='<div class="nums"><div><b>'+cleared+'</b>waves'+rb('waves')+'</div><div><b>'+g.bonks+'</b>bonks'+rb('bonks')+'</div><div><b>'+g.friends+'</b>new friends'+rb('friends')+'</div>'+(g.snacks?'<div><b>'+g.snacks+'</b>snack breaks</div>':'')+'<div><b>'+mmss(realSec)+'</b>time played</div></div>';
+  if(aw.length){h+='<h3>Awards</h3>';for(i=0;i<aw.length;i++)h+='<div class="aw"><span class="tr">&#127942;</span><div><div class="t">'+aw[i].t+'</div><div class="w">'+esc(aw[i].w)+'</div><div class="hint">'+aw[i].why+'</div></div></div>'}
+  h+='<p><button type="button" class="btn go big" data-again="1">&#9876; Battle again</button><button type="button" class="btn" data-setup="1">Change the setup</button><a class="btn" href="./">Back to Hero tales</a></p></div>';
+  $('vResults').innerHTML=h;show('vResults');GAME=null;
+}
+
+/* =====================================================================
+   TAPS
+   ===================================================================== */
+d.addEventListener('click',function(e){
+  var b=e.target,k;while(b&&b.nodeType===1&&b.tagName!=='BUTTON')b=b.parentNode;if(!b||b.nodeType!==1||b.disabled)return;
+  if((k=b.getAttribute('data-cyc'))){turn(k,+b.getAttribute('data-d'));setup();return}
+  if((k=b.getAttribute('data-who'))){var off=S('off');off[k]=!off[k];setS('off',off);setup();return}
+  if((k=b.getAttribute('data-tw'))){var m=S('mine').slice(),ix=m.indexOf(k);if(ix>-1)m.splice(ix,1);else m.push(k);setS('mine',m);setup();return}
+  if(b.getAttribute('data-rnd')){surprise();return}
+  if(b.getAttribute('data-reset')){var keep=ST.set.off;ST.set={off:keep||{}};save();setup();toast('Back to the usual settings.');return}
+  if(b.getAttribute('data-start')||b.getAttribute('data-again')){start();return}
+  if(b.getAttribute('data-setup')){setup();return}
+  if((k=b.getAttribute('data-cheer'))){if(GAME&&!paused)GAME.cheer(find(+k));return}
+  if((k=b.getAttribute('data-b'))){
+    if(!GAME)return;
+    if(k==='pause'){paused=!paused;last=Date.now();ctl()}
+    else if(k==='slower')changeSpeed(-1);else if(k==='faster')changeSpeed(1);
+    else if(k==='sound'){setS('sound',S('sound')?0:1);VIEW.o.sound=!!S('sound');ctl()}
+    else if(k==='stop'){var g=GAME;g.done=true;results(g,false)}
+  }
+},false);
+window.addEventListener('resize',function(){if(VIEW&&GAME){var st=$('stage');st.style.fontSize=Math.max(11,Math.round(st.offsetWidth/1000*22))+'px';VIEW.measure();var i;for(i=0;i<GAME.units.length;i++){VIEW.remove(GAME.units[i]);if(!GAME.units[i].gone)VIEW.add(GAME.units[i])}}},false);
+
+/* battle.html?go starts straight away with the saved setup (handy as a fridge bookmark) */
+if(/[?&]go\b/.test(location.search)&&chosen().length)start();else setup();
+window.DinnerBattle={start:start,game:function(){return GAME},setup:setup};
+})();
+</script>
+<script>
+/* =====================================================================
+   TAP SCROLL: the fridge doesn't pass on swipes, so two round buttons at
+   the bottom right move the page when it is taller than the screen.
+   Remove this script block and the TAP SCROLL CSS block to take it away.
+   ===================================================================== */
+(function(){
+  'use strict';
+  var pb=null;
+  function top(){return window.pageYOffset||document.documentElement.scrollTop||document.body.scrollTop||0}
+  function check(){
+    var h=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight),v=window.innerHeight,t=top(),j;
+    if(!pb){pb=document.createElement('div');pb.id='tspage';pb.innerHTML='<button type="button" data-tp="-1" aria-label="Page up">&#9650;</button><button type="button" data-tp="1" aria-label="Page down">&#9660;</button>';document.body.appendChild(pb)}
+    pb.hidden=!(h>v+8);j=pb.getElementsByTagName('button');j[0].disabled=t<4;j[1].disabled=t+v>=h-4;
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target;while(b&&b.nodeType===1&&!b.getAttribute('data-tp'))b=b.parentNode;
+    if(!b||b.nodeType!==1)return;window.scrollBy(0,Math.round(window.innerHeight*0.7)*(+b.getAttribute('data-tp')));setTimeout(check,350);
+  },false);
+  window.addEventListener('resize',check,false);window.addEventListener('scroll',check,false);
+  setInterval(check,1500);setTimeout(check,300);
+})();
+</script>
+</body>
+</html>
