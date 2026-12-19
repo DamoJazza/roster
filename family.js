@@ -140,7 +140,10 @@ var Bar={
   },
   paint:function(){
     var b=$('fbar'),v;
-    if(b){var h='<button type="button" class="fbt" data-fb="tog">'+this.label()+'</button>';if(this.open)h+='<div id="fbp">'+this.panel()+'</div>';b.innerHTML=h;return}
+    /* HUB SLOT: hub.js puts its Settings button in #fbslot; only the Who's playing part is redrawn */
+    if(b){var h='<button type="button" class="fbt" data-fb="tog">'+this.label()+'</button>',w=$('fbwho');if(this.open)h+='<div id="fbp">'+this.panel()+'</div>';
+      if(!w){b.innerHTML='<span id="fbslot"></span><span id="fbwho"></span>';w=$('fbwho')}
+      w.innerHTML=h;return}
     /* no bar (the home page): the panel shows in the middle of the screen */
     v=$('fbov');
     if(!this.open){if(v)v.parentNode.removeChild(v);return}

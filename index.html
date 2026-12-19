@@ -538,7 +538,7 @@ body.resting>#walkal{visibility:visible!important}
 #walkal .btn{margin:6px}
 #walkal .walon{display:block;width:100%;min-height:110px;font-size:44px;font-weight:900;background:#2e7d32;color:#ffffff;border-color:#2e7d32;border-radius:24px;margin:0 0 12px}
 #walkal .walsn,#walkal .walq{font-size:20px;background:#f3f5f8;color:#5b6673}
-#walkalsec .btn.on,#walkalsec .btn.aw.on{background:#2e7d32;color:#ffffff;border-color:#2e7d32}
+#sparksec .btn.on,#walkalsec .btn.on,#walkalsec .btn.aw.on{background:#2e7d32;color:#ffffff;border-color:#2e7d32}
 #walkalsec .awh{display:inline-block;margin:6px 14px 6px 0;font-weight:800}
 #walkalsec .awh b{display:inline-block;min-width:6.4em;text-align:center}
 #walkalsec .wwarn{color:#b71c1c;font-weight:800}
@@ -552,6 +552,26 @@ html.fit #walkal .walon{min-height:150px;font-size:60px}
 #tspage button{width:2.9em;height:2.9em;margin-top:.35em;border-radius:50%;background:#233142;background:rgba(35,49,66,.82);color:#ffffff;font-size:1.15em;border:2px solid #ffffff;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25)}
 #tspage button[disabled]{opacity:.3}
 body.homing>#tspage{visibility:visible}
+/* ===== SPARK A THREAD (home page: a daily nudge to reach out to someone; settings under Edit) ===== */
+#home #hspark{position:relative;margin:12px 0 0;background:rgba(255,255,255,.95);border:2px solid #ffffff;border-top:12px solid #ef6c00;border-radius:28px;padding:14px 20px 16px;box-shadow:0 10px 28px rgba(60,40,20,.14);-webkit-animation:hdrop .5s ease-out both;animation:hdrop .5s ease-out both}
+#hspark .sph{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center}
+#hspark .spm{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0}#hspark .sph .spb{margin:0 0 0 10px;-webkit-flex:none;flex:none}#hspark .spk span{display:inline-block;margin:2px 4px 0 0;padding:0 10px;border-radius:999px;color:#ffffff;font-weight:800}
+#hspark .spf{width:54px;height:54px;margin-right:12px;-webkit-flex:none;flex:none;-webkit-transform-origin:50% 90%;transform-origin:50% 90%;-webkit-animation:spflick 2.4s ease-in-out infinite;animation:spflick 2.4s ease-in-out infinite}
+@-webkit-keyframes spflick{0%,100%{-webkit-transform:scale(1,1)}50%{-webkit-transform:scale(.94,1.07)}}
+@keyframes spflick{0%,100%{transform:scale(1,1)}50%{transform:scale(.94,1.07)}}
+#hspark h3{margin:0;font-size:24px;font-weight:900;color:#bf4300}
+#hspark .spt{font-size:20px;font-weight:800;line-height:1.35;margin:8px 0 0;color:#1d2633}#hspark .spt .spi{font-weight:700}
+#hspark .spi{font-size:19px;font-weight:700;line-height:1.4;color:#3a4654}
+#hspark .spq{margin:8px 0 0;padding:8px 14px;border-radius:16px;background:#fff8e1;font-size:17px;line-height:1.4;color:#3a4654}
+#hspark .spq b{color:#1d2633}#hspark .spq small{display:block;font-size:14px;color:#52606d;margin-top:2px}
+#hspark .spk{font-size:16px;font-weight:700;color:#52606d;margin-top:8px}
+#hspark .spb{display:inline-block;margin:10px 8px 0 0;min-height:48px;padding:10px 20px;border:0;border-radius:999px;background:#bf4300;color:#ffffff;font-weight:900;font-size:18px;line-height:1.2;font-family:inherit;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.18)}
+#hspark .spb.n{color:#ffffff}#hspark .spb.w{background:#f5f7fa;color:#1d2633;border:2px solid #d9e2ec;box-shadow:none}
+#hspark .spw{margin-top:8px;font-size:17px;font-weight:800;color:#3a4654}#hspark .spw span{display:inline-block;margin:4px 10px 0 0;padding:2px 12px;border-radius:999px;color:#ffffff}
+html.fit #home #hspark{-webkit-flex:none;flex:none;margin-top:16px;padding:20px 28px 22px;border-top-width:16px;border-radius:32px}
+html.fit #hspark .spf{width:84px;height:84px}html.fit #hspark h3{font-size:36px}html.fit #hspark .spt{font-size:30px}html.fit #hspark .spi{font-size:28px}
+html.fit #hspark .spq{font-size:26px;padding:16px 20px}html.fit #hspark .spq small{font-size:22px}html.fit #hspark .spk{font-size:24px}
+html.fit #hspark .spb{font-size:28px;min-height:78px;padding:14px 32px}html.fit #hspark .spw{font-size:26px}
 /* ===== MY DAY (forecast and story, from My stuff) ===== */
 #myday{position:fixed;left:0;top:0;right:0;bottom:0;z-index:13;background:rgba(20,26,36,.6);display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;padding:16px}
 #myday[hidden]{display:none}
@@ -670,6 +690,11 @@ html.fit #myday .wb{font-size:28px;min-height:72px}
       <div class="small"><input type="file" id="bgfile" accept="image/*" aria-label="Choose a background picture"><button class="btn" id="bgclear">Remove picture</button><span id="bgmsg" class="hint"></span></div>
       <div id="bgtries" hidden><span class="bgtry"><img id="bgraw" alt="">1. From the file</span><span class="bgtry"><img id="bgcan" alt="">2. Resized copy</span><span class="bgtry"><img id="bgprev" alt="">3. Saved picture</span></div>
     </div>
+    <!-- ===== SPARK A THREAD: settings (this screen only) ===== -->
+    <div id="sparksec"><h2>Spark a thread</h2>
+      <p class="hint">A card on Home with a small idea each day for reaching out to someone, and a line of old wisdom. Kids tap &#8220;I sparked one&#8221; to grow the week&#8217;s fire. Nothing is sent anywhere.</p>
+      <div id="spui"></div>
+    </div>
     <!-- ===== SCHOOL MORNINGS: the get-ready list and countdown ===== -->
     <div id="mornsec"><h2>School mornings</h2>
       <p class="hint">On the days ticked, between the start time and leaving time, the home page shows this person&#8217;s get-ready list with a countdown, and games are allowed only for the minutes chosen. Untick &#8220;On&#8221; for the school holidays.</p>
@@ -735,6 +760,8 @@ html.fit #myday .wb{font-size:28px;min-height:72px}
   <!-- ===== WHO'S HERE: tap your name, then your PIN ===== -->
   <div id="who"></div>
   <div id="hmorn" hidden></div>
+  <!-- ===== SPARK A THREAD: a daily nudge to reach out to someone ===== -->
+  <div id="hspark" hidden aria-live="polite"></div>
   <div class="tiles" id="tiles"></div>
   <div id="hvol" aria-label="Volume"></div>
   <div class="hfoot" id="hfoot"></div>
@@ -764,11 +791,12 @@ html.fit #myday .wb{font-size:28px;min-height:72px}
   <div id="walbtns"><button type="button" class="btn walon" data-wa="on">I&#8217;m on it!</button><button type="button" class="btn walsn" data-wa="snooze">Snooze</button><button type="button" class="btn walq" data-wa="quiet">Quiet for today</button></div>
 </div></div>
 
-<script src="family.js?v=6"></script>
+<script src="family.js?v=7"></script>
+<script src="hub.js?v=2"></script>
 <script>window.EventIdeas=["Take Ted for a walk","Throw the ball for Ted"];</script>
 <script src="event.js?v=2"></script>
 <script src="birds-data.js?v=2"></script>
-<script src="news-data.js?v=5"></script>
+<script src="news-data.js?v=6"></script>
 <script src="calendar-data.js?v=2"></script>
 <script src="trust.js?v=1"></script>
 <script src="wallet-data.js?v=4"></script>
@@ -1239,6 +1267,7 @@ App.add({
     });
     App.setEdit=function(v){me.setEdit(v)};
     App.closeLock=function(){me.closeLock()};
+    App.openLock=function(){me.openLock()}; /* SETTINGS AND COLOUR (hub.js) opens Edit from any page */
   },
   check:function(final){
     if($('pin').value===App.S.pin){this.closeLock();this.setEdit(true)}
@@ -1806,7 +1835,7 @@ var TILES=[
   {id:'weather',name:'Weather',color:'#f29d12',go:'weather.html',sub:'Today, tomorrow and what to wear'},
   {id:'whiteboard',name:'Whiteboard',color:'#00838f',go:'board.html',sub:'Draw, colour in, dot to dot and pixel art'},
   {id:'todo',name:'To-do',color:'#2e7d32',soon:'Lists to tick off'},
-  {id:'games',name:'Games',color:'#7c4dff',go:'games.html',sub:'20 games and a pet pen'},
+  {id:'games',name:'Games',color:'#7c4dff',go:'games.html',sub:'22 games and a pet pen'},
   {id:'eat',name:'We\u2019re eating',color:'#0277bd',go:'eat.html',sub:'Fish, pets and Dad jokes for 10, 20 or 30 minutes'},
   {id:'back',name:'Backwards talk',color:'#5e35b1',go:'backwards.html',sub:'Say a word, hear it backwards, then copy it'},
   /* FAMILY BANK tile (wallet.html, wallet-data.js, trust.js). Remove this line and those two script lines to take it away. */
@@ -2799,7 +2828,7 @@ App.add({
   paint:function(tapped){
     var el=$('hmorn'),n=new Date(),lv=this.leaveAt(n),c=this.cfg(),p,col,nm,jobs,dn,need=0,left,i,h,sc,cls,msg,x,bl='',all=true,tot=0;
     var gs=$('tsub_games');
-    if(gs)gs.innerHTML=(lv&&this.gameLeft(n)<=0)?'Game time is over until after school':'20 games and a pet pen';
+    if(gs)gs.innerHTML=(lv&&this.gameLeft(n)<=0)?'Game time is over until after school':'22 games and a pet pen';
     if(!lv){if(!el.hidden){el.hidden=true}$('mpop').hidden=true;this.popping=false;return}
     p=App.person(c.who);col=p?colorOf(p):'#00838f';nm=p?(App.rotName?App.rotName(c.who):p.name):'You';
     jobs=this.jobs();dn=this.done(n);
@@ -2879,6 +2908,140 @@ App.add({
 /* =====================================================================
    START
    ===================================================================== */
+/* =====================================================================
+   MODULE: SPARK A THREAD (Home card; Damian's ask, Dec 18)
+   A daily nudge: "Spark a thread with someone and keep the fire burning",
+   with a small idea for who and how, and "don't be disheartened if they
+   don't reply; people get busy". A line of wisdom turns over each day,
+   each from a long-trusted source (named on the card):
+     Epictetus, Enchiridion 1 (about AD 125): what is up to us.
+     Seneca, Letter 9 (about AD 63), passing on Hecato: "If you wish to be
+       loved, love."
+     Aristotle, Nicomachean Ethics VIII: friendship ripens slowly.
+     A Maori whakatauki: "He tangata" (it is people).
+     Liu and colleagues (2022, Journal of Personality and Social
+       Psychology): people value being reached out to more than we expect.
+   "I sparked one" counts one spark a day for whoever is signed in (or the
+   kid who taps their name), and the week's fire grows. Only counts are
+   kept, in 'family-spark' on this screen: never who they messaged or what
+   they said, and nothing is sent anywhere.
+   Settings (Edit > Spark a thread, in 'family-spark-set'): on or off,
+   which days, the wisdom line, and the counting buttons.
+   To remove: delete this module, the SPARK A THREAD CSS, the #hspark div
+   and the #sparksec box in the Edit panel.
+   ===================================================================== */
+App.add({
+  SK:'family-spark',SETK:'family-spark-set',ask:false,said:'',
+  IDEAS:[
+    ['a grandparent','Ask them what they loved doing when they were your age.'],
+    ['a cousin','Send them a drawing of something you did this week.'],
+    ['a friend from school','Ask them one question about their holidays, then really listen.'],
+    ['someone you haven&#8217;t talked to in a while','Say &#8220;I was thinking about you today.&#8221; That&#8217;s enough.'],
+    ['a neighbour','Wave, smile and say hello. Ask how their day is going.'],
+    ['an aunt or uncle','Tell them one thing that made you laugh this week.'],
+    ['a brother or sister (yes, really)','Do one kind thing for them without being asked.'],
+    ['a teacher or coach','Make a thank-you card for something they helped you with.'],
+    ['a friend who moved away','Send them a photo of something that reminds you of them.'],
+    ['Nana','Ask for a story about when Dad was little.'],
+    ['a grown-up in the family','Ask them to teach you something they&#8217;re good at.'],
+    ['a friend','Share a song you like and ask what theirs is.'],
+    ['someone who helped you','Say thank you, and tell them what difference it made.'],
+    ['a new kid you don&#8217;t know well yet','Ask them to join in, or sit with them.'],
+    ['your oldest friend','Remind them of a funny thing you did together.'],
+    ['someone who seems a bit quiet lately','Ask &#8220;How are you, really?&#8221; and give them time.'],
+    ['a family friend','Ask what they&#8217;re looking forward to this month.'],
+    ['a pen pal (or start one)','Write three sentences about your week and post or send them.']
+  ],
+  WISE:[
+    ['Some things are up to us, and some are not.','Epictetus, Enchiridion (about AD 125). Sending the message is up to you. The reply is up to them.'],
+    ['If you wish to be loved, love.','Seneca, Letter 9 (about AD 63), passing on the words of Hecato.'],
+    ['Wishing to be friends is quick work, but friendship is a slowly ripening fruit.','Aristotle, Nicomachean Ethics (about 340 BC). Keep adding sticks to the fire.'],
+    ['He aha te mea nui o te ao? He tangata, he tangata, he tangata.','A M&#257;ori whakatauk&#299;: What is the most important thing in the world? It is people, it is people, it is people.'],
+    ['People are gladder to hear from us than we think.','From a 2022 study by Peggy Liu and colleagues: we often guess wrong about how much a message means.']
+  ],
+  DEF:{on:1,days:'all',wise:1,count:1},
+  set:function(){var o,k;try{o=JSON.parse(localStorage.getItem(this.SETK)||'null')}catch(e){}if(!o||typeof o!=='object')o={};for(k in this.DEF)if(this.DEF.hasOwnProperty(k)&&typeof o[k]!==typeof this.DEF[k])o[k]=this.DEF[k];return o},
+  keepSet:function(o){try{localStorage.setItem(this.SETK,JSON.stringify(o))}catch(e){}},
+  data:function(){var o;try{o=JSON.parse(localStorage.getItem(this.SK)||'null')}catch(e){}return o&&typeof o==='object'?o:{}},
+  keep:function(o){try{localStorage.setItem(this.SK,JSON.stringify(o))}catch(e){}},
+  dayNo:function(n){return Math.floor(new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime()/864e5)},
+  showToday:function(n){var c=this.set(),d=n.getDay();if(!c.on)return false;if(c.days==='we')return d===0||d===6;if(c.days==='wd')return d>0&&d<6;return true},
+  kids:function(){var a=list(App.S.people),out=[],i;for(i=0;i<a.length;i++)if(!GROWN[a[i].name])out.push(a[i]);return out},
+  week:function(){var d=this.data(),m=key(mondayOf(new Date())),out={},id,k;
+    for(id in d)if(d.hasOwnProperty(id)){out[id]=0;for(k in d[id])if(d[id].hasOwnProperty(k)&&k>=m)out[id]++}
+    return out},
+  /* tidy: keep five weeks */
+  tidy:function(){var d=this.data(),cut=key(addDays(mondayOf(new Date()),-35)),id,k;for(id in d)if(d.hasOwnProperty(id))for(k in d[id])if(d[id].hasOwnProperty(k)&&k<cut)delete d[id][k];this.keep(d)},
+  flame:function(n){
+    var c=n>=5?'#d84315':n>=3?'#ef6c00':n>=1?'#fb8c00':'#ffb74d',k=Math.min(1,.7+n*.06);
+    return '<svg class="spf" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4c2 8 12 12 12 24a12 12 0 0 1-24 0c0-6 3-9 6-12 0 4 2 6 4 6-1-7 0-13 2-18z" fill="'+c+'" transform="translate('+(24-24*k)+' '+(46-46*k)+') scale('+k+')"/><path d="M24 22c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4 0-6 1-9z" fill="#ffe082" transform="translate('+(24-24*k)+' '+(46-46*k)+') scale('+k+')"/></svg>';
+  },
+  fire:function(n){return n>=5?'a bonfire':n>=3?'a campfire':n>=1?'a little flame':'a spark waiting'},
+  init:function(){
+    var me=this;me.tidy();
+    on($('hspark'),'click',function(e){
+      var b=up(e.target,'data-sp',$('hspark')),a,cur,d,t;if(!b)return;a=b.getAttribute('data-sp');
+      if(a==='go'){cur=null;try{cur=JSON.parse(localStorage.getItem('family-who-now')||'null')}catch(x){}
+        if(cur&&cur.id&&cur.until>new Date().getTime()&&!cur.guest&&App.S.people[cur.id]){me.count(cur.id);return}
+        me.ask=true;me.render();return}
+      if(a==='x'){me.ask=false;me.render();return}
+      me.count(a);
+    });
+    on($('spui'),'click',function(e){
+      var b=up(e.target,'data-ss',$('spui')),c=me.set(),k,v;if(!b)return;k=b.getAttribute('data-ss');v=b.getAttribute('data-v');
+      c[k]=k==='days'?v:+v;me.keepSet(c);me.render();
+    });
+    setInterval(function(){me.render()},60000);
+  },
+  count:function(id){
+    var d=this.data(),t=key(new Date()),p=App.S.people[id],nm=p?p.name:'';
+    if(!d[id])d[id]={};
+    if(d[id][t])this.said=esc(nm)+' already sparked one today. The fire&#8217;s still going!';
+    else{d[id][t]=1;this.keep(d);this.said='Nice one, '+esc(nm)+'! Even if they don&#8217;t reply straight away, the spark counts.'}
+    this.ask=false;this.render();
+    var me=this;clearTimeout(me.st);me.st=setTimeout(function(){me.said='';me.render()},12000);
+  },
+  settingsUi:function(){
+    var c=this.set(),el=$('spui');if(!el)return;
+    function row(lbl,k,opts){var h='<div class="small"><b>'+lbl+'</b> ',i;for(i=0;i<opts.length;i++)h+='<button type="button" class="btn'+(String(c[k])===String(opts[i][0])?' on':'')+'" data-ss="'+k+'" data-v="'+opts[i][0]+'">'+opts[i][1]+'</button>';return h+'</div>'}
+    el.innerHTML=row('Show on Home','on',[[1,'On'],[0,'Off']])+row('Which days','days',[['all','Every day'],['wd','School days'],['we','Weekends']])
+      +row('Line of wisdom','wise',[[1,'On'],[0,'Off']])+row('&#8220;I sparked one&#8221; button','count',[[1,'On'],[0,'Off']]);
+  },
+  render:function(){
+    var el=$('hspark'),n=new Date(),c=this.set(),dn,idea,w,h,ks,wk,i,any='',v;
+    this.settingsUi();
+    if(!el)return;
+    if(!this.showToday(n)){el.hidden=true;return}
+    dn=this.dayNo(n);idea=this.IDEAS[dn%this.IDEAS.length];w=this.WISE[dn%this.WISE.length];
+    wk=this.week();ks=this.kids();v=0;for(i in wk)if(wk.hasOwnProperty(i))v+=wk[i];
+    for(i=0;i<ks.length;i++)if(wk[ks[i].id])any+='<span style="background:'+colorOf(ks[i])+'">'+esc(ks[i].name)+' '+wk[ks[i].id]+'</span>';
+    h='<div class="sph">'+this.flame(v)+'<div class="spm"><h3>Spark a thread</h3><div class="spk">This week&#8217;s fire: '+this.fire(v)+(any?' '+any:'')+'</div></div>'
+      +(c.count&&!this.ask?'<button type="button" class="spb" data-sp="go">I sparked one!</button>':'')+'</div>'
+      +'<div class="spt">Spark a thread with someone today, and keep the fire burning. <span class="spi">Today&#8217;s idea: <b>'+idea[0]+'</b>. '+idea[1]+'</span></div>';
+    if(c.count&&this.ask){h+='<div class="spk">Who sparked one?</div>';for(i=0;i<ks.length;i++)h+='<button type="button" class="spb n" data-sp="'+esc(ks[i].id)+'" style="background:'+colorOf(ks[i])+'">'+esc(ks[i].name)+'</button>';h+='<button type="button" class="spb w" data-sp="x">Cancel</button>'}
+    if(c.count&&this.said)h+='<div class="spk" style="color:#2e7d32">'+this.said+'</div>';
+    h+='<div class="spq">'+(c.wise?'<b>&#8220;'+w[0]+'&#8221;</b> <small>'+w[1]+'</small>':'')
+      +'<small>Don&#8217;t be disheartened if they don&#8217;t reply. People get busy. Your spark still counts.</small></div>';
+    el.innerHTML=h;el.hidden=false;
+  }
+});
+
+/* =====================================================================
+   MODULE: SETTINGS FROM ANY PAGE (hub.js sends grown-ups here)
+   index.html#settings opens the roster with its Edit PIN pad, so the
+   grown-up settings are one tap from every page. The PIN is still asked.
+   To remove: delete this module (hub.js then just opens the roster).
+   ===================================================================== */
+App.add({
+  init:function(){
+    function lock(){setTimeout(function(){if(!App.edit&&App.openLock)App.openLock()},80)}
+    function go(){if(location.hash!=='#settings')return;location.replace('#roster');lock()}
+    window.HubOpenEdit=function(){if(location.hash==='#roster')lock();else{location.hash='roster';lock()}};
+    on(window,'hashchange',go);
+    setTimeout(go,0);
+  }
+});
+
 App.S=App.load();
 App.init();
 App.render();

@@ -475,7 +475,8 @@ html.fit .mwidt p{font-size:28px}
   <!-- the other games make their own boxes in here -->
   <div id="games"></div>
 </div>
-<script src="family.js?v=6"></script>
+<script src="family.js?v=7"></script>
+<script src="hub.js?v=2"></script>
 <script>window.EventIdeas=["Take Ted for a walk","Throw the ball for Ted"];</script>
 <script src="event.js?v=2"></script>
 <script src="fit.js?v=3"></script>
@@ -2536,6 +2537,24 @@ G.add({
   a.style.borderTopColor='#00897b';a.style.textDecoration='none';a.style.color='inherit';
   a.innerHTML='<i><svg viewBox="0 0 24 24" fill="none" stroke="#00897b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></i><b>Hold that note</b><span>The fridge plays a note. Sing it back and hold it.</span>';
   pk.appendChild(a);
+})();
+</script>
+<script>
+/* =====================================================================
+   LINK: Hero tales and Dinner battle (heroes/). Cards so the heroes can be
+   found from Games as well as from Home. Remove this block to take them away.
+   ===================================================================== */
+(function(){
+  var pk=document.getElementById('picker'),L=[
+    ['heroes/','#6a1b9a','Hero tales','Your hero&#8217;s daily adventure, told as a comic.','<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>'],
+    ['heroes/battle.html','#c62828','Dinner battle','The heroes fight waves of baddies by themselves while you eat.','<path d="M5 19l9-9M14 5l5 0 0 5-9 9M5 15l4 4M3 21l3-3"/>']
+  ],i,a;if(!pk)return;
+  for(i=0;i<L.length;i++){
+    a=document.createElement('a');a.className='card pick';a.href=L[i][0];
+    a.style.borderTopColor=L[i][1];a.style.textDecoration='none';a.style.color='inherit';
+    a.innerHTML='<i><svg viewBox="0 0 24 24" fill="none" stroke="'+L[i][1]+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+L[i][4]+'</svg></i><b>'+L[i][2]+'</b><span>'+L[i][3]+'</span>';
+    pk.appendChild(a);
+  }
 })();
 </script>
 <script>
