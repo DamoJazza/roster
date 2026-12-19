@@ -30,14 +30,14 @@ var doc=document,win=window,root=doc.documentElement;
 var TK='family-theme',RK='family-roster-v2',WHOK='family-who',NOWK='family-who-now',VK='family-volume';
 /* name, dark-page gradient (white titles sit on it), light-page gradient (dark text sits on it) */
 var THEMES=[
-  ['teal','Sea-glass teal',['#0b4f6c','#01796f','#1f8a7e'],['#e0f2f1','#e8f5e9','#e6eefb']],
-  ['ocean','Ocean blue',['#0d2b5e','#154c9c','#1e63c4'],['#e3f2fd','#e8eaf6','#eef4ff']],
-  ['bush','Bush green',['#14331d','#2e6b32','#4a7d2a'],['#e8f5e9','#f1f8e9','#fffde7']],
-  ['sunset','Sunset',['#4a1530','#8e2a2a','#b5461a'],['#fff3e0','#fde9de','#fce4ec']],
-  ['berry','Berry',['#3d1f6e','#6a1b9a','#a0164f'],['#f3e5f5','#fce4ec','#ede7f6']],
-  ['night','Night sky',['#0f1626','#1f2a44','#2c3e66'],['#e8eaf6','#eceff1','#e3f2fd']],
-  ['ted','Ted brown',['#3e2723','#5d4037','#795548'],['#efebe9','#fff8e1','#f5efe6']],
-  ['pohutukawa','P&#333;hutukawa red',['#4d0d12','#8b1a1a','#a8322a'],['#ffebee','#fff3e0','#fce4ec']]
+  ['teal','Sea-glass teal',['#0b4f6c','#01796f','#1f8a7e'],['#b2dfdb','#c8e6c9','#bbdefb']],
+  ['ocean','Ocean blue',['#0d2b5e','#154c9c','#1e63c4'],['#bbdefb','#c5cae9','#b3e5fc']],
+  ['bush','Bush green',['#14331d','#2e6b32','#4a7d2a'],['#c8e6c9','#dcedc8','#f0f4c3']],
+  ['sunset','Sunset',['#4a1530','#8e2a2a','#b5461a'],['#ffe0b2','#ffccbc','#f8bbd0']],
+  ['berry','Berry',['#3d1f6e','#6a1b9a','#a0164f'],['#e1bee7','#f8bbd0','#d1c4e9']],
+  ['night','Night sky',['#0f1626','#1f2a44','#2c3e66'],['#c5cae9','#cfd8dc','#bbdefb']],
+  ['ted','Ted brown',['#3e2723','#5d4037','#795548'],['#d7ccc8','#ffecb3','#efebe9']],
+  ['pohutukawa','P&#333;hutukawa red',['#4d0d12','#8b1a1a','#a8322a'],['#ffcdd2','#ffe0b2','#f8bbd0']]
 ];
 var PAL=['#1e6fd9','#d81b60','#2e7d32','#e65100','#6a1b9a','#00838f','#6d4c41','#c62828','#455a64','#7c4dff'];
 function $(id){return doc.getElementById(id)}
@@ -70,9 +70,16 @@ function theme(){var t=lsg(TK);return t&&t.c?t.c:''}
 function findTheme(c){for(var i=0;i<THEMES.length;i++)if(THEMES[i][0]===c)return THEMES[i];return null}
 function grad(a){return 'background-color:'+a[0]+'!important;background-image:-webkit-linear-gradient(160deg,'+a[0]+' 0%,'+a[1]+' 55%,'+a[2]+' 100%)!important;background-image:linear-gradient(160deg,'+a[0]+' 0%,'+a[1]+' 55%,'+a[2]+' 100%)!important'}
 /* is the page's own background light? (pages set a plain colour first, then a gradient) */
+/* a "background:" gradient leaves the plain colour see-through, so read the gradient's first colour then */
 function light(el){
-  var c='';try{c=win.getComputedStyle(el).backgroundColor||''}catch(e){}
-  var m=c.match(/(\d+)\D+(\d+)\D+(\d+)/);if(!m)return true;
+  var st=null,c='',m,i,els=[el,root];
+  for(i=0;i<els.length;i++){
+    try{st=win.getComputedStyle(els[i])}catch(e){st=null}if(!st)continue;
+    c=st.backgroundColor||'';
+    if(!/rgba\([^)]*,\s*0\)|transparent/.test(c)&&/\d/.test(c))break;
+    c=st.backgroundImage||'';if(/rgb/.test(c))break;c='';
+  }
+  m=c.match(/rgba?\((\d+)\D+(\d+)\D+(\d+)/);if(!m)return true;
   return (0.299*m[1]+0.587*m[2]+0.114*m[3])>150;
 }
 var themeEl=null,pageLight=null;
@@ -115,7 +122,7 @@ var css='.hubb{display:inline-block;margin-right:8px;border:2px solid rgba(0,0,0
 +'#hubp h3{margin:0 0 6px;font-size:22px}#hubp h4{margin:14px 0 6px;font-size:17px;color:#1f2933}#hubp p{margin:4px 0 8px;font-size:15px;color:#52606d}'
 +'.hubsw{display:inline-block;width:64px;height:64px;margin:4px;border-radius:16px;border:3px solid #ffffff;box-shadow:0 0 0 2px #d9e2ec;cursor:pointer;vertical-align:top;position:relative;padding:0;font-family:inherit}'
 +'.hubsw.on{box-shadow:0 0 0 4px #1f2933}.hubsw.on:after{content:"\\2713";position:absolute;left:0;right:0;top:50%;margin-top:-14px;color:#ffffff;font-size:24px;font-weight:900;text-shadow:0 1px 3px rgba(0,0,0,.6)}'
-+'.hubsw.own{background:#f5f7fa;color:#1f2933;font-size:12px;font-weight:800;line-height:1.1}.hubsw.own.on:after{color:#1f2933;text-shadow:none;top:auto;bottom:2px;margin:0;font-size:18px}'
++'.hubsw.own{background:#f5f7fa;color:#1f2933;font-size:12px;font-weight:800;line-height:1.1}.hubsw.own.on:after{color:#ffffff;background:#1f2933;border-radius:50%;width:26px;height:26px;line-height:26px;font-size:16px;text-shadow:none;left:auto;right:-8px;top:-8px;margin:0}'
 +'.hubnm{font-size:14px;font-weight:800;color:#3a4654;min-height:20px}'
 +'.hubrow{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin:6px 0;font-size:16px}.hubrow span{-webkit-box-flex:1;-webkit-flex:1;flex:1}'
 +'.hubrow button{min-width:52px;height:48px;margin-left:6px;border:2px solid #d9e2ec;background:#f5f7fa;border-radius:12px;font-weight:900;font-size:20px;line-height:1;font-family:inherit;cursor:pointer;color:#1f2933}.hubrow em{font-style:normal;font-weight:900;min-width:70px;text-align:center}'
@@ -125,14 +132,14 @@ var css='.hubb{display:inline-block;margin-right:8px;border:2px solid rgba(0,0,0
 /* the fridge (1080 x 1920): everything bigger, as with the family bar */
 +'html.fit .hubb{font-size:30px;padding:12px 28px;border-width:3px;margin-right:14px}'
 +'html.fit #hubp{width:680px;padding:28px;border-radius:30px}html.fit #hubp h3{font-size:38px}html.fit #hubp h4{font-size:30px;margin-top:24px}html.fit #hubp p{font-size:26px}'
-+'html.fit .hubsw{width:104px;height:104px;margin:8px;border-radius:24px}html.fit .hubsw.own{font-size:20px}html.fit .hubsw.on:after{font-size:40px;margin-top:-24px}html.fit .hubnm{font-size:24px;min-height:34px}'
++'html.fit .hubsw{width:104px;height:104px;margin:8px;border-radius:24px}html.fit .hubsw.own{font-size:20px}html.fit .hubsw.own.on:after{width:40px;height:40px;line-height:40px;font-size:24px;right:-12px;top:-12px;margin:0}html.fit .hubsw.on:after{font-size:40px;margin-top:-24px}html.fit .hubnm{font-size:24px;min-height:34px}'
 +'html.fit .hubrow{font-size:28px;margin:12px 0}html.fit .hubrow button{min-width:88px;height:80px;font-size:36px;border-radius:18px}html.fit .hubrow em{min-width:120px}'
 +'html.fit .hubw{font-size:28px;padding:20px;border-radius:22px}';
 
 /* ------------------------------ PANEL ------------------------------ */
 var Hub={
   open:false,msg:'',
-  btn:function(){return '<button type="button" class="hubb" data-hubo="1" aria-label="Settings and colour"><i>&#9881;</i>Settings</button>'},
+  btn:function(){return '<button type="button" class="hubb" data-hubo="1" aria-label="Settings and colour"><i>&#9881;</i>Colour and settings</button>'},
   html:function(){
     var t=theme(),o=who(),h='<h3>Settings and colour</h3><p>Saved on this screen. They work on every page.</p>',i,x,v=vol(),ps=pageSets(),nm='';
     h+='<h4>Screen colour</h4><button type="button" class="hubsw own'+(t?'':' on')+'" data-hubt="">Each page&#8217;s own</button>';
@@ -142,7 +149,7 @@ var Hub={
     h+='<h4>Your colour</h4>';
     if(o){h+='<p>'+esc(o.name)+', tap a colour. It shows on the roster, Home and everywhere you play.</p>';
       for(i=0;i<PAL.length;i++)h+='<button type="button" class="hubsw'+(String(o.color).toLowerCase()===PAL[i]?' on':'')+'" data-hubc="'+PAL[i]+'" aria-label="Colour '+(i+1)+'" style="background:'+PAL[i]+'"></button>'}
-    else h+='<p>Sign in with <b>Who&#8217;s playing</b> to choose your own colour.</p>';
+    else h+='<p>Sign in with <b>'+(HOME?'Who&#8217;s here':'Who&#8217;s playing')+'</b> to choose your own colour.</p>';
     h+='<h4>Sound</h4><div class="hubrow"><span>Volume for every page</span><button type="button" data-hubv="-10" aria-label="Quieter">&#8722;</button><em>'+(v?v+'%':'Off')+'</em><button type="button" data-hubv="10" aria-label="Louder">+</button></div>';
     h+='<h4>More settings</h4>';
     if(ps)h+='<button type="button" class="hubw" data-hubg="page">This page&#8217;s settings</button>';
@@ -200,7 +207,7 @@ function fill(){
   if(slot)return;
   if(HOME){
     top=doc.querySelector('#home .htop');if(top&&!top.querySelector('.hubb'))top.insertAdjacentHTML('beforeend',Hub.btn());
-    top=$('ed');if(top&&!$('hubed')){top.insertAdjacentHTML('beforebegin','<button type="button" class="hb" id="hubed" data-hubo="1">&#9881; Settings</button>')}
+    top=$('ed');if(top&&!$('hubed')){top.insertAdjacentHTML('beforebegin','<button type="button" class="hb" id="hubed" data-hubo="1">&#9881; Colour and settings</button>')}
     return;
   }
   /* a page without the family bar (but not one that opted out): a small bar of its own */

@@ -555,20 +555,21 @@ body.homing>#tspage{visibility:visible}
 /* ===== SPARK A THREAD (home page: a daily nudge to reach out to someone; settings under Edit) ===== */
 #home #hspark{position:relative;margin:12px 0 0;background:rgba(255,255,255,.95);border:2px solid #ffffff;border-top:12px solid #ef6c00;border-radius:28px;padding:14px 20px 16px;box-shadow:0 10px 28px rgba(60,40,20,.14);-webkit-animation:hdrop .5s ease-out both;animation:hdrop .5s ease-out both}
 #hspark .sph{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center}
+#hspark .spm{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0}#hspark .sph .spb{margin:0 0 0 10px;-webkit-flex:none;flex:none}#hspark .spk span{display:inline-block;margin:2px 4px 0 0;padding:0 10px;border-radius:999px;color:#ffffff;font-weight:800}
 #hspark .spf{width:54px;height:54px;margin-right:12px;-webkit-flex:none;flex:none;-webkit-transform-origin:50% 90%;transform-origin:50% 90%;-webkit-animation:spflick 2.4s ease-in-out infinite;animation:spflick 2.4s ease-in-out infinite}
 @-webkit-keyframes spflick{0%,100%{-webkit-transform:scale(1,1)}50%{-webkit-transform:scale(.94,1.07)}}
 @keyframes spflick{0%,100%{transform:scale(1,1)}50%{transform:scale(.94,1.07)}}
 #hspark h3{margin:0;font-size:24px;font-weight:900;color:#bf4300}
-#hspark .spt{font-size:21px;font-weight:800;line-height:1.35;margin:8px 0 4px;color:#1d2633}
+#hspark .spt{font-size:20px;font-weight:800;line-height:1.35;margin:8px 0 0;color:#1d2633}#hspark .spt .spi{font-weight:700}
 #hspark .spi{font-size:19px;font-weight:700;line-height:1.4;color:#3a4654}
-#hspark .spq{margin:10px 0 0;padding:10px 14px;border-radius:16px;background:#fff8e1;font-size:17px;line-height:1.4;color:#3a4654}
+#hspark .spq{margin:8px 0 0;padding:8px 14px;border-radius:16px;background:#fff8e1;font-size:17px;line-height:1.4;color:#3a4654}
 #hspark .spq b{color:#1d2633}#hspark .spq small{display:block;font-size:14px;color:#52606d;margin-top:2px}
 #hspark .spk{font-size:16px;font-weight:700;color:#52606d;margin-top:8px}
 #hspark .spb{display:inline-block;margin:10px 8px 0 0;min-height:48px;padding:10px 20px;border:0;border-radius:999px;background:#bf4300;color:#ffffff;font-weight:900;font-size:18px;line-height:1.2;font-family:inherit;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.18)}
 #hspark .spb.n{color:#ffffff}#hspark .spb.w{background:#f5f7fa;color:#1d2633;border:2px solid #d9e2ec;box-shadow:none}
 #hspark .spw{margin-top:8px;font-size:17px;font-weight:800;color:#3a4654}#hspark .spw span{display:inline-block;margin:4px 10px 0 0;padding:2px 12px;border-radius:999px;color:#ffffff}
 html.fit #home #hspark{-webkit-flex:none;flex:none;margin-top:16px;padding:20px 28px 22px;border-top-width:16px;border-radius:32px}
-html.fit #hspark .spf{width:84px;height:84px}html.fit #hspark h3{font-size:36px}html.fit #hspark .spt{font-size:32px}html.fit #hspark .spi{font-size:28px}
+html.fit #hspark .spf{width:84px;height:84px}html.fit #hspark h3{font-size:36px}html.fit #hspark .spt{font-size:30px}html.fit #hspark .spi{font-size:28px}
 html.fit #hspark .spq{font-size:26px;padding:16px 20px}html.fit #hspark .spq small{font-size:22px}html.fit #hspark .spk{font-size:24px}
 html.fit #hspark .spb{font-size:28px;min-height:78px;padding:14px 32px}html.fit #hspark .spw{font-size:26px}
 /* ===== MY DAY (forecast and story, from My stuff) ===== */
@@ -1834,7 +1835,7 @@ var TILES=[
   {id:'weather',name:'Weather',color:'#f29d12',go:'weather.html',sub:'Today, tomorrow and what to wear'},
   {id:'whiteboard',name:'Whiteboard',color:'#00838f',go:'board.html',sub:'Draw, colour in, dot to dot and pixel art'},
   {id:'todo',name:'To-do',color:'#2e7d32',soon:'Lists to tick off'},
-  {id:'games',name:'Games',color:'#7c4dff',go:'games.html',sub:'20 games and a pet pen'},
+  {id:'games',name:'Games',color:'#7c4dff',go:'games.html',sub:'22 games and a pet pen'},
   {id:'eat',name:'We\u2019re eating',color:'#0277bd',go:'eat.html',sub:'Fish, pets and Dad jokes for 10, 20 or 30 minutes'},
   {id:'back',name:'Backwards talk',color:'#5e35b1',go:'backwards.html',sub:'Say a word, hear it backwards, then copy it'},
   /* FAMILY BANK tile (wallet.html, wallet-data.js, trust.js). Remove this line and those two script lines to take it away. */
@@ -2827,7 +2828,7 @@ App.add({
   paint:function(tapped){
     var el=$('hmorn'),n=new Date(),lv=this.leaveAt(n),c=this.cfg(),p,col,nm,jobs,dn,need=0,left,i,h,sc,cls,msg,x,bl='',all=true,tot=0;
     var gs=$('tsub_games');
-    if(gs)gs.innerHTML=(lv&&this.gameLeft(n)<=0)?'Game time is over until after school':'20 games and a pet pen';
+    if(gs)gs.innerHTML=(lv&&this.gameLeft(n)<=0)?'Game time is over until after school':'22 games and a pet pen';
     if(!lv){if(!el.hidden){el.hidden=true}$('mpop').hidden=true;this.popping=false;return}
     p=App.person(c.who);col=p?colorOf(p):'#00838f';nm=p?(App.rotName?App.rotName(c.who):p.name):'You';
     jobs=this.jobs();dn=this.done(n);
@@ -3012,18 +3013,14 @@ App.add({
     if(!this.showToday(n)){el.hidden=true;return}
     dn=this.dayNo(n);idea=this.IDEAS[dn%this.IDEAS.length];w=this.WISE[dn%this.WISE.length];
     wk=this.week();ks=this.kids();v=0;for(i in wk)if(wk.hasOwnProperty(i))v+=wk[i];
-    h='<div class="sph">'+this.flame(v)+'<div><h3>Spark a thread</h3><div class="spk">This week&#8217;s fire: '+this.fire(v)+'</div></div></div>'
-      +'<div class="spt">Spark a thread with someone today, and keep the fire burning.</div>'
-      +'<div class="spi">Today&#8217;s idea: <b>'+idea[0]+'</b>. '+idea[1]+'</div>'
-      +'<div class="spk">Don&#8217;t be disheartened if they don&#8217;t reply. People get busy. Your spark still counts.</div>';
-    if(c.wise)h+='<div class="spq"><b>&#8220;'+w[0]+'&#8221;</b><small>'+w[1]+'</small></div>';
-    if(c.count){
-      if(this.ask){h+='<div class="spk">Who sparked one?</div>';for(i=0;i<ks.length;i++)h+='<button type="button" class="spb n" data-sp="'+esc(ks[i].id)+'" style="background:'+colorOf(ks[i])+'">'+esc(ks[i].name)+'</button>';h+='<button type="button" class="spb w" data-sp="x">Cancel</button>'}
-      else h+='<button type="button" class="spb" data-sp="go">I sparked one!</button>';
-      for(i=0;i<ks.length;i++)if(wk[ks[i].id])any+='<span style="background:'+colorOf(ks[i])+'">'+esc(ks[i].name)+' '+wk[ks[i].id]+'</span>';
-      if(any)h+='<div class="spw">'+any+'</div>';
-      if(this.said)h+='<div class="spk" style="color:#2e7d32">'+this.said+'</div>';
-    }
+    for(i=0;i<ks.length;i++)if(wk[ks[i].id])any+='<span style="background:'+colorOf(ks[i])+'">'+esc(ks[i].name)+' '+wk[ks[i].id]+'</span>';
+    h='<div class="sph">'+this.flame(v)+'<div class="spm"><h3>Spark a thread</h3><div class="spk">This week&#8217;s fire: '+this.fire(v)+(any?' '+any:'')+'</div></div>'
+      +(c.count&&!this.ask?'<button type="button" class="spb" data-sp="go">I sparked one!</button>':'')+'</div>'
+      +'<div class="spt">Spark a thread with someone today, and keep the fire burning. <span class="spi">Today&#8217;s idea: <b>'+idea[0]+'</b>. '+idea[1]+'</span></div>';
+    if(c.count&&this.ask){h+='<div class="spk">Who sparked one?</div>';for(i=0;i<ks.length;i++)h+='<button type="button" class="spb n" data-sp="'+esc(ks[i].id)+'" style="background:'+colorOf(ks[i])+'">'+esc(ks[i].name)+'</button>';h+='<button type="button" class="spb w" data-sp="x">Cancel</button>'}
+    if(c.count&&this.said)h+='<div class="spk" style="color:#2e7d32">'+this.said+'</div>';
+    h+='<div class="spq">'+(c.wise?'<b>&#8220;'+w[0]+'&#8221;</b> <small>'+w[1]+'</small>':'')
+      +'<small>Don&#8217;t be disheartened if they don&#8217;t reply. People get busy. Your spark still counts.</small></div>';
     el.innerHTML=h;el.hidden=false;
   }
 });
