@@ -5,7 +5,8 @@
      id        a short name with no spaces (ticks are saved under it)
      title     the recipe's name
      blurb     a line or two about it
-     serves    how many people the amounts below feed
+     serves    how many people the amounts below feed (0 for a recipe
+               with no amounts: the Feed box is then left off)
      each      how much each person gets, in words
      contains  allergens, in words ('' for none)
      colour    the colour on its card
@@ -81,5 +82,41 @@ var RECIPES=[
          ['On the day','Reheat until it\u2019s steaming hot all the way through, then carry on from step 11.']],
   leave:'Mustard seeds, curry leaves, star anise, tamarind and amchur would fight the cream or make it sour. Skip smoked paprika too, since the BBQ already gives you the smoke.',
   notes:'The amounts are scaled up from smaller recipes for similar sauces, so trust your tasting over the numbers.'
+},
+/* PORK CRACKLING: Dad's ask, Dec 22. No amounts were given, so it has no
+   Feed box: use whatever skin you have. Remove this block to take it away. */
+{
+  id:'crackling',
+  title:'Pork crackling',
+  blurb:'Crisp, bubbly crackling from pork skin. The trick is getting the skin really dry after the boil.',
+  serves:0,
+  each:'',
+  contains:'',
+  colour:'#be123c',
+  groups:[
+    ['You need',[[null,'','Pork skin'],[null,'','Salt, for the water and for rubbing'],[null,'','A little oil']]],
+    ['Gear',[[null,'','A big pot'],[null,'','A cooling rack on a baking tray'],[null,'','Paper towels'],[null,'','A spoon or a blunt knife for scraping']]]
+  ],
+  prep:[
+    {t:'Set up the rack',kid:'Find a cooling rack and a baking tray, and sit the rack on the tray.',who:'kid'},
+    {t:'Get the salt and oil ready',kid:'Put some salt and a little oil in two small bowls, ready for later.',who:'kid'}
+  ],
+  steps:[
+    {t:'Boil',who:'grown',why:'boiling water',kid:'The grown-up simmers the skin in salty water. Set a timer for 20 minutes!',
+     d:'Simmer the skin in salted water for 20 minutes, until it bends easily but isn\u2019t falling apart.'},
+    {t:'Scrape',who:'grown',why:'the skin is hot',kid:'The grown-up scrapes off the fat underneath. Fat stays chewy, so most of it goes.',
+     d:'While it\u2019s warm, scrape off most of the fat underneath with a spoon or the back of a knife. Thick fat stays chewy.'},
+    {t:'Pat it dry',who:'both',kid:'When it\u2019s cool enough to touch, help pat the skin very dry with paper towels.',
+     d:'Pat it very dry with paper towels. The drier it is, the better it crackles.'},
+    {t:'Cut into strips',who:'grown',why:'a sharp knife',kid:'The grown-up cuts it into strips. Help lay them on the rack, skin side up.',
+     d:'Cut it into strips and lay them skin side up on the rack over the tray.'},
+    {t:'Dry it in a low oven',who:'grown',why:'the oven is hot',kid:'Into a low oven for an hour or more. Feel it after: it should feel like leather.',
+     d:'Put the tray in the oven at 100\u00b0C for 1 to 1\u00bd hours, until the surface feels leathery.'},
+    {t:'Oil and salt',who:'both',kid:'Sprinkle the salt on from up high. Don\u2019t touch the tray, it\u2019s hot.',
+     d:'Rub the strips with a little oil and salt.'},
+    {t:'Crisp it',who:'grown',why:'the oven is very hot',kid:'Watch through the oven window for bubbles, and shout when it puffs up! Don\u2019t touch the glass.',
+     d:'Turn the oven up to 230\u00b0C for 15 to 25 minutes, until it bubbles all over. Watch the last few minutes, because it burns fast.'}
+  ],
+  notes:'From the pot to the plate takes about 2 to 2\u00bd hours, so start in good time.'
 }
 ];

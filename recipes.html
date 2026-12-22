@@ -136,7 +136,7 @@ html.fit .pick button{font-size:32px;padding:24px}html.fit .pick small{font-size
   <div class="top"><a class="hb" href="./">&#8962; Home</a><a class="hb" href="recipes.html" id="allr" hidden>All recipes</a></div>
   <div id="app"></div>
 </div>
-<script src="recipes-data.js?v=1"></script>
+<script src="recipes-data.js?v=2"></script>
 <script>
 (function(){
 'use strict';
@@ -171,8 +171,8 @@ function qty(a,u,f){
 /* ------------------------------ state ------------------------------ */
 var S=load(),R=null;
 function find(id){for(var i=0;i<RECIPES.length;i++)if(RECIPES[i].id===id)return RECIPES[i];return null}
-function feed(){return S.feed[R.id]||R.serves}
-function f(){return feed()/R.serves}
+function feed(){return R.serves?(S.feed[R.id]||R.serves):0}
+function f(){return R.serves?feed()/R.serves:1}
 function ticks(){if(!S.ticks[R.id])S.ticks[R.id]={};return S.ticks[R.id]}
 function mode(){return S.mode[R.id]||'whole'}
 function cards(){var a=[],i;for(i=0;i<R.prep.length;i++)a.push({k:'p'+i,p:R.prep[i],n:i,pre:true});for(i=0;i<R.steps.length;i++)a.push({k:'s'+i,p:R.steps[i],n:i});if(R.topping)a.push({k:'top',p:R.topping,top:true});return a}
@@ -191,22 +191,23 @@ function draw(){
   for(i=0;i<cs.length;i++)if(t[cs[i].k])done++;
   h+='<div class="hd"><div class="lab">Recipe</div><h1>'+esc(R.title)+'</h1><p>'+esc(R.blurb)+'</p>'
     +(R.contains?'<span class="alg">Contains '+esc(R.contains)+'</span>':'')
-    +'<div class="boxes">'
-    +'<div class="box"><div class="bl" style="color:#fbbf24">Feed</div><div class="feedrow"><button type="button" data-a="f-" aria-label="Fewer people">&#8722;</button><b>'+fd+'</b><button type="button" data-a="f+" aria-label="More people">+</button></div><div class="pres">';
+    +'<div class="boxes">';
+  /* the Feed and per-person boxes show only for a recipe with amounts */
+  if(R.serves){h+='<div class="box"><div class="bl" style="color:#fbbf24">Feed</div><div class="feedrow"><button type="button" data-a="f-" aria-label="Fewer people">&#8722;</button><b>'+fd+'</b><button type="button" data-a="f+" aria-label="More people">+</button></div><div class="pres">';
   for(i=0;i<P.length;i++)h+='<button type="button" data-a="fp" data-v="'+P[i]+'"'+(P[i]===fd?' class="on"':'')+'>'+P[i]+'</button>';
   h+='</div><small>Every amount changes to feed '+fd+'.</small></div>'
-    +'<div class="box"><div class="bl" style="color:#6ee7b7">Food per person</div><div class="big">'+esc(R.each.replace(/ each$/,''))+'</div><small>The recipe was written for '+R.serves+'.</small></div>'
-    +'<div class="box"><div class="bl" style="color:#fda4af">Cooking progress</div><div class="big">'+Math.round(done*100/cs.length)+'%</div><div class="bar"><i style="width:'+Math.round(done*100/cs.length)+'%"></i></div><small>'+done+' of '+cs.length+' jobs ticked</small></div>'
+    +'<div class="box"><div class="bl" style="color:#6ee7b7">Food per person</div><div class="big">'+esc(R.each.replace(/ each$/,''))+'</div><small>The recipe was written for '+R.serves+'.</small></div>'}
+  h+='<div class="box"><div class="bl" style="color:#fda4af">Cooking progress</div><div class="big">'+Math.round(done*100/cs.length)+'%</div><div class="bar"><i style="width:'+Math.round(done*100/cs.length)+'%"></i></div><small>'+done+' of '+cs.length+' jobs ticked</small></div>'
     +'</div></div>';
   /* step by step keeps the header small, so the big step shows without scrolling */
-  if(mode()==='step')h='<div class="hd"><div class="lab">Recipe &middot; feeds '+fd+' &middot; '+done+' of '+cs.length+' jobs done</div><h1>'+esc(R.title)+'</h1>'+(R.contains?'<span class="alg">Contains '+esc(R.contains)+'</span>':'')+'</div>';
+  if(mode()==='step')h='<div class="hd"><div class="lab">Recipe &middot; '+(R.serves?'feeds '+fd+' &middot; ':'')+done+' of '+cs.length+' jobs done</div><h1>'+esc(R.title)+'</h1>'+(R.contains?'<span class="alg">Contains '+esc(R.contains)+'</span>':'')+'</div>';
   h+='<div class="tabs"><button type="button" data-a="m-whole"'+(mode()==='whole'?' class="on"':'')+'>Whole recipe</button><button type="button" data-a="m-step"'+(mode()==='step'?' class="on"':'')+'>Step by step</button><span class="sp"></span>'
     +(S.sure?'<button type="button" class="rs" data-a="reset2">Tap again to clear the ticks</button>':'<button type="button" class="rs" data-a="reset">Clear ticks</button>')+'</div>';
   h+=mode()==='step'?drawStep(cs,t):drawWhole(cs,t);
   app.innerHTML=h;
 }
 function drawWhole(cs,t){
-  var h='<div class="card"><h2>Ingredients</h2><p class="note">For '+feed()+' people. Tick each one as you get it out.</p><div class="cols">',i,j,g,it,k,a=f(),half=Math.ceil(R.groups.length/2);
+  var h='<div class="card"><h2>Ingredients</h2><p class="note">'+(R.serves?'For '+feed()+' people. ':'')+'Tick each one as you get it out.</p><div class="cols">',i,j,g,it,k,a=f(),half=Math.ceil(R.groups.length/2);
   for(i=0;i<R.groups.length;i++){g=R.groups[i];if(i===0||i===half)h+=(i?'</div>':'')+'<div>';
     h+='<h3>'+esc(g[0])+'</h3>';
     for(j=0;j<g[1].length;j++){it=g[1][j];k='i'+i+'_'+j;
@@ -242,7 +243,7 @@ function drawStep(cs,t){
 }
 function drawPick(){
   var h='<div class="hd"><div class="lab">Recipes</div><h1>What are we cooking?</h1><p>Pick a recipe. Each one scales to feed as many people as you need.</p></div><div class="pick" style="margin-top:14px">',i;
-  for(i=0;i<RECIPES.length;i++)h+='<button type="button" data-r="'+esc(RECIPES[i].id)+'" style="border-left-color:'+esc(RECIPES[i].colour||'#b45309')+'">'+esc(RECIPES[i].title)+'<small>Feeds '+RECIPES[i].serves+(RECIPES[i].contains?'. Contains '+esc(RECIPES[i].contains)+'.':'.')+'</small></button>';
+  for(i=0;i<RECIPES.length;i++)h+='<button type="button" data-r="'+esc(RECIPES[i].id)+'" style="border-left-color:'+esc(RECIPES[i].colour||'#b45309')+'">'+esc(RECIPES[i].title)+'<small>'+(RECIPES[i].serves?'Feeds '+RECIPES[i].serves+'. ':'')+(RECIPES[i].contains?'Contains '+esc(RECIPES[i].contains)+'.':'')+(RECIPES[i].serves||RECIPES[i].contains?'':esc(RECIPES[i].blurb))+'</small></button>';
   app.innerHTML=h+'</div>';
 }
 
