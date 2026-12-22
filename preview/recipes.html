@@ -280,11 +280,11 @@ function base(a,u,f){var v=a*f;
   if(u==='g'||u==='ml')return v>=1000?Math.round(v/100)*100:tidy(v);
   if(u==='tbsp')return v<0.75?grid(v*3):grid(v)*3;
   if(u==='tsp')return v>=6?grid(v/3)*3:grid(v);
-  return Math.max(1,Math.round(v))}
+  v=Math.round(v*2)/2;return v<0.5?0.5:v}
 function fmtB(n,u){
   if(u==='tbsp'||u==='tsp')return n>=2.25&&onGrid(n/3)?sp(n/3,'tbsp'):sp(n,'tsp');
   if(u==='g'||u==='ml')return n>=1000?(Math.round(n/100)/10)+(u==='g'?' kg':' L'):n+' '+u;
-  return String(n)}
+  return (Math.floor(n)||'')+(n%1?'&frac12;':'')}
 function split(k,it,a){
   var A=all(),L=[],V=[],i,j,u,sp=it[1]==='tbsp'||it[1]==='tsp',tot=base(it[0],it[1],a),sum=0,ex,c,w,b,best,m=it[1]==='tbsp'?3:1;
   for(i=0;i<A.length;i++){u=A[i].use||[];for(j=0;j<u.length;j++)if(u[j][0]===k&&u[j][1]>0)L.push(u[j])}
