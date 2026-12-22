@@ -3125,6 +3125,7 @@ App.add({
 App.S=App.load();
 App.init();
 App.render();
+window.FridgeHome=App; /* BIRTHDAY PRESENT (birthday.js) keeps the screen awake while it's being opened */
 status();
 })();
 </script>
@@ -3256,7 +3257,7 @@ status();
 </script>
 <!-- CHRISTMAS MORNING REVEAL (xmas.js): plays when a kid first signs in on the day presents open. Remove this line and the two Xmas lines in WHO'S HERE to take it away. -->
 <script src="xmas.js?v=3"></script>
-<!-- BIRTHDAY PRESENT (birthday.js): shows nothing until a grown-up wraps one. Remove this line, the two bday lines in WHO'S HERE and the Birthday line in UPDATE CHECK to take it away. -->
+<!-- BIRTHDAY PRESENT (birthday.js): shows nothing until a grown-up wraps one. Remove this line, the two bday lines in WHO'S HERE, the FridgeHome line and the Birthday line in UPDATE CHECK to take it away. -->
 <script src="birthday.js?v=1"></script>
 </body>
 </html>

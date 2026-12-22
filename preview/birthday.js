@@ -601,7 +601,7 @@ var lastPeek=0,HL=['Is there any cake left?','Just checking.','Still your birthd
 function homePeek(){
   var g=gift(),s=S(),b=doc.body,box,k,ids,t,T0=setTimeout;
   if(!g||!g.opened||!s.after||!sameDay(g.opened,now())||R||doc.getElementById('bdh')||doc.getElementById('bdp')||doc.getElementById('xr'))return;
-  if(!/(^| )homing( |$)/.test(b.className)||/(^| )resting( |$)/.test(b.className)||(window.App&&App.whoBusy&&App.whoBusy()))return;
+  if(!/(^| )homing( |$)/.test(b.className)||/(^| )resting( |$)/.test(b.className)||(window.FridgeHome&&FridgeHome.whoBusy&&FridgeHome.whoBusy()))return;
   if(!lastPeek){lastPeek=now();return}
   if(now()-lastPeek<s.every*60000)return;
   lastPeek=now();size();
@@ -652,7 +652,7 @@ function close(){if(Q&&Q.parentNode)Q.parentNode.removeChild(Q);Q=null;root.clas
 
 /* ------------------------------ START ------------------------------ */
 function start(){
-  var st=mk('style'),old,A=window.App;st.appendChild(doc.createTextNode(pre(CSS)));(doc.head||root).appendChild(st);
+  var st=mk('style'),old,A=window.FridgeHome;st.appendChild(doc.createTextNode(pre(CSS)));(doc.head||root).appendChild(st);
   if(A&&doc.getElementById('home')){
     /* don't let the screen rest, or reload for an update, in the middle */
     old=A.noRest;A.noRest=function(){return !!R||!!Q||(old?old.apply(A,arguments):false)};
