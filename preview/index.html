@@ -812,7 +812,7 @@ html.fit #myday .wb{font-size:28px;min-height:72px}
 <script src="event.js?v=2"></script>
 <script src="birds-data.js?v=2"></script>
 <script src="news-data.js?v=6"></script>
-<script src="recipes-data.js?v=7"></script>
+<script src="recipes-index.js?v=1"></script>
 <script src="calendar-data.js?v=2"></script>
 <script src="trust.js?v=1"></script>
 <script src="wallet-data.js?v=4"></script>
@@ -1866,8 +1866,8 @@ var TILES=[
   {id:'bird',name:'Bird of the day',color:'#2e7d32',go:'bird.html',sub:(window.Birds?(function(b){return (b.reo===b.en?b.en:b.reo+' ('+b.en+')')+'. Tap to hear its call'})(Birds.today()):'A native bird and its call')},
   /* HERO TALES tile (the heroes/ folder). Remove this line and the ICON.heroes line to take it away. */
   {id:'heroes',name:'Hero tales',color:'#8e24aa',go:'heroes/',sub:'Your hero\u2019s adventure today, as a comic'},
-  /* RECIPES tile (recipes.html and recipes-data.js). Remove this line and the ICON.recipes line to take it away. */
-  {id:'recipes',name:'Recipes',color:'#b45309',go:'recipes.html',sub:'19 recipes to cook along with, step by step'},
+  /* RECIPES tile (recipes.html, recipes-index.js and the recipes-data*.js files). Remove this line and the ICON.recipes line to take it away. */
+  {id:'recipes',name:'Recipes',color:'#b45309',go:'recipes.html',sub:(window.RECIPE_INDEX?RECIPE_INDEX.length+' recipes':'Recipes')+' from around the world, step by step'},
   /* KITCHEN SKILLS tile (kitchen.html and kitchen-data.js). Remove this line and the ICON.kitchen line to take it away. */
   {id:'kitchen',name:'Kitchen skills',color:'#0f766e',go:'kitchen.html',sub:'Level up as a cook, one signed-off skill at a time'}
 ];
@@ -2956,11 +2956,11 @@ App.add({
   },
   /* the recipe someone is part-way through, from the Recipes page */
   cooking:function(){
-    var o,i,id,R,n,t,k,tot,done,best=null;if(!window.RECIPES)return null;
+    var o,i,id,R,n,t,k,tot,done,best=null,X=window.RECIPE_INDEX;if(!X)return null;
     try{o=JSON.parse(localStorage.getItem('family-recipes')||'null')}catch(e){}if(!o||!o.ticks)return null;
-    for(i=0;i<RECIPES.length;i++){R=RECIPES[i];t=o.ticks[R.id];if(!t)continue;
-      tot=(R.prep?R.prep.length:0)+R.steps.length+(R.topping?1:0);done=0;for(k in t)if(t.hasOwnProperty(k)&&k.charAt(0)!=='i')done++;
-      if(done>0&&done<tot){n=(o.pos&&o.pos[R.id])||0;n=n-(R.prep?R.prep.length:0)+1;best={id:R.id,title:R.title,step:n,of:R.steps.length,done:done,tot:tot}}}
+    for(i=0;i<X.length;i++){R=X[i];t=o.ticks[R.id];if(!t)continue;
+      tot=R.pre+R.steps+R.top;done=0;for(k in t)if(t.hasOwnProperty(k)&&k.charAt(0)!=='i'&&k.charAt(0)!=='n')done++;
+      if(done>0&&done<tot){n=(o.pos&&o.pos[R.id])||0;n=n-R.pre+1;best={id:R.id,title:R.title,step:n,of:R.steps,done:done,tot:tot}}}
     return best;
   },
   settingsUi:function(){
