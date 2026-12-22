@@ -25,7 +25,7 @@
    to a single made-up dog called Biscuit.
    ===================================================================== */
 window.HeroHome={
-  family:'Baker',
+  family:'our family',
   pets:[
     {id:'ted',name:'Ted',kind:'dog',fur:'#e8a33d',fur2:'#fff3dc',size:1,
      trick:'puffed up like a little lion and let out a mighty Woggle bark',
