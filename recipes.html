@@ -129,6 +129,11 @@ html.fit .pick button{font-size:32px;padding:24px}html.fit .pick small{font-size
 .need .nl{font-size:13px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;color:#92400e;margin-bottom:4px}
 .need ul{margin:0;padding:0;list-style:none}.need li{font-size:19px;padding:4px 0;border-top:1px solid #fef3c7}.need li:first-child{border-top:0}
 .need b{font-weight:900;margin-right:4px}.need i,.uses i{font-style:normal;color:#78716c}.need .nn{font-size:17px;color:#78716c}
+.need .nt{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;width:100%;text-align:left;background:#ffffff;border:2px solid #fde68a;border-radius:14px;padding:10px 12px;margin:6px 0 0;font:inherit;font-size:19px;color:#1c1917;cursor:pointer}
+.need .nt .bx{-webkit-flex:none;flex:none;width:30px;height:30px;margin:0 12px 0 0;border-radius:9px;border:3px solid #d97706;background:#ffffff;text-align:center;line-height:24px;font-size:18px;font-weight:900;color:#ffffff}
+.need .nt .tx{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0}
+.need .nt.on{background:#ecfdf5;border-color:#6ee7b7}.need .nt.on .bx{background:#059669;border-color:#059669}.need .nt.on .tx{text-decoration:line-through;color:#57534e}
+html.fit .need .nt{font-size:28px;padding:16px 18px;border-radius:20px;margin-top:10px}html.fit .need .nt .bx{width:46px;height:46px;line-height:40px;font-size:28px;border-radius:12px}
 .uses{display:block;font-size:14px;color:#57534e;margin-top:3px}.uses b{color:#1c1917}
 html.fit .need{padding:16px 22px;border-radius:22px}html.fit .need .nl{font-size:19px}html.fit .need li{font-size:28px;padding:7px 0}html.fit .need .nn{font-size:24px}html.fit .uses{font-size:21px}
 @media (max-width:560px){.hd h1{font-size:24px}.stp h2{font-size:28px}.stp .kidline{font-size:22px}.nav button{font-size:19px;min-height:64px}.box .big{font-size:22px}}
@@ -237,7 +242,15 @@ function useList(p){
     out.push((amt?'<b>'+amt+'</b> ':'')+esc(it[2])+(x[1]<1?' <i>('+shareWords(x[1])+')</i>':''))}
   return out;
 }
-function needBox(p,pre){var L=useList(p);if(!L)return '';return '<div class="need"><div class="nl">'+(pre?'Get these ready':'You need for this step')+'</div>'+(L.length?'<ul><li>'+L.join('</li><li>')+'</li></ul>':'<div class="nn">Nothing new for this step.</div>')+'</div>'}
+/* STEP CHECKLIST: in Step by step, each ingredient on the step is a big
+   tick box. These ticks are the step's own ("in the pot for this step"), so
+   they don't tick the main Ingredients list ("got it out"); both clear with
+   Clear ticks, and both are saved like the other ticks. */
+function needBox(p,pre,ck){var L=useList(p),t=ticks(),i,k,n=0,h='';if(!L)return '';
+  if(!L.length)return '<div class="need"><div class="nl">'+(pre?'Get these ready':'You need for this step')+'</div><div class="nn">Nothing new for this step.</div></div>';
+  for(i=0;i<L.length;i++){k='n'+ck+'_'+i;if(t[k])n++;
+    h+='<button type="button" class="nt'+(t[k]?' on':'')+'" data-t="'+k+'"><span class="bx">'+(t[k]?'&#10003;':'')+'</span><span class="tx">'+L[i]+'</span></button>'}
+  return '<div class="need"><div class="nl">'+(pre?'Get these ready':'You need for this step')+' &middot; '+n+' of '+L.length+' ticked</div>'+h+'</div>'}
 function usesLine(p){var L=useList(p);return L&&L.length?'<span class="uses">'+L.join(' &middot; ')+'</span>':''}
 function stepText(p){return esc(p.d||p.t||'').replace('{water}',water())}
 
@@ -289,7 +302,7 @@ function drawStep(cs,t){
   lab=c.pre?'Get ready '+(c.n+1)+' of '+nPre:c.top?'Last bit':'Step '+(c.n+1)+' of '+R.steps.length;
   h='<div class="stp"><div class="cnt">'+lab+'</div><h2>'+esc(c.top?'Top it':p.t)+'</h2>'
     +'<div class="whobig '+p.who+'">'+(p.who==='grown'?'&#9888; ':p.who==='kid'?'&#9733; ':'&#9829; ')+whoLabel(p,true)+'</div>'
-    +'<div class="kidline">'+esc(p.kid||p.t)+'</div>'+needBox(p,c.pre);
+    +'<div class="kidline">'+esc(p.kid||p.t)+'</div>'+needBox(p,c.pre,c.k);
   if(!c.pre)h+='<div class="full"><b>For the grown-up:</b> '+(c.top?esc(p.t):stepText(p))+'</div>';
   if(t[c.k])h+='<div class="done">&#10003; Done</div>';
   h+='<div class="nav"><button type="button" data-a="back"'+(pos?'':' disabled')+'>&#9664; Back</button>'
