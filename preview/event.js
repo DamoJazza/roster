@@ -124,7 +124,7 @@ function backOpen(){
 
 /* ---------------- the ticking heart ---------------- */
 var wasBreak=null;
-function busy(){return !!$('xr')} /* never cut into the Christmas show */
+function busy(){return !!$('xr')||!!(window.Birthday&&window.Birthday.busy())} /* never cut into the Christmas show or a birthday present */
 function tick(){
   if(!doc.body)return;
   var o=load(),t=now(),ch=0;

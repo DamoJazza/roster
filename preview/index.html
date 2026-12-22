@@ -809,7 +809,7 @@ html.fit #myday .wb{font-size:28px;min-height:72px}
 <script src="family.js?v=7"></script>
 <script src="hub.js?v=2"></script>
 <script>window.EventIdeas=["Take Ted for a walk","Throw the ball for Ted"];</script>
-<script src="event.js?v=2"></script>
+<script src="event.js?v=3"></script>
 <script src="birds-data.js?v=2"></script>
 <script src="news-data.js?v=6"></script>
 <script src="recipes-index.js?v=1"></script>
@@ -2073,7 +2073,7 @@ App.add({
     h+='<div class="wsec"><div class="wl">My settings</div><button type="button" class="wb" data-wa="pin">Change my PIN</button>'
       +(this.lastScores?'<button type="button" class="wb wgo" data-wa="back">Bring my scores back</button>':'<button type="button" class="wb" data-wa="scores">Clear my best scores</button>')+'</div>';
     if(this.grown(p.id)){
-      h+='<div class="wsec"><div class="wl">Grown-ups</div><button type="button" class="wb wgo" data-wa="edit">Open Edit</button>'+(window.FamBar?'<button type="button" class="wb" data-wa="ages">Ages and skill</button>':'')+(window.Xmas?'<button type="button" class="wb" data-wa="xtest">Secret Christmas test</button>':'')+(window.EventMode?'<button type="button" class="wb" data-wa="event">Event mode</button>':'');
+      h+='<div class="wsec"><div class="wl">Grown-ups</div><button type="button" class="wb wgo" data-wa="edit">Open Edit</button>'+(window.FamBar?'<button type="button" class="wb" data-wa="ages">Ages and skill</button>':'')+(window.Xmas?'<button type="button" class="wb" data-wa="xtest">Secret Christmas test</button>':'')+(window.Birthday?'<button type="button" class="wb" data-wa="bday">Birthday present</button>':'')+(window.EventMode?'<button type="button" class="wb" data-wa="event">Event mode</button>':'');
       for(i=0;i<ps.length;i++)if(!this.grown(ps[i].id)&&d.pins[ps[i].id]){n++;h+='<button type="button" class="wb" data-wa="reset" data-id="'+esc(ps[i].id)+'">Reset '+esc(ps[i].name)+'&#8217;s PIN</button>'}
       if(!n)h+='<p class="hint">No kids&#8217; PINs to reset yet.</p>';
       h+='</div>';
@@ -2086,6 +2086,7 @@ App.add({
     if(a==='ages'){me.close();if(window.FamBar)FamBar.settings();return}
     if(a==='event'){var ge=me.grown(me.id);me.close();if(window.EventMode&&ge)EventMode.panel(true);return} /* EVENT MODE */
     if(a==='xtest'){var gx=me.grown(me.id);me.close();if(window.Xmas&&gx)Xmas.test();return} /* CHRISTMAS MORNING REVEAL */
+    if(a==='bday'){var gb=me.grown(me.id);me.close();if(window.Birthday&&gb)Birthday.setup();return} /* BIRTHDAY PRESENT (birthday.js) */
     if(!p)return;
     if(a==='col'){p.color=b.getAttribute('data-c');App.changed();var c=me.cur();if(c){c.color=p.color;try{localStorage.setItem(WHONOW,JSON.stringify(c))}catch(e){}}me.draw();me.paint();return}
     if(a==='pin'){me.mode='new';me.pinIn='';me.first='';me.msg='';me.draw();return}
@@ -3242,6 +3243,7 @@ status();
   var CHECK=20,IDLE=10,first=null,want=false,last=new Date().getTime();
   document.addEventListener('click',function(){last=new Date().getTime()},true);
   function quiet(){var r=document.getElementById('rest'),w=document.getElementById('walkal');
+    if(window.Birthday&&Birthday.busy())return false;
     if(document.getElementById('xr')||document.getElementById('trpin')&&document.getElementById('trpin').innerHTML)return false;
     if(w&&!w.hidden)return false;
     if((w=document.getElementById('whod'))&&!w.hidden)return false;
@@ -3254,5 +3256,7 @@ status();
 </script>
 <!-- CHRISTMAS MORNING REVEAL (xmas.js): plays when a kid first signs in on the day presents open. Remove this line and the two Xmas lines in WHO'S HERE to take it away. -->
 <script src="xmas.js?v=3"></script>
+<!-- BIRTHDAY PRESENT (birthday.js): shows nothing until a grown-up wraps one. Remove this line, the two bday lines in WHO'S HERE and the Birthday line in UPDATE CHECK to take it away. -->
+<script src="birthday.js?v=1"></script>
 </body>
 </html>
