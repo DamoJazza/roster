@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Recipes</title>
+<!--
+  RECIPES for the family fridge (and phones): cook along with a recipe.
+  Styled after Dad's lunch planner: warm cream page, a dark stone header with
+  amber touches, white rounded cards, a Feed box that scales every amount,
+  and a method checklist with ticks.
+  One self-contained page: ES5 JavaScript and plain CSS for the 2016 fridge
+  browser (no web fonts or Tailwind, so it works with the internet down).
+  The recipes themselves are in recipes-data.js.
+  Blocks (each can be removed alone):
+    FEED: how many people, and every amount scales to match
+    WHOLE RECIPE: ingredients to tick off, the method checklist, make it the
+      day before, what to leave out
+    STEP BY STEP: one big step at a time for kids to follow, each marked as a
+      grown-up job, a kid job, or one to do together
+  Ticks and the Feed number are saved on this screen only ('family-recipes').
+  To remove: delete this file, recipes-data.js and the Recipes tile line in
+  index.html.
+-->
+<style>
+/* ===== BASE ===== */
+[hidden]{display:none!important}
+*{-webkit-box-sizing:border-box;box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#f8f6f1;color:#1c1917;font-family:"Inter","SamsungOne","Samsung Sans",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:18px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:1100px;margin:0 auto;padding:12px 14px 40px}
+a{color:inherit}
+
+/* ===== HEADER (dark stone with amber, like the lunch planner) ===== */
+.top{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin:4px 0 12px}
+.hb{display:inline-block;min-height:48px;padding:10px 18px;border-radius:14px;background:#1c1917;color:#fef3c7;font-weight:800;font-size:17px;text-decoration:none;border:0;margin-right:8px}
+.hd{background:#1c1917;color:#f5f5f4;border-radius:26px;padding:18px 20px;border:1px solid #292524;box-shadow:0 8px 24px rgba(28,25,23,.25)}
+.hd .lab{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#fbbf24}
+.hd h1{margin:2px 0 4px;font-size:30px;line-height:1.15;font-weight:900;color:#ffffff}
+.hd p{margin:0;color:#d6d3d1;font-size:16px}
+.boxes{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:14px -6px 0;padding-top:14px;border-top:1px solid #44403c}
+.box{-webkit-box-flex:1;-webkit-flex:1 1 220px;flex:1 1 220px;margin:6px;background:#292524;border:1px solid #44403c;border-radius:18px;padding:12px 14px}
+.box .bl{font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+.box .big{font-size:26px;font-weight:900;color:#ffffff;line-height:1.2}
+.box small{display:block;font-size:13px;color:#a8a29e;margin-top:2px}
+.feedrow{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin-top:6px}
+.feedrow button{min-width:52px;height:52px;border-radius:14px;border:2px solid #57534e;background:#1c1917;color:#fbbf24;font-size:26px;font-weight:900;line-height:1}
+.feedrow b{min-width:80px;text-align:center;font-size:34px;font-weight:900;color:#ffffff}
+.pres{margin-top:8px}
+.pres button{min-height:40px;padding:6px 12px;margin:0 6px 6px 0;border-radius:10px;border:2px solid #57534e;background:#1c1917;color:#e7e5e4;font-weight:800;font-size:15px}
+.pres button.on{background:#f59e0b;border-color:#f59e0b;color:#1c1917}
+.bar{height:12px;background:#1c1917;border:1px solid #44403c;border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;width:0;background:#f59e0b;background:-webkit-linear-gradient(left,#f59e0b,#34d399);background:linear-gradient(90deg,#f59e0b,#34d399);-webkit-transition:width .3s;transition:width .3s}
+.alg{display:inline-block;margin-top:10px;padding:4px 12px;border-radius:99px;background:#7f1d1d;color:#fee2e2;font-weight:800;font-size:15px}
+
+/* ===== TABS ===== */
+.tabs{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;background:#ffffff;border:1px solid #e7e5e4;border-radius:18px;padding:6px;margin:14px 0;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.tabs button{min-height:50px;padding:10px 18px;margin:3px;border-radius:13px;border:0;background:transparent;font-weight:900;font-size:17px;color:#57534e}
+.tabs button.on{background:#1c1917;color:#fbbf24}
+.tabs .sp{-webkit-box-flex:1;-webkit-flex:1;flex:1}
+.tabs button.rs{color:#b91c1c}
+
+/* ===== CARDS ===== */
+.card{background:#ffffff;border:1px solid #e7e5e4;border-radius:24px;padding:16px 18px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.card h2{margin:0 0 8px;font-size:22px;font-weight:900}
+.card h3{margin:14px 0 6px;font-size:14px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:#92400e;border-bottom:1px solid #f5f5f4;padding-bottom:4px}
+.cols{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -7px}
+.cols>div{-webkit-box-flex:1;-webkit-flex:1 1 300px;flex:1 1 300px;margin:0 7px}
+.tk{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:start;-webkit-align-items:flex-start;align-items:flex-start;width:100%;text-align:left;margin:6px 0;padding:10px 12px;border-radius:14px;border:1px solid #e7e5e4;background:#fafaf9;font-size:17px;line-height:1.45}
+.tk .bx{-webkit-flex:none;flex:none;width:30px;height:30px;margin:0 12px 0 0;border-radius:9px;border:3px solid #a8a29e;background:#ffffff;text-align:center;line-height:24px;font-size:18px;font-weight:900;color:#ffffff}
+.tk.on{background:#ecfdf5;border-color:#a7f3d0;color:#78716c}
+.tk.on .bx{background:#059669;border-color:#059669}
+.tk.on .tx{text-decoration:line-through}
+.tk .q{font-weight:900;color:#1c1917;margin-right:4px}
+.tk.on .q{color:#78716c}
+.tk .tx{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0}
+.tk .n{font-weight:900;margin-right:6px}
+.who{display:inline-block;margin:4px 0 0;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:900;text-decoration:none!important}
+.who.grown{background:#fee2e2;color:#991b1b}
+.who.kid{background:#dcfce7;color:#166534}
+.who.both{background:#fef3c7;color:#92400e}
+.note{font-size:16px;color:#44403c;margin:6px 0}
+.ahead b{color:#92400e}
+
+/* ===== STEP BY STEP (big, one at a time) ===== */
+.stp{background:#ffffff;border:1px solid #e7e5e4;border-radius:30px;padding:22px;box-shadow:0 8px 24px rgba(28,25,23,.12);text-align:center;-webkit-animation:pop .35s ease-out both;animation:pop .35s ease-out both}
+@-webkit-keyframes pop{from{opacity:0;-webkit-transform:translateY(16px)}to{opacity:1;-webkit-transform:none}}
+@keyframes pop{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.stp .cnt{font-size:16px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#92400e}
+.stp h2{margin:6px 0 10px;font-size:36px;line-height:1.15;font-weight:900}
+.stp .whobig{display:inline-block;padding:8px 18px;border-radius:99px;font-size:20px;font-weight:900;margin-bottom:14px}
+.stp .whobig.grown{background:#fee2e2;color:#991b1b}.stp .whobig.kid{background:#dcfce7;color:#166534}.stp .whobig.both{background:#fef3c7;color:#92400e}
+.stp .kidline{font-size:28px;font-weight:800;line-height:1.35;margin:4px auto 14px;max-width:820px}
+.stp .full{font-size:17px;color:#57534e;text-align:left;background:#fafaf9;border:1px solid #f5f5f4;border-radius:16px;padding:12px 14px;max-width:820px;margin:0 auto}
+.stp .full b{color:#1c1917}
+.stp .done{display:inline-block;margin-top:12px;padding:6px 14px;border-radius:99px;background:#059669;color:#ffffff;font-weight:900}
+.nav{display:-webkit-box;display:-webkit-flex;display:flex;margin-top:16px}
+.nav button{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-height:76px;margin:0 6px;border-radius:20px;border:2px solid #d6d3d1;background:#fafaf9;font-size:24px;font-weight:900}
+.nav button.go{background:#059669;border-color:#059669;color:#ffffff}
+.nav button:disabled{opacity:.35}
+.dots{margin:14px 0 0;text-align:center;font-size:0}
+.dots i{display:inline-block;width:14px;height:14px;margin:4px;border-radius:50%;background:#e7e5e4}
+.dots i.on{background:#059669}.dots i.at{background:#1c1917;-webkit-transform:scale(1.3);transform:scale(1.3)}
+
+/* ===== PICK A RECIPE (when there is more than one) ===== */
+.pick button{display:block;width:100%;text-align:left;margin:8px 0;padding:16px 18px;border-radius:20px;border:1px solid #e7e5e4;border-left:12px solid #b45309;background:#ffffff;font-size:22px;font-weight:900}
+.pick small{display:block;font-size:15px;font-weight:600;color:#57534e}
+
+/* ===== THE FRIDGE (1080 x 1920): everything bigger ===== */
+html.fit body{font-size:24px}
+html.fit .wrap{padding:16px 22px 60px}
+html.fit .hb{font-size:26px;min-height:72px;padding:16px 26px;border-radius:20px}
+html.fit .hd{padding:26px 30px;border-radius:34px}html.fit .hd .lab{font-size:20px}html.fit .hd h1{font-size:46px}html.fit .hd p{font-size:24px}
+html.fit .box{padding:18px 20px;border-radius:24px}html.fit .box .bl{font-size:18px}html.fit .box .big{font-size:36px}html.fit .box small{font-size:20px}
+html.fit .feedrow button{min-width:84px;height:84px;font-size:40px;border-radius:20px}html.fit .feedrow b{font-size:52px;min-width:120px}
+html.fit .pres button{min-height:64px;font-size:24px;padding:10px 20px;border-radius:16px}
+html.fit .alg{font-size:22px;padding:6px 18px}
+html.fit .tabs button{min-height:80px;font-size:26px;padding:14px 28px;border-radius:18px}
+html.fit .card{padding:24px 26px;border-radius:30px}html.fit .card h2{font-size:32px}html.fit .card h3{font-size:20px}
+html.fit .tk{font-size:25px;padding:16px 18px;border-radius:18px}html.fit .tk .bx{width:44px;height:44px;line-height:38px;font-size:26px;border-radius:12px}
+html.fit .who{font-size:19px;padding:3px 14px}html.fit .note{font-size:23px}
+html.fit .stp{padding:34px;border-radius:40px}html.fit .stp .cnt{font-size:24px}html.fit .stp h2{font-size:56px}
+html.fit .stp .whobig{font-size:30px;padding:12px 26px}html.fit .stp .kidline{font-size:42px}html.fit .stp .full{font-size:24px;padding:18px 22px}
+html.fit .nav button{min-height:120px;font-size:36px;border-radius:28px}html.fit .dots i{width:22px;height:22px;margin:6px}
+html.fit .pick button{font-size:32px;padding:24px}html.fit .pick small{font-size:22px}
+@media (max-width:560px){.hd h1{font-size:24px}.stp h2{font-size:28px}.stp .kidline{font-size:22px}.nav button{font-size:19px;min-height:64px}.box .big{font-size:22px}}
+@media print{.top,.tabs,#fbar,#hubbar,.nav{display:none!important}body{background:#ffffff}}
+</style>
+</head>
+<body>
+<script src="family.js?v=7"></script>
+<script src="hub.js?v=2"></script>
+<div class="wrap">
+  <div class="top"><a class="hb" href="./">&#8962; Home</a><a class="hb" href="recipes.html" id="allr" hidden>All recipes</a></div>
+  <div id="app"></div>
+</div>
+<script src="recipes-data.js?v=1"></script>
+<script>
+(function(){
+'use strict';
+var K='family-recipes',app=document.getElementById('app');
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function up(el,attr){while(el&&el!==document&&el.getAttribute){if(el.getAttribute(attr)!==null)return el;el=el.parentNode}return null}
+function load(){var o;try{o=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}if(!o||typeof o!=='object')o={};if(!o.feed)o.feed={};if(!o.ticks)o.ticks={};if(!o.mode)o.mode={};if(!o.pos)o.pos={};return o}
+function save(o){try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}}
+function fit(){
+  var w=window.innerWidth,h=window.innerHeight,f=h>w*1.2&&w>=700,z=f?Math.max(0.8,Math.min(2.4,w/1080)):1,c=document.documentElement;
+  c.className=((' '+c.className+' ').replace(' fit ',' ')+(f?'fit':'')).replace(/^\s+|\s+$/g,'');document.body.style.zoom=f?String(z):'';
+}
+
+/* =====================================================================
+   FEED: amounts scale from the recipe's own "serves" to the Feed number.
+   Spoons round to the nearest quarter, counts to a whole one, grams and
+   millilitres to tidy kitchen numbers.
+   ===================================================================== */
+var FR={'0.25':'&frac14;','0.5':'&frac12;','0.75':'&frac34;'};
+function spoon(v){var r=Math.round(v*4)/4,w=Math.floor(r),f=r-w,s=FR[String(f)]||'';if(!w&&!s)s='a pinch of ';return (w?w:'')+s}
+function tidy(v){return v>=200?Math.round(v/10)*10:v>=20?Math.round(v/5)*5:Math.max(1,Math.round(v))}
+function qty(a,u,f){
+  if(a===null)return '';
+  var v=a*f;
+  if(u==='g'||u==='ml'){if(v>=1000){var k=Math.round(v/100)/10;return k+(u==='g'?' kg':' L')}return tidy(v)+' '+u}
+  if(u==='tbsp'){if(v<0.75)return spoon(v*3)+' tsp';return spoon(v)+' tbsp'}
+  if(u==='tsp'){if(v>=6)return spoon(v/3)+' tbsp';return spoon(v)+' tsp'}
+  return String(Math.max(1,Math.round(v)));
+}
+
+/* ------------------------------ state ------------------------------ */
+var S=load(),R=null;
+function find(id){for(var i=0;i<RECIPES.length;i++)if(RECIPES[i].id===id)return RECIPES[i];return null}
+function feed(){return S.feed[R.id]||R.serves}
+function f(){return feed()/R.serves}
+function ticks(){if(!S.ticks[R.id])S.ticks[R.id]={};return S.ticks[R.id]}
+function mode(){return S.mode[R.id]||'whole'}
+function cards(){var a=[],i;for(i=0;i<R.prep.length;i++)a.push({k:'p'+i,p:R.prep[i],n:i,pre:true});for(i=0;i<R.steps.length;i++)a.push({k:'s'+i,p:R.steps[i],n:i});if(R.topping)a.push({k:'top',p:R.topping,top:true});return a}
+function whoLabel(p,big){
+  if(p.who==='grown')return 'Grown-up job'+(p.why?(big?': ':' (')+esc(p.why)+(big?'':')'):'');
+  if(p.who==='kid')return 'Kid job';
+  return 'Do it together';
+}
+function water(){return R.water?qty(R.water[0],R.water[1],f()):''}
+function stepText(p){return esc(p.d||p.t||'').replace('{water}',water())}
+
+/* ------------------------------ draw ------------------------------ */
+function draw(){
+  if(!R){drawPick();return}
+  var t=ticks(),cs=cards(),done=0,i,h='',fd=feed(),P=[10,20,30,40,60];
+  for(i=0;i<cs.length;i++)if(t[cs[i].k])done++;
+  h+='<div class="hd"><div class="lab">Recipe</div><h1>'+esc(R.title)+'</h1><p>'+esc(R.blurb)+'</p>'
+    +(R.contains?'<span class="alg">Contains '+esc(R.contains)+'</span>':'')
+    +'<div class="boxes">'
+    +'<div class="box"><div class="bl" style="color:#fbbf24">Feed</div><div class="feedrow"><button type="button" data-a="f-" aria-label="Fewer people">&#8722;</button><b>'+fd+'</b><button type="button" data-a="f+" aria-label="More people">+</button></div><div class="pres">';
+  for(i=0;i<P.length;i++)h+='<button type="button" data-a="fp" data-v="'+P[i]+'"'+(P[i]===fd?' class="on"':'')+'>'+P[i]+'</button>';
+  h+='</div><small>Every amount changes to feed '+fd+'.</small></div>'
+    +'<div class="box"><div class="bl" style="color:#6ee7b7">Food per person</div><div class="big">'+esc(R.each.replace(/ each$/,''))+'</div><small>The recipe was written for '+R.serves+'.</small></div>'
+    +'<div class="box"><div class="bl" style="color:#fda4af">Cooking progress</div><div class="big">'+Math.round(done*100/cs.length)+'%</div><div class="bar"><i style="width:'+Math.round(done*100/cs.length)+'%"></i></div><small>'+done+' of '+cs.length+' jobs ticked</small></div>'
+    +'</div></div>';
+  h+='<div class="tabs"><button type="button" data-a="m-whole"'+(mode()==='whole'?' class="on"':'')+'>Whole recipe</button><button type="button" data-a="m-step"'+(mode()==='step'?' class="on"':'')+'>Step by step</button><span class="sp"></span>'
+    +(S.sure?'<button type="button" class="rs" data-a="reset2">Tap again to clear the ticks</button>':'<button type="button" class="rs" data-a="reset">Clear ticks</button>')+'</div>';
+  h+=mode()==='step'?drawStep(cs,t):drawWhole(cs,t);
+  app.innerHTML=h;
+}
+function drawWhole(cs,t){
+  var h='<div class="card"><h2>Ingredients</h2><p class="note">For '+feed()+' people. Tick each one as you get it out.</p><div class="cols">',i,j,g,it,k,a=f(),half=Math.ceil(R.groups.length/2);
+  for(i=0;i<R.groups.length;i++){g=R.groups[i];if(i===0||i===half)h+=(i?'</div>':'')+'<div>';
+    h+='<h3>'+esc(g[0])+'</h3>';
+    for(j=0;j<g[1].length;j++){it=g[1][j];k='i'+i+'_'+j;
+      h+='<button type="button" class="tk'+(t[k]?' on':'')+'" data-t="'+k+'"><span class="bx">'+(t[k]?'&#10003;':'')+'</span><span class="tx">'+(it[0]!==null?'<span class="q">'+qty(it[0],it[1],a)+'</span> ':'')+esc(it[2])+'</span></button>'}}
+  h+='</div></div></div>';
+  h+='<div class="card"><h2>Method checklist</h2>';
+  for(i=0;i<cs.length;i++){it=cs[i];
+    if(i===0&&it.pre)h+='<h3>Kid jobs before you start</h3>';
+    if(!it.pre&&!it.top&&(i===0||cs[i-1].pre))h+='<h3>Cooking</h3>';
+    if(it.top)h+='<h3>To top it</h3>';
+    h+='<button type="button" class="tk'+(t[it.k]?' on':'')+'" data-t="'+it.k+'"><span class="bx">'+(t[it.k]?'&#10003;':'')+'</span><span class="tx">'
+      +(it.pre?'<b>'+esc(it.p.t)+'.</b> '+esc(it.p.kid):it.top?esc(it.p.t):'<span class="n">'+(it.n+1)+'.</span><b>'+esc(it.p.t)+'.</b> '+stepText(it.p))
+      +'<br><span class="who '+it.p.who+'">'+whoLabel(it.p)+'</span></span></button>'}
+  h+='</div>';
+  if(R.ahead&&R.ahead.length){h+='<div class="card ahead"><h2>Making it the day before</h2>';for(i=0;i<R.ahead.length;i++)h+='<p class="note"><b>'+esc(R.ahead[i][0])+':</b> '+esc(R.ahead[i][1])+'</p>';h+='</div>'}
+  if(R.leave)h+='<div class="card"><h2>What to leave out</h2><p class="note">'+esc(R.leave)+'</p></div>';
+  if(R.notes)h+='<div class="card"><h2>Notes</h2><p class="note">'+esc(R.notes)+'</p></div>';
+  return h;
+}
+function drawStep(cs,t){
+  var pos=Math.max(0,Math.min(cs.length-1,S.pos[R.id]||0)),c=cs[pos],p=c.p,i,h,lab,nPre=R.prep.length;
+  lab=c.pre?'Get ready '+(c.n+1)+' of '+nPre:c.top?'Last bit':'Step '+(c.n+1)+' of '+R.steps.length;
+  h='<div class="stp"><div class="cnt">'+lab+'</div><h2>'+esc(c.top?'Top it':p.t)+'</h2>'
+    +'<div class="whobig '+p.who+'">'+(p.who==='grown'?'&#9888; ':p.who==='kid'?'&#9733; ':'&#9829; ')+whoLabel(p,true)+'</div>'
+    +'<div class="kidline">'+esc(p.kid||p.t)+'</div>';
+  if(!c.pre)h+='<div class="full"><b>For the grown-up:</b> '+(c.top?esc(p.t):stepText(p))+'</div>';
+  if(t[c.k])h+='<div class="done">&#10003; Done</div>';
+  h+='<div class="nav"><button type="button" data-a="back"'+(pos?'':' disabled')+'>&#9664; Back</button>'
+    +(t[c.k]?'<button type="button" data-a="undo">Not done</button>':'<button type="button" class="go" data-a="tick">&#10003; Done</button>')
+    +'<button type="button" data-a="next"'+(pos<cs.length-1?'':' disabled')+'>Next &#9654;</button></div><div class="dots">';
+  for(i=0;i<cs.length;i++)h+='<i class="'+(i===pos?'at':t[cs[i].k]?'on':'')+'"></i>';
+  return h+'</div></div>';
+}
+function drawPick(){
+  var h='<div class="hd"><div class="lab">Recipes</div><h1>What are we cooking?</h1><p>Pick a recipe. Each one scales to feed as many people as you need.</p></div><div class="pick" style="margin-top:14px">',i;
+  for(i=0;i<RECIPES.length;i++)h+='<button type="button" data-r="'+esc(RECIPES[i].id)+'" style="border-left-color:'+esc(RECIPES[i].colour||'#b45309')+'">'+esc(RECIPES[i].title)+'<small>Feeds '+RECIPES[i].serves+(RECIPES[i].contains?'. Contains '+esc(RECIPES[i].contains)+'.':'.')+'</small></button>';
+  app.innerHTML=h+'</div>';
+}
+
+/* ------------------------------ taps ------------------------------ */
+app.addEventListener('click',function(e){
+  var b=up(e.target,'data-r'),a,t,cs,pos,v;
+  if(b){R=find(b.getAttribute('data-r'));try{history.replaceState(null,'','recipes.html?r='+R.id)}catch(x){}$('allr').hidden=RECIPES.length<2;draw();window.scrollTo(0,0);return}
+  if(!R)return;
+  if((b=up(e.target,'data-t'))){t=ticks();a=b.getAttribute('data-t');if(t[a])delete t[a];else t[a]=1;S.sure=0;save(S);draw();return}
+  if(!(b=up(e.target,'data-a')))return;a=b.getAttribute('data-a');
+  cs=cards();pos=Math.max(0,Math.min(cs.length-1,S.pos[R.id]||0));
+  if(a==='f-'||a==='f+'){v=feed()+(a==='f+'?(feed()>=40?5:1):-(feed()>40?5:1));S.feed[R.id]=Math.max(1,Math.min(200,v))}
+  else if(a==='fp')S.feed[R.id]=+b.getAttribute('data-v');
+  else if(a==='m-whole'||a==='m-step')S.mode[R.id]=a.slice(2);
+  else if(a==='reset'){S.sure=1;draw();return}
+  else if(a==='reset2'){S.ticks[R.id]={};S.pos[R.id]=0}
+  else if(a==='back')S.pos[R.id]=pos-1;
+  else if(a==='next')S.pos[R.id]=pos+1;
+  else if(a==='tick'){ticks()[cs[pos].k]=1;if(pos<cs.length-1)S.pos[R.id]=pos+1}
+  else if(a==='undo')delete ticks()[cs[pos].k];
+  S.sure=0;save(S);draw();
+});
+
+/* ------------------------------ start ------------------------------ */
+var m=location.search.match(/[?&]r=([\w-]+)/);
+R=m?find(m[1]):null;
+if(!R&&RECIPES.length===1)R=RECIPES[0];
+$('allr').hidden=!m||RECIPES.length<2;
+fit();window.addEventListener('resize',fit,false);
+draw();
+})();
+</script>
+<script src="pad.js?v=2"></script>
+</body>
+</html>
