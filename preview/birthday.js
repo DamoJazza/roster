@@ -396,7 +396,7 @@ function ruleSet(from,title){
    open   the surprise, one function for each tap. A step can set P.auto
           (ms) to move on by itself; the last one always waits for a tap */
 var LAYERS=[
- {paper:'stripes',say:['This is for N','Everyone else: hands where the toys can see them.'],peek:[{t:'sheep',s:'L',y:78},{t:'moa',s:'R',y:24,line:'Is it cake?'}],
+ {paper:'stripes',say:['This is for N','Everyone else: hands where the toys can see them.'],peek:[{t:'sheep',s:'L',y:71},{t:'moa',s:'R',y:24,line:'Is it cake?'}],
   open:[
    function(){var i,E=[[24,30],[72,24],[40,52],[78,60],[22,74]],h;SND.dim();
      if(!P.gentle)mk('div','dk','',I);say('Who turned the lights off?');
@@ -406,22 +406,22 @@ var LAYERS=[
      say('Oh, good. It’s only us.','Happy birthday, '+P.nm+'. Keep unwrapping.');
      a=peek(I,{t:'sheep',s:'L',y:44});b=peek(I,{t:'walrus',s:'R',y:62,line:'Sorry about the eyes.'});lean(a,150);lean(b,700)}
   ]},
- {paper:'brown',say:['Another layer. Typical.','Somebody has been busy with the tape.'],peek:[{t:'walrus',s:'R',y:78,line:'Good evening.'},{t:'hog',s:'L',y:26}],
+ {paper:'brown',say:['Another layer. Typical.','Somebody has been busy with the tape.'],peek:[{t:'walrus',s:'R',y:71,line:'Good evening.'},{t:'hog',s:'L',y:26}],
   open:ruleSet(0,'House rules for birthdays')},
- {paper:'lights',say:['It’s definitely getting smaller','Probably.'],peek:[{t:'octo',s:'L',y:80,hat:1,line:'Is my hat on straight?'},{t:'sheep',s:'R',y:26}],
+ {paper:'lights',say:['It’s definitely getting smaller','Probably.'],peek:[{t:'octo',s:'L',y:71,hat:1,line:'Is my hat on straight?'},{t:'sheep',s:'R',y:26}],
   open:[
    function(){mk('div','rm',room(0),I);say('How cosy','Nothing strange here at all.');P.auto=3600},
    function(){tf(I.querySelector('.rm'),'rotate(180deg)');SND.turn();say('Ah.','The cats have not noticed.');P.auto=4600},
    function(){tf(I.querySelector('.rm'),'rotate(270deg)');SND.turn();say('Nearly','Somebody hold the sofa.');P.auto=4200},
    function(){var r=I.querySelector('.rm');r.innerHTML=room(1);tf(r,'rotate(360deg)');SND.turn();say('Much better','But who invited them?')}
   ]},
- {paper:'felt',say:['This one feels furry','And it just moved.'],peek:[{t:'hog',s:'R',y:78,line:'Mind the pins.'},{t:'moa',s:'L',y:26,line:'I’m not extinct. I’m shy.'}],
+ {paper:'felt',say:['This one feels furry','And it just moved.'],peek:[{t:'hog',s:'R',y:71,line:'Mind the pins.'},{t:'moa',s:'L',y:26,line:'I’m not extinct. I’m shy.'}],
   open:[
    function(){mk('div','bigt','<div class="munch">'+toy('walrus',{cake:1,hat:1})+'</div>',I);say('Caught!','“This is not what it looks like.”');SND.pow()},
    function(){var k;bunting('HAPPY|BATHDAY');say('“And we made you a banner”');SND.boop();k=peek(I,{t:'moa',s:'L',y:58,line:'I did the spelling.'});lean(k,900)},
    function(){var b=I.querySelector('.bun'),k;b.parentNode.removeChild(b);bunting('HAPPY|TUESDAY');say('“Don’t worry, there’s a spare”');SND.boop();duckAll();k=peek(I,{t:'octo',s:'R',y:58,line:'Is it Tuesday?'});lean(k,900)}
   ]},
- {paper:'sponge',say:['This layer smells of cake','The fridge baked it. No mixing, no oven gloves, no washing up.'],peek:[{t:'sheep',s:'L',y:80,cake:1,line:'Mmf.'},{t:'walrus',s:'R',y:28,hat:2}],
+ {paper:'sponge',say:['This layer smells of cake','The fridge baked it. No mixing, no oven gloves, no washing up.'],peek:[{t:'sheep',s:'L',y:71,cake:1,line:'Mmf.'},{t:'walrus',s:'R',y:28,hat:2}],
   open:(function(){
    var C=['#ffb7d2','#f0bf73','#d8433b','#f0bf73','#fff0dc'],N=6,RW=5,KEYC=20; /* the candle hides under block 20 */
    function build(){var g=mk('div','gr','<div class="hole"></div>',I),i,b,x,y,F={8:'<svg viewBox="0 0 300 300" width="100%" height="100%">'+TOY.sheep.art()+'</svg>',16:'<svg viewBox="0 0 100 100" width="100%" height="100%"><path d="M34 8h30v46q0 8 8 12l12 8q10 10 0 18q-10 8 -22 2l-24 -16q-8 -6 -6 -18z" fill="#8d5bb0"/><path d="M34 14h30v10h-30z" fill="#f6d365"/><path d="M36 40h27" stroke="#f6d365" stroke-width="6"/></svg>',
@@ -444,9 +444,9 @@ var LAYERS=[
     function(e){dig(e);say('Has that sheep been in there all along?');hint('One more go')},
     function(){var q=I.querySelectorAll('.bk'),i,b;for(i=0;i<q.length;i++)add(q[i],'go');b=doc.getElementById('bdcan');if(b)b.style.zIndex='5';say('Found it!','Hold on to that. We need it in space.');SND.pow();hint()}
    ]})()},
- {paper:'news',say:['Oh look, old news','Keep going, you’re doing very well.'],peek:[{t:'walrus',s:'L',y:80,sign:'HAPPY WEDDING'},{t:'octo',s:'R',y:28,line:'Wrong sign, Colonel.'}],
+ {paper:'news',say:['Oh look, old news','Keep going, you’re doing very well.'],peek:[{t:'walrus',s:'L',y:71,sign:'HAPPY WEDDING'},{t:'octo',s:'R',y:28,line:'Wrong sign, Colonel.'}],
   open:ruleSet(3,'More rules. You love a rule.')},
- {paper:'space',say:['Careful with this one','It’s a bit low on air.'],peek:[{t:'moa',s:'R',y:80,hat:1,line:'I looked inside. Wow.'},{t:'hog',s:'L',y:28}],
+ {paper:'space',say:['Careful with this one','It’s a bit low on air.'],peek:[{t:'moa',s:'R',y:71,hat:1,line:'I looked inside. Wow.'},{t:'hog',s:'L',y:28}],
   open:(function(){
    function set(c,g){var q=I.querySelectorAll('.cd'),i,k=I.querySelectorAll('.gau i');for(i=0;i<q.length;i++)q[i].innerHTML=candle(c[i]);for(i=0;i<k.length;i++)k[i].className=i<g?'':'o'}
    return [
@@ -460,7 +460,7 @@ var LAYERS=[
     function(){var k=peek(I,{t:'moa',s:'R',y:66,line:'Aaaah... CHOO!'}),q=I.querySelectorAll('.cr'),i;set([0,0,0],3);lean(k,0);SND.choo();
       add(I.querySelector('.bs'),'blown');for(i=0;i<q.length;i++)tf(q[i],'translate('+(-5-i*3)+'em,'+(i%2?-5:2)+'em) rotate('+(-30-i*22)+'deg)');say('All out!','That counts as a puff.')}
    ]})()},
- {paper:'comic',say:['Meanwhile, in the next layer...',''],peek:[{t:'octo',s:'L',y:80,line:'I’m in this one!'},{t:'sheep',s:'R',y:28,hat:2}],
+ {paper:'comic',say:['Meanwhile, in the next layer...',''],peek:[{t:'octo',s:'L',y:71,line:'I’m in this one!'},{t:'sheep',s:'R',y:28,hat:2}],
   open:(function(){
    function pn(n,a,b,bu,st){var m=I.querySelector('.cm')||mk('div','cm','',I),p=mk('div','pn','<div class="cp"><b>'+a+'</b>'+(b?'<b>'+b+'</b>':'')+'</div><svg viewBox="0 0 500 420">'+COMIC[n](P.color)+'</svg>',m);if(bu)mk('div','bu','<b>'+bu+'</b>',p).setAttribute('style',st);SND.pow()}
    return [
@@ -469,17 +469,17 @@ var LAYERS=[
     function(){pn(2,P.nm+', the Party Warden,','used The Look.','Orderly queue,<br>please.','right:2em;top:15em')},
     function(){pn(3,'Everyone got cake.','Nobody got left out.');mk('div','say','',I).style.display='none'}
    ]})()},
- {paper:'nev',say:['Hang on','Is that ribbon looking at you?'],peek:[{t:'hog',s:'L',y:82,line:'Don’t wake Neville.'},{t:'walrus',s:'R',y:22}],
+ {paper:'nev',say:['Hang on','Is that ribbon looking at you?'],peek:[{t:'hog',s:'L',y:71,line:'Don’t wake Neville.'},{t:'walrus',s:'R',y:22}],
   open:(function(){
    function run(top,ltr,ms){var w=W/U,n=mk('div','nv','<div class="tb"></div><div class="hd">'+toy('nev',{hat:ltr?0:1})+'</div>',I);n.style.top=top+'%';
      var f=ltr?'':' scaleX(-1)',a=ltr?-262:w+2,b=ltr?w+4:-264;tf(n,'translateX('+a+'em)'+f);
      later(function(){n.style.webkitTransition='-webkit-transform '+ms+'ms linear';n.style.transition='transform '+ms+'ms linear';tf(n,'translateX('+b+'em)'+f)},60);SND.creak()}
    return [
-    function(){run(38,true,9500);say('“Sorry. Coming through.”','This is Neville. He keeps draughts out.');P.auto=4600},
+    function(){run(36,true,9500);say('“Sorry. Coming through.”','This is Neville. He keeps draughts out.');P.auto=4600},
     function(){run(58,false,9500);run(74,true,11000);say('“There’s rather a lot of me”','Nobody has ever measured him.');P.auto=6500},
-    function(){var k;say('And that’s Neville','Only one box left now.');k=peek(I,{t:'nev',s:'R',y:86,hat:1,line:'Happy birthday from both ends.'});lean(k,1200)}
+    function(){var k;say('And that’s Neville','Only one box left now.');k=peek(I,{t:'nev',s:'R',y:71,hat:1,line:'Happy birthday from both ends.'});lean(k,1200)}
    ]})()},
- {paper:'gold',say:['The very last one','Probably. Yes. Definitely.'],peek:[{t:'sheep',s:'L',y:80,line:'Shh.'},{t:'octo',s:'R',y:80,line:'You shh.'}],
+ {paper:'gold',say:['The very last one','Probably. Yes. Definitely.'],peek:[{t:'sheep',s:'L',y:71,line:'Shh.'},{t:'octo',s:'R',y:71,line:'You shh.'}],
   open:[
    function(){var A=['nev','sheep','octo','moa','walrus','hog'],i,d,w=W/U,g=Math.min(17.4,w/6.2),x0=w/2-g*3+g/2-12;
      R.querySelector('.warm').style.opacity='1';mk('div','fx','',I);SND.tune();confetti(28);
