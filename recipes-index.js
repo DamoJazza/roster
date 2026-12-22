@@ -1,5 +1,5 @@
 /* Made by tools/recipe-index.js from the recipes-data*.js files. Don't edit by hand. */
-var RECIPE_FILES={"recipes-data-world-asia.js":"3523b1e4","recipes-data-world-euam.js":"ddcefe67","recipes-data-world-mea.js":"58f61a1c","recipes-data-world-pacific.js":"d50018d1","recipes-data-world2-asia.js":"be373ce1","recipes-data-world2-euam.js":"1f8d2aee","recipes-data-world2-mea.js":"34172314","recipes-data-world2-pacific.js":"f0da4775","recipes-data.js":"91717381"};
+var RECIPE_FILES={"recipes-data-world-asia.js":"3523b1e4","recipes-data-world-euam.js":"ddcefe67","recipes-data-world-mea.js":"58f61a1c","recipes-data-world-pacific.js":"d50018d1","recipes-data-world2-asia.js":"be373ce1","recipes-data-world2-euam.js":"4f9333dd","recipes-data-world2-mea.js":"34172314","recipes-data-world2-pacific.js":"f0da4775","recipes-data.js":"91717381"};
 var RECIPE_INDEX=[
 {"id":"gyeran-mari","title":"Korean rolled omelette (gyeran-mari)","cuisine":"Korean","meals":["Breakfast","Sides"],"colour":"#ca8a04","serves":2,"file":"recipes-data-world-asia.js","pre":3,"steps":7,"top":0},
 {"id":"tomato-egg-stir-fry","title":"Tomato and egg stir-fry","cuisine":"Chinese","meals":["Dinner","Lunch"],"colour":"#dc2626","serves":2,"file":"recipes-data-world-asia.js","pre":3,"steps":5,"top":1},

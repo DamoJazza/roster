@@ -106,7 +106,7 @@ RECIPES.push(
   colour:'#78350f',
   allergens:[['dairy',['cmilk','butter','gbutter']],['soy, in some sprinkles: check the label',['sprinkles']]],
   groups:[
-    ['Brigadeiros',[[395,'g','condensed-milk','cmilk','1 can'],[2,'tbsp','cocoa','cocoa','unsweetened'],[0.5,'tbsp','butter','butter','unsalted, soft'],[1,'tsp','vanilla','vanilla','optional'],[null,'','butter','gbutter','extra, for the plate and your hands'],[null,'','chocolate-sprinkles','sprinkles','to coat']]]
+    ['Brigadeiros',[[395,'g','condensed-milk','cmilk','one 395 g can for 14 people'],[2,'tbsp','cocoa','cocoa','unsweetened'],[0.5,'tbsp','butter','butter','unsalted, soft'],[1,'tsp','vanilla','vanilla','optional'],[null,'','butter','gbutter','extra, for the plate and your hands'],[null,'','chocolate-sprinkles','sprinkles','to coat']]]
   ],
   alt:{
     cmilk:{must:'It\u2019s the whole fudge.'},

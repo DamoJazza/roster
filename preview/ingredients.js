@@ -316,7 +316,7 @@ var ING={
 'dried-breadcrumbs':{n:'dried breadcrumbs',aka:[['US','plain breadcrumbs'],['German','Paniermehl']]},
 'vino-seco':{n:'vino seco (dry cooking wine)',aka:[['Spanish','vino seco']],find:'Latin American grocers and online'},
 'raisins':{n:'raisins'},
-'chocolate-sprinkles':{n:'chocolate sprinkles',aka:[['Dutch','hagelslag'],['UK','chocolate vermicelli'],['US (New England)','jimmies']],not:'Not hundreds and thousands, which are tiny coloured balls.'},
+'chocolate-sprinkles':{n:'chocolate sprinkles',aka:[['Dutch','hagelslag'],['UK','chocolate vermicelli'],['New England, US','jimmies']],not:'Not hundreds and thousands, which are tiny coloured balls.'},
 'wholemeal-flour':{n:'wholemeal flour',aka:[['US','whole wheat flour']],tip:'Gemma Stafford uses a fine-ground one; in Ireland a coarser wholemeal is usual.'},
 'buttermilk':{n:'buttermilk',tip:'Sold in cartons in the chilled section of most supermarkets.'},
 'chorizo':{n:'chorizo sausages',aka:[['Portuguese','chouri\u00e7o'],['Spanish','chorizo']],not:'Spanish-style cured chorizo slices into neat coins; raw Mexican-style chorizo is soft and crumbles.',tip:'Some are spicy: pick a mild one for kids.'},
