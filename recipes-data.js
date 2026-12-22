@@ -37,6 +37,15 @@
      ahead     making it the day before: [[when, what], ...]
      leave     spices or things to leave out, and why
      notes     a closing note
+     allergens [[name, [keys]], ...]: which ingredients carry each allergen,
+               so the allergen line follows swaps and skips
+     alt       "Haven't got it?" for an ingredient, by its key:
+                 skip  what changes if you leave it out (it can be skipped)
+                 must  why it can't be skipped (no Skip offered)
+                 swaps [{n: what to use, r: amount per 1 of the original
+                        (leave out for no amount), u: its unit, note,
+                        contains: [allergens it brings], src: where the
+                        swap comes from}]
    These are cooking notes for a family: amounts are a guide, so taste.
    ===================================================================== */
 var RECIPES=[
@@ -57,6 +66,33 @@ var RECIPES=[
     ['Ground spices',[[2,'tbsp','Kashmiri chilli powder','chilli'],[1.5,'tbsp','ground coriander','corpow'],[2,'tsp','ground cumin','cumin'],[1,'tsp','turmeric','turmeric']]],
     ['To finish',[[2,'tbsp','kasuri methi (dried fenugreek leaves)','methi'],[1,'tbsp','garam masala','garam'],[null,'','Fresh coriander','coriander'],[null,'','A few dried chillies, if you like','drychilli']]]
   ],
+  allergens:[['cashews',['cashew']],['dairy',['butter','cream']]],
+  alt:{
+    roma:{must:'The sauce is built on them.',swaps:[{n:'canned tomatoes',r:0.9,u:'g',note:'Add them at step 7 instead of grilling them. You lose some of the BBQ char.',src:'Reluctant Gourmet: about one 410 g can for 450 g fresh'}]},
+    palermo:{must:'They make the sweet, smoky base of the sauce.',swaps:[{n:'red capsicum, blistered the same way',note:'Same job, a little less sweet.'}]},
+    butter:{must:'You need some fat to cook the spices and onions.',swaps:[{n:'ghee',note:'Still dairy.',contains:['dairy']},{n:'neutral oil, such as canola',note:'No dairy, a little less rich.'}]},
+    onion:{must:'The onions give the sauce its body.'},
+    garlic:{skip:'The sauce tastes a little flatter.',swaps:[{n:'garlic powder',note:'Use \u215b tsp for each clove you would have used.',src:'McCormick'}]},
+    ginger:{skip:'The sauce loses a little warmth.',swaps:[{n:'ground ginger',note:'Use \u00bc tsp for each tablespoon of grated ginger. Start with less, since sources differ.',src:'US VA spice table; McCormick'}]},
+    cashew:{skip:'The sauce is thinner. To keep it creamy without nuts, add more cream.',swaps:[{n:'blanched almonds',note:'Soak and blend them the same way.',contains:['almonds (tree nuts)'],src:'Veg Recipes of India; Sinfully Spicy'}]},
+    cream:{skip:'The sauce is less rich.',swaps:[{n:'coconut milk',r:1,u:'ml',note:'No dairy in this part.',src:'McCormick: coconut milk swaps 1 for 1 in curries'}]},
+    salt:{must:'Salt is what makes the spices taste right. Season to taste.'},
+    sugar:{skip:'Only needed if the sauce tastes sharp.'},
+    campari:{skip:'Fewer chunks in the curry.',swaps:[{n:'cherry tomatoes, blistered whole'}]},
+    capsicum:{skip:'Fewer chunks in the curry.',swaps:[{n:'capsicum of any colour'}]},
+    cardamom:{skip:'A little less fragrant.',swaps:[{n:'ground cardamom',r:1/12,u:'tsp',note:'Stir it in with the ground spices at step 6.',src:'McCormick; US VA spice table: 12 pods make 1 tsp'}]},
+    cloves:{skip:'A little less warm.',swaps:[{n:'ground cloves',r:1/12,u:'tsp',note:'Stir it in with the ground spices at step 6.',src:'McCormick: 3 cloves make \u00bc tsp'}]},
+    cinnamon:{skip:'A little less warm.',swaps:[{n:'ground cinnamon',r:1,u:'tsp',note:'Stir it in with the ground spices at step 6.',src:'McCormick; US VA spice table: a 4 cm stick makes 1 tsp'}]},
+    bay:{skip:'Hardly any change.'},
+    chilli:{skip:'The curry is paler and milder.',swaps:[{n:'paprika',r:1,u:'tbsp',note:'Same amount. Gentle heat, good colour.',src:'Piping Pot Curry'}]},
+    corpow:{skip:'The sauce tastes flatter.'},
+    cumin:{skip:'A little less earthy.'},
+    turmeric:{skip:'The colour is paler.'},
+    methi:{skip:'There is no real swap for it, so just leave it out.',src:'Indian Healthy Recipes; Veg Recipes of India'},
+    garam:{skip:'A little less fragrant at the end.'},
+    coriander:{skip:'No green on top.'},
+    drychilli:{skip:'No crunchy chilli on top.'}
+  },
   prep:[
     {t:'Measure the spices',use:[['cardamom',1],['cloves',1],['cinnamon',1],['bay',1],['chilli',1],['corpow',1],['cumin',1],['turmeric',1],['methi',1],['garam',1]],kid:'Put the whole spices in one bowl, the ground spices in another, and the finishing spices in a third. Use the list for the amounts.',who:'kid'},
     {t:'Pick the coriander',use:[['coriander',1]],kid:'Wash the coriander and pick off the leaves. Put them in a little bowl for the top.',who:'kid'},
@@ -108,6 +144,11 @@ var RECIPES=[
     ['You need',[[null,'','Pork skin','skin'],[null,'','Salt, for the water and for rubbing','csalt'],[null,'','A little oil','coil']]],
     ['Gear',[[null,'','A big pot','pot'],[null,'','A cooling rack on a baking tray','rack'],[null,'','Paper towels','towels'],[null,'','A spoon or a blunt knife for scraping','scraper']]]
   ],
+  alt:{
+    skin:{must:'The crackling is the skin.'},
+    csalt:{must:'The salt draws out moisture and seasons it.'},
+    coil:{skip:'It may bubble a little less evenly.'}
+  },
   prep:[
     {t:'Set up the rack',use:[['rack',1]],kid:'Find a cooling rack and a baking tray, and sit the rack on the tray.',who:'kid'},
     {t:'Get the salt and oil ready',use:[['csalt',1],['coil',1]],kid:'Put some salt and a little oil in two small bowls, ready for later.',who:'kid'}

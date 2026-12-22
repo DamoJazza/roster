@@ -136,6 +136,21 @@ html.fit .pick button{font-size:32px;padding:24px}html.fit .pick small{font-size
 html.fit .need .nt{font-size:28px;padding:16px 18px;border-radius:20px;margin-top:10px}html.fit .need .nt .bx{width:46px;height:46px;line-height:40px;font-size:28px;border-radius:12px}
 .scl{position:fixed;right:10px;top:64px;z-index:40;background:#1c1917;color:#fbbf24;font-weight:900;font-size:15px;padding:6px 12px;border-radius:99px;box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none}
 html.fit .scl{font-size:24px;padding:10px 20px;right:16px;top:96px}
+.ir{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:stretch;-webkit-align-items:stretch;align-items:stretch}.ir .tk{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0}
+.ab{-webkit-flex:none;flex:none;margin:6px 0 0 6px;border:2px solid #e7e5e4;background:#ffffff;color:#78716c;border-radius:12px;padding:4px 10px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}.ab.on{background:#fef3c7;border-color:#f59e0b;color:#92400e}
+.miss{margin-top:10px;font-size:15px;color:#78716c}.miss span{margin-right:6px}.miss .ab{margin:4px 6px 0 0}
+.ov{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(28,25,23,.55);z-index:60;overflow:auto;padding:30px 14px}
+.ovc{background:#ffffff;max-width:640px;margin:0 auto;border-radius:24px;padding:20px 20px 16px;text-align:left}
+.ovl{font-size:13px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;color:#b45309}.ovc h2{margin:2px 0 12px;font-size:24px}
+.ob{display:block;width:100%;text-align:left;background:#fafaf9;border:2px solid #e7e5e4;border-radius:16px;padding:12px 14px;margin:8px 0 0;font:inherit;color:#1c1917;cursor:pointer}.ob.on{background:#ecfdf5;border-color:#6ee7b7}
+.ob b{display:block;font-size:19px}.ob small{display:block;font-size:15px;color:#57534e;margin-top:2px}.ob small.src{color:#a8a29e;font-size:13px}
+.must{margin-top:10px;background:#fee2e2;color:#991b1b;border-radius:14px;padding:10px 14px;font-size:16px}
+.ovn{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-pack:end;-webkit-justify-content:flex-end;justify-content:flex-end;margin-top:14px}
+.hb2{border:0;border-radius:14px;padding:12px 20px;margin-left:8px;font:inherit;font-size:17px;font-weight:900;background:#e7e5e4;color:#1c1917;cursor:pointer}.hb2.go{background:#1c1917;color:#fbbf24}
+.alg.ok{background:#dcfce7;color:#166534}
+html.fit .ab{font-size:20px;padding:8px 16px;border-radius:16px}html.fit .miss{font-size:22px}
+html.fit .ovc{max-width:900px;padding:30px 30px 24px;border-radius:32px}html.fit .ovl{font-size:20px}html.fit .ovc h2{font-size:38px}
+html.fit .ob{padding:18px 22px;border-radius:22px}html.fit .ob b{font-size:28px}html.fit .ob small{font-size:22px}html.fit .ob small.src{font-size:19px}html.fit .must{font-size:23px;padding:16px 20px}html.fit .hb2{font-size:26px;padding:18px 30px}
 .uses{display:block;font-size:14px;color:#57534e;margin-top:3px}.uses b{color:#1c1917}
 html.fit .need{padding:16px 22px;border-radius:22px}html.fit .need .nl{font-size:19px}html.fit .need li{font-size:28px;padding:7px 0}html.fit .need .nn{font-size:24px}html.fit .uses{font-size:21px}
 @media (max-width:560px){.hd h1{font-size:24px}.stp h2{font-size:28px}.stp .kidline{font-size:22px}.nav button{font-size:19px;min-height:64px}.box .big{font-size:22px}}
@@ -149,7 +164,7 @@ html.fit .need{padding:16px 22px;border-radius:22px}html.fit .need .nl{font-size
   <div class="top"><a class="hb" href="./">&#8962; Home</a><a class="hb" href="recipes.html" id="allr" hidden>All recipes</a></div>
   <div id="app"></div>
 </div>
-<script src="recipes-data.js?v=3"></script>
+<script src="recipes-data.js?v=4"></script>
 <script>
 (function(){
 'use strict';
@@ -157,7 +172,7 @@ var K='family-recipes',app=document.getElementById('app');
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function up(el,attr){while(el&&el!==document&&el.getAttribute){if(el.getAttribute(attr)!==null)return el;el=el.parentNode}return null}
-function load(){var o;try{o=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}if(!o||typeof o!=='object')o={};if(!o.feed)o.feed={};if(!o.ticks)o.ticks={};if(!o.mode)o.mode={};if(!o.pos)o.pos={};return o}
+function load(){var o;try{o=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}if(!o||typeof o!=='object')o={};if(!o.feed)o.feed={};if(!o.ticks)o.ticks={};if(!o.mode)o.mode={};if(!o.pos)o.pos={};if(!o.alt)o.alt={};return o}
 function save(o){try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}}
 function fit(){
   var w=window.innerWidth,h=window.innerHeight,f=h>w*1.2&&w>=700,z=f?Math.max(0.8,Math.min(2.4,w/1080)):1,c=document.documentElement;
@@ -198,6 +213,40 @@ function whoLabel(p,big){
   return 'Do it together';
 }
 function water(){return R.water?qty(R.water[0],R.water[1],f()):''}
+/* HAVEN'T GOT IT?: a swap or a skip for a missing ingredient (see "alt"
+   in recipes-data.js). The choice is saved per recipe, shows on every step
+   that uses the ingredient, and the allergen line follows it. */
+var OPEN=null;
+function altOf(k){return R.alt&&R.alt[k]||null}
+function choice(k){var c=S.alt[R.id];return c&&c[k]!==undefined?c[k]:null}
+function swapOf(k){var c=choice(k),A=altOf(k);return c!==null&&c!=='skip'&&A&&A.swaps?A.swaps[c]||null:null}
+function contNow(){
+  if(!R.allergens)return R.contains||'';
+  var out=[],i,j,k,c,sw,A=R.allergens;
+  function add(x){for(var q=0;q<out.length;q++)if(out[q]===x)return;out.push(x)}
+  for(i=0;i<A.length;i++)for(j=0;j<A[i][1].length;j++){k=A[i][1][j];c=choice(k);if(c===null){add(A[i][0]);break}}
+  for(k in (S.alt[R.id]||{})){sw=swapOf(k);if(sw&&sw.contains)for(j=0;j<sw.contains.length;j++)add(sw.contains[j])}
+  if(!out.length)return '';
+  return out.length===1?out[0]:out.slice(0,-1).join(', ')+' and '+out[out.length-1];
+}
+function algLine(){var c=contNow();if(c)return '<span class="alg">Contains '+esc(c)+'</span>';return R.allergens?'<span class="alg ok">None of the listed allergens</span>':''}
+/* an ingredient as it is now: [amount text, name html] */
+function itemNow(k,it,share,a){
+  var c=choice(k),sw=swapOf(k);
+  if(c==='skip')return ['','<s>'+esc(it[2])+'</s> <i>(skipped)</i>'];
+  if(sw)return [sw.r!==undefined&&it[0]!==null?qty(it[0]*share*sw.r,sw.u,a):'',esc(sw.n)+' <i>(instead of '+esc(it[2])+')</i>'];
+  return null;
+}
+function panel(){
+  var it=ing(OPEN),A=altOf(OPEN),c=choice(OPEN),h,i,sw,amt;if(!it||!A)return '';
+  h='<div class="ov"><div class="ovc"><div class="ovl">Haven&rsquo;t got it?</div><h2>'+esc(it[2])+'</h2>';
+  if(A.swaps)for(i=0;i<A.swaps.length;i++){sw=A.swaps[i];amt=sw.r!==undefined&&it[0]!==null?qty(it[0]*sw.r,sw.u,f())+' ':'';
+    h+='<button type="button" class="ob'+(c===i?' on':'')+'" data-ac="sw" data-i="'+i+'"><b>'+(c===i?'&#10003; Using ':'Use ')+esc(amt+sw.n)+'</b>'+(sw.note?'<small>'+esc(sw.note)+'</small>':'')+(sw.src?'<small class="src">From '+esc(sw.src)+'</small>':'')+'</button>'}
+  if(A.skip)h+='<button type="button" class="ob'+(c==='skip'?' on':'')+'" data-ac="skip"><b>'+(c==='skip'?'&#10003; Skipped':'Skip it')+'</b><small>'+esc(A.skip)+'</small>'+(A.src?'<small class="src">From '+esc(A.src)+'</small>':'')+'</button>';
+  if(A.must)h+='<div class="must"><b>Can&rsquo;t skip this one.</b> '+esc(A.must)+'</div>';
+  h+='<div class="ovn">'+(c!==null?'<button type="button" class="hb2" data-ac="orig">Use the original</button>':'')+'<button type="button" class="hb2 go" data-ac="close">Done</button></div></div></div>';
+  return h;
+}
 /* STEP INGREDIENTS: what each step uses, scaled to the Feed number (see
    "use" in recipes-data.js). A step that uses part of an ingredient shows
    its own share, so the shares add up to the ingredient list's total. */
@@ -238,6 +287,7 @@ function useList(p){
   for(i=0;i<u.length;i++){x=u[i];
     if(x[0]==='water'&&R.water){out.push('<b>'+water()+'</b> water');continue}
     it=ing(x[0]);if(!it){out.push(esc(x[0]));continue}
+    if((amt=itemNow(x[0],it,x[1]||0,a))){if(x[1]===0||x[1]===null)amt[0]='';out.push((amt[0]?'<b>'+amt[0]+'</b> ':'')+amt[1]+(x[1]&&x[1]<1&&amt[0]?' <i>('+shareWords(x[1])+')</i>':'')+(x[1]===0?' <i>('+esc(x[2]||'from earlier')+')</i>':''));continue}
     if(x[1]===0){out.push(esc(it[2])+' <i>('+esc(x[2]||'from earlier')+')</i>');continue}
     if(x[1]===null){out.push(esc(it[2])+' <i>('+esc(x[2]||'the recipe doesn\u2019t say how much')+')</i>');continue}
     amt=it[0]===null?'':x[1]<1?splitAmt(x,it,a):qty(it[0]*x[1],it[1],a);
@@ -252,7 +302,10 @@ function needBox(p,pre,ck){var L=useList(p),t=ticks(),i,k,n=0,h='';if(!L)return 
   if(!L.length)return '<div class="need"><div class="nl">'+(pre?'Get these ready':'You need for this step')+'</div><div class="nn">Nothing new for this step.</div></div>';
   for(i=0;i<L.length;i++){k='n'+ck+'_'+i;if(t[k])n++;
     h+='<button type="button" class="nt'+(t[k]?' on':'')+'" data-t="'+k+'"><span class="bx">'+(t[k]?'&#10003;':'')+'</span><span class="tx">'+L[i]+'</span></button>'}
-  return '<div class="need"><div class="nl">'+(pre?'Get these ready':'You need for this step')+' &middot; '+n+' of '+L.length+' ticked</div>'+h+'</div>'}
+  var ch='',u=p.use||[],seen={};for(i=0;i<u.length;i++){k=u[i][0];if(typeof k==='string'&&altOf(k)&&!seen[k]&&ing(k)){seen[k]=1;ch+='<button type="button" class="ab'+(choice(k)!==null?' on':'')+'" data-alt="'+k+'">'+esc(shortName(ing(k)[2]))+'</button>'}}
+  if(ch)ch='<div class="miss"><span>Haven&rsquo;t got something?</span>'+ch+'</div>';
+  return '<div class="need"><div class="nl">'+(pre?'Get these ready':'You need for this step')+' &middot; '+n+' of '+L.length+' ticked</div>'+h+ch+'</div>'}
+function shortName(n){return n.replace(/,.*$/,'').replace(/\s*\(.*$/,'')}
 function usesLine(p){var L=useList(p);return L&&L.length?'<span class="uses">'+L.join(' &middot; ')+'</span>':''}
 function stepText(p){return esc(p.d||p.t||'').replace('{water}',water())}
 
@@ -262,7 +315,7 @@ function draw(){
   var t=ticks(),cs=cards(),done=0,i,h='',fd=feed(),P=[10,20,30,40,60];
   for(i=0;i<cs.length;i++)if(t[cs[i].k])done++;
   h+='<div class="hd"><div class="lab">Recipe</div><h1>'+esc(R.title)+'</h1><p>'+esc(R.blurb)+'</p>'
-    +(R.contains?'<span class="alg">Contains '+esc(R.contains)+'</span>':'')
+    +algLine()
     +'<div class="boxes">';
   /* the Feed and per-person boxes show only for a recipe with amounts */
   if(R.serves){h+='<div class="box"><div class="bl" style="color:#fbbf24">Feed</div><div class="feedrow"><button type="button" data-a="f-" aria-label="Fewer people">&#8722;</button><b>'+fd+'</b><button type="button" data-a="f+" aria-label="More people">+</button></div><div class="pres">';
@@ -272,13 +325,14 @@ function draw(){
   h+='<div class="box"><div class="bl" style="color:#fda4af">Cooking progress</div><div class="big">'+Math.round(done*100/cs.length)+'%</div><div class="bar"><i style="width:'+Math.round(done*100/cs.length)+'%"></i></div><small>'+done+' of '+cs.length+' jobs ticked</small></div>'
     +'</div></div>';
   /* step by step keeps the header small, so the big step shows without scrolling */
-  if(mode()==='step')h='<div class="hd"><div class="lab">Recipe &middot; '+(R.serves?'feeds '+fd+' &middot; ':'')+done+' of '+cs.length+' jobs done</div><h1>'+esc(R.title)+'</h1>'+(R.contains?'<span class="alg">Contains '+esc(R.contains)+'</span>':'')+'</div>';
+  if(mode()==='step')h='<div class="hd"><div class="lab">Recipe &middot; '+(R.serves?'feeds '+fd+' &middot; ':'')+done+' of '+cs.length+' jobs done</div><h1>'+esc(R.title)+'</h1>'+algLine()+'</div>';
   h+='<div class="tabs"><button type="button" data-a="m-whole"'+(mode()==='whole'?' class="on"':'')+'>Whole recipe</button><button type="button" data-a="m-step"'+(mode()==='step'?' class="on"':'')+'>Step by step</button><span class="sp"></span>'
     +(S.sure?'<button type="button" class="rs" data-a="reset2">Tap again to clear the ticks</button>':'<button type="button" class="rs" data-a="reset">Clear ticks</button>')+'</div>';
   /* SCALE LABEL: always on screen, so a wrong Feed number is easy to spot.
      Left off a recipe with no amounts. */
   if(R.serves)h+='<div class="scl">Feeding '+fd+' &middot; '+(Math.round(f()*100)/100)+'x</div>';
   h+=mode()==='step'?drawStep(cs,t):drawWhole(cs,t);
+  if(OPEN)h+=panel();
   app.innerHTML=h;
 }
 function drawWhole(cs,t){
@@ -286,7 +340,8 @@ function drawWhole(cs,t){
   for(i=0;i<R.groups.length;i++){g=R.groups[i];if(i===0||i===half)h+=(i?'</div>':'')+'<div>';
     h+='<h3>'+esc(g[0])+'</h3>';
     for(j=0;j<g[1].length;j++){it=g[1][j];k='i'+i+'_'+j;
-      h+='<button type="button" class="tk'+(t[k]?' on':'')+'" data-t="'+k+'"><span class="bx">'+(t[k]?'&#10003;':'')+'</span><span class="tx">'+(it[0]!==null?'<span class="q">'+qty(it[0],it[1],a)+'</span> ':'')+esc(it[2])+'</span></button>'}}
+      var nw=it[3]?itemNow(it[3],it,1,a):null,ab=it[3]&&altOf(it[3])?'<button type="button" class="ab'+(nw?' on':'')+'" data-alt="'+it[3]+'">'+(nw?'Changed':'Haven&rsquo;t got it?')+'</button>':'';
+      h+='<div class="ir"><button type="button" class="tk'+(t[k]?' on':'')+'" data-t="'+k+'"><span class="bx">'+(t[k]?'&#10003;':'')+'</span><span class="tx">'+(nw?(nw[0]?'<span class="q">'+nw[0]+'</span> ':'')+nw[1]:(it[0]!==null?'<span class="q">'+qty(it[0],it[1],a)+'</span> ':'')+esc(it[2]))+'</span></button>'+ab+'</div>'}}
   h+='</div></div></div>';
   h+='<div class="card"><h2>Method checklist</h2>';
   for(i=0;i<cs.length;i++){it=cs[i];
@@ -327,6 +382,10 @@ app.addEventListener('click',function(e){
   var b=up(e.target,'data-r'),a,t,cs,pos,v;
   if(b){R=find(b.getAttribute('data-r'));try{history.replaceState(null,'','recipes.html?r='+R.id)}catch(x){}$('allr').hidden=RECIPES.length<2;draw();window.scrollTo(0,0);return}
   if(!R)return;
+  if((b=up(e.target,'data-alt'))){OPEN=b.getAttribute('data-alt');draw();return}
+  if((b=up(e.target,'data-ac'))){a=b.getAttribute('data-ac');if(!S.alt[R.id])S.alt[R.id]={};
+    if(a==='sw')S.alt[R.id][OPEN]=+b.getAttribute('data-i');else if(a==='skip')S.alt[R.id][OPEN]='skip';else if(a==='orig')delete S.alt[R.id][OPEN];else OPEN=null;
+    save(S);draw();return}
   if((b=up(e.target,'data-t'))){t=ticks();a=b.getAttribute('data-t');if(t[a])delete t[a];else t[a]=1;S.sure=0;save(S);draw();return}
   if(!(b=up(e.target,'data-a')))return;a=b.getAttribute('data-a');
   cs=cards();pos=Math.max(0,Math.min(cs.length-1,S.pos[R.id]||0));
