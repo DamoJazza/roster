@@ -307,6 +307,7 @@ var CSS=''
 +'.bdk .bb{position:absolute;top:17em;width:40em;opacity:0;transition:opacity .3s .7s}.bdk.L .bb{left:2em;text-align:left}.bdk.R .bb{right:2em;text-align:right}.bdk.in .bb{opacity:1}.bdk.out .bb{transition:opacity .1s;opacity:0}'
 +'.bdk .bb b{display:inline-block;font-size:3.5em;line-height:1.2;padding:.5em .8em;border-radius:.8em;background:#fff;color:#1d2633;text-align:left;box-shadow:0 .15em 0 rgba(0,0,0,.25);font-family:sans-serif;font-weight:800}'
 +'.bdk .bb.sg b{background:#f3e0b5;border:.14em solid #8a5a2b;border-radius:.2em;transform:rotate(-4deg);font-weight:900;text-align:center}'
++'#bds .eep{position:absolute;z-index:45;width:40em;margin:-6em 0 0 -20em;pointer-events:none;animation:bdpop .4s ease-out both}#bds .eep b{font-size:8em;font-weight:900;color:#ffd54f;text-shadow:0 .06em 0 #8c3f2d}'
 /* scenes */
 +'#bds .dk{position:absolute;left:0;top:0;right:0;bottom:0;background:#0a0616;opacity:0;animation:bddim 1s ease-out both}@keyframes bddim{0%{opacity:0}100%{opacity:.93}}'
 +'#bds .ey{position:absolute;width:20em;height:9em;margin-left:-10em;animation:bdblink 4.6s linear infinite}@keyframes bdblink{0%,44%,50%,100%{transform:scaleY(1)}47%{transform:scaleY(.06)}}'
@@ -355,7 +356,7 @@ function hint(t){var h=I.querySelector('.tap');if(h)h.parentNode.removeChild(h);
 function peek(par,o){
   var k=mk('div','bdk '+o.s,'<div class="ps"><div class="pt">'+toy(o.t,o)+'</div></div><div class="pw">'+paws(TOY[o.t].paw)+'</div>'
     +(o.line||o.sign?'<div class="bb'+(o.sign?' sg':'')+'"><b>'+(o.sign||o.line)+'</b></div>':''),par);
-  k.style.top=o.y+'%';return k}
+  k.style.top=o.y+'%';k.setAttribute('data-toy','1');return k}
 function lean(k,ms){later(function(){add(k,'gr');SND.boop()},ms);later(function(){add(k,'in');SND.creak()},ms+650)}
 function duck(k){if(!k)return;if(k.className.indexOf(' gr')>=0&&k.className.indexOf(' out')<0)SND.duck();k.className=k.className.replace(/ (in|gr)\b/g,'')+' out'}
 function duckAll(){var q=I.querySelectorAll('.bdk'),i;for(i=0;i<q.length;i++)duck(q[i])}
@@ -501,6 +502,7 @@ function letter(){
 }
 
 /* ---------------------------- RUNNING IT ---------------------------- */
+var EEP=['Eep!','Oi!','Boing!','Squeak!','Rude!'];   /* what a toy says when it's tapped */
 var GAP=650;   /* ms that must pass between two taps for both to count */
 function wipe(){clearT();I.innerHTML=''}
 function wrap(i){
@@ -519,13 +521,14 @@ function wrap(i){
     (function turn(){var o=d[n++%d.length];k=peek(I,o);lean(k,n===1?900:200);(function(k){later(function(){duck(k)},7200);later(function(){if(k.parentNode)k.parentNode.removeChild(k)},8200)})(k);later(turn,8600)})();
   }catch(e){if(!I.querySelector('.par'))mk('div','say','<b>Another layer!</b><i>Tap to unwrap</i>',I)}
 }
-function tear(){
-  var L=LAYERS[P.i],s=66-P.i*(38/(LAYERS.length-1)),par,h,i,c,q;
+function tear(e){
+  var hit=e&&up(e.target,'data-toy',R),L=LAYERS[P.i],s=66-P.i*(38/(LAYERS.length-1)),par,h,i,c,q;
   clearT();duckAll();SND.rip();P.mode='in';P.b=0;P.at=now();
   /* clear the wrapped parcel, keep the ducking toys for a moment */
   q=I.querySelectorAll('.par,.say,.tap,.cnt');for(i=0;i<q.length;i++)q[i].parentNode.removeChild(q[i]);
   q=I.querySelectorAll('.bdk');for(i=0;i<q.length;i++)(function(k){later(function(){if(k.parentNode)k.parentNode.removeChild(k)},600)})(q[i]);
   beat(null);
+  if(hit)try{h=mk('div','eep','<b>'+EEP[P.i%EEP.length]+'</b>',I);h.style.left=e.clientX+'px';h.style.top=e.clientY+'px';(function(h){later(function(){if(h.parentNode)h.parentNode.removeChild(h)},1100)})(h)}catch(x){}
   try{for(i=0;i<2;i++){h=mk('div','half',paper(L.paper,P.color,i?'R':'L'),I);h.style.width=h.style.height=s+'em';h.style.left=(W/2-s*U/2)+'px';h.style.top=(H/2-s*U/2+4*U)+'px';
       (function(h,d){later(function(){tf(h,'translate('+(d*70)+'em,60em) rotate('+(d*75)+'deg)');h.style.opacity='0'},40);later(function(){if(h.parentNode)h.parentNode.removeChild(h)},1150)})(h,i?1:-1)}
     crumbs(W/2,H/2,12,['#fff',P.color,'#ffd54f','#e4574c'])}catch(e){}
@@ -539,7 +542,7 @@ function beat(e){
 function safeLetter(){try{P.opened()}catch(e){}try{R.querySelector('.warm').style.opacity='1';letter()}catch(e){wipe();P.mode='end';mk('div','say','<b>Happy birthday, '+P.nm+'!</b><i>'+esc(card(P.id,P.name))+'</i>',I);mk('div','tap','<b>Tap the X to close</b>',I)}}
 function step(e){
   if(!R)return;
-  if(P.mode==='wrap')tear();
+  if(P.mode==='wrap')tear(e);
   else if(P.mode==='in'){if(P.b<LAYERS[P.i].open.length)beat(e);else if(P.i<LAYERS.length-1)wrap(P.i+1);else safeLetter()}
 }
 function tapped(e){
