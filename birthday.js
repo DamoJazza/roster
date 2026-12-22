@@ -277,7 +277,7 @@ function candle(lit){return '<svg viewBox="0 0 40 130" width="100%" height="100%
    (1em = 10 px on the fridge) and scales to any other screen. */
 var CSS=''
 +'#bds,#bdp{position:fixed;left:0;top:0;right:0;bottom:0;overflow:hidden;z-index:9000;color:#fff;font-family:sans-serif;font-weight:800;text-align:center;line-height:1.25;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}'
-+'#bds *,#bdp *,#hbday *,#bdh *{box-sizing:border-box}'
++'#bds *,#bdp *,#hbday *,#bdh *{box-sizing:border-box}#bds button,#bdp button{font-size:inherit;line-height:1.25;cursor:pointer}'
 +'#bds{background:#2a1b45;background:-webkit-linear-gradient(top,#1b1236 0%,#3a2459 70%,#2b1a40 70.2%,#1c102b 100%);background:linear-gradient(to bottom,#1b1236 0%,#3a2459 70%,#2b1a40 70.2%,#1c102b 100%);cursor:pointer}'
 +'#bds .warm{position:absolute;left:0;top:0;right:0;bottom:0;opacity:0;transition:opacity 1.6s;background:#ffe3b0;background:-webkit-linear-gradient(top,#ffd27a 0%,#ffeccb 70%,#d99a5b 70.2%,#b9773c 100%);background:linear-gradient(to bottom,#ffd27a 0%,#ffeccb 70%,#d99a5b 70.2%,#b9773c 100%)}'
 +'#bds .in,#bds .fx{position:absolute;left:0;top:0;right:0;bottom:0}#bds .fx{pointer-events:none;overflow:hidden}'
@@ -345,7 +345,8 @@ function pre(c){
 }
 
 /* ----------------------------- THE STAGE ----------------------------- */
-var R=null,I=null,P=null,T=[],W=0,H=0,U=10;
+/* it sits beside the page, not inside it, so Home's own zoom and hiding rules never touch it */
+var HOST=root,R=null,I=null,P=null,T=[],W=0,H=0,U=10;
 function later(fn,ms){var t=setTimeout(function(){if(R)try{fn()}catch(e){}},ms);T.push(t);return t}
 function clearT(){var i;for(i=0;i<T.length;i++)clearTimeout(T[i]);T=[]}
 function size(){W=window.innerWidth||1080;H=window.innerHeight||1920;U=Math.min(W/108,H/170);if(R)R.style.fontSize=U+'px'}
@@ -557,6 +558,12 @@ function tapped(e){
 function stop(){
   var d=P&&P.done;clearT();if(R&&R.parentNode)R.parentNode.removeChild(R);R=I=null;clearInterval(idle);
   if(P&&!P.test)track(function(g){g.run=0});P=null;paintHome();if(d)d()}
+/* a keyboard or remote works too: Enter, Space or the right arrow is a tap, Esc closes */
+doc.addEventListener('keydown',function(e){
+  var k=e.keyCode;if(!R||!P||(k!==13&&k!==32&&k!==39&&k!==27))return;
+  e.preventDefault();e.stopPropagation();if(k===27){stop();return}
+  if(P.mode!=='end')tapped({target:R,clientX:0,clientY:0});
+},true);
 /* change the saved present, if there still is one */
 function track(f){var o=get();if(o.gift){f(o.gift);put(o)}}
 var idle=null;
@@ -566,7 +573,7 @@ function play(o){
     keep:function(){if(!P.test)track(function(g){g.i=P.i;g.run=now()})},
     opened:function(){if(!P.test)track(function(g){if(!g.opened)g.opened=now()})}};
   R=mk('div',P.gentle?'gentle':'','<div class="warm"></div><div class="in"></div><button type="button" class="x" data-x="1" aria-label="Close"><b>&#215;</b></button>'+(P.test?'<div class="try"><b>Trying it out</b></div>':''),null);
-  R.id='bds';size();root.appendChild(R);I=R.querySelector('.in');
+  R.id='bds';size();HOST.appendChild(R);I=R.querySelector('.in');
   R.addEventListener('click',tapped,false);ctx();
   /* left alone for ten minutes: close, keeping the place */
   clearInterval(idle);idle=setInterval(function(){if(P&&now()-P.seen>600000)stop()},20000);
@@ -635,7 +642,7 @@ function editor(id){
 }
 function setGift(id,from){var o=get();o.gift={id:id,from:from,i:0,run:0,opened:0};put(o)}
 function setup(){
-  if(Q)close();note='';size();Q=mk('div','','',null);Q.id='bdp';Q.style.fontSize=U+'px';root.appendChild(Q);root.className+=' bdopen';panel();
+  if(Q)close();note='';size();Q=mk('div','','',null);Q.id='bdp';Q.style.fontSize=U+'px';HOST.appendChild(Q);root.className+=' bdopen';panel();
   Q.addEventListener('click',function(e){
     var b=up(e.target,'data-q',Q),a,id,o,s,p,k;if(!b)return;a=b.getAttribute('data-q');id=b.getAttribute('data-id');o=get();s=S();
     if(a==='x'){close();return}
@@ -665,7 +672,7 @@ function start(){
   }
   window.addEventListener('resize',function(){size();if(Q)Q.style.fontSize=U+'px'},false);
 }
-window.Birthday={setup:setup,play:play,busy:function(){return !!R||!!Q},_:{LAYERS:LAYERS,get:get,put:put,state:function(){return P},gap:function(g){GAP=g}}};
+window.Birthday={setup:setup,play:play,busy:function(){return !!R||!!Q},_:{LAYERS:LAYERS,get:get,put:put,state:function(){return P},gap:function(g){GAP=g},host:function(h){HOST=h}}};
 function go(){try{start()}catch(e){}}
 if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',go,false);else go();
 })();
