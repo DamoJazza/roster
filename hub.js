@@ -1,7 +1,7 @@
 /* =====================================================================
    SETTINGS AND COLOUR (hub.js, one file shared by every page).
 
-   Damian's rule: anything useful everywhere should be reachable from
+   Dad's rule: anything useful everywhere should be reachable from
    every page, not buried behind the roster. So every page gets a
    "Settings" button in its top bar (beside Who's playing). It opens one
    panel with:
