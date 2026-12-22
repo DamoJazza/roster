@@ -134,6 +134,8 @@ html.fit .pick button{font-size:32px;padding:24px}html.fit .pick small{font-size
 .need .nt .tx{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0}
 .need .nt.on{background:#ecfdf5;border-color:#6ee7b7}.need .nt.on .bx{background:#059669;border-color:#059669}.need .nt.on .tx{text-decoration:line-through;color:#57534e}
 html.fit .need .nt{font-size:28px;padding:16px 18px;border-radius:20px;margin-top:10px}html.fit .need .nt .bx{width:46px;height:46px;line-height:40px;font-size:28px;border-radius:12px}
+.scl{position:fixed;right:10px;top:64px;z-index:40;background:#1c1917;color:#fbbf24;font-weight:900;font-size:15px;padding:6px 12px;border-radius:99px;box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none}
+html.fit .scl{font-size:24px;padding:10px 20px;right:16px;top:96px}
 .uses{display:block;font-size:14px;color:#57534e;margin-top:3px}.uses b{color:#1c1917}
 html.fit .need{padding:16px 22px;border-radius:22px}html.fit .need .nl{font-size:19px}html.fit .need li{font-size:28px;padding:7px 0}html.fit .need .nn{font-size:24px}html.fit .uses{font-size:21px}
 @media (max-width:560px){.hd h1{font-size:24px}.stp h2{font-size:28px}.stp .kidline{font-size:22px}.nav button{font-size:19px;min-height:64px}.box .big{font-size:22px}}
@@ -273,6 +275,9 @@ function draw(){
   if(mode()==='step')h='<div class="hd"><div class="lab">Recipe &middot; '+(R.serves?'feeds '+fd+' &middot; ':'')+done+' of '+cs.length+' jobs done</div><h1>'+esc(R.title)+'</h1>'+(R.contains?'<span class="alg">Contains '+esc(R.contains)+'</span>':'')+'</div>';
   h+='<div class="tabs"><button type="button" data-a="m-whole"'+(mode()==='whole'?' class="on"':'')+'>Whole recipe</button><button type="button" data-a="m-step"'+(mode()==='step'?' class="on"':'')+'>Step by step</button><span class="sp"></span>'
     +(S.sure?'<button type="button" class="rs" data-a="reset2">Tap again to clear the ticks</button>':'<button type="button" class="rs" data-a="reset">Clear ticks</button>')+'</div>';
+  /* SCALE LABEL: always on screen, so a wrong Feed number is easy to spot.
+     Left off a recipe with no amounts. */
+  if(R.serves)h+='<div class="scl">Feeding '+fd+' &middot; '+(Math.round(f()*100)/100)+'x</div>';
   h+=mode()==='step'?drawStep(cs,t):drawWhole(cs,t);
   app.innerHTML=h;
 }
