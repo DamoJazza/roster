@@ -10,7 +10,10 @@
      each      how much each person gets, in words
      contains  allergens, in words ('' for none)
      colour    the colour on its card
-     groups    ingredients: [group name, [[amount, unit, what, key], ...]]
+     groups    ingredients: [group name, [[amount, unit, name, key, prep], ...]]
+               name: an id from ingredients.js (one shared name for
+               everything), or plain words for gear and mixes
+               prep: how it's cut or used, e.g. 'finely chopped'
                key: a short name the steps use to point at it
                amount: a number (it scales with Feed), or null for "to taste"
                unit:   'g', 'ml', 'tbsp', 'tsp', '' for a count
@@ -40,7 +43,9 @@
      ahead     making it the day before: [[when, what], ...]
      leave     spices or things to leave out, and why
      notes     a closing note
-     group     where it sits in the library: Mains, Sides, Snacks, ...
+     cuisine   where it comes from (see CUISINES in recipes.html)
+     meals     when you'd eat it: Breakfast, Lunch, Dinner, Sides, Baking,
+               Desserts, Snacks (one or more)
      credit    whose recipe it is based on, if anyone's
      link      the source's own page
      why       why this one: rating, number of ratings, date read, and what
@@ -60,10 +65,12 @@
                         swap comes from}]
    These are cooking notes for a family: amounts are a guide, so taste.
    ===================================================================== */
-var RECIPES=[
+var RECIPES=window.RECIPES||[];
+RECIPES.push(
 {
   id:'bbq-curry',
-  group:'Mains',
+  cuisine:'Indian',
+  meals:['Dinner'],
   title:'BBQ Palermo and cashew curry',
   blurb:'A smoky, creamy vegetarian curry, served with rice. Blistered Roma and Palermo make the sauce, and Campari and capsicum go in whole at the end.',
   serves:20,
@@ -72,12 +79,12 @@ var RECIPES=[
   colour:'#b45309',
   water:[400,'ml'],
   groups:[
-    ['Sauce, from the BBQ',[[2000,'g','Roma tomatoes, halved','roma'],[1000,'g','Palermo peppers, whole','palermo']]],
-    ['Sauce, from the pan',[[150,'g','butter, plus a splash of oil','butter'],[800,'g','onions, sliced','onion'],[60,'g','garlic, chopped','garlic'],[50,'g','ginger, chopped','ginger'],[250,'g','cashews, raw or plain roasted','cashew'],[400,'ml','cream','cream'],[1,'tbsp','salt, to start','salt'],[1,'tbsp','sugar, only if it needs it','sugar']]],
-    ['Chunks, from the BBQ',[[1200,'g','Campari tomatoes, whole','campari'],[1200,'g','capsicum, in big pieces','capsicum']]],
-    ['Whole spices',[[8,'','green cardamom pods','cardamom'],[5,'','cloves','cloves'],[2,'','cinnamon sticks','cinnamon'],[3,'','bay leaves','bay']]],
-    ['Ground spices',[[2,'tbsp','Kashmiri chilli powder','chilli'],[1.5,'tbsp','ground coriander','corpow'],[2,'tsp','ground cumin','cumin'],[1,'tsp','turmeric','turmeric']]],
-    ['To finish',[[2,'tbsp','kasuri methi (dried fenugreek leaves)','methi'],[1,'tbsp','garam masala','garam'],[null,'','Fresh coriander','coriander'],[null,'','A few dried chillies, if you like','drychilli']]]
+    ['Sauce, from the BBQ',[[2000,'g','roma-tomato','roma','halved'],[1000,'g','palermo-pepper','palermo','whole']]],
+    ['Sauce, from the pan',[[150,'g','butter','butter','plus a splash of oil'],[800,'g','brown-onion','onion','sliced'],[60,'g','garlic','garlic','chopped'],[50,'g','ginger','ginger','chopped'],[250,'g','cashew','cashew','raw or plain roasted'],[400,'ml','cream','cream'],[1,'tbsp','salt','salt','to start'],[1,'tbsp','white-sugar','sugar','only if it needs it']]],
+    ['Chunks, from the BBQ',[[1200,'g','campari-tomato','campari','whole'],[1200,'g','capsicum','capsicum','in big pieces']]],
+    ['Whole spices',[[8,'','green-cardamom','cardamom'],[5,'','whole-clove','cloves'],[2,'','cinnamon-stick','cinnamon'],[3,'','bay-leaf','bay']]],
+    ['Ground spices',[[2,'tbsp','kashmiri-chilli','chilli'],[1.5,'tbsp','ground-coriander','corpow'],[2,'tsp','ground-cumin','cumin'],[1,'tsp','turmeric','turmeric']]],
+    ['To finish',[[2,'tbsp','kasoori-methi','methi'],[1,'tbsp','garam-masala','garam'],[null,'','coriander','coriander'],[null,'','dried-red-chilli','drychilli','a few, if you like']]]
   ],
   allergens:[['cashews',['cashew']],['dairy',['butter','cream']]],
   alt:{
@@ -147,7 +154,8 @@ var RECIPES=[
    Feed box: use whatever skin you have. Remove this block to take it away. */
 {
   id:'crackling',
-  group:'Snacks',
+  cuisine:'Kiwi and Aussie',
+  meals:['Snacks'],
   title:'Pork crackling',
   blurb:'Crisp, bubbly crackling from pork skin. The trick is getting the skin really dry after the boil.',
   serves:0,
@@ -155,7 +163,7 @@ var RECIPES=[
   contains:'',
   colour:'#be123c',
   groups:[
-    ['You need',[[null,'','Pork skin','skin'],[null,'','Salt, for the water and for rubbing','csalt'],[null,'','A little oil','coil']]],
+    ['You need',[[null,'','pork-skin','skin'],[null,'','salt','csalt','for the water and for rubbing'],[null,'','vegetable-oil','coil','a little']]],
     ['Gear',[[null,'','A big pot','pot'],[null,'','A cooling rack on a baking tray','rack'],[null,'','Paper towels','towels'],[null,'','A spoon or a blunt knife for scraping','scraper']]]
   ],
   alt:{
@@ -190,7 +198,8 @@ var RECIPES=[
 {
   id:'butter-chicken',
   title:'Smoky butter chicken',
-  group:'Mains',
+  cuisine:'Indian',
+  meals:['Dinner'],
   credit:'Based on Saransh Goila\u2019s butter chicken.',
   blurb:'Charcoal-grilled tandoori chicken in a silky tomato and cashew sauce, smoked with a hot coal.',
   serves:4,
@@ -198,9 +207,9 @@ var RECIPES=[
   colour:'#c2410c',
   allergens:[['cashews',['bcashew']],['dairy',['yog','bbutter','milk','bcream']]],
   groups:[
-    ['Garam masala',[[0.5,'','cinnamon stick','gcin'],[2,'','bay leaves','gbay'],[2,'tbsp','cumin seeds','gcum'],[1.5,'tsp','coriander seeds','gcor'],[1,'tbsp','green cardamom pods','gcard'],[1,'tbsp','black peppercorns','gpep'],[2,'tsp','whole cloves','gclove'],[2,'','dried red chillies','gchil'],[0.5,'tsp','ground mace','gmace'],[2,'tsp','kasoori methi (dried fenugreek leaves)','gmethi'],[null,'','a pinch of freshly grated nutmeg','gnut']]],
-    ['Tandoori chicken',[[4,'','chicken Marylands, deboned','chicken'],[50,'g','thick Greek yoghurt','yog'],[1.5,'tsp','mustard oil','mustoil'],[25,'g','ginger and garlic paste','ggpaste'],[1,'tbsp','Kashmiri red chilli paste','chpaste'],[0.5,'tsp','salt, for the marinade','msalt']]],
-    ['Sauce, tadka and coal butter',[[1000,'g','Roma tomatoes, roughly chopped','tom'],[320,'g','onions, peeled','bonion'],[70,'g','garlic, peeled','bgarlic'],[60,'g','cashews','bcashew'],[160,'g','butter','bbutter'],[150,'ml','milk','milk'],[2,'tbsp','cream, plus a little to drizzle','bcream'],[1,'tsp','honey','honey'],[3,'tsp','ground coriander','scor'],[2,'tsp','Kashmiri chilli powder','kchilli'],[6,'tbsp','kasoori methi','smethi'],[null,'','whole spices to tie in muslin: 1 cinnamon stick, 1 bay leaf, 1 black and 4 green cardamom pods, 4 cloves and 1 blade of mace (for 4; add more for a bigger batch)','wsp'],[1.5,'tsp','vegetable oil','boil'],[1,'','lump of charcoal','coal']]]
+    ['Garam masala',[[0.5,'','cinnamon-stick','gcin'],[2,'','bay-leaf','gbay'],[2,'tbsp','cumin-seed','gcum'],[1.5,'tsp','coriander-seed','gcor'],[1,'tbsp','green-cardamom','gcard'],[1,'tbsp','black-peppercorn','gpep'],[2,'tsp','whole-clove','gclove'],[2,'','dried-red-chilli','gchil'],[0.5,'tsp','ground-mace','gmace'],[2,'tsp','kasoori-methi','gmethi'],[null,'','nutmeg','gnut','a pinch, freshly grated']]],
+    ['Tandoori chicken',[[4,'','chicken-maryland','chicken','deboned'],[50,'g','greek-yoghurt','yog','thick'],[1.5,'tsp','mustard-oil','mustoil'],[25,'g','ginger-garlic-paste','ggpaste'],[1,'tbsp','kashmiri-chilli-paste','chpaste'],[0.5,'tsp','salt','msalt','for the marinade']]],
+    ['Sauce, tadka and coal butter',[[1000,'g','roma-tomato','tom','roughly chopped'],[320,'g','brown-onion','bonion','peeled'],[70,'g','garlic','bgarlic','peeled'],[60,'g','cashew','bcashew'],[160,'g','butter','bbutter'],[150,'ml','milk','milk'],[2,'tbsp','cream','bcream','plus a little to drizzle'],[1,'tsp','honey','honey'],[3,'tsp','ground-coriander','scor'],[2,'tsp','kashmiri-chilli','kchilli'],[6,'tbsp','kasoori-methi','smethi'],[null,'','whole spices to tie in muslin: 1 cinnamon stick, 1 bay leaf, 1 black and 4 green cardamom pods, 4 cloves and 1 blade of mace (for 4; add more for a bigger batch)','wsp'],[1.5,'tsp','vegetable-oil','boil'],[1,'','charcoal','coal']]]
   ],
   alt:{
     chicken:{must:'It\u2019s the heart of the dish.'},
@@ -247,7 +256,8 @@ var RECIPES=[
 {
   id:'rogan-josh',
   title:'Rogan josh',
-  group:'Mains',
+  cuisine:'Indian',
+  meals:['Dinner'],
   credit:'A home-style rogan josh from Dad\u2019s lunch planner.',
   blurb:'Slow-cooked meat in a toasted spice and yoghurt gravy. Made with lamb, or beef cheek if you swap it.',
   serves:6,
@@ -256,9 +266,9 @@ var RECIPES=[
   water:[125,'ml'],
   allergens:[['almonds (tree nuts)',['almond']],['dairy',['ghee','ryog']]],
   groups:[
-    ['Paste',[[3,'','dried red chillies, seeded','rdch'],[7,'','garlic cloves','rgar'],[1,'tbsp','fresh ginger, finely chopped','rgin'],[2,'tbsp','desiccated coconut, toasted','coco'],[2,'tbsp','blanched almonds','almond']]],
-    ['Toasted spices',[[1,'tbsp','ground coriander','rcor'],[1,'tsp','ground cumin','rcum'],[1,'tsp','poppy seeds','poppy'],[0.5,'tsp','ground fennel','fennel'],[0.5,'tsp','ground cardamom','rcard'],[0.25,'tsp','ground cloves','rclove'],[0.25,'tsp','ground mace','rmace'],[0.5,'tsp','ground black pepper','rpep']]],
-    ['Curry',[[750,'g','lamb leg or shoulder, in 5 cm cubes','lamb'],[3,'tbsp','ghee or neutral oil','ghee'],[1,'','large onion, finely chopped','ronion'],[4,'','cardamom pods, bruised','pods'],[0.5,'tsp','turmeric','rturm'],[125,'g','plain yoghurt','ryog'],[2,'','ripe tomatoes, peeled and chopped','rtom'],[1,'tsp','garam masala','rgaram'],[2,'tbsp','fresh coriander, chopped','rcoriander']]]
+    ['Paste',[[3,'','dried-red-chilli','rdch','seeded'],[7,'','garlic','rgar'],[1,'tbsp','ginger','rgin','finely chopped'],[2,'tbsp','desiccated-coconut','coco','toasted'],[2,'tbsp','blanched-almond','almond']]],
+    ['Toasted spices',[[1,'tbsp','ground-coriander','rcor'],[1,'tsp','ground-cumin','rcum'],[1,'tsp','poppy-seed','poppy'],[0.5,'tsp','ground-fennel','fennel'],[0.5,'tsp','ground-cardamom','rcard'],[0.25,'tsp','ground-cloves','rclove'],[0.25,'tsp','ground-mace','rmace'],[0.5,'tsp','black-pepper','rpep']]],
+    ['Curry',[[750,'g','lamb','lamb','leg or shoulder, in 5 cm cubes'],[3,'tbsp','ghee','ghee','or a neutral oil'],[1,'','brown-onion','ronion','large|finely chopped'],[4,'','green-cardamom','pods','bruised'],[0.5,'tsp','turmeric','rturm'],[125,'g','plain-yoghurt','ryog'],[2,'','tomato','rtom','ripe|peeled and chopped'],[1,'tsp','garam-masala','rgaram'],[2,'tbsp','coriander','rcoriander','chopped']]]
   ],
   alt:{
     lamb:{must:'It\u2019s the main part of the dish.',swaps:[{n:'beef cheek, in big chunks',r:1,u:'g',note:'Simmer for 2\u00bd to 3 hours instead of 1 to 1\u00bd, until it falls apart.'}]},
@@ -297,7 +307,8 @@ var RECIPES=[
 {
   id:'pork-adobo',
   title:'Pork adobo',
-  group:'Mains',
+  cuisine:'Filipino',
+  meals:['Dinner'],
   credit:'Based on RecipeTin Eats\u2019 pork adobo.',
   blurb:'Filipino braised pork in soy, vinegar and garlic, finished in a sticky glaze. Pineapple is optional.',
   serves:5,
@@ -306,8 +317,8 @@ var RECIPES=[
   water:[750,'ml'],
   allergens:[['soy',['lsoy','dsoy']],['wheat (in most soy sauce)',['lsoy','dsoy']]],
   groups:[
-    ['Braise',[[1000,'g','pork shoulder, in 6 cm cubes','pork'],[2,'tbsp','vegetable oil','aoil'],[1,'','large onion, in wedges','aonion'],[8,'','garlic cloves, finely sliced','agarlic'],[125,'ml','light soy sauce','lsoy'],[1.5,'tsp','dark soy sauce','dsoy'],[60,'ml','rice vinegar or white vinegar','vin'],[35,'g','brown sugar','bsugar'],[1.5,'tsp','black peppercorns','pepc'],[5,'','bay leaves','abay'],[1,'','green onion, finely sliced','gonion']]],
-    ['Pineapple, if you like',[[6,'','pineapple rings, canned in juice','pine'],[2,'tsp','vegetable oil','poil']]]
+    ['Braise',[[1000,'g','pork-shoulder','pork','in 6 cm cubes'],[2,'tbsp','vegetable-oil','aoil'],[1,'','brown-onion','aonion','large|in wedges'],[8,'','garlic','agarlic','finely sliced'],[125,'ml','light-soy','lsoy'],[1.5,'tsp','dark-soy','dsoy'],[60,'ml','rice-vinegar','vin','or white vinegar'],[35,'g','brown-sugar','bsugar'],[1.5,'tsp','black-peppercorn','pepc'],[5,'','bay-leaf','abay'],[1,'','spring-onion','gonion','finely sliced']]],
+    ['Pineapple, if you like',[[6,'','pineapple-ring','pine','canned in juice'],[2,'tsp','vegetable-oil','poil']]]
   ],
   alt:{
     pork:{must:'It\u2019s the heart of the dish.'},
@@ -341,14 +352,15 @@ var RECIPES=[
 {
   id:'rice',
   title:'Steamed rice',
-  group:'Sides',
+  cuisine:'Everyday',
+  meals:['Sides'],
   blurb:'Basmati or jasmine rice for the curries.',
   serves:6,
   each:'about 175 g cooked each',
   colour:'#a8a29e',
   water:[675,'ml'],
   allergens:[['dairy',['rbutter']]],
-  groups:[['Rice',[[450,'g','basmati or jasmine rice','rice'],[1,'tsp','salt, if you like','rsalt'],[15,'g','butter or ghee, if you like','rbutter']]]],
+  groups:[['Rice',[[450,'g','basmati-rice','rice','or jasmine rice'],[1,'tsp','salt','rsalt','if you like'],[15,'g','butter','rbutter','or ghee, if you like']]]],
   alt:{rice:{must:'It\u2019s the rice!'},rsalt:{skip:'Plainer rice.'},rbutter:{skip:'Plainer rice, and no dairy.'}},
   prep:[{t:'Rinse the rice',who:'kid',kid:'Rinse the rice in cold water 3 or 4 times until the water is nearly clear. Basmati soaks for 20 minutes after.',use:[['rice',1]]}],
   steps:[
@@ -362,13 +374,14 @@ var RECIPES=[
 {
   id:'pickled-onions',
   title:'Pink pickled onions',
-  group:'Sides',
+  cuisine:'Indian',
+  meals:['Sides'],
   blurb:'Shallots pickled pink with beetroot. Make them a couple of days ahead.',
   serves:4,
   each:'a spoonful or two each',
   colour:'#be185d',
   allergens:[],
-  groups:[['Pickle',[[100,'g','small shallots, peeled and quartered','shallot'],[150,'g','beetroot, peeled and chopped','beet'],[250,'ml','white vinegar','pvin'],[220,'g','caster sugar','psugar'],[null,'','pickling spices: 8 cloves, 3 star anise, 1 cinnamon stick, 2 bay leaves and some peppercorns (for one batch)','pspice']]]],
+  groups:[['Pickle',[[100,'g','shallot','shallot','small|peeled and quartered'],[150,'g','beetroot','beet','peeled and chopped'],[250,'ml','white-vinegar','pvin'],[220,'g','caster-sugar','psugar'],[null,'','pickling spices: 8 cloves, 3 star anise, 1 cinnamon stick, 2 bay leaves and some peppercorns (for one batch)','pspice']]]],
   alt:{shallot:{must:'They are the pickle.'},pvin:{must:'The vinegar does the pickling.'},beet:{skip:'They stay white instead of pink.'},pspice:{skip:'A plainer pickle.'}},
   prep:[{t:'Count the spices',who:'kid',kid:'Count out the cloves, star anise, cinnamon and bay leaves.',use:[['pspice',1]]}],
   steps:[
@@ -383,13 +396,14 @@ var RECIPES=[
 {
   id:'green-chutney',
   title:'Coriander mint chutney',
-  group:'Sides',
+  cuisine:'Indian',
+  meals:['Sides'],
   blurb:'A bright green chutney with peanuts. Best made on the day.',
   serves:4,
   each:'a spoonful or two each',
   colour:'#15803d',
   allergens:[['peanuts',['pea']]],
-  groups:[['Chutney',[[2,'','bunches of fresh coriander','cor'],[1,'','bunch of fresh mint','mint'],[80,'g','roasted peanuts','pea'],[2,'','green chillies','gch'],[null,'','a thumb of ginger (about 2.5 cm)','cgin'],[2,'','garlic cloves','cgar'],[25,'g','lemon juice','lem']]]],
+  groups:[['Chutney',[[2,'','coriander','cor'],[1,'','mint','mint'],[80,'g','roasted-peanut','pea'],[2,'','green-chilli','gch'],[null,'','ginger','cgin','a thumb, about 2.5 cm'],[2,'','garlic','cgar'],[25,'g','lemon-juice','lem']]]],
   alt:{cor:{must:'It\u2019s the main green.'},pea:{skip:'Thinner, and no peanuts.'},mint:{skip:'Less fresh.'},gch:{skip:'Milder.'},cgin:{skip:'Hardly any change.'},cgar:{skip:'Milder.'}},
   prep:[{t:'Pick the leaves',who:'kid',kid:'Pick the coriander and mint leaves off their stalks.',use:[['cor',1],['mint',1]]}],
   steps:[
@@ -407,7 +421,8 @@ var RECIPES=[
 {
   id:'bolognese',
   title:'Spaghetti bolognese',
-  group:'Mains',
+  cuisine:'Italian',
+  meals:['Dinner'],
   credit:'From RecipeTin Eats (Nagi Maehashi).',
   link:'https://www.recipetineats.com/spaghetti-bolognese/',
   why:'4.97 stars from 489 ratings, read 22 Dec 2026. Of about 80 comments read, around 55 were from people who had cooked it. They call it dependable and quick; many make it every week or double it to freeze, and the slow-simmer version gets the most praise. Nobody reported a mistake in the recipe. Two cooks found strong stock cubes made it salty, so taste before adding the salt.',
@@ -417,8 +432,8 @@ var RECIPES=[
   colour:'#b91c1c',
   allergens:[['wheat (gluten)',['pasta','stock']],['fish (most Worcestershire sauce has anchovy)',['worc']],['dairy',['parm']]],
   groups:[
-    ['Sauce',[[1.5,'tbsp','olive oil','oil'],[2,'','garlic cloves, minced','garlic'],[1,'','brown onion, finely chopped','onion'],[500,'g','beef mince','mince'],[125,'ml','dry red wine','wine'],[2,'','beef stock cubes, crumbled','stock'],[800,'g','canned crushed tomatoes','tom'],[2,'tbsp','tomato paste','paste'],[2,'tsp','white sugar, only if it tastes sour','sugar'],[2,'tsp','Worcestershire sauce','worc'],[2,'','bay leaves','bay'],[2,'','sprigs of fresh thyme','thyme'],[0.75,'tsp','salt','salt'],[0.5,'tsp','black pepper','pep']]],
-    ['To serve',[[400,'g','dried spaghetti','pasta'],[null,'','grated parmesan','parm'],[null,'','chopped parsley','parsley']]]
+    ['Sauce',[[1.5,'tbsp','olive-oil','oil'],[2,'','garlic','garlic','minced'],[1,'','brown-onion','onion','finely chopped'],[500,'g','beef-mince','mince'],[125,'ml','red-wine','wine','dry'],[2,'','beef-stock-cube','stock','crumbled'],[800,'g','crushed-tomatoes','tom'],[2,'tbsp','tomato-paste','paste'],[2,'tsp','white-sugar','sugar','only if it tastes sour'],[2,'tsp','worcestershire','worc'],[2,'','bay-leaf','bay'],[2,'','thyme','thyme'],[0.75,'tsp','salt','salt'],[0.5,'tsp','black-pepper','pep']]],
+    ['To serve',[[400,'g','spaghetti','pasta'],[null,'','parmesan','parm','grated'],[null,'','parsley','parsley','chopped']]]
   ],
   alt:{
     mince:{must:'It\u2019s the heart of the sauce.',swaps:[{n:'half pork, half beef mince',r:1,u:'g',src:'RecipeTin Eats'}]},
@@ -453,7 +468,8 @@ var RECIPES=[
 {
   id:'beef-stew',
   title:'Slow cooker beef stew',
-  group:'Mains',
+  cuisine:'Kiwi and Aussie',
+  meals:['Dinner'],
   credit:'From RecipeTin Eats (Nagi Maehashi).',
   link:'https://www.recipetineats.com/slow-cooker-beef-stew/',
   why:'4.95 stars from 39 ratings, read 22 Dec 2026. Around 30 of the 64 comments read were from people who had cooked it: deep flavour, tender beef and a thick sauce, often better the next day. One cook gave 3 stars after 10 hours on LOW left theirs dry, so this page says to check at 8 hours the first time. It isn\u2019t made for a pressure cooker: one cook\u2019s flour scorched there.',
@@ -463,9 +479,9 @@ var RECIPES=[
   colour:'#7c2d12',
   allergens:[['wheat (gluten)',['flour','cube']],['fish (most Worcestershire sauce has anchovy)',['worc']]],
   groups:[
-    ['Gravy base',[[750,'ml','low-salt beef stock','stock'],[2,'tbsp','tomato paste','paste'],[125,'ml','plain flour (about 70 g)','flour']]],
-    ['Beef',[[1.5,'tbsp','olive oil','oil'],[1250,'g','beef chuck steak, trimmed, in 4 cm cubes','beef'],[1.25,'tsp','salt','salt'],[0.75,'tsp','black pepper','pep'],[1,'','large onion, halved and sliced','onion'],[2,'','garlic cloves, finely chopped','garlic'],[500,'ml','red wine','wine']]],
-    ['Stew',[[1,'','beef stock cube, crumbled','cube'],[2,'tsp','Worcestershire sauce','worc'],[2,'','bay leaves','bay'],[3,'','sprigs of fresh thyme','thyme'],[3,'','carrots, peeled, in chunks','carrot'],[2,'','celery sticks, in 4 cm pieces','celery'],[400,'g','baby potatoes, big ones halved','pot'],[250,'ml','frozen peas','peas']]]
+    ['Gravy base',[[750,'ml','beef-stock','stock','low-salt'],[2,'tbsp','tomato-paste','paste'],[125,'ml','plain-flour','flour','about 70 g']]],
+    ['Beef',[[1.5,'tbsp','olive-oil','oil'],[1250,'g','chuck-steak','beef','trimmed, in 4 cm cubes'],[1.25,'tsp','salt','salt'],[0.75,'tsp','black-pepper','pep'],[1,'','brown-onion','onion','large|halved and sliced'],[2,'','garlic','garlic','finely chopped'],[500,'ml','red-wine','wine']]],
+    ['Stew',[[1,'','beef-stock-cube','cube','crumbled'],[2,'tsp','worcestershire','worc'],[2,'','bay-leaf','bay'],[3,'','thyme','thyme'],[3,'','carrot','carrot','peeled, in chunks'],[2,'','celery','celery','in 4 cm pieces'],[400,'g','baby-potato','pot','big ones halved'],[250,'ml','frozen-peas','peas']]]
   ],
   alt:{
     beef:{must:'You need a well-marbled braising cut like chuck.',swaps:[{n:'pork shoulder',r:1,u:'g',src:'RecipeTin Eats'}]},
@@ -502,7 +518,8 @@ var RECIPES=[
 {
   id:'souvlaki',
   title:'Chicken souvlaki with tzatziki',
-  group:'Mains',
+  cuisine:'Greek',
+  meals:['Lunch','Dinner'],
   credit:'From RecipeTin Eats (Nagi Maehashi).',
   link:'https://www.recipetineats.com/chicken-souvlaki/',
   why:'4.94 stars from 48 ratings, read 22 Dec 2026. Around 35 of the 82 comments read were from people who had cooked it: easy, cheap, good on the BBQ, and kids and teenagers ask for it again. Nobody reported a mistake. After 6 hours in the marinade the edges turn white from the lemon, which is harmless.',
@@ -512,10 +529,10 @@ var RECIPES=[
   colour:'#0369a1',
   allergens:[['dairy',['yog']],['wheat (gluten)',['bread']]],
   groups:[
-    ['Marinade',[[750,'g','boneless, skinless chicken thighs, in 2.5 cm pieces','chicken'],[2,'tbsp','olive oil','moil'],[60,'ml','lemon juice','mlem'],[3,'','garlic cloves, minced','mgar'],[2,'tbsp','dried oregano','oreg'],[0.75,'tsp','salt','msalt'],[null,'','black pepper','mpep']]],
-    ['To cook',[[1,'tbsp','olive oil, if using a frying pan','coil'],[8,'','skewers','skew']]],
-    ['Tzatziki',[[2,'','Lebanese cucumbers','cuc'],[300,'g','plain Greek yoghurt','yog'],[2,'tsp','white wine vinegar','vin'],[1,'tbsp','lemon juice','tlem'],[0.5,'','garlic clove, minced','tgar'],[1,'tbsp','extra virgin olive oil','toil'],[0.5,'tsp','salt','tsalt']]],
-    ['To serve',[[null,'','flatbreads or pita','bread'],[null,'','lettuce','lett'],[null,'','sliced tomato','tomato']]]
+    ['Marinade',[[750,'g','chicken-thigh','chicken','in 2.5 cm pieces'],[2,'tbsp','olive-oil','moil'],[60,'ml','lemon-juice','mlem'],[3,'','garlic','mgar','minced'],[2,'tbsp','dried-oregano','oreg'],[0.75,'tsp','salt','msalt'],[null,'','black-pepper','mpep']]],
+    ['To cook',[[1,'tbsp','olive-oil','coil','if using a frying pan'],[8,'','skewer','skew']]],
+    ['Tzatziki',[[2,'','lebanese-cucumber','cuc'],[300,'g','greek-yoghurt','yog'],[2,'tsp','white-wine-vinegar','vin'],[1,'tbsp','lemon-juice','tlem'],[0.5,'','garlic','tgar','minced'],[1,'tbsp','ev-olive-oil','toil'],[0.5,'tsp','salt','tsalt']]],
+    ['To serve',[[null,'','pita-bread','bread','or other flatbreads'],[null,'','lettuce','lett'],[null,'','tomato','tomato','sliced']]]
   ],
   alt:{
     chicken:{must:'It\u2019s the main part.',swaps:[{n:'chicken breast',r:1,u:'g',note:'Cooks faster and dries out more easily.',src:'RecipeTin Eats'},{n:'lamb or pork',r:1,u:'g',note:'Works, but the cooking time changes.',src:'RecipeTin Eats'}]},
@@ -540,7 +557,8 @@ var RECIPES=[
 {
   id:'honey-garlic-chicken',
   title:'Honey garlic chicken',
-  group:'Mains',
+  cuisine:'Kiwi and Aussie',
+  meals:['Dinner'],
   credit:'From RecipeTin Eats (Nagi Maehashi).',
   link:'https://www.recipetineats.com/honey-garlic-chicken/',
   why:'4.97 stars from 849 ratings, read 22 Dec 2026. Around 45 of the 80 comments read were from people who had cooked it: quick, juicy, and a hit with fussy kids. Nobody reported a mistake. Honey burns fast, so stay at the pan, and trust the short times, since the steaks are thin. Two cooks who found it sweet used less honey with a spoonful of hoisin and liked it.',
@@ -550,8 +568,8 @@ var RECIPES=[
   colour:'#ca8a04',
   allergens:[['wheat (gluten)',['flour','soy']],['soy',['soy']],['dairy',['butter']]],
   groups:[
-    ['Chicken',[[500,'g','chicken breasts (2)','chicken'],[null,'','salt and pepper','sp'],[35,'g','plain flour','flour'],[50,'g','butter','butter']]],
-    ['Sauce',[[2,'','garlic cloves, minced','garlic'],[1.5,'tbsp','apple cider vinegar','vin'],[1,'tbsp','soy sauce (light or all-purpose, not dark)','soy'],[80,'ml','runny honey','honey']]]
+    ['Chicken',[[500,'g','chicken-breast','chicken','about 2'],[null,'','salt and pepper','sp'],[35,'g','plain-flour','flour'],[50,'g','butter','butter']]],
+    ['Sauce',[[2,'','garlic','garlic','minced'],[1.5,'tbsp','cider-vinegar','vin'],[1,'tbsp','light-soy','soy'],[80,'ml','honey','honey','runny|']]]
   ],
   alt:{
     chicken:{must:'It\u2019s the main part.',swaps:[{n:'chicken thighs',r:1,u:'g',note:'Cook on medium, about 4 minutes a side.',src:'RecipeTin Eats'}]},
@@ -579,7 +597,8 @@ var RECIPES=[
 {
   id:'potato-salad',
   title:'Creamy potato salad',
-  group:'Sides',
+  cuisine:'American',
+  meals:['Sides'],
   credit:'From RecipeTin Eats (Nagi Maehashi).',
   link:'https://www.recipetineats.com/potato-salad/',
   why:'4.99 stars from 143 ratings, read 22 Dec 2026. Around 30 of the 60 comments read were from people who had made it: soaking the hot potatoes in dressing wins over people who don\u2019t like potato salad, and the newest made it for a family Christmas. Three cooks had underdone potatoes after stopping at 4 minutes, so this page spells out to keep testing.',
@@ -590,9 +609,9 @@ var RECIPES=[
   colour:'#a16207',
   allergens:[['egg',['mayo']],['dairy',['sour']]],
   groups:[
-    ['Salad',[[1000,'g','floury potatoes such as Agria, peeled, in 2 cm cubes','pot'],[2,'tsp','salt, for the water','psalt'],[250,'g','streaky bacon','bacon'],[1,'','cucumber (about 15 cm), seeds scraped out, finely diced','cuc'],[2,'','celery sticks, finely sliced','celery'],[0.5,'','white onion, very finely chopped','onion']]],
-    ['Tangy dressing',[[1,'tbsp','Dijon mustard','dij'],[2,'tbsp','white wine vinegar','wvin'],[60,'ml','extra virgin olive oil','eoil'],[1,'tbsp','water','wat'],[0.5,'tsp','sugar','sug'],[0.5,'','garlic clove, grated','fgar'],[0.5,'tsp','salt','fsalt'],[0.25,'tsp','black pepper','fpep']]],
-    ['Creamy dressing',[[80,'ml','whole-egg mayonnaise','mayo'],[80,'ml','sour cream','sour'],[1,'tbsp','horseradish cream','horse'],[0.5,'tsp','salt','csalt'],[0.25,'tsp','black pepper','cpep']]]
+    ['Salad',[[1000,'g','floury-potato','pot','such as Agria, peeled, in 2 cm cubes'],[2,'tsp','salt','psalt','for the water'],[250,'g','streaky-bacon','bacon'],[1,'','telegraph-cucumber','cuc','about 15 cm of it, seeds scraped out, finely diced'],[2,'','celery','celery','finely sliced'],[0.5,'','white-onion','onion','very finely chopped']]],
+    ['Tangy dressing',[[1,'tbsp','dijon-mustard','dij'],[2,'tbsp','white-wine-vinegar','wvin'],[60,'ml','ev-olive-oil','eoil'],[1,'tbsp','water','wat'],[0.5,'tsp','white-sugar','sug'],[0.5,'','garlic','fgar','grated'],[0.5,'tsp','salt','fsalt'],[0.25,'tsp','black-pepper','fpep']]],
+    ['Creamy dressing',[[80,'ml','mayonnaise','mayo'],[80,'ml','sour-cream','sour'],[1,'tbsp','horseradish-cream','horse'],[0.5,'tsp','salt','csalt'],[0.25,'tsp','black-pepper','cpep']]]
   ],
   alt:{
     pot:{must:'It\u2019s the salad. Floury or all-rounder potatoes soak up the dressing best.'},
@@ -627,7 +646,8 @@ var RECIPES=[
 {
   id:'garden-salad',
   title:'Garden salad',
-  group:'Sides',
+  cuisine:'Everyday',
+  meals:['Sides'],
   credit:'From RecipeTin Eats (Nagi Maehashi).',
   link:'https://www.recipetineats.com/garden-salad/',
   why:'4.98 stars from 45 ratings, read 22 Dec 2026. Only about 12 of the 40 comments read were from people who had made it, fewer than the others, but it\u2019s a very simple salad and nobody reported a problem. Three cooks added a pinch of sugar to the dressing, which one said won over picky eaters. Peel the cucumber if it tastes bitter.',
@@ -637,8 +657,8 @@ var RECIPES=[
   colour:'#16a34a',
   allergens:[],
   groups:[
-    ['Salad',[[1,'','small iceberg lettuce','lett'],[125,'g','cherry tomatoes','ctom'],[1,'','Lebanese cucumber','cuc'],[1,'','carrot','carrot'],[1,'tsp','parsley or chives, finely chopped (if you like)','herb']]],
-    ['Dressing',[[1,'tbsp','cider vinegar','vin'],[3,'tbsp','extra virgin olive oil','oil'],[0.5,'tsp','Dijon mustard','dij'],[0.25,'tsp','salt','salt'],[0.5,'tsp','black pepper','pep']]]
+    ['Salad',[[1,'','iceberg-lettuce','lett','small|'],[125,'g','cherry-tomato','ctom'],[1,'','lebanese-cucumber','cuc'],[1,'','carrot','carrot'],[1,'tsp','parsley','herb','or chives, finely chopped (if you like)']]],
+    ['Dressing',[[1,'tbsp','cider-vinegar','vin'],[3,'tbsp','ev-olive-oil','oil'],[0.5,'tsp','dijon-mustard','dij'],[0.25,'tsp','salt','salt'],[0.5,'tsp','black-pepper','pep']]]
   ],
   alt:{
     lett:{must:'It\u2019s the salad.',swaps:[{n:'any lettuce or leafy greens',src:'RecipeTin Eats'}]},
@@ -661,7 +681,8 @@ var RECIPES=[
 {
   id:'banana-bread',
   title:'Banana bread',
-  group:'Baking',
+  cuisine:'American',
+  meals:['Baking','Snacks'],
   credit:'From Sally\u2019s Baking Addiction (Sally McKenney).',
   link:'https://sallysbakingaddiction.com/best-banana-bread-recipe/',
   why:'4.8 stars from 1,856 reviews, read 22 Dec 2026. Around 15 of the 49 comments read were from people who had baked it: moist, and many call it their best banana bread. Three found it sweet, and one halved the sugar and loved it. Nobody reported a mistake in the recipe; covering the top with foil halfway and using the right tin size stop a raw middle.',
@@ -671,8 +692,8 @@ var RECIPES=[
   colour:'#92400e',
   allergens:[['wheat (gluten)',['flour']],['egg',['egg']],['dairy',['butter','yog']]],
   groups:[
-    ['Dry',[[250,'g','plain flour','flour'],[1,'tsp','baking soda','soda'],[0.25,'tsp','salt','salt'],[0.5,'tsp','ground cinnamon','cin']]],
-    ['Wet',[[113,'g','butter, softened','butter'],[150,'g','brown sugar','bsug'],[2,'','eggs (size 7), at room temperature','egg'],[345,'g','mashed ripe banana (3 or 4)','banana'],[80,'g','plain Greek yoghurt or sour cream','yog'],[1,'tsp','vanilla','van']]],
+    ['Dry',[[250,'g','plain-flour','flour'],[1,'tsp','baking-soda','soda'],[0.25,'tsp','salt','salt'],[0.5,'tsp','ground-cinnamon','cin']]],
+    ['Wet',[[113,'g','butter','butter','softened'],[150,'g','brown-sugar','bsug'],[2,'','egg','egg','size 7, at room temperature'],[345,'g','banana','banana','mashed (3 or 4)'],[80,'g','greek-yoghurt','yog','or sour cream'],[1,'tsp','vanilla','van']]],
     ['If you like',[[null,'','chopped walnuts or chocolate chips (about 90 g nuts or 180 g chips for one loaf)','extra']]]
   ],
   alt:{
@@ -700,7 +721,8 @@ var RECIPES=[
 {
   id:'pancakes',
   title:'Fluffy pancakes',
-  group:'Baking',
+  cuisine:'American',
+  meals:['Breakfast'],
   credit:'From RecipeTin Eats (Nagi Maehashi).',
   link:'https://www.recipetineats.com/pancake-recipe/',
   why:'4.90 stars from 239 ratings, read 22 Dec 2026. Around 18 of the 42 comments read were from people who had made them: fluffy, quick, and for many their first fluffy pancakes. One cook rated them 2 stars for thick, gummy batter, and other readers asked whether baking soda had gone in by mistake. Nobody reported a mistake in the recipe. The flour in grams is converted from cups.',
@@ -710,7 +732,7 @@ var RECIPES=[
   colour:'#d97706',
   allergens:[['wheat (gluten)',['flour']],['egg',['egg']],['dairy',['milk','butter']]],
   groups:[
-    ['Batter',[[300,'g','plain flour (2 cups)','flour'],[4,'tsp','baking powder (not baking soda)','bp'],[55,'g','caster sugar','sugar'],[null,'','a pinch of salt','salt'],[1,'','egg','egg'],[440,'ml','milk','milk'],[1,'tsp','vanilla','van']]],
+    ['Batter',[[300,'g','plain-flour','flour','2 cups'],[4,'tsp','baking-powder','bp'],[55,'g','caster-sugar','sugar'],[null,'','salt','salt','a pinch'],[1,'','egg','egg'],[440,'ml','milk','milk'],[1,'tsp','vanilla','van']]],
     ['For the pan',[[4,'tsp','butter','butter']]]
   ],
   alt:{
@@ -732,7 +754,8 @@ var RECIPES=[
 {
   id:'anzac-biscuits',
   title:'ANZAC biscuits',
-  group:'Baking',
+  cuisine:'Kiwi and Aussie',
+  meals:['Baking','Snacks'],
   credit:'From RecipeTin Eats (Nagi Maehashi).',
   link:'https://www.recipetineats.com/anzac-biscuits-golden-oatmeal-cookies/',
   why:'4.91 stars from 289 ratings, read 22 Dec 2026. Around 45 of the 85 comments read were from people who had baked them: easy, and just like they remember. Three found the dough too sticky and fixed it with a little more flour; two found it too crumbly and fixed it with a little more melted butter. Both fixes are in the method here. Grams are converted from cups.',
@@ -743,8 +766,8 @@ var RECIPES=[
   colour:'#b45309',
   allergens:[['wheat and oats (gluten)',['flour','oats']],['dairy',['butter']]],
   groups:[
-    ['Dry',[[150,'g','plain flour','flour'],[90,'g','rolled oats','oats'],[80,'g','desiccated coconut','coco'],[165,'g','caster sugar','sugar']]],
-    ['Wet',[[150,'g','butter','butter'],[4,'tbsp','golden syrup','syrup'],[1,'tsp','baking soda','soda']]]
+    ['Dry',[[150,'g','plain-flour','flour'],[90,'g','rolled-oats','oats'],[80,'g','desiccated-coconut','coco'],[165,'g','caster-sugar','sugar']]],
+    ['Wet',[[150,'g','butter','butter'],[4,'tbsp','golden-syrup','syrup'],[1,'tsp','baking-soda','soda']]]
   ],
   alt:{
     syrup:{must:'It\u2019s what makes them ANZACs.',swaps:[{n:'treacle and honey',note:'1 tbsp treacle with 3 tbsp honey for 4 tbsp golden syrup.',src:'RecipeTin Eats'}]},
@@ -774,7 +797,8 @@ var RECIPES=[
 {
   id:'pavlova',
   title:'Pavlova',
-  group:'Desserts',
+  cuisine:'Kiwi and Aussie',
+  meals:['Desserts'],
   credit:'From RecipeTin Eats (Nagi Maehashi).',
   link:'https://www.recipetineats.com/pavlova-recipe/',
   why:'4.97 stars from 228 ratings, read 22 Dec 2026. Around 21 of the 40 comments read were from people who had made it, many after other recipes had failed. Three had syrup weeping underneath, which stops if you beat until there\u2019s no sugar grit; one struggled on a hot, humid day. The video once gave a different oven temperature from the recipe card, and Nagi confirmed the card is right; those are the temperatures here.',
@@ -784,9 +808,9 @@ var RECIPES=[
   colour:'#db2777',
   allergens:[['egg',['whites']],['dairy',['cream']],['wheat, only if your cornflour is wheaten',['corn']]],
   groups:[
-    ['Meringue',[[160,'ml','egg whites (about 5 eggs), measured, at room temperature','whites'],[270,'g','caster sugar','csug'],[1,'tbsp','cornflour','corn'],[1,'tsp','white vinegar or lemon juice','vin']]],
-    ['Cream',[[500,'ml','cold cream','cream'],[2,'tbsp','caster sugar','ccsug'],[1,'tsp','vanilla','van']]],
-    ['Topping',[[null,'','berries, kiwifruit, mango or passionfruit','fruit'],[null,'','icing sugar to dust (if you like)','icing']]]
+    ['Meringue',[[160,'ml','egg-white','whites','from about 5 eggs, measured, at room temperature'],[270,'g','caster-sugar','csug'],[1,'tbsp','cornflour','corn'],[1,'tsp','white-vinegar','vin','or lemon juice']]],
+    ['Cream',[[500,'ml','cream','cream','cold'],[2,'tbsp','caster-sugar','ccsug'],[1,'tsp','vanilla','van']]],
+    ['Topping',[[null,'','berries, kiwifruit, mango or passionfruit','fruit'],[null,'','icing-sugar','icing','to dust, if you like']]]
   ],
   alt:{
     whites:{must:'Fresh whites only: Nagi says carton whites don\u2019t work.'},
@@ -823,7 +847,8 @@ var RECIPES=[
 {
   id:'trifle',
   title:'Christmas trifle',
-  group:'Desserts',
+  cuisine:'British',
+  meals:['Desserts'],
   credit:'From RecipeTin Eats (Nagi Maehashi).',
   link:'https://www.recipetineats.com/christmas-trifle/',
   why:'4.87 stars from 68 ratings, read 22 Dec 2026. Around 15 of the 41 comments read were from people who had made it, several for two or three Christmases running. Three said the jelly took longer to set than the page says, so start the day before. The store custard it suggests is an Australian brand that readers say is off the shelves, so this page uses the homemade custard, which cooks called easy.',
@@ -834,10 +859,10 @@ var RECIPES=[
   colour:'#9f1239',
   allergens:[['wheat (gluten)',['cake']],['egg',['yolk','cake']],['dairy',['milk','cream','cake']]],
   groups:[
-    ['Base',[[450,'g','Madeira or pound cake, in 2 cm cubes','cake'],[80,'ml','orange or apple juice (or orange liqueur for grown-ups)','juice']]],
-    ['Jelly',[[7,'tsp','gelatine powder (about 21 g)','gel'],[1500,'ml','sweetened cranberry juice','cran']]],
-    ['Custard',[[750,'ml','milk','milk'],[110,'g','caster sugar','sug'],[1,'tsp','vanilla','van'],[4,'','egg yolks','yolk'],[65,'g','cornflour','corn']]],
-    ['Fruit and cream',[[625,'g','strawberries, halved','straw'],[1,'','punnet of raspberries','rasp'],[1,'','punnet of blueberries','blue'],[625,'ml','cream','cream'],[3,'tbsp','caster sugar','csug'],[1.5,'tsp','vanilla','cvan'],[null,'','icing sugar to dust','icing']]]
+    ['Base',[[450,'g','madeira-cake','cake','or pound cake, in 2 cm cubes'],[80,'ml','orange-juice','juice','or apple juice (or orange liqueur for grown-ups)']]],
+    ['Jelly',[[7,'tsp','gelatine-powder','gel','about 21 g'],[1500,'ml','cranberry-juice','cran','sweetened']]],
+    ['Custard',[[750,'ml','milk','milk'],[110,'g','caster-sugar','sug'],[1,'tsp','vanilla','van'],[4,'','egg-yolk','yolk'],[65,'g','cornflour','corn']]],
+    ['Fruit and cream',[[625,'g','strawberry','straw','halved'],[1,'','raspberry','rasp'],[1,'','blueberry','blue'],[625,'ml','cream','cream'],[3,'tbsp','caster-sugar','csug'],[1.5,'tsp','vanilla','cvan'],[null,'','icing-sugar','icing','to dust']]]
   ],
   alt:{
     gel:{must:'It sets the jelly.'},
@@ -870,4 +895,4 @@ var RECIPES=[
   ahead:[['The day before','Make it up to the end of step 8. Nagi says it keeps up to 48 hours before the cream goes on.']],
   notes:'NZ cream comes in 300 ml bottles, so 625 ml is about 2 bottles. Check the cake label for allergens.'
 }
-];
+);

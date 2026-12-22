@@ -12,7 +12,9 @@
   and a method checklist with ticks.
   One self-contained page: ES5 JavaScript and plain CSS for the 2016 fridge
   browser (no web fonts or Tailwind, so it works with the internet down).
-  The recipes themselves are in recipes-data.js.
+  The recipes themselves are in recipes-data*.js (one file per batch),
+  listed in recipes-index.js (made by tools/recipe-index.js). Ingredient
+  names come from ingredients.js, one shared list.
   Blocks (each can be removed alone):
     FEED: how many people, and every amount scales to match
     WHOLE RECIPE: ingredients to tick off, the method checklist, make it the
@@ -20,8 +22,8 @@
     STEP BY STEP: one big step at a time for kids to follow, each marked as a
       grown-up job, a kid job, or one to do together
   Ticks and the Feed number are saved on this screen only ('family-recipes').
-  To remove: delete this file, recipes-data.js and the Recipes tile line in
-  index.html.
+  To remove: delete this file, recipes-data*.js, recipes-index.js,
+  ingredients.js and the Recipes tile line in index.html.
 -->
 <style>
 /* ===== BASE ===== */
@@ -153,6 +155,12 @@ html.fit .ovc{max-width:900px;padding:30px 30px 24px;border-radius:32px}html.fit
 html.fit .ob{padding:18px 22px;border-radius:22px}html.fit .ob b{font-size:28px}html.fit .ob small{font-size:22px}html.fit .ob small.src{font-size:19px}html.fit .must{font-size:23px;padding:16px 20px}html.fit .hb2{font-size:26px;padding:18px 30px}
 .cred{font-size:14px!important;color:#a8a29e!important;margin-top:4px}
 .gh{font-size:20px;margin:20px 4px 8px;color:#44403c}
+.frow{margin:12px 0 0}.fl{display:inline-block;min-width:70px;font-weight:800;color:#57534e;font-size:15px;vertical-align:middle}
+.chp{display:inline-block;min-height:48px;margin:4px 6px 4px 0;padding:8px 16px;border:2px solid #e7e5e4;border-radius:999px;background:#ffffff;color:#292524;font-weight:700;font-size:17px;line-height:1.2;font-family:inherit;cursor:pointer;vertical-align:middle}
+.chp i{font-style:normal;color:#a8a29e;font-weight:600;margin-left:4px}.chp.on{background:#292524;border-color:#292524;color:#ffffff}.chp.on i{color:#d6d3d1}
+.chp.sm{min-height:40px;font-size:15px;padding:6px 12px;margin-left:8px}.fcount{margin:14px 4px 0;color:#57534e;font-weight:700}
+.aka{display:block;margin-top:2px;font-size:13px;line-height:1.3;color:#78716c;font-weight:400}.akap{color:#57534e;font-size:15px;margin:6px 0 10px}
+html.fit .chp{min-height:72px;font-size:26px;padding:12px 24px}html.fit .fl{font-size:22px;min-width:110px}html.fit .fcount{font-size:24px}html.fit .aka{font-size:19px}html.fit .akap{font-size:22px}
 .tiles{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -5px}
 .tl{position:relative;width:48%;width:-webkit-calc(50% - 10px);width:calc(50% - 10px);margin:5px;background:#ffffff;border:1px solid #e7e5e4;border-top:10px solid #b45309;border-radius:20px}
 .tlb{display:block;width:100%;min-height:110px;text-align:left;background:none;border:0;padding:14px 52px 14px 16px;font:inherit;color:#1c1917;cursor:pointer}.tlb b{display:block;font-size:20px;font-weight:900}.tlb small{display:block;font-size:14px;color:#78716c;margin-top:4px}
@@ -172,7 +180,8 @@ html.fit .need{padding:16px 22px;border-radius:22px}html.fit .need .nl{font-size
   <div id="app"></div>
 </div>
 <script src="kitchen-data.js?v=1"></script>
-<script src="recipes-data.js?v=7"></script>
+<script src="ingredients.js?v=1"></script>
+<script src="recipes-index.js?v=1"></script>
 <script>
 (function(){
 'use strict';
@@ -180,7 +189,7 @@ var K='family-recipes',app=document.getElementById('app');
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function up(el,attr){while(el&&el!==document&&el.getAttribute){if(el.getAttribute(attr)!==null)return el;el=el.parentNode}return null}
-function load(){var o;try{o=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}if(!o||typeof o!=='object')o={};if(!o.feed)o.feed={};if(!o.ticks)o.ticks={};if(!o.mode)o.mode={};if(!o.pos)o.pos={};if(!o.alt)o.alt={};if(!o.fav)o.fav={};return o}
+function load(){var o;try{o=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}if(!o||typeof o!=='object')o={};if(typeof o.lm!=='string')o.lm='';if(typeof o.lg!=='string')o.lg='';if(typeof o.lc!=='string')o.lc='';if(!o.feed)o.feed={};if(!o.ticks)o.ticks={};if(!o.mode)o.mode={};if(!o.pos)o.pos={};if(!o.alt)o.alt={};if(!o.fav)o.fav={};return o}
 function save(o){try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}}
 function fit(){
   var w=window.innerWidth,h=window.innerHeight,f=h>w*1.2&&w>=700,z=f?Math.max(0.8,Math.min(2.4,w/1080)):1,c=document.documentElement;
@@ -208,6 +217,7 @@ function qty(a,u,f){
 }
 
 /* ------------------------------ state ------------------------------ */
+var RECIPES=window.RECIPES=window.RECIPES||[];
 var S=load(),R=null;
 function find(id){for(var i=0;i<RECIPES.length;i++)if(RECIPES[i].id===id)return RECIPES[i];return null}
 function feed(){return R.serves?(S.feed[R.id]||R.serves):0}
@@ -251,13 +261,13 @@ function algLine(){var c=contNow();if(c)return '<span class="alg">Contains '+esc
 /* an ingredient as it is now: [amount text, name html] */
 function itemNow(k,it,share,a){
   var c=choice(k),sw=swapOf(k);
-  if(c==='skip')return ['','<s>'+esc(it[2])+'</s> <i>(skipped)</i>'];
-  if(sw)return [sw.r!==undefined&&it[0]!==null?qty(it[0]*share*sw.r,sw.u,a):'',esc(sw.n)+' <i>(instead of '+esc(it[2])+')</i>'];
+  if(c==='skip')return ['','<s>'+nm(it,2)+'</s> <i>(skipped)</i>'];
+  if(sw)return [sw.r!==undefined&&it[0]!==null?qty(it[0]*share*sw.r,sw.u,a):'',esc(sw.n)+' <i>(instead of '+esc(bare(it))+')</i>'];
   return null;
 }
 function panel(){
   var it=ing(OPEN),A=altOf(OPEN),c=choice(OPEN),h,i,sw,amt;if(!it||!A)return '';
-  h='<div class="ov"><div class="ovc"><div class="ovl">Haven&rsquo;t got it?</div><h2>'+esc(it[2])+'</h2>';
+  h='<div class="ov"><div class="ovc"><div class="ovl">Haven&rsquo;t got it?</div><h2>'+esc(bare(it))+'</h2>'+(window.ingAka&&ingAka(it[2])?'<p class="akap">'+esc(ingAka(it[2]))+'</p>':'');
   if(A.swaps)for(i=0;i<A.swaps.length;i++){sw=A.swaps[i];amt=sw.r!==undefined&&it[0]!==null?qty(it[0]*sw.r,sw.u,f())+' ':'';
     h+='<button type="button" class="ob'+(c===i?' on':'')+'" data-ac="sw" data-i="'+i+'"><b>'+(c===i?'&#10003; Using ':'Use ')+esc(amt+sw.n)+'</b>'+(sw.note?'<small>'+esc(sw.note)+'</small>':'')+(sw.src?'<small class="src">From '+esc(sw.src)+'</small>':'')+'</button>'}
   if(A.skip)h+='<button type="button" class="ob'+(c==='skip'?' on':'')+'" data-ac="skip"><b>'+(c==='skip'?'&#10003; Skipped':'Skip it')+'</b><small>'+esc(A.skip)+'</small>'+(A.src?'<small class="src">From '+esc(A.src)+'</small>':'')+'</button>';
@@ -306,10 +316,10 @@ function useList(p){
     if(x[0]==='water'&&R.water){out.push('<b>'+water()+'</b> water');continue}
     it=ing(x[0]);if(!it){out.push(esc(x[0]));continue}
     if((amt=itemNow(x[0],it,x[1]||0,a))){if(x[1]===0||x[1]===null)amt[0]='';out.push((amt[0]?'<b>'+amt[0]+'</b> ':'')+amt[1]+(x[1]&&x[1]<1&&amt[0]?' <i>('+esc(x[2]||shareWords(x[1]))+')</i>':'')+(x[1]===0?' <i>('+esc(x[2]||'from earlier')+')</i>':''));continue}
-    if(x[1]===0){out.push(esc(it[2])+' <i>('+esc(x[2]||'from earlier')+')</i>');continue}
-    if(x[1]===null){out.push(esc(it[2])+' <i>('+esc(x[2]||'the recipe doesn\u2019t say how much')+')</i>');continue}
+    if(x[1]===0){out.push(nm(it,2)+' <i>('+esc(x[2]||'from earlier')+')</i>');continue}
+    if(x[1]===null){out.push(nm(it,2)+' <i>('+esc(x[2]||'the recipe doesn\u2019t say how much')+')</i>');continue}
     amt=it[0]===null?'':x[1]<1?splitAmt(x,it,a):qty(it[0]*x[1],it[1],a);
-    out.push((amt?'<b>'+amt+'</b> ':'')+esc(it[2])+(x[1]<1?' <i>('+esc(x[2]||shareWords(x[1]))+')</i>':''))}
+    out.push((amt?'<b>'+amt+'</b> ':'')+nm(it,it[0]===null?2:it[0]*x[1]*a)+(x[1]<1?' <i>('+esc(x[2]||shareWords(x[1]))+')</i>':''))}
   return out;
 }
 /* STEP CHECKLIST: in Step by step, each ingredient on the step is a big
@@ -320,10 +330,15 @@ function needBox(p,pre,ck){var L=useList(p),t=ticks(),i,k,n=0,h='';if(!L)return 
   if(!L.length)return '<div class="need"><div class="nl">'+(pre?'Get these ready':'You need for this step')+'</div><div class="nn">Nothing new for this step.</div></div>';
   for(i=0;i<L.length;i++){k='n'+ck+'_'+i;if(t[k])n++;
     h+='<button type="button" class="nt'+(t[k]?' on':'')+'" data-t="'+k+'"><span class="bx">'+(t[k]?'&#10003;':'')+'</span><span class="tx">'+L[i]+'</span></button>'}
-  var ch='',u=p.use||[],seen={};for(i=0;i<u.length;i++){k=u[i][0];if(typeof k==='string'&&altOf(k)&&!seen[k]&&ing(k)){seen[k]=1;ch+='<button type="button" class="ab'+(choice(k)!==null?' on':'')+'" data-alt="'+k+'">'+esc(shortName(ing(k)[2]))+'</button>'}}
+  var ch='',u=p.use||[],seen={};for(i=0;i<u.length;i++){k=u[i][0];if(typeof k==='string'&&altOf(k)&&!seen[k]&&ing(k)){seen[k]=1;ch+='<button type="button" class="ab'+(choice(k)!==null?' on':'')+'" data-alt="'+k+'">'+esc(bare(ing(k)))+'</button>'}}
   if(ch)ch='<div class="miss"><span>Haven&rsquo;t got something?</span>'+ch+'</div>';
   return '<div class="need"><div class="nl">'+(pre?'Get these ready':'You need for this step')+' &middot; '+n+' of '+L.length+' ticked</div>'+h+ch+'</div>'}
-function shortName(n){return n.replace(/,.*$/,'').replace(/\s*\(.*$/,'')}
+/* INGREDIENT NAMES come from the shared list in ingredients.js, so every
+   recipe calls a thing by the same name. Its other names and tips show
+   once, under its first line in the ingredient list. nm: the full line's name with its
+   prep; bare: the name alone. */
+function nm(it,v){return esc(window.ingName?ingName(it,v):it[2]+(it[4]?', '+it[4]:''))}
+function bare(it){var e=window.ING&&ING[it[2]];return e?e.n:String(it[2]).replace(/,.*$/,'').replace(/\s*\(.*$/,'')}
 function usesLine(p){var L=useList(p);return L&&L.length?'<span class="uses">'+L.join(' &middot; ')+'</span>':''}
 function stepText(p){var d=p.d||p.t||'',i,w;
   if(p.ifswap)for(i=0;i<p.ifswap.length;i++){w=p.ifswap[i];if(choice(w[0])===w[1])d=w[2]}
@@ -356,12 +371,12 @@ function draw(){
   app.innerHTML=h;
 }
 function drawWhole(cs,t){
-  var h='<div class="card"><h2>Ingredients</h2><p class="note">'+(R.serves?'For '+feed()+' people. ':'')+'Tick each one as you get it out.</p><div class="cols">',i,j,g,it,k,a=f(),half=Math.ceil(R.groups.length/2);
+  var seenA={},h='<div class="card"><h2>Ingredients</h2><p class="note">'+(R.serves?'For '+feed()+' people. ':'')+'Tick each one as you get it out.</p><div class="cols">',i,j,g,it,k,a=f(),half=Math.ceil(R.groups.length/2);
   for(i=0;i<R.groups.length;i++){g=R.groups[i];if(i===0||i===half)h+=(i?'</div>':'')+'<div>';
     h+='<h3>'+esc(g[0])+'</h3>';
     for(j=0;j<g[1].length;j++){it=g[1][j];k='i'+i+'_'+j;
       var nw=it[3]?itemNow(it[3],it,1,a):null,ab=it[3]&&altOf(it[3])?'<button type="button" class="ab'+(nw?' on':'')+'" data-alt="'+it[3]+'">'+(nw?'Changed':'Haven&rsquo;t got it?')+'</button>':'';
-      h+='<div class="ir"><button type="button" class="tk'+(t[k]?' on':'')+'" data-t="'+k+'"><span class="bx">'+(t[k]?'&#10003;':'')+'</span><span class="tx">'+(nw?(nw[0]?'<span class="q">'+nw[0]+'</span> ':'')+nw[1]:(it[0]!==null?'<span class="q">'+qty(it[0],it[1],a)+'</span> ':'')+esc(it[2]))+'</span></button>'+ab+'</div>'}}
+      h+='<div class="ir"><button type="button" class="tk'+(t[k]?' on':'')+'" data-t="'+k+'"><span class="bx">'+(t[k]?'&#10003;':'')+'</span><span class="tx">'+(nw?(nw[0]?'<span class="q">'+nw[0]+'</span> ':'')+nw[1]:(it[0]!==null?'<span class="q">'+qty(it[0],it[1],a)+'</span> ':'')+nm(it,it[0]===null?2:it[0]*a))+(window.ingAka&&!seenA[it[2]]&&(seenA[it[2]]=1)&&ingAka(it[2])?'<small class="aka">'+esc(ingAka(it[2]))+'</small>':'')+'</span></button>'+ab+'</div>'}}
   h+='</div></div></div>';
   h+='<div class="card"><h2>Method checklist</h2>';
   for(i=0;i<cs.length;i++){it=cs[i];
@@ -393,26 +408,76 @@ function drawStep(cs,t){
   for(i=0;i<cs.length;i++)h+='<i class="'+(i===pos?'at':t[cs[i].k]?'on':'')+'"></i>';
   return h+'</div></div>';
 }
-/* LIBRARY: recipes as tiles in groups (Mains, Sides, Snacks, from each
-   recipe's "group"), with a star to keep favourites at the top. */
-var GROUPS=['Mains','Sides','Baking','Desserts','Snacks'];
+/* LIBRARY: every recipe as a tile, from recipes-index.js (so the library
+   opens quickly; a recipe's full file loads only when it's tapped). Two
+   rows of big buttons narrow it down, and they work together: Meal (when
+   you'd eat it) and From (where in the world, then the cuisine). Empty
+   choices are hidden. The star keeps a favourite at the top.
+   To change the lists, edit MEALS and CUISINES. */
+var MEALS=['Breakfast','Lunch','Dinner','Sides','Baking','Desserts','Snacks'];
+var CUISINES=[
+  ['Aotearoa and the Pacific',['Kiwi and Aussie','M\u0101ori','Samoan','Tongan','Fijian','Cook Islands','Hawaiian']],
+  ['Asia',['Chinese','Japanese','Korean','Thai','Vietnamese','Filipino','Malaysian','Indonesian','Indian','Sri Lankan','Nepali']],
+  ['Middle East',['Lebanese','Turkish','Persian','Israeli','Palestinian']],
+  ['Africa',['Moroccan','Ethiopian','Nigerian','Ghanaian','South African','Egyptian','Tunisian','Senegalese']],
+  ['Europe',['Italian','Greek','French','Spanish','Portuguese','British','Irish','Dutch','German','Polish','Hungarian','Swedish']],
+  ['The Americas',['Mexican','American','Canadian','Peruvian','Brazilian','Argentinian','Colombian','Jamaican','Trinidadian','Cuban']],
+  ['Everyday basics',['Everyday']]
+];
+var IDX=window.RECIPE_INDEX||[];
+function regionOf(c){for(var i=0;i<CUISINES.length;i++)for(var j=0;j<CUISINES[i][1].length;j++)if(CUISINES[i][1][j]===c)return CUISINES[i][0];return 'Everyday basics'}
+function hasMeal(r,m){for(var i=0;i<r.meals.length;i++)if(r.meals[i]===m)return true;return false}
+function firstMeal(r){var b=99,i,k;for(i=0;i<r.meals.length;i++){k=MEALS.indexOf(r.meals[i]);if(k>=0&&k<b)b=k}return b<99?MEALS[b]:'Other'}
+function okR(r,m,g,c){return (!m||hasMeal(r,m))&&(!g||regionOf(r.cuisine)===g)&&(!c||r.cuisine===c)}
 function tile(r){var fv=S.fav[r.id];
-  return '<div class="tl" style="border-top-color:'+esc(r.colour||'#b45309')+'"><button type="button" class="tlb" data-r="'+esc(r.id)+'"><b>'+esc(r.title)+'</b><small>'+(r.serves?'Feeds '+r.serves:'Any amount')+'</small></button>'
+  return '<div class="tl" style="border-top-color:'+esc(r.colour||'#b45309')+'"><button type="button" class="tlb" data-r="'+esc(r.id)+'"><b>'+esc(r.title)+'</b><small>'+esc(r.cuisine&&r.cuisine!=='Everyday'?r.cuisine+' \u00b7 ':'')+(r.serves?'Feeds '+r.serves:'Any amount')+'</small></button>'
     +'<button type="button" class="star'+(fv?' on':'')+'" data-fav="'+esc(r.id)+'" aria-label="Favourite">'+(fv?'&#9733;':'&#9734;')+'</button></div>'}
+function chip(attr,v,lab,n,on){return '<button type="button" class="chp'+(on?' on':'')+'" '+attr+'="'+esc(v)+'">'+esc(lab)+(n!==null?' <i>'+n+'</i>':'')+'</button>'}
 function drawPick(){
-  var h='<div class="hd"><div class="lab">Recipes</div><h1>What are we cooking?</h1><p>Tap a recipe. Each one scales to feed as many people as you need. Tap the star to keep a favourite at the top.</p></div><a class="hb" style="margin-top:12px;display:inline-block" href="kitchen.html">&#9876; Kitchen skills</a>',i,g,list,gs=GROUPS.slice(),favs=[];
-  for(i=0;i<RECIPES.length;i++){if(S.fav[RECIPES[i].id])favs.push(RECIPES[i]);g=RECIPES[i].group||'Other';if(gs.indexOf(g)<0)gs.push(g)}
+  var m=S.lm||'',g=S.lg||'',c=S.lc||'',i,k,n,list,h,favs=[],heads=[],rs=[];
+  h='<div class="hd"><div class="lab">Recipes</div><h1>What are we cooking?</h1><p>Pick a meal or a part of the world, or both. Each recipe scales to feed as many people as you need, and the star keeps a favourite at the top.</p></div><a class="hb" style="margin-top:12px;display:inline-block" href="kitchen.html">&#9876; Kitchen skills</a>';
+  /* Meal row: counts follow the From choice */
+  h+='<div class="frow"><span class="fl">Meal</span>'+chip('data-fm','','All',null,!m);
+  for(k=0;k<MEALS.length;k++){n=0;for(i=0;i<IDX.length;i++)if(okR(IDX[i],MEALS[k],g,c))n++;if(n||m===MEALS[k])h+=chip('data-fm',MEALS[k],MEALS[k],n,m===MEALS[k])}
+  h+='</div><div class="frow"><span class="fl">From</span>'+chip('data-fg','','Everywhere',null,!g);
+  for(k=0;k<CUISINES.length;k++){n=0;for(i=0;i<IDX.length;i++)if(okR(IDX[i],m,CUISINES[k][0],''))n++;if(n||g===CUISINES[k][0])h+=chip('data-fg',CUISINES[k][0],CUISINES[k][0],n,g===CUISINES[k][0])}
+  h+='</div>';
+  if(g){for(k=0;k<CUISINES.length;k++)if(CUISINES[k][0]===g)list=CUISINES[k][1];
+    for(k=0;k<list.length;k++){n=0;for(i=0;i<IDX.length;i++)if(okR(IDX[i],m,g,list[k]))n++;if(n||c===list[k])rs.push(chip('data-fc',list[k],list[k],n,c===list[k]))}
+    if(rs.length>1||c)h+='<div class="frow"><span class="fl">Cuisine</span>'+chip('data-fc','','All',null,!c)+rs.join('')+'</div>'}
+  list=[];for(i=0;i<IDX.length;i++)if(okR(IDX[i],m,g,c)){list.push(IDX[i]);if(S.fav[IDX[i].id])favs.push(IDX[i])}
+  h+='<p class="fcount">'+(list.length===1?'1 recipe':list.length+' recipes')+(m||g||c?' <button type="button" class="chp sm" data-fx="1">Show them all</button>':'')+'</p>';
+  if(!list.length)h+='<p class="note">Nothing here yet.</p>';
   if(favs.length){h+='<h2 class="gh">&#9733; Favourites</h2><div class="tiles">';for(i=0;i<favs.length;i++)h+=tile(favs[i]);h+='</div>'}
-  for(var k=0;k<gs.length;k++){list=[];for(i=0;i<RECIPES.length;i++)if((RECIPES[i].group||'Other')===gs[k])list.push(RECIPES[i]);if(!list.length)continue;
-    h+='<h2 class="gh">'+esc(gs[k])+'</h2><div class="tiles">';for(i=0;i<list.length;i++)h+=tile(list[i]);h+='</div>'}
+  /* headings: by meal, or by cuisine once a meal is picked */
+  for(i=0;i<list.length;i++){k=m?list[i].cuisine||'Everyday':firstMeal(list[i]);if(heads.indexOf(k)<0)heads.push(k)}
+  if(!m)heads.sort(function(a,b){return MEALS.indexOf(a)-MEALS.indexOf(b)});else heads.sort();
+  for(k=0;k<heads.length;k++){h+='<h2 class="gh">'+esc(heads[k])+'</h2><div class="tiles">';
+    for(i=0;i<list.length;i++)if((m?list[i].cuisine||'Everyday':firstMeal(list[i]))===heads[k])h+=tile(list[i]);h+='</div>'}
   app.innerHTML=h;
 }
+/* LOADING: a recipe's file (named in recipes-index.js) loads the first time
+   one of its recipes opens. */
+function need(id,cb){var r=find(id),e=null,i,sc;if(r){cb(r);return}
+  for(i=0;i<IDX.length;i++)if(IDX[i].id===id)e=IDX[i];if(!e){cb(null);return}
+  app.innerHTML='<div class="hd"><div class="lab">Recipes</div><h1>Opening '+esc(e.title)+'\u2026</h1></div>';
+  sc=document.createElement('script');sc.src=e.file+'?v='+((window.RECIPE_FILES||{})[e.file]||'1');
+  sc.onload=function(){cb(find(id))};
+  sc.onerror=function(){app.innerHTML='<div class="hd"><div class="lab">Recipes</div><h1>That recipe didn\u2019t load</h1><p>Check the internet, then tap the button to try again.</p><button type="button" class="chp" data-r="'+esc(id)+'">Try again</button> <a class="hb" href="recipes.html">All recipes</a></div>'};
+  document.getElementsByTagName('head')[0].appendChild(sc)}
+function openR(id){need(id,function(r){R=r;if(!R){draw();return}try{history.replaceState(null,'','recipes.html?r='+R.id)}catch(x){}$('allr').hidden=false;draw();window.scrollTo(0,0)})}
 
 /* ------------------------------ taps ------------------------------ */
 app.addEventListener('click',function(e){
   var b=up(e.target,'data-r'),a,t,cs,pos,v;
   if((a=up(e.target,'data-fav'))){a=a.getAttribute('data-fav');if(S.fav[a])delete S.fav[a];else S.fav[a]=1;save(S);draw();return}
-  if(b){R=find(b.getAttribute('data-r'));try{history.replaceState(null,'','recipes.html?r='+R.id)}catch(x){}$('allr').hidden=RECIPES.length<2;draw();window.scrollTo(0,0);return}
+  if(b){openR(b.getAttribute('data-r'));return}
+  if(!R&&(b=up(e.target,'data-fm')||up(e.target,'data-fg')||up(e.target,'data-fc')||up(e.target,'data-fx'))){
+    if(b.getAttribute('data-fm')!==null)S.lm=b.getAttribute('data-fm');
+    else if(b.getAttribute('data-fg')!==null){S.lg=b.getAttribute('data-fg');S.lc=''}
+    else if(b.getAttribute('data-fc')!==null)S.lc=b.getAttribute('data-fc');
+    else{S.lm='';S.lg='';S.lc=''}
+    save(S);draw();return}
   if(!R)return;
   if((b=up(e.target,'data-alt'))){OPEN=b.getAttribute('data-alt');draw();return}
   if((b=up(e.target,'data-ac'))){a=b.getAttribute('data-ac');if(!S.alt[R.id])S.alt[R.id]={};
@@ -435,11 +500,8 @@ app.addEventListener('click',function(e){
 
 /* ------------------------------ start ------------------------------ */
 var m=location.search.match(/[?&]r=([\w-]+)/);
-R=m?find(m[1]):null;
-if(!R&&RECIPES.length===1)R=RECIPES[0];
-$('allr').hidden=!m||RECIPES.length<2;
 fit();window.addEventListener('resize',fit,false);
-draw();
+if(m)openR(m[1]);else draw();
 })();
 </script>
 <script src="pad.js?v=2"></script>

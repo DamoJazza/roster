@@ -168,7 +168,7 @@ RECIPES.push(
     {t:'Grate the cheese',who:'kid',kid:'Grate the mozzarella. Stop before your fingers get close.',use:[['cheese',1]]}
   ],
   steps:[
-    {t:'Mix the dough',who:'kid',kid:'Mix the masarepa, water, cheese, 1 tbsp butter and salt. Wait 5 minutes.',
+    {t:'Mix the dough',who:'kid',kid:'Mix the masarepa, water, cheese, the butter for the dough, and the salt. Wait 5 minutes.',
      d:'Mix the masarepa, water, cheese, {1:tbsp} of the butter and the salt well. Leave it to rest for 5 minutes.',use:[['masa',1],['wat',1],['cheese',1],['butter',0.5],['salt',1]]},
     {t:'Knead',who:'kid',kid:'Knead it with wet hands for 3 minutes until smooth.',
      d:'Knead by hand for about 3 minutes, wetting your hands with water as you go.',use:[]},
@@ -214,7 +214,7 @@ RECIPES.push(
   steps:[
     {t:'Make the spice mix',who:'kid',kid:'Measure all the spices into a jar, put the lid on and shake.',
      d:'Mix all the spices in a jar. You need about {3:tsp} for this batch; keep the rest for next time.',use:[['cin',1],['clove',1],['nut',1],['wpep',1],['anise',1],['ging',1],['card',1]]},
-    {t:'Sift the dry things',who:'kid',kid:'Sift the flour, baking powder, baking soda, salt and 3 tsp of spice mix into a bowl.',
+    {t:'Sift the dry things',who:'kid',kid:'Sift the flour, baking powder, baking soda, salt and the spice mix (the amount in the list) into a bowl.',
      d:'Sift the flour with the baking powder, baking soda (if using), salt and {3:tsp} of the spice mix.',use:[['flour',1],['bp',1],['soda',1],['salt',1],['Spice mix (from step 1)']]},
     {t:'Cream the butter',who:'kid',kid:'Beat the butter and sugar together, then beat in the milk until smooth.',
      d:'Beat the butter into the sugar, then beat in the milk until smooth.',use:[['butter',1],['sugar',1],['milk',1]]},

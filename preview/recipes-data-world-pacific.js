@@ -92,7 +92,7 @@ RECIPES.push(
     {t:'Sear the beef',who:'grown',lv:5,why:'the pan is hot',kid:'The beef cooks for just 2 minutes. Stir so it doesn\u2019t burn.',
      d:'Add the beef and fry for no more than 2 minutes, stirring, just until it is seared on the outside.',use:[['beef',1]]},
     {t:'Simmer the beef',who:'grown',lv:5,why:'the pot is hot',kid:'In go the soy sauce and water. It bubbles for 5 minutes.',
-     d:'Add the 2 tbsp soy sauce and the water, so the meat is nearly covered. Simmer over medium heat for about 5 minutes.',use:[['soy1',1],['wat',1]]},
+     d:'Add the soy sauce and the water, so the meat is nearly covered. Simmer over medium heat for about 5 minutes.',use:[['soy1',1],['wat',1]]},
     {t:'Add everything else',who:'grown',lv:5,why:'the pot is hot',kid:'Tip in the noodles, your jug of sauces and the vegetables. It looks soupy, and that\u2019s right!',
      d:'Add the noodles and the saved soaking water, then the soy sauce, kecap manis, vegetables and stock powder. It will look soupy, which is how it should be. Stir and simmer over medium heat for 10 to 15 minutes, until the noodles have soaked up most of the liquid. Taste before adding any salt: it is salty already.',
      use:[['Noodles and their soaking water (from steps 1 and 2)'],['soy2',1],['kecap',1],['veg',1],['stock',1]]}
