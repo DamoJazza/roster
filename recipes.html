@@ -151,6 +151,13 @@ html.fit .scl{font-size:24px;padding:10px 20px;right:16px;top:96px}
 html.fit .ab{font-size:20px;padding:8px 16px;border-radius:16px}html.fit .miss{font-size:22px}
 html.fit .ovc{max-width:900px;padding:30px 30px 24px;border-radius:32px}html.fit .ovl{font-size:20px}html.fit .ovc h2{font-size:38px}
 html.fit .ob{padding:18px 22px;border-radius:22px}html.fit .ob b{font-size:28px}html.fit .ob small{font-size:22px}html.fit .ob small.src{font-size:19px}html.fit .must{font-size:23px;padding:16px 20px}html.fit .hb2{font-size:26px;padding:18px 30px}
+.cred{font-size:14px!important;color:#a8a29e!important;margin-top:4px}
+.gh{font-size:20px;margin:20px 4px 8px;color:#44403c}
+.tiles{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -5px}
+.tl{position:relative;width:48%;width:-webkit-calc(50% - 10px);width:calc(50% - 10px);margin:5px;background:#ffffff;border:1px solid #e7e5e4;border-top:10px solid #b45309;border-radius:20px}
+.tlb{display:block;width:100%;min-height:110px;text-align:left;background:none;border:0;padding:14px 52px 14px 16px;font:inherit;color:#1c1917;cursor:pointer}.tlb b{display:block;font-size:20px;font-weight:900}.tlb small{display:block;font-size:14px;color:#78716c;margin-top:4px}
+.star{position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;background:none;font-size:28px;line-height:44px;color:#d6d3d1;cursor:pointer}.star.on{color:#f59e0b}
+html.fit .gh{font-size:30px}html.fit .tlb{min-height:170px;padding:22px 80px 22px 24px}html.fit .tlb b{font-size:32px}html.fit .tlb small{font-size:22px}html.fit .star{width:70px;height:70px;font-size:44px;line-height:70px}html.fit .cred{font-size:20px!important}
 .uses{display:block;font-size:14px;color:#57534e;margin-top:3px}.uses b{color:#1c1917}
 html.fit .need{padding:16px 22px;border-radius:22px}html.fit .need .nl{font-size:19px}html.fit .need li{font-size:28px;padding:7px 0}html.fit .need .nn{font-size:24px}html.fit .uses{font-size:21px}
 @media (max-width:560px){.hd h1{font-size:24px}.stp h2{font-size:28px}.stp .kidline{font-size:22px}.nav button{font-size:19px;min-height:64px}.box .big{font-size:22px}}
@@ -164,7 +171,7 @@ html.fit .need{padding:16px 22px;border-radius:22px}html.fit .need .nl{font-size
   <div class="top"><a class="hb" href="./">&#8962; Home</a><a class="hb" href="recipes.html" id="allr" hidden>All recipes</a></div>
   <div id="app"></div>
 </div>
-<script src="recipes-data.js?v=4"></script>
+<script src="recipes-data.js?v=5"></script>
 <script>
 (function(){
 'use strict';
@@ -172,7 +179,7 @@ var K='family-recipes',app=document.getElementById('app');
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function up(el,attr){while(el&&el!==document&&el.getAttribute){if(el.getAttribute(attr)!==null)return el;el=el.parentNode}return null}
-function load(){var o;try{o=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}if(!o||typeof o!=='object')o={};if(!o.feed)o.feed={};if(!o.ticks)o.ticks={};if(!o.mode)o.mode={};if(!o.pos)o.pos={};if(!o.alt)o.alt={};return o}
+function load(){var o;try{o=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}if(!o||typeof o!=='object')o={};if(!o.feed)o.feed={};if(!o.ticks)o.ticks={};if(!o.mode)o.mode={};if(!o.pos)o.pos={};if(!o.alt)o.alt={};if(!o.fav)o.fav={};return o}
 function save(o){try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}}
 function fit(){
   var w=window.innerWidth,h=window.innerHeight,f=h>w*1.2&&w>=700,z=f?Math.max(0.8,Math.min(2.4,w/1080)):1,c=document.documentElement;
@@ -196,7 +203,7 @@ function qty(a,u,f){
   if(u==='g'||u==='ml'){if(v>=1000){var k=Math.round(v/100)/10;return k+(u==='g'?' kg':' L')}return tidy(v)+' '+u}
   if(u==='tbsp'){if(v<0.75)return sp(v*3,'tsp');return sp(v,'tbsp')}
   if(u==='tsp'){if(v>=6)return sp(v/3,'tbsp');return sp(v,'tsp')}
-  return String(Math.max(1,Math.round(v)));
+  v=Math.round(v*2)/2;if(v<0.5)v=0.5;return (Math.floor(v)||'')+(v%1?'&frac12;':'');
 }
 
 /* ------------------------------ state ------------------------------ */
@@ -287,11 +294,11 @@ function useList(p){
   for(i=0;i<u.length;i++){x=u[i];
     if(x[0]==='water'&&R.water){out.push('<b>'+water()+'</b> water');continue}
     it=ing(x[0]);if(!it){out.push(esc(x[0]));continue}
-    if((amt=itemNow(x[0],it,x[1]||0,a))){if(x[1]===0||x[1]===null)amt[0]='';out.push((amt[0]?'<b>'+amt[0]+'</b> ':'')+amt[1]+(x[1]&&x[1]<1&&amt[0]?' <i>('+shareWords(x[1])+')</i>':'')+(x[1]===0?' <i>('+esc(x[2]||'from earlier')+')</i>':''));continue}
+    if((amt=itemNow(x[0],it,x[1]||0,a))){if(x[1]===0||x[1]===null)amt[0]='';out.push((amt[0]?'<b>'+amt[0]+'</b> ':'')+amt[1]+(x[1]&&x[1]<1&&amt[0]?' <i>('+esc(x[2]||shareWords(x[1]))+')</i>':'')+(x[1]===0?' <i>('+esc(x[2]||'from earlier')+')</i>':''));continue}
     if(x[1]===0){out.push(esc(it[2])+' <i>('+esc(x[2]||'from earlier')+')</i>');continue}
     if(x[1]===null){out.push(esc(it[2])+' <i>('+esc(x[2]||'the recipe doesn\u2019t say how much')+')</i>');continue}
     amt=it[0]===null?'':x[1]<1?splitAmt(x,it,a):qty(it[0]*x[1],it[1],a);
-    out.push((amt?'<b>'+amt+'</b> ':'')+esc(it[2])+(x[1]<1?' <i>('+shareWords(x[1])+')</i>':''))}
+    out.push((amt?'<b>'+amt+'</b> ':'')+esc(it[2])+(x[1]<1?' <i>('+esc(x[2]||shareWords(x[1]))+')</i>':''))}
   return out;
 }
 /* STEP CHECKLIST: in Step by step, each ingredient on the step is a big
@@ -307,14 +314,16 @@ function needBox(p,pre,ck){var L=useList(p),t=ticks(),i,k,n=0,h='';if(!L)return 
   return '<div class="need"><div class="nl">'+(pre?'Get these ready':'You need for this step')+' &middot; '+n+' of '+L.length+' ticked</div>'+h+ch+'</div>'}
 function shortName(n){return n.replace(/,.*$/,'').replace(/\s*\(.*$/,'')}
 function usesLine(p){var L=useList(p);return L&&L.length?'<span class="uses">'+L.join(' &middot; ')+'</span>':''}
-function stepText(p){return esc(p.d||p.t||'').replace('{water}',water())}
+function stepText(p){var d=p.d||p.t||'',i,w;
+  if(p.ifswap)for(i=0;i<p.ifswap.length;i++){w=p.ifswap[i];if(choice(w[0])===w[1])d=w[2]}
+  return esc(d).replace('{water}',water()).replace(/\{([0-9.]+):(\w*)\}/g,function(m,n,u){return qty(+n,u,f())})}
 
 /* ------------------------------ draw ------------------------------ */
 function draw(){
   if(!R){drawPick();return}
   var t=ticks(),cs=cards(),done=0,i,h='',fd=feed(),P=[10,20,30,40,60];
   for(i=0;i<cs.length;i++)if(t[cs[i].k])done++;
-  h+='<div class="hd"><div class="lab">Recipe</div><h1>'+esc(R.title)+'</h1><p>'+esc(R.blurb)+'</p>'
+  h+='<div class="hd"><div class="lab">Recipe</div><h1>'+esc(R.title)+'</h1><p>'+esc(R.blurb)+'</p>'+(R.credit?'<p class="cred">'+esc(R.credit)+'</p>':'')
     +algLine()
     +'<div class="boxes">';
   /* the Feed and per-person boxes show only for a recipe with amounts */
@@ -371,15 +380,25 @@ function drawStep(cs,t){
   for(i=0;i<cs.length;i++)h+='<i class="'+(i===pos?'at':t[cs[i].k]?'on':'')+'"></i>';
   return h+'</div></div>';
 }
+/* LIBRARY: recipes as tiles in groups (Mains, Sides, Snacks, from each
+   recipe's "group"), with a star to keep favourites at the top. */
+var GROUPS=['Mains','Sides','Snacks'];
+function tile(r){var fv=S.fav[r.id];
+  return '<div class="tl" style="border-top-color:'+esc(r.colour||'#b45309')+'"><button type="button" class="tlb" data-r="'+esc(r.id)+'"><b>'+esc(r.title)+'</b><small>'+(r.serves?'Feeds '+r.serves:'Any amount')+'</small></button>'
+    +'<button type="button" class="star'+(fv?' on':'')+'" data-fav="'+esc(r.id)+'" aria-label="Favourite">'+(fv?'&#9733;':'&#9734;')+'</button></div>'}
 function drawPick(){
-  var h='<div class="hd"><div class="lab">Recipes</div><h1>What are we cooking?</h1><p>Pick a recipe. Each one scales to feed as many people as you need.</p></div><div class="pick" style="margin-top:14px">',i;
-  for(i=0;i<RECIPES.length;i++)h+='<button type="button" data-r="'+esc(RECIPES[i].id)+'" style="border-left-color:'+esc(RECIPES[i].colour||'#b45309')+'">'+esc(RECIPES[i].title)+'<small>'+(RECIPES[i].serves?'Feeds '+RECIPES[i].serves+'. ':'')+(RECIPES[i].contains?'Contains '+esc(RECIPES[i].contains)+'.':'')+(RECIPES[i].serves||RECIPES[i].contains?'':esc(RECIPES[i].blurb))+'</small></button>';
-  app.innerHTML=h+'</div>';
+  var h='<div class="hd"><div class="lab">Recipes</div><h1>What are we cooking?</h1><p>Tap a recipe. Each one scales to feed as many people as you need. Tap the star to keep a favourite at the top.</p></div>',i,g,list,gs=GROUPS.slice(),favs=[];
+  for(i=0;i<RECIPES.length;i++){if(S.fav[RECIPES[i].id])favs.push(RECIPES[i]);g=RECIPES[i].group||'Other';if(gs.indexOf(g)<0)gs.push(g)}
+  if(favs.length){h+='<h2 class="gh">&#9733; Favourites</h2><div class="tiles">';for(i=0;i<favs.length;i++)h+=tile(favs[i]);h+='</div>'}
+  for(var k=0;k<gs.length;k++){list=[];for(i=0;i<RECIPES.length;i++)if((RECIPES[i].group||'Other')===gs[k])list.push(RECIPES[i]);if(!list.length)continue;
+    h+='<h2 class="gh">'+esc(gs[k])+'</h2><div class="tiles">';for(i=0;i<list.length;i++)h+=tile(list[i]);h+='</div>'}
+  app.innerHTML=h;
 }
 
 /* ------------------------------ taps ------------------------------ */
 app.addEventListener('click',function(e){
   var b=up(e.target,'data-r'),a,t,cs,pos,v;
+  if((a=up(e.target,'data-fav'))){a=a.getAttribute('data-fav');if(S.fav[a])delete S.fav[a];else S.fav[a]=1;save(S);draw();return}
   if(b){R=find(b.getAttribute('data-r'));try{history.replaceState(null,'','recipes.html?r='+R.id)}catch(x){}$('allr').hidden=RECIPES.length<2;draw();window.scrollTo(0,0);return}
   if(!R)return;
   if((b=up(e.target,'data-alt'))){OPEN=b.getAttribute('data-alt');draw();return}

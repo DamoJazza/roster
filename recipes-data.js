@@ -37,6 +37,11 @@
      ahead     making it the day before: [[when, what], ...]
      leave     spices or things to leave out, and why
      notes     a closing note
+     group     where it sits in the library: Mains, Sides, Snacks, ...
+     credit    whose recipe it is based on, if anyone's
+     ifswap    on a step: [[key, swap number, text]] uses that text instead
+               of d when that swap is picked (a swap that changes a time)
+     Amounts in d can scale too: {3:tsp} shows 3 tsp at the written Feed.
      allergens [[name, [keys]], ...]: which ingredients carry each allergen,
                so the allergen line follows swaps and skips
      alt       "Haven't got it?" for an ingredient, by its key:
@@ -51,6 +56,7 @@
 var RECIPES=[
 {
   id:'bbq-curry',
+  group:'Mains',
   title:'BBQ Palermo and cashew curry',
   blurb:'A smoky, creamy vegetarian curry, served with rice. Blistered Roma and Palermo make the sauce, and Campari and capsicum go in whole at the end.',
   serves:20,
@@ -134,6 +140,7 @@ var RECIPES=[
    Feed box: use whatever skin you have. Remove this block to take it away. */
 {
   id:'crackling',
+  group:'Snacks',
   title:'Pork crackling',
   blurb:'Crisp, bubbly crackling from pork skin. The trick is getting the skin really dry after the boil.',
   serves:0,
@@ -170,5 +177,217 @@ var RECIPES=[
      d:'Turn the oven up to 230\u00b0C for 15 to 25 minutes, until it bubbles all over. Watch the last few minutes, because it burns fast.'}
   ],
   notes:'From the pot to the plate takes about 2 to 2\u00bd hours, so start in good time.'
+},
+/* BUTTER CHICKEN: from Dad's lunch planner. Based on Saransh Goila's butter
+   chicken, written in our own words. */
+{
+  id:'butter-chicken',
+  title:'Smoky butter chicken',
+  group:'Mains',
+  credit:'Based on Saransh Goila\u2019s butter chicken.',
+  blurb:'Charcoal-grilled tandoori chicken in a silky tomato and cashew sauce, smoked with a hot coal.',
+  serves:4,
+  each:'about 400 g each',
+  colour:'#c2410c',
+  allergens:[['cashews',['bcashew']],['dairy',['yog','bbutter','milk','bcream']]],
+  groups:[
+    ['Garam masala',[[0.5,'','cinnamon stick','gcin'],[2,'','bay leaves','gbay'],[2,'tbsp','cumin seeds','gcum'],[1.5,'tsp','coriander seeds','gcor'],[1,'tbsp','green cardamom pods','gcard'],[1,'tbsp','black peppercorns','gpep'],[2,'tsp','whole cloves','gclove'],[2,'','dried red chillies','gchil'],[0.5,'tsp','ground mace','gmace'],[2,'tsp','kasoori methi (dried fenugreek leaves)','gmethi'],[null,'','a pinch of freshly grated nutmeg','gnut']]],
+    ['Tandoori chicken',[[4,'','chicken Marylands, deboned','chicken'],[50,'g','thick Greek yoghurt','yog'],[1.5,'tsp','mustard oil','mustoil'],[25,'g','ginger and garlic paste','ggpaste'],[1,'tbsp','Kashmiri red chilli paste','chpaste'],[0.5,'tsp','salt, for the marinade','msalt']]],
+    ['Sauce, tadka and coal butter',[[1000,'g','Roma tomatoes, roughly chopped','tom'],[320,'g','onions, peeled','bonion'],[70,'g','garlic, peeled','bgarlic'],[60,'g','cashews','bcashew'],[160,'g','butter','bbutter'],[150,'ml','milk','milk'],[2,'tbsp','cream, plus a little to drizzle','bcream'],[1,'tsp','honey','honey'],[3,'tsp','ground coriander','scor'],[2,'tsp','Kashmiri chilli powder','kchilli'],[6,'tbsp','kasoori methi','smethi'],[null,'','whole spices to tie in muslin: 1 cinnamon stick, 1 bay leaf, 1 black and 4 green cardamom pods, 4 cloves and 1 blade of mace (for 4; add more for a bigger batch)','wsp'],[1.5,'tsp','vegetable oil','boil'],[1,'','lump of charcoal','coal']]]
+  ],
+  alt:{
+    chicken:{must:'It\u2019s the heart of the dish.'},
+    tom:{must:'The sauce is built on them.',swaps:[{n:'canned tomatoes',r:0.9,u:'g',src:'Reluctant Gourmet: about one 410 g can for 450 g fresh'}]},
+    bcashew:{skip:'The sauce is thinner and less creamy.',swaps:[{n:'blanched almonds',note:'Blend them the same way.',contains:['almonds (tree nuts)'],src:'Veg Recipes of India; Sinfully Spicy'}]},
+    mustoil:{skip:'A little less sharp.',swaps:[{n:'neutral oil, such as canola'}]},
+    coal:{skip:'No smoky flavour, but the sauce is still good.'},
+    kchilli:{skip:'Paler and milder.',swaps:[{n:'paprika',r:1,u:'tsp',note:'Same amount.',src:'Piping Pot Curry'}]},
+    smethi:{skip:'There is no real swap for it, so just leave it out.',src:'Indian Healthy Recipes; Veg Recipes of India'},
+    gmethi:{skip:'There is no real swap for it, so just leave it out.',src:'Indian Healthy Recipes; Veg Recipes of India'},
+    bcream:{skip:'A little less rich.',swaps:[{n:'coconut milk',r:1,u:'tbsp',note:'No dairy in this part.',src:'McCormick'}]},
+    honey:{skip:'Slightly sharper.'},
+    gmace:{skip:'Hardly any change.'},gnut:{skip:'Hardly any change.'},gchil:{skip:'Milder.'}
+  },
+  prep:[
+    {t:'Measure the garam masala',who:'kid',kid:'Measure all the garam masala spices into one little bowl.',use:[['gcin',1],['gbay',1],['gcum',1],['gcor',1],['gcard',1],['gpep',1],['gclove',1],['gchil',1],['gmace',1],['gmethi',1],['gnut',1]]},
+    {t:'Weigh the tomatoes',who:'kid',kid:'Weigh the tomatoes on the scales.',use:[['tom',1]]}
+  ],
+  steps:[
+    {t:'Toast and grind the garam masala',who:'grown',why:'the pan is hot',kid:'The grown-up toasts the spices. Smell them!',
+     d:'Toast the garam masala spices in a dry pan until they smell toasty. Let them cool, then grind them fine.',
+     use:[['gcin',1],['gbay',1],['gcum',1],['gcor',1],['gcard',1],['gpep',1],['gclove',1],['gchil',1],['gmace',1],['gmethi',1],['gnut',1],['The method doesn\u2019t say which later step the ground garam masala goes into']]},
+    {t:'Marinate the chicken',who:'both',kid:'Mix the marinade in a bowl. A grown-up handles the raw chicken.',
+     d:'Bone and score the chicken. Mix the yoghurt, mustard oil, ginger-garlic paste, chilli paste and salt, coat the chicken well and chill for at least 30 minutes, or overnight. Wash hands after touching raw chicken.',
+     use:[['chicken',1],['yog',1],['mustoil',1],['ggpaste',1],['chpaste',1],['msalt',1]]},
+    {t:'Cook the sauce base',who:'grown',why:'a pressure cooker is hot and full of steam',kid:'Everything goes in the pressure cooker. Stand back from the steam!',
+     d:'Tie the whole spices in muslin. Pressure cook the tomatoes, the onions and garlic for the base, the cashews, honey, milk, ground coriander, the chilli powder and methi for the base, the butter for the base, salt and some water, on high for 25 minutes. Lift out the spice bag and blend until completely smooth.',
+     use:[['wsp',1],['tom',1],['bonion',250/320,'for the base'],['bgarlic',50/70,'for the base'],['bcashew',1],['honey',1],['milk',1],['scor',1],['kchilli',0.75,'for the base'],['smethi',1/3,'for the base'],['bbutter',70/160,'for the base'],['Salt and water: the recipe doesn\u2019t give amounts']]},
+    {t:'Make the tadka',who:'grown',why:'hot butter and oil spit',kid:'The grown-up fries the onion and garlic until golden.',
+     d:'Finely chop the rest of the onion and garlic and fry them in the tadka butter and the oil until golden. Add the rest of the chilli powder for a minute, then pour in the blended sauce and simmer for 10 to 12 minutes until deep orange.',
+     use:[['bonion',70/320,'for the tadka'],['bgarlic',20/70,'for the tadka'],['bbutter',40/160,'for the tadka'],['boil',1],['kchilli',0.25,'for the tadka'],['Blended sauce (from step 3)']]},
+    {t:'Smoke it with coal butter',who:'grown',why:'a burning coal',kid:'Crush the roasted methi between your hands. The grown-up does the hot coal.',
+     d:'Put the rest of the butter in a small metal bowl sitting on the sauce, lay the lit coal on the butter and seal the pot with foil for 7 minutes. Strain the smoky butter and stir {3:tsp} of it into the sauce with the cream and the roasted, crushed methi.',
+     use:[['coal',1],['bbutter',50/160,'for the coal butter'],['bcream',1],['smethi',2/3,'roasted and crushed']]},
+    {t:'Grill and finish',who:'grown',why:'the grill is hot',kid:'The grown-up grills the chicken. Then it goes into the sauce.',
+     d:'Grill the chicken over hot charcoal for 15 to 20 minutes until charred and cooked right through. Shred it and simmer in the sauce for 2 to 3 minutes before serving.',
+     use:[['Marinated chicken (from step 2)'],['Butter chicken sauce (from step 5)']]}
+  ],
+  ahead:[['Days before','Make the sauce up to the end of step 5, cool it quickly and chill or freeze it.'],['The day before','Marinate the chicken overnight.']],
+  notes:'Serve with rice, the pickled onions and the coriander mint chutney, which are recipes of their own here.'
+},
+/* ROGAN JOSH: from Dad's lunch planner, written in our own words. Beef
+   cheek is a swap that also changes the simmering time. */
+{
+  id:'rogan-josh',
+  title:'Rogan josh',
+  group:'Mains',
+  credit:'A home-style rogan josh from Dad\u2019s lunch planner.',
+  blurb:'Slow-cooked meat in a toasted spice and yoghurt gravy. Made with lamb, or beef cheek if you swap it.',
+  serves:6,
+  each:'about 250 g each',
+  colour:'#9f1239',
+  water:[125,'ml'],
+  allergens:[['almonds (tree nuts)',['almond']],['dairy',['ghee','ryog']]],
+  groups:[
+    ['Paste',[[3,'','dried red chillies, seeded','rdch'],[7,'','garlic cloves','rgar'],[1,'tbsp','fresh ginger, finely chopped','rgin'],[2,'tbsp','desiccated coconut, toasted','coco'],[2,'tbsp','blanched almonds','almond']]],
+    ['Toasted spices',[[1,'tbsp','ground coriander','rcor'],[1,'tsp','ground cumin','rcum'],[1,'tsp','poppy seeds','poppy'],[0.5,'tsp','ground fennel','fennel'],[0.5,'tsp','ground cardamom','rcard'],[0.25,'tsp','ground cloves','rclove'],[0.25,'tsp','ground mace','rmace'],[0.5,'tsp','ground black pepper','rpep']]],
+    ['Curry',[[750,'g','lamb leg or shoulder, in 5 cm cubes','lamb'],[3,'tbsp','ghee or neutral oil','ghee'],[1,'','large onion, finely chopped','ronion'],[4,'','cardamom pods, bruised','pods'],[0.5,'tsp','turmeric','rturm'],[125,'g','plain yoghurt','ryog'],[2,'','ripe tomatoes, peeled and chopped','rtom'],[1,'tsp','garam masala','rgaram'],[2,'tbsp','fresh coriander, chopped','rcoriander']]]
+  ],
+  alt:{
+    lamb:{must:'It\u2019s the main part of the dish.',swaps:[{n:'beef cheek, in big chunks',r:1,u:'g',note:'Simmer for 2\u00bd to 3 hours instead of 1 to 1\u00bd, until it falls apart.'}]},
+    almond:{skip:'A little less rich.',swaps:[{n:'cashews',note:'Still tree nuts.',contains:['cashews (tree nuts)']}]},
+    ryog:{must:'It makes the gravy.'},
+    coco:{skip:'A little less rich.'},poppy:{skip:'Hardly any change.'},fennel:{skip:'A little less sweet.'},rmace:{skip:'Hardly any change.'},
+    rcoriander:{skip:'No green on top.'},pods:{skip:'A little less fragrant.'}
+  },
+  prep:[
+    {t:'Measure the spices',who:'kid',kid:'Measure the toasting spices into one bowl and the cardamom, cloves, mace and pepper into another.',use:[['rcor',1],['rcum',1],['poppy',1],['fennel',1],['rcard',1],['rclove',1],['rmace',1],['rpep',1]]},
+    {t:'Tear the coriander',who:'kid',kid:'Pick the coriander leaves off and tear them small for the top.',use:[['rcoriander',1]]}
+  ],
+  steps:[
+    {t:'Soak the chillies',who:'both',kid:'A grown-up pours the hot water. You drop in the chillies and set a 5 minute timer.',
+     d:'Soak the chillies in {water} of hot water for 5 minutes. Drain them, keeping {2:tbsp} of the water.',use:[['rdch',1],['water',1]]},
+    {t:'Make the paste',who:'both',kid:'Tip everything into the blender. A grown-up runs it.',
+     d:'Blend the garlic, ginger, toasted coconut, almonds, soaked chillies and the saved water into a smooth paste.',use:[['rgar',1],['rgin',1],['coco',1],['almond',1],['Soaked chillies and their water (from step 1)']]},
+    {t:'Toast the spices',who:'grown',why:'the pan is hot',kid:'The grown-up toasts the spices. Then they go in the paste.',
+     d:'Dry-toast the coriander, cumin, poppy seeds and fennel over a low heat until they smell good. Blend them into the paste, then stir in the ground cardamom, cloves, mace and pepper.',
+     use:[['rcor',1],['rcum',1],['poppy',1],['fennel',1],['rcard',1],['rclove',1],['rmace',1],['rpep',1]]},
+    {t:'Cook the onion and paste',who:'grown',why:'hot ghee spits',kid:'The onion cooks slowly until golden brown.',
+     d:'Cook the onion slowly in the ghee until golden brown. Add the bruised cardamom pods, turmeric and the paste, and cook until the ghee separates.',use:[['ronion',1],['ghee',1],['pods',1],['rturm',1],['Spice paste (from step 3)']]},
+    {t:'Add the yoghurt, tomatoes and meat',who:'grown',why:'the pot is hot',kid:'The yoghurt goes in one spoonful at a time.',
+     d:'Stir in the yoghurt a spoonful at a time. Add the tomatoes and salt and cook for 5 minutes. Add the lamb and turn it over a high heat to coat it.',
+     ifswap:[['lamb',0,'Stir in the yoghurt a spoonful at a time. Add the tomatoes and salt and cook for 5 minutes. Add the beef cheek and turn it over a high heat to coat it.']],
+     use:[['ryog',1],['rtom',1],['lamb',1],['Salt: the recipe doesn\u2019t give an amount']]},
+    {t:'Simmer',who:'grown',why:'the pot is hot',kid:'It bubbles gently for a long time. Sprinkle the coriander at the end.',
+     d:'Cover and simmer gently for 1 to 1\u00bd hours until the lamb is very tender. Stir in the garam masala for the last 5 minutes and scatter the coriander on top.',
+     ifswap:[['lamb',0,'Cover and simmer gently for 2\u00bd to 3 hours until the beef cheek falls apart. Add a splash of water if it gets too thick. Stir in the garam masala for the last 5 minutes and scatter the coriander on top.']],
+     use:[['rgaram',1],['rcoriander',1]]}
+  ],
+  ahead:[['Days before','It tastes even better the next day. Cool it quickly, chill it, and reheat until steaming hot.']]
+},
+/* PORK ADOBO: from Dad's lunch planner. Based on RecipeTin Eats' pork adobo,
+   written in our own words. */
+{
+  id:'pork-adobo',
+  title:'Pork adobo',
+  group:'Mains',
+  credit:'Based on RecipeTin Eats\u2019 pork adobo.',
+  blurb:'Filipino braised pork in soy, vinegar and garlic, finished in a sticky glaze. Pineapple is optional.',
+  serves:5,
+  each:'about 270 g each',
+  colour:'#78350f',
+  water:[750,'ml'],
+  allergens:[['soy',['lsoy','dsoy']],['wheat (in most soy sauce)',['lsoy','dsoy']]],
+  groups:[
+    ['Braise',[[1000,'g','pork shoulder, in 6 cm cubes','pork'],[2,'tbsp','vegetable oil','aoil'],[1,'','large onion, in wedges','aonion'],[8,'','garlic cloves, finely sliced','agarlic'],[125,'ml','light soy sauce','lsoy'],[1.5,'tsp','dark soy sauce','dsoy'],[60,'ml','rice vinegar or white vinegar','vin'],[35,'g','brown sugar','bsugar'],[1.5,'tsp','black peppercorns','pepc'],[5,'','bay leaves','abay'],[1,'','green onion, finely sliced','gonion']]],
+    ['Pineapple, if you like',[[6,'','pineapple rings, canned in juice','pine'],[2,'tsp','vegetable oil','poil']]]
+  ],
+  alt:{
+    pork:{must:'It\u2019s the heart of the dish.'},
+    lsoy:{must:'It\u2019s the main flavour.'},
+    vin:{must:'The vinegar is what makes it adobo.'},
+    dsoy:{skip:'The colour is paler.'},bsugar:{skip:'The glaze is less sticky.'},pepc:{skip:'Milder.'},abay:{skip:'Hardly any change.'},
+    pine:{skip:'It\u2019s optional anyway.'},poil:{skip:'Only needed for the pineapple.'},gonion:{skip:'No green on top.'}
+  },
+  prep:[
+    {t:'Peel the garlic',who:'kid',kid:'Peel the garlic cloves for a grown-up to slice.',use:[['agarlic',1]]},
+    {t:'Measure the sauce',who:'kid',kid:'Measure the soy sauces, vinegar and sugar into a jug.',use:[['lsoy',1],['dsoy',1],['vin',1],['bsugar',1]]}
+  ],
+  steps:[
+    {t:'Brown the pork',who:'grown',why:'hot oil spits',kid:'The grown-up browns the pork in batches.',
+     d:'Brown the pork in batches in the oil in a heavy pot over a high heat, about 4 minutes a batch, then set it aside.',use:[['pork',1],['aoil',1],['The recipe doesn\u2019t say how to split the oil between steps 1 and 2']]},
+    {t:'Soften the onion and garlic',who:'grown',why:'the pot is hot',kid:'In go the onion and garlic.',
+     d:'Turn the heat to medium. Cook the onion for 2 minutes, then the garlic for 1 minute until soft.',use:[['aonion',1],['agarlic',1],['The oil left in the pot (from step 1)']]},
+    {t:'Add the liquids',who:'both',kid:'Hand the grown-up your jug of sauce to pour in.',
+     d:'Add {water} of water, both soy sauces, the vinegar, sugar, peppercorns and bay leaves. Put the pork and its juices back in.',use:[['water',1],['lsoy',1],['dsoy',1],['vin',1],['bsugar',1],['pepc',1],['abay',1],['Browned pork (from step 1)']]},
+    {t:'Simmer',who:'grown',why:'the pot is hot',kid:'It bubbles very gently for an hour and a half.',
+     d:'Bring it to the boil, cover with the lid open a crack, and simmer very gently for 1\u00bd hours until the pork falls apart.',use:[]},
+    {t:'Fry the pineapple',who:'grown',why:'the pan is hot',kid:'If we\u2019re having pineapple, it gets fried until golden.',
+     d:'If you\u2019re using pineapple, fry it in the oil over a medium heat until golden, about 4 minutes a side.',use:[['pine',1],['poil',1]]},
+    {t:'Reduce and glaze',who:'grown',why:'boiling syrup is very hot',kid:'The sauce boils down until shiny and sticky.',
+     d:'Lift out the pork. Boil the liquid hard for 7 to 10 minutes until it\u2019s a thin, glossy syrup, about {375:ml}. Put the pork and pineapple back in to coat and warm through.',use:[['Pork and pineapple (from steps 4 and 5)']]}
+  ],
+  topping:{who:'kid',t:'Scatter the green onion over the top to serve.',kid:'Sprinkle the green onion on top.',use:[['gonion',1]]},
+  ahead:[['Days before','Braise it, cool it quickly and chill it with the glaze. Reheat until steaming hot.']]
+},
+/* RICE: from Dad's lunch planner. */
+{
+  id:'rice',
+  title:'Steamed rice',
+  group:'Sides',
+  blurb:'Basmati or jasmine rice for the curries.',
+  serves:6,
+  each:'about 175 g cooked each',
+  colour:'#a8a29e',
+  water:[675,'ml'],
+  allergens:[['dairy',['rbutter']]],
+  groups:[['Rice',[[450,'g','basmati or jasmine rice','rice'],[1,'tsp','salt, if you like','rsalt'],[15,'g','butter or ghee, if you like','rbutter']]]],
+  alt:{rice:{must:'It\u2019s the rice!'},rsalt:{skip:'Plainer rice.'},rbutter:{skip:'Plainer rice, and no dairy.'}},
+  prep:[{t:'Rinse the rice',who:'kid',kid:'Rinse the rice in cold water 3 or 4 times until the water is nearly clear. Basmati soaks for 20 minutes after.',use:[['rice',1]]}],
+  steps:[
+    {t:'Cook the rice',who:'grown',why:'boiling water and steam',kid:'The grown-up starts the rice cooker.',
+     d:'Cook it in a rice cooker or a heavy pot with {water} of water (1 part rice to 1\u00bd parts water) and the salt.',use:[['rice',1],['water',1],['rsalt',1]]},
+    {t:'Rest and fluff',who:'both',kid:'Once a grown-up has opened the lid (the steam is hot), fluff the rice with a fork.',
+     d:'Rest it covered for 10 minutes, fluff it with a fork, stir in the butter and keep it warm.',use:[['rbutter',1]]}
+  ]
+},
+/* PICKLED ONIONS: from the butter chicken's sides in Dad's lunch planner. */
+{
+  id:'pickled-onions',
+  title:'Pink pickled onions',
+  group:'Sides',
+  blurb:'Shallots pickled pink with beetroot. Make them a couple of days ahead.',
+  serves:4,
+  each:'a spoonful or two each',
+  colour:'#be185d',
+  allergens:[],
+  groups:[['Pickle',[[100,'g','small shallots, peeled and quartered','shallot'],[150,'g','beetroot, peeled and chopped','beet'],[250,'ml','white vinegar','pvin'],[220,'g','caster sugar','psugar'],[null,'','pickling spices: 8 cloves, 3 star anise, 1 cinnamon stick, 2 bay leaves and some peppercorns (for one batch)','pspice']]]],
+  alt:{shallot:{must:'They are the pickle.'},pvin:{must:'The vinegar does the pickling.'},beet:{skip:'They stay white instead of pink.'},pspice:{skip:'A plainer pickle.'}},
+  prep:[{t:'Count the spices',who:'kid',kid:'Count out the cloves, star anise, cinnamon and bay leaves.',use:[['pspice',1]]}],
+  steps:[
+    {t:'Simmer the pickling liquid',who:'grown',why:'hot vinegar and sugar',kid:'The grown-up simmers the vinegar with the beetroot. It turns bright pink!',
+     d:'Simmer the vinegar, sugar, beetroot and spices for 15 minutes.',use:[['pvin',1],['psugar',1],['beet',1],['pspice',1]]},
+    {t:'Pour over the shallots',who:'grown',why:'hot liquid',kid:'Watch the shallots turn pink in the jar.',
+     d:'Strain the hot liquid over the shallots in a clean jar. Let it cool, then keep it in the fridge.',use:[['shallot',1]]}
+  ]
+},
+/* CORIANDER MINT CHUTNEY: from the butter chicken's sides in Dad's lunch
+   planner. */
+{
+  id:'green-chutney',
+  title:'Coriander mint chutney',
+  group:'Sides',
+  blurb:'A bright green chutney with peanuts. Best made on the day.',
+  serves:4,
+  each:'a spoonful or two each',
+  colour:'#15803d',
+  allergens:[['peanuts',['pea']]],
+  groups:[['Chutney',[[2,'','bunches of fresh coriander','cor'],[1,'','bunch of fresh mint','mint'],[80,'g','roasted peanuts','pea'],[2,'','green chillies','gch'],[null,'','a thumb of ginger (about 2.5 cm)','cgin'],[2,'','garlic cloves','cgar'],[25,'g','lemon juice','lem']]]],
+  alt:{cor:{must:'It\u2019s the main green.'},pea:{skip:'Thinner, and no peanuts.'},mint:{skip:'Less fresh.'},gch:{skip:'Milder.'},cgin:{skip:'Hardly any change.'},cgar:{skip:'Milder.'}},
+  prep:[{t:'Pick the leaves',who:'kid',kid:'Pick the coriander and mint leaves off their stalks.',use:[['cor',1],['mint',1]]}],
+  steps:[
+    {t:'Blitz it',who:'both',kid:'Tip it all into the blender. A grown-up runs it.',
+     d:'Blend everything until smooth, adding a splash of water if it needs it. Taste for salt and lemon.',use:[['cor',1],['mint',1],['pea',1],['gch',1],['cgin',1],['cgar',1],['lem',1]]}
+  ]
 }
 ];
