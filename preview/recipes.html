@@ -125,6 +125,12 @@ html.fit .stp{padding:34px;border-radius:40px}html.fit .stp .cnt{font-size:24px}
 html.fit .stp .whobig{font-size:30px;padding:12px 26px}html.fit .stp .kidline{font-size:42px}html.fit .stp .full{font-size:24px;padding:18px 22px}
 html.fit .nav button{min-height:120px;font-size:36px;border-radius:28px}html.fit .dots i{width:22px;height:22px;margin:6px}
 html.fit .pick button{font-size:32px;padding:24px}html.fit .pick small{font-size:22px}
+.need{max-width:820px;margin:0 auto 14px;text-align:left;background:#fffbeb;border:2px solid #fde68a;border-radius:16px;padding:10px 14px}
+.need .nl{font-size:13px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;color:#92400e;margin-bottom:4px}
+.need ul{margin:0;padding:0;list-style:none}.need li{font-size:19px;padding:4px 0;border-top:1px solid #fef3c7}.need li:first-child{border-top:0}
+.need b{font-weight:900;margin-right:4px}.need i,.uses i{font-style:normal;color:#78716c}.need .nn{font-size:17px;color:#78716c}
+.uses{display:block;font-size:14px;color:#57534e;margin-top:3px}.uses b{color:#1c1917}
+html.fit .need{padding:16px 22px;border-radius:22px}html.fit .need .nl{font-size:19px}html.fit .need li{font-size:28px;padding:7px 0}html.fit .need .nn{font-size:24px}html.fit .uses{font-size:21px}
 @media (max-width:560px){.hd h1{font-size:24px}.stp h2{font-size:28px}.stp .kidline{font-size:22px}.nav button{font-size:19px;min-height:64px}.box .big{font-size:22px}}
 @media print{.top,.tabs,#fbar,#hubbar,.nav{display:none!important}body{background:#ffffff}}
 </style>
@@ -136,7 +142,7 @@ html.fit .pick button{font-size:32px;padding:24px}html.fit .pick small{font-size
   <div class="top"><a class="hb" href="./">&#8962; Home</a><a class="hb" href="recipes.html" id="allr" hidden>All recipes</a></div>
   <div id="app"></div>
 </div>
-<script src="recipes-data.js?v=2"></script>
+<script src="recipes-data.js?v=3"></script>
 <script>
 (function(){
 'use strict';
@@ -156,15 +162,18 @@ function fit(){
    Spoons round to the nearest quarter, counts to a whole one, grams and
    millilitres to tidy kitchen numbers.
    ===================================================================== */
-var FR={'0.25':'&frac14;','0.5':'&frac12;','0.75':'&frac34;'};
-function spoon(v){var r=Math.round(v*4)/4,w=Math.floor(r),f=r-w,s=FR[String(f)]||'';if(!w&&!s)s='a pinch of ';return (w?w:'')+s}
+/* spoons round to the nearest quarter or third, so a step's two thirds and
+   the last third still add up to the whole amount */
+var SF=[0,0.25,1/3,0.5,2/3,0.75,1],SN=['','&frac14;','&#8531;','&frac12;','&#8532;','&frac34;',''];
+function spoon(v){var w=Math.floor(v),r=v-w,b=0,i;for(i=1;i<SF.length;i++)if(Math.abs(r-SF[i])<Math.abs(r-SF[b])-1e-9)b=i;if(b===6){w++;b=0}if(!w&&!b)return '';return (w?w:'')+SN[b]}
+function sp(v,unit){var t=spoon(v);return t?t+' '+unit:'a pinch of'}
 function tidy(v){return v>=200?Math.round(v/10)*10:v>=20?Math.round(v/5)*5:Math.max(1,Math.round(v))}
 function qty(a,u,f){
   if(a===null)return '';
   var v=a*f;
   if(u==='g'||u==='ml'){if(v>=1000){var k=Math.round(v/100)/10;return k+(u==='g'?' kg':' L')}return tidy(v)+' '+u}
-  if(u==='tbsp'){if(v<0.75)return spoon(v*3)+' tsp';return spoon(v)+' tbsp'}
-  if(u==='tsp'){if(v>=6)return spoon(v/3)+' tbsp';return spoon(v)+' tsp'}
+  if(u==='tbsp'){if(v<0.75)return sp(v*3,'tsp');return sp(v,'tbsp')}
+  if(u==='tsp'){if(v>=6)return sp(v/3,'tbsp');return sp(v,'tsp')}
   return String(Math.max(1,Math.round(v)));
 }
 
@@ -182,6 +191,54 @@ function whoLabel(p,big){
   return 'Do it together';
 }
 function water(){return R.water?qty(R.water[0],R.water[1],f()):''}
+/* STEP INGREDIENTS: what each step uses, scaled to the Feed number (see
+   "use" in recipes-data.js). A step that uses part of an ingredient shows
+   its own share, so the shares add up to the ingredient list's total. */
+function ing(k){var i,j,g;if(!R._k){R._k={};for(i=0;i<R.groups.length;i++){g=R.groups[i][1];for(j=0;j<g.length;j++)if(g[j][3])R._k[g[j][3]]=g[j]}}return R._k[k]||null}
+/* SPLIT INGREDIENTS: when steps share an ingredient, each share is rounded
+   to a kitchen amount and the last share takes what is left, so the step
+   amounts always add up to the ingredient list's total. */
+function all(){return R.steps.concat(R.topping?[R.topping]:[])}
+function grid(v){var w=Math.floor(v),r=v-w,b=0,i;for(i=1;i<SF.length;i++)if(Math.abs(r-SF[i])<Math.abs(r-SF[b])-1e-9)b=i;return w+SF[b]}
+function onGrid(v){return Math.abs(grid(v)-v)<1e-6}
+function spOk(n){return n>1e-9&&(onGrid(n)||(n>=2.25&&onGrid(n/3)))}
+function base(a,u,f){var v=a*f;
+  if(u==='g'||u==='ml')return v>=1000?Math.round(v/100)*100:tidy(v);
+  if(u==='tbsp')return v<0.75?grid(v*3):grid(v)*3;
+  if(u==='tsp')return v>=6?grid(v/3)*3:grid(v);
+  return Math.max(1,Math.round(v))}
+function fmtB(n,u){
+  if(u==='tbsp'||u==='tsp')return n>=2.25&&onGrid(n/3)?sp(n/3,'tbsp'):sp(n,'tsp');
+  if(u==='g'||u==='ml')return n>=1000?(Math.round(n/100)/10)+(u==='g'?' kg':' L'):n+' '+u;
+  return String(n)}
+function split(k,it,a){
+  var A=all(),L=[],V=[],i,j,u,sp=it[1]==='tbsp'||it[1]==='tsp',tot=base(it[0],it[1],a),sum=0,ex,c,w,b,best,m=it[1]==='tbsp'?3:1;
+  for(i=0;i<A.length;i++){u=A[i].use||[];for(j=0;j<u.length;j++)if(u[j][0]===k&&u[j][1]>0)L.push(u[j])}
+  for(i=0;i<L.length-1;i++){V.push(base(it[0]*L[i][1],it[1],a));sum+=V[i]}
+  if(sp&&L.length>1&&!spOk(tot-sum)){ /* nudge the first share to the nearest amount that leaves a measurable rest */
+    ex=it[0]*L[0][1]*a*m;best=null;
+    for(w=Math.floor(ex)-2;w<=Math.floor(ex)+2;w++)for(b=0;b<SF.length-1;b++){c=w+SF[b];
+      if(c>0&&spOk(c)&&spOk(tot-sum+V[0]-c)&&(best===null||Math.abs(c-ex)<Math.abs(best-ex)))best=c;
+      c=(w+SF[b])*3;if(c>0&&spOk(c)&&spOk(tot-sum+V[0]-c)&&(best===null||Math.abs(c-ex)<Math.abs(best-ex)))best=c}
+    if(best!==null){sum+=best-V[0];V[0]=best}}
+  V.push(tot-sum);
+  return {L:L,V:V,u:it[1]};
+}
+function splitAmt(x,it,a){var S2=split(x[0],it,a),i;for(i=0;i<S2.L.length;i++)if(S2.L[i]===x)return S2.V[i]>1e-9?fmtB(S2.V[i],S2.u):'';return qty(it[0]*x[1],it[1],a)}
+function shareWords(s){return Math.abs(s-2/3)<1e-6?'two thirds of it':Math.abs(s-1/3)<1e-6?'one third of it':Math.abs(s-0.5)<1e-6?'half of it':Math.round(s*100)+'% of it'}
+function useList(p){
+  var u=p.use,a=f(),out=[],i,x,it,amt;if(!u)return null;
+  for(i=0;i<u.length;i++){x=u[i];
+    if(x[0]==='water'&&R.water){out.push('<b>'+water()+'</b> water');continue}
+    it=ing(x[0]);if(!it){out.push(esc(x[0]));continue}
+    if(x[1]===0){out.push(esc(it[2])+' <i>('+esc(x[2]||'from earlier')+')</i>');continue}
+    if(x[1]===null){out.push(esc(it[2])+' <i>('+esc(x[2]||'the recipe doesn\u2019t say how much')+')</i>');continue}
+    amt=it[0]===null?'':x[1]<1?splitAmt(x,it,a):qty(it[0]*x[1],it[1],a);
+    out.push((amt?'<b>'+amt+'</b> ':'')+esc(it[2])+(x[1]<1?' <i>('+shareWords(x[1])+')</i>':''))}
+  return out;
+}
+function needBox(p,pre){var L=useList(p);if(!L)return '';return '<div class="need"><div class="nl">'+(pre?'Get these ready':'You need for this step')+'</div>'+(L.length?'<ul><li>'+L.join('</li><li>')+'</li></ul>':'<div class="nn">Nothing new for this step.</div>')+'</div>'}
+function usesLine(p){var L=useList(p);return L&&L.length?'<span class="uses">'+L.join(' &middot; ')+'</span>':''}
 function stepText(p){return esc(p.d||p.t||'').replace('{water}',water())}
 
 /* ------------------------------ draw ------------------------------ */
@@ -220,7 +277,7 @@ function drawWhole(cs,t){
     if(it.top)h+='<h3>To top it</h3>';
     h+='<button type="button" class="tk'+(t[it.k]?' on':'')+'" data-t="'+it.k+'"><span class="bx">'+(t[it.k]?'&#10003;':'')+'</span><span class="tx">'
       +(it.pre?'<b>'+esc(it.p.t)+'.</b> '+esc(it.p.kid):it.top?esc(it.p.t):'<span class="n">'+(it.n+1)+'.</span><b>'+esc(it.p.t)+'.</b> '+stepText(it.p))
-      +'<br><span class="who '+it.p.who+'">'+whoLabel(it.p)+'</span></span></button>'}
+      +(usesLine(it.p)||'<br>')+'<span class="who '+it.p.who+'">'+whoLabel(it.p)+'</span></span></button>'}
   h+='</div>';
   if(R.ahead&&R.ahead.length){h+='<div class="card ahead"><h2>Making it the day before</h2>';for(i=0;i<R.ahead.length;i++)h+='<p class="note"><b>'+esc(R.ahead[i][0])+':</b> '+esc(R.ahead[i][1])+'</p>';h+='</div>'}
   if(R.leave)h+='<div class="card"><h2>What to leave out</h2><p class="note">'+esc(R.leave)+'</p></div>';
@@ -232,7 +289,7 @@ function drawStep(cs,t){
   lab=c.pre?'Get ready '+(c.n+1)+' of '+nPre:c.top?'Last bit':'Step '+(c.n+1)+' of '+R.steps.length;
   h='<div class="stp"><div class="cnt">'+lab+'</div><h2>'+esc(c.top?'Top it':p.t)+'</h2>'
     +'<div class="whobig '+p.who+'">'+(p.who==='grown'?'&#9888; ':p.who==='kid'?'&#9733; ':'&#9829; ')+whoLabel(p,true)+'</div>'
-    +'<div class="kidline">'+esc(p.kid||p.t)+'</div>';
+    +'<div class="kidline">'+esc(p.kid||p.t)+'</div>'+needBox(p,c.pre);
   if(!c.pre)h+='<div class="full"><b>For the grown-up:</b> '+(c.top?esc(p.t):stepText(p))+'</div>';
   if(t[c.k])h+='<div class="done">&#10003; Done</div>';
   h+='<div class="nav"><button type="button" data-a="back"'+(pos?'':' disabled')+'>&#9664; Back</button>'
