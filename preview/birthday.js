@@ -261,7 +261,7 @@ function tn(id,x,y,s,r,o){return '<g transform="translate('+x+' '+y+') scale('+s
 function sky(a,b){return '<rect width="500" height="420" fill="'+a+'"/>'+rep(56,function(i){return '<circle cx="'+(20+(i%8)*66+(Math.floor(i/8)%2?33:0))+'" cy="'+(20+Math.floor(i/8)*62)+'" r="'+(3+Math.floor(i/8)*1.7)+'" fill="'+b+'"/>'})}
 function burst(x,y,s,c){return '<path transform="translate('+x+' '+y+') scale('+s+')" d="M0 -100l22 58l54 -34l-14 60l66 0l-52 38l44 46l-64 -4l6 60l-46 -38l-30 54l-20 -58l-56 24l22 -54l-62 -14l52 -36l-36 -50l62 8z" fill="'+c+'" stroke="#17101f" stroke-width="7" stroke-linejoin="round"/>'}
 var COMIC=[
-  function(){return sky('#8fd3ff','#6fbdf2')+tn('sheep',-6,150,0.62,-16)+tn('walrus',160,126,0.68,6)+tn('octo',340,160,0.58,20)+'<rect y="334" width="500" height="90" fill="#f2a65a"/><path d="M0 334h500" stroke="#17101f" stroke-width="6"/>'+'<g transform="translate(120 60) rotate(-24)">'+CAKE+'</g><g transform="translate(330 40) rotate(38) scale(.8)">'+CAKE+'</g>'+burst(260,90,0.62,'#ffd23f')+'<text x="262" y="102" font-family="sans-serif" font-weight="900" font-size="36" text-anchor="middle" transform="rotate(-8 262 95)">SPLAT!</text>'},
+  function(){return sky('#8fd3ff','#6fbdf2')+tn('sheep',-6,150,0.62,-16)+tn('walrus',160,126,0.68,6)+tn('octo',340,160,0.58,20)+'<rect y="334" width="500" height="90" fill="#f2a65a"/><path d="M0 334h500" stroke="#17101f" stroke-width="6"/>'+'<g transform="translate(120 60) rotate(-24)">'+CAKE+'</g><g transform="translate(330 40) rotate(38) scale(.8)">'+CAKE+'</g>'+burst(260,90,0.76,'#ffd23f')+'<text x="262" y="102" font-family="sans-serif" font-weight="900" font-size="31" text-anchor="middle" transform="rotate(-8 262 95)">SPLAT!</text>'},
   function(c){return sky('#ffb199','#ff8f70')+'<path d="M250 420L-60 -40h180zM250 420L560 -40h-180z" fill="#fff" opacity=".35"/><g transform="translate(110 54) scale(.98)">'+HERO(c)+'</g>'},
   function(){return sky('#c9b6ff','#ac93f5')+'<g transform="translate(-190 -20) scale(2.1)"><path d="M108 82q46 -18 92 0q2 28 -24 26q-14 -2 -22 -12q-8 10 -22 12q-26 2 -24 -26z" fill="#2b2f4a"/><ellipse cx="134" cy="91" rx="12" ry="9" fill="#fff"/><ellipse cx="175" cy="91" rx="12" ry="9" fill="#fff"/><circle cx="138" cy="92" r="5" fill="#17101f"/><circle cx="179" cy="92" r="5" fill="#17101f"/></g><path d="M200 170L500 200v190L200 190z" fill="#fff3a8" opacity=".75"/>'+tn('sheep',190,262,0.42,0)+tn('walrus',290,262,0.42,0)+tn('octo',388,262,0.42,0)+'<path d="M0 404h500" stroke="#17101f" stroke-width="6"/>'},
   function(c){return sky('#a8e6cf','#83d6b5')+'<rect y="340" width="500" height="80" fill="#f2a65a"/><path d="M0 340h500" stroke="#17101f" stroke-width="6"/><g transform="translate(120 66) scale(.86)">'+HERO(c)+'</g>'+tn('hog',344,232,0.52,0)+tn('sheep',-10,226,0.54,0)+'<g transform="translate(112 354) scale(.6)">'+CAKE+'</g><g transform="translate(306 354) scale(.6)">'+CAKE+'</g><path d="M400 200c-14 -30 -58 -14 -40 18l40 38l40 -38c18 -32 -26 -48 -40 -18z" fill="#ff5a7a" stroke="#17101f" stroke-width="6"/>'}
@@ -355,7 +355,7 @@ function hint(t){var h=I.querySelector('.tap');if(h)h.parentNode.removeChild(h);
 /* a toy leans in from the side: paws first, then the rest of it.
    o: t toy, s side, y how far down (%), hat, cake, line, sign, wait (ms) */
 function peek(par,o){
-  var k=mk('div','bdk '+o.s,'<div class="ps"><div class="pt">'+toy(o.t,o)+'</div></div><div class="pw">'+paws(TOY[o.t].paw)+'</div>'
+  var k=mk('div','bdk '+o.s,'<div class="ps"><div class="pt">'+toy(o.t,o)+'</div></div>'+(o.t==='hog'?'':'<div class="pw">'+paws(TOY[o.t].paw)+'</div>')
     +(o.line||o.sign?'<div class="bb'+(o.sign?' sg':'')+'"><b>'+(o.sign||o.line)+'</b></div>':''),par);
   k.style.top=o.y+'%';k.setAttribute('data-toy','1');return k}
 function lean(k,ms){later(function(){add(k,'kgr');SND.boop()},ms);later(function(){add(k,'kin');SND.creak()},ms+650)}
@@ -497,6 +497,7 @@ function letter(){
   for(i=0;i<t.length;i++)if(t[i].replace(/\s/g,''))h+='<p class="'+(i===0?'h':i===t.length-1?'s':'')+'">'+esc(t[i]).replace(/\n/g,'<br>')+'</p>';
   b=I.querySelector('.bun');if(b)b.style.display='none';s=I.querySelector('.say');if(s)s.style.display='none';s=I.querySelector('.tap');if(s)s.style.display='none';
   c=mk('div','crd','<div class="ct">'+h+'</div><div style="text-align:center"><button type="button" class="go g" data-x="1"><b>Close</b></button><button type="button" class="go" data-again="1"><b>Unwrap it all again</b></button></div>',I);
+  c.setAttribute('data-card','1');
   c.querySelector('.ct').style.fontSize=f+'em';
   while(f>2.2&&c.offsetHeight>H-30*U){f-=0.2;c.querySelector('.ct').style.fontSize=f+'em'}
   c.style.top=Math.max(3*U,(H-c.offsetHeight-24*U)/2)+'px';P.mode='end';
@@ -508,7 +509,7 @@ var GAP=650;   /* ms that must pass between two taps for both to count */
 function wipe(){clearT();I.innerHTML=''}
 function wrap(i){
   var L,s,p,d,k,n=0;
-  P.i=i;P.b=0;P.mode='wrap';P.auto=0;P.at=now();P.keep();
+  P.i=i;P.b=0;P.mode='wrap';P.auto=P.hold=0;P.at=now();P.keep();
   wipe();L=LAYERS[i];
   if(!L){P.i=LAYERS.length-1;P.mode='in';P.b=99;safeLetter();return}
   try{
@@ -536,8 +537,8 @@ function tear(e){
 }
 /* one step of a surprise. If it breaks, go straight on to the next layer */
 function beat(e){
-  var L=LAYERS[P.i],f=L.open[P.b++];P.auto=0;P.at=now();P.keep();
-  try{f(e);if(P.mode==='in'){if(!I.querySelector('.tap'))hint();if(P.auto)later(function(){step(null)},P.auto)}}
+  var L=LAYERS[P.i],f=L.open[P.b++];P.auto=0;P.hold=0;P.at=now();P.keep();
+  try{f(e);if(P.mode==='in'){if(!I.querySelector('.tap'))hint();if(P.auto)later(function(){step(null);if(P)P.hold=1600},P.auto)}}
   catch(x){P.fail=(P.fail||0)+1;P.err=String(x&&x.message||x);if(P.i>=LAYERS.length-1)safeLetter();else wrap(P.i+1)}
 }
 function safeLetter(){try{P.opened()}catch(e){}try{R.querySelector('.warm').style.opacity='1';letter()}catch(e){wipe();P.mode='end';mk('div','say','<b>Happy birthday, '+P.nm+'!</b><i>'+esc(card(P.id,P.name))+'</i>',I);mk('div','tap','<b>Tap the X to close</b>',I)}}
@@ -548,11 +549,13 @@ function step(e){
 }
 function tapped(e){
   var t=now(),b;P.seen=t;
+  /* the card has just landed: a hurried tap must not close it or start again */
+  if(P.mode==='end'&&GAP>0&&t>=P.at&&t-P.at<1500&&up(e.target,'data-card',R))return;
   if((b=up(e.target,'data-x',R))){stop();return}
   if((b=up(e.target,'data-again',R))){if(t-P.at<GAP)return;R.querySelector('.warm').style.opacity='0';wrap(0);return}
   if(P.mode==='end'){if(!up(e.target,'data-card',R)&&!I.querySelector('.scrap')){crumbs(e.clientX||W/2,e.clientY||H/4,16,['#e4574c','#f6d365','#4fa3a5','#8d5bb0','#fff']);SND.boop()}return}
   if(t<P.at)P.at=t-GAP;                 /* the fridge clock was put back */
-  if(t-P.at<GAP)return;                 /* a double tap */
+  if(t-P.at<(GAP>0&&P.hold||GAP))return;   /* a double tap, or a tap just as the show moved on by itself */
   step(e);
 }
 function stop(){
