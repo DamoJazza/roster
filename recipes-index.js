@@ -1,5 +1,5 @@
 /* Made by tools/recipe-index.js from the recipes-data*.js files. Don't edit by hand. */
-var RECIPE_FILES={"recipes-data-world-asia.js":"3523b1e4","recipes-data-world-euam.js":"ddcefe67","recipes-data-world-mea.js":"58f61a1c","recipes-data-world-pacific.js":"d50018d1","recipes-data.js":"91717381"};
+var RECIPE_FILES={"recipes-data-world-asia.js":"3523b1e4","recipes-data-world-euam.js":"ddcefe67","recipes-data-world-mea.js":"58f61a1c","recipes-data-world-pacific.js":"d50018d1","recipes-data-world2-asia.js":"be373ce1","recipes-data-world2-euam.js":"1f8d2aee","recipes-data-world2-mea.js":"34172314","recipes-data-world2-pacific.js":"f0da4775","recipes-data.js":"91717381"};
 var RECIPE_INDEX=[
 {"id":"gyeran-mari","title":"Korean rolled omelette (gyeran-mari)","cuisine":"Korean","meals":["Breakfast","Sides"],"colour":"#ca8a04","serves":2,"file":"recipes-data-world-asia.js","pre":3,"steps":7,"top":0},
 {"id":"tomato-egg-stir-fry","title":"Tomato and egg stir-fry","cuisine":"Chinese","meals":["Dinner","Lunch"],"colour":"#dc2626","serves":2,"file":"recipes-data-world-asia.js","pre":3,"steps":5,"top":1},
@@ -20,6 +20,25 @@ var RECIPE_INDEX=[
 {"id":"sapasui","title":"Sapasui (Samoan chop suey)","cuisine":"Samoan","meals":["Dinner","Lunch"],"colour":"#9a3412","serves":6,"file":"recipes-data-world-pacific.js","pre":2,"steps":6,"top":0},
 {"id":"kokoda","title":"Kokoda (Fijian fish in lime and coconut)","cuisine":"Fijian","meals":["Lunch","Sides"],"colour":"#0e7490","serves":8,"file":"recipes-data-world-pacific.js","pre":2,"steps":5,"top":1},
 {"id":"boil-up","title":"Boil-up with dough boys","cuisine":"M\u0101ori","meals":["Dinner"],"colour":"#166534","serves":8,"file":"recipes-data-world-pacific.js","pre":2,"steps":6,"top":0},
+{"id":"chicken-satay","title":"Chicken satay with peanut sauce","cuisine":"Malaysian","meals":["Dinner","Snacks"],"colour":"#a16207","serves":6,"file":"recipes-data-world2-asia.js","pre":3,"steps":10,"top":1},
+{"id":"sri-lankan-chicken-curry","title":"Sri Lankan chicken curry","cuisine":"Sri Lankan","meals":["Dinner"],"colour":"#9a3412","serves":6,"file":"recipes-data-world2-asia.js","pre":3,"steps":7,"top":1},
+{"id":"mango-sticky-rice","title":"Mango sticky rice (khao niao mamuang)","cuisine":"Thai","meals":["Desserts","Snacks"],"colour":"#ca8a04","serves":4,"file":"recipes-data-world2-asia.js","pre":3,"steps":7,"top":1},
+{"id":"bibimbap","title":"Bibimbap (Korean mixed rice bowls)","cuisine":"Korean","meals":["Dinner","Lunch"],"colour":"#be123c","serves":4,"file":"recipes-data-world2-asia.js","pre":3,"steps":10,"top":1},
+{"id":"schnitzel","title":"German pork schnitzel (Schweineschnitzel)","cuisine":"German","meals":["Dinner"],"colour":"#a16207","serves":4,"file":"recipes-data-world2-euam.js","pre":3,"steps":3,"top":1},
+{"id":"picadillo","title":"Cuban picadillo","cuisine":"Cuban","meals":["Dinner"],"colour":"#9a3412","serves":6,"file":"recipes-data-world2-euam.js","pre":2,"steps":5,"top":1},
+{"id":"brigadeiros","title":"Brigadeiros (Brazilian chocolate fudge balls)","cuisine":"Brazilian","meals":["Desserts","Snacks"],"colour":"#78350f","serves":14,"file":"recipes-data-world2-euam.js","pre":2,"steps":4,"top":0},
+{"id":"brown-soda-bread","title":"Irish brown soda bread","cuisine":"Irish","meals":["Baking","Breakfast"],"colour":"#854d0e","serves":6,"file":"recipes-data-world2-euam.js","pre":3,"steps":6,"top":1},
+{"id":"caldo-verde","title":"Caldo verde (Portuguese green soup)","cuisine":"Portuguese","meals":["Lunch","Dinner"],"colour":"#15803d","serves":6,"file":"recipes-data-world2-euam.js","pre":2,"steps":6,"top":1},
+{"id":"mercimek-corbasi","title":"Turkish red lentil soup (mercimek \u00e7orbas\u0131)","cuisine":"Turkish","meals":["Lunch","Dinner"],"colour":"#ea580c","serves":6,"file":"recipes-data-world2-mea.js","pre":2,"steps":6,"top":1},
+{"id":"red-red","title":"Red red (Ghanaian bean stew)","cuisine":"Ghanaian","meals":["Dinner","Lunch"],"colour":"#be123c","serves":8,"file":"recipes-data-world2-mea.js","pre":2,"steps":6,"top":1},
+{"id":"koshari","title":"Koshari","cuisine":"Egyptian","meals":["Dinner"],"colour":"#92400e","serves":6,"file":"recipes-data-world2-mea.js","pre":2,"steps":9,"top":0},
+{"id":"basbousa","title":"Basbousa (Egyptian semolina cake)","cuisine":"Egyptian","meals":["Baking","Desserts"],"colour":"#ca8a04","serves":12,"file":"recipes-data-world2-mea.js","pre":2,"steps":8,"top":0},
+{"id":"arabic-bread","title":"Arabic bread (khubz kmaj)","cuisine":"Palestinian","meals":["Baking","Sides"],"colour":"#9a3412","serves":7,"file":"recipes-data-world2-mea.js","pre":1,"steps":9,"top":0},
+{"id":"chicken-long-rice","title":"Chicken long rice","cuisine":"Hawaiian","meals":["Dinner","Lunch"],"colour":"#0f766e","serves":4,"file":"recipes-data-world2-pacific.js","pre":3,"steps":4,"top":1},
+{"id":"otai","title":"\u02bbOtai (Tongan watermelon drink)","cuisine":"Tongan","meals":["Snacks","Desserts"],"colour":"#e11d48","serves":10,"file":"recipes-data-world2-pacific.js","pre":2,"steps":5,"top":1},
+{"id":"poke-banana","title":"Poke (Cook Islands banana pudding)","cuisine":"Cook Islands","meals":["Desserts","Sides"],"colour":"#7c2d12","serves":6,"file":"recipes-data-world2-pacific.js","pre":3,"steps":7,"top":1},
+{"id":"afghan-biscuits","title":"Afghan biscuits","cuisine":"Kiwi and Aussie","meals":["Baking","Snacks"],"colour":"#78350f","serves":24,"file":"recipes-data-world2-pacific.js","pre":2,"steps":6,"top":1},
+{"id":"cheese-scones","title":"Cheese scones","cuisine":"Kiwi and Aussie","meals":["Lunch","Baking","Snacks"],"colour":"#ca8a04","serves":12,"file":"recipes-data-world2-pacific.js","pre":3,"steps":7,"top":0},
 {"id":"bbq-curry","title":"BBQ Palermo and cashew curry","cuisine":"Indian","meals":["Dinner"],"colour":"#b45309","serves":20,"file":"recipes-data.js","pre":3,"steps":12,"top":1},
 {"id":"crackling","title":"Pork crackling","cuisine":"Kiwi and Aussie","meals":["Snacks"],"colour":"#be123c","serves":0,"file":"recipes-data.js","pre":2,"steps":7,"top":0},
 {"id":"butter-chicken","title":"Smoky butter chicken","cuisine":"Indian","meals":["Dinner"],"colour":"#c2410c","serves":4,"file":"recipes-data.js","pre":2,"steps":6,"top":0},
