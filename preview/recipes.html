@@ -198,6 +198,8 @@ function draw(){
     +'<div class="box"><div class="bl" style="color:#6ee7b7">Food per person</div><div class="big">'+esc(R.each.replace(/ each$/,''))+'</div><small>The recipe was written for '+R.serves+'.</small></div>'
     +'<div class="box"><div class="bl" style="color:#fda4af">Cooking progress</div><div class="big">'+Math.round(done*100/cs.length)+'%</div><div class="bar"><i style="width:'+Math.round(done*100/cs.length)+'%"></i></div><small>'+done+' of '+cs.length+' jobs ticked</small></div>'
     +'</div></div>';
+  /* step by step keeps the header small, so the big step shows without scrolling */
+  if(mode()==='step')h='<div class="hd"><div class="lab">Recipe &middot; feeds '+fd+' &middot; '+done+' of '+cs.length+' jobs done</div><h1>'+esc(R.title)+'</h1>'+(R.contains?'<span class="alg">Contains '+esc(R.contains)+'</span>':'')+'</div>';
   h+='<div class="tabs"><button type="button" data-a="m-whole"'+(mode()==='whole'?' class="on"':'')+'>Whole recipe</button><button type="button" data-a="m-step"'+(mode()==='step'?' class="on"':'')+'>Step by step</button><span class="sp"></span>'
     +(S.sure?'<button type="button" class="rs" data-a="reset2">Tap again to clear the ticks</button>':'<button type="button" class="rs" data-a="reset">Clear ticks</button>')+'</div>';
   h+=mode()==='step'?drawStep(cs,t):drawWhole(cs,t);
