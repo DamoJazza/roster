@@ -538,7 +538,7 @@ body.resting>#walkal{visibility:visible!important}
 #walkal .btn{margin:6px}
 #walkal .walon{display:block;width:100%;min-height:110px;font-size:44px;font-weight:900;background:#2e7d32;color:#ffffff;border-color:#2e7d32;border-radius:24px;margin:0 0 12px}
 #walkal .walsn,#walkal .walq{font-size:20px;background:#f3f5f8;color:#5b6673}
-#sparksec .btn.on,#walkalsec .btn.on,#walkalsec .btn.aw.on{background:#2e7d32;color:#ffffff;border-color:#2e7d32}
+#nextsec .btn.on,#sparksec .btn.on,#walkalsec .btn.on,#walkalsec .btn.aw.on{background:#2e7d32;color:#ffffff;border-color:#2e7d32}
 #walkalsec .awh{display:inline-block;margin:6px 14px 6px 0;font-weight:800}
 #walkalsec .awh b{display:inline-block;min-width:6.4em;text-align:center}
 #walkalsec .wwarn{color:#b71c1c;font-weight:800}
@@ -552,6 +552,14 @@ html.fit #walkal .walon{min-height:150px;font-size:60px}
 #tspage button{width:2.9em;height:2.9em;margin-top:.35em;border-radius:50%;background:#233142;background:rgba(35,49,66,.82);color:#ffffff;font-size:1.15em;border:2px solid #ffffff;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25)}
 #tspage button[disabled]{opacity:.3}
 body.homing>#tspage{visibility:visible}
+/* ===== UP NEXT (home page: the one or two things to do now; settings under Edit) ===== */
+#home #hnext{position:relative;margin:12px 0 0;background:rgba(255,255,255,.95);border:2px solid #ffffff;border-top:12px solid #1e6fd9;border-radius:28px;padding:12px 20px 14px;box-shadow:0 10px 28px rgba(60,40,20,.14);-webkit-animation:hdrop .5s ease-out both;animation:hdrop .5s ease-out both}
+#hnext h3{margin:0 0 4px;font-size:22px;font-weight:900;color:#1e4f9c}
+#hnext .nxr{display:block;width:100%;text-align:left;margin:6px 0 0;padding:10px 14px;min-height:52px;border:2px solid #e3ebf6;border-radius:16px;background:#f5f8fd;font-size:19px;font-weight:700;line-height:1.35;color:#1d2633;font-family:inherit;cursor:pointer}
+#hnext .nxr b{font-weight:900}#hnext .nxr i{font-style:normal;float:right;font-weight:900;color:#1e6fd9;margin-left:8px}
+#hnext .nxr span.pp{display:inline-block;margin:2px 6px 2px 0;padding:0 10px;border-radius:999px;color:#ffffff;font-weight:900}
+html.fit #home #hnext{-webkit-flex:none;flex:none;margin-top:16px;padding:18px 28px 20px;border-top-width:16px;border-radius:32px}
+html.fit #hnext h3{font-size:32px}html.fit #hnext .nxr{font-size:28px;min-height:80px;padding:16px 20px;border-radius:22px}
 /* ===== SPARK A THREAD (home page: a daily nudge to reach out to someone; settings under Edit) ===== */
 #home #hspark{position:relative;margin:12px 0 0;background:rgba(255,255,255,.95);border:2px solid #ffffff;border-top:12px solid #ef6c00;border-radius:28px;padding:14px 20px 16px;box-shadow:0 10px 28px rgba(60,40,20,.14);-webkit-animation:hdrop .5s ease-out both;animation:hdrop .5s ease-out both}
 #hspark .sph{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center}
@@ -690,6 +698,11 @@ html.fit #myday .wb{font-size:28px;min-height:72px}
       <div class="small"><input type="file" id="bgfile" accept="image/*" aria-label="Choose a background picture"><button class="btn" id="bgclear">Remove picture</button><span id="bgmsg" class="hint"></span></div>
       <div id="bgtries" hidden><span class="bgtry"><img id="bgraw" alt="">1. From the file</span><span class="bgtry"><img id="bgcan" alt="">2. Resized copy</span><span class="bgtry"><img id="bgprev" alt="">3. Saved picture</span></div>
     </div>
+    <!-- ===== UP NEXT: settings (this screen only) ===== -->
+    <div id="nextsec"><h2>Up next</h2>
+      <p class="hint">A card on Home with the one or two things to do now: whose jobs are still to do today, and a recipe you&#8217;re part-way through.</p>
+      <div id="nxui"></div>
+    </div>
     <!-- ===== SPARK A THREAD: settings (this screen only) ===== -->
     <div id="sparksec"><h2>Spark a thread</h2>
       <p class="hint">A card on Home with a small idea each day for reaching out to someone, and a line of old wisdom. Kids tap &#8220;I sparked one&#8221; to grow the week&#8217;s fire. Nothing is sent anywhere.</p>
@@ -760,6 +773,8 @@ html.fit #myday .wb{font-size:28px;min-height:72px}
   <!-- ===== WHO'S HERE: tap your name, then your PIN ===== -->
   <div id="who"></div>
   <div id="hmorn" hidden></div>
+  <!-- ===== UP NEXT: the one or two things to do now ===== -->
+  <div id="hnext" hidden></div>
   <!-- ===== SPARK A THREAD: a daily nudge to reach out to someone ===== -->
   <div id="hspark" hidden aria-live="polite"></div>
   <div class="tiles" id="tiles"></div>
@@ -797,6 +812,7 @@ html.fit #myday .wb{font-size:28px;min-height:72px}
 <script src="event.js?v=2"></script>
 <script src="birds-data.js?v=2"></script>
 <script src="news-data.js?v=6"></script>
+<script src="recipes-data.js?v=1"></script>
 <script src="calendar-data.js?v=2"></script>
 <script src="trust.js?v=1"></script>
 <script src="wallet-data.js?v=4"></script>
@@ -2912,6 +2928,61 @@ App.add({
 /* =====================================================================
    START
    ===================================================================== */
+/* =====================================================================
+   MODULE: UP NEXT (Home card). One clear next step, the way a good first
+   screen should (Nielsen Norman Group on first screens): whose jobs are
+   still to do today, most first, and a recipe someone is part-way through
+   ("Carry on cooking", like a bookmark in a book). It shows nothing when
+   there is nothing to do, so Home stays calm.
+   Reads the roster (App.jobsOf) and the Recipes page's ticks
+   ('family-recipes'); keeps nothing of its own but its settings
+   ('family-next-set': on, jobs, cook).
+   Settings: Edit > Up next.
+   To remove: delete this module, the UP NEXT CSS, the #hnext div and the
+   #nextsec box in the Edit panel.
+   ===================================================================== */
+App.add({
+  SETK:'family-next-set',DEF:{on:1,jobs:1,cook:1},
+  set:function(){var o,k;try{o=JSON.parse(localStorage.getItem(this.SETK)||'null')}catch(e){}if(!o||typeof o!=='object')o={};for(k in this.DEF)if(this.DEF.hasOwnProperty(k)&&typeof o[k]!==typeof this.DEF[k])o[k]=this.DEF[k];return o},
+  init:function(){
+    var me=this;
+    on($('hnext'),'click',function(e){var b=up(e.target,'data-nx',$('hnext'));if(!b)return;var g=b.getAttribute('data-nx');if(g.charAt(0)==='#')location.hash=g.slice(1);else location.href=g});
+    on($('nxui'),'click',function(e){var b=up(e.target,'data-ns',$('nxui')),c=me.set();if(!b)return;c[b.getAttribute('data-ns')]=+b.getAttribute('data-v');try{localStorage.setItem(me.SETK,JSON.stringify(c))}catch(x){}me.render()});
+    setInterval(function(){me.render()},60000);
+  },
+  /* the recipe someone is part-way through, from the Recipes page */
+  cooking:function(){
+    var o,i,id,R,n,t,k,tot,done,best=null;if(!window.RECIPES)return null;
+    try{o=JSON.parse(localStorage.getItem('family-recipes')||'null')}catch(e){}if(!o||!o.ticks)return null;
+    for(i=0;i<RECIPES.length;i++){R=RECIPES[i];t=o.ticks[R.id];if(!t)continue;
+      tot=(R.prep?R.prep.length:0)+R.steps.length+(R.topping?1:0);done=0;for(k in t)if(t.hasOwnProperty(k)&&k.charAt(0)!=='i')done++;
+      if(done>0&&done<tot){n=(o.pos&&o.pos[R.id])||0;n=n-(R.prep?R.prep.length:0)+1;best={id:R.id,title:R.title,step:n,of:R.steps.length,done:done,tot:tot}}}
+    return best;
+  },
+  settingsUi:function(){
+    var c=this.set(),el=$('nxui');if(!el)return;
+    function row(lbl,k){var h='<div class="small"><b>'+lbl+'</b> ',i,o=[[1,'On'],[0,'Off']];for(i=0;i<2;i++)h+='<button type="button" class="btn'+(c[k]===o[i][0]?' on':'')+'" data-ns="'+k+'" data-v="'+o[i][0]+'">'+o[i][1]+'</button>';return h+'</div>'}
+    el.innerHTML=row('Show on Home','on')+row('Jobs still to do today','jobs')+row('Carry on cooking','cook');
+  },
+  render:function(){
+    var el=$('hnext'),c=this.set(),h='',rows=0,ps,i,j,js,left,who=[],ck,n=new Date();
+    this.settingsUi();if(!el)return;
+    if(!c.on){el.hidden=true;return}
+    if(c.jobs&&App.jobsOf){
+      ps=list(App.S.people);
+      for(i=0;i<ps.length;i++){js=App.jobsOf(ps[i].id,n);left=0;for(j=0;j<js.length;j++)if(js[j].c&&!js[j].done)left++;if(left)who.push({p:ps[i],n:left})}
+      who.sort(function(a,b){return b.n-a.n});
+      if(who.length){h+='<button type="button" class="nxr" data-nx="#roster"><i>&#8250;</i><b>Still to do today:</b> ';
+        for(i=0;i<who.length;i++)h+='<span class="pp" style="background:'+colorOf(who[i].p)+'">'+esc(who[i].p.name)+' '+who[i].n+'</span>';
+        h+='</button>';rows++}
+    }
+    if(c.cook){ck=this.cooking();
+      if(ck){h+='<button type="button" class="nxr" data-nx="recipes.html?r='+esc(ck.id)+'"><i>&#8250;</i><b>Carry on cooking:</b> '+esc(ck.title)+(ck.step>0?', step '+Math.min(ck.step,ck.of)+' of '+ck.of:', getting ready')+'</button>';rows++}}
+    if(!rows){el.hidden=true;return}
+    el.innerHTML='<h3>Up next</h3>'+h;el.hidden=false;
+  }
+});
+
 /* =====================================================================
    MODULE: SPARK A THREAD (Home card; Dad's ask, Dec 18)
    A daily nudge: "Spark a thread with someone and keep the fire burning",
