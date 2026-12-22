@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Kitchen skills</title>
+<!--
+  KITCHEN SKILLS: each young cook climbs a ladder of real kitchen skills,
+  from clean hands to cooking a whole meal. A grown-up signs off each skill
+  with their PIN once it has been shown, never by age. Each cook moves at
+  their own pace, and only one cook's path shows at a time.
+  The ladder and its sources are in kitchen-data.js.
+  Links: the Recipes page offers grown-up jobs side by side to a cook who
+  has the level for them; Hero tales gives a small perk at level 3.
+  Progress is saved on this screen only ('family-kitchen'), never on the
+  public site and not in Copy backup.
+  To remove: delete this file, kitchen-data.js, its tile line in index.html,
+  its script line in recipes.html and the KITCHEN PERK lines in
+  heroes/engine.js.
+-->
+<style>
+/* ===== BASE ===== */
+[hidden]{display:none!important}
+*{-webkit-box-sizing:border-box;box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#f8f6f1;color:#1c1917;font-family:"Inter","SamsungOne","Samsung Sans",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:18px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:1100px;margin:0 auto;padding:12px 14px 40px}
+a{color:inherit}
+
+.top{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin:4px 0 12px}
+.hb{display:inline-block;min-height:48px;padding:10px 18px;border-radius:14px;background:#1c1917;color:#fef3c7;font-weight:800;font-size:17px;text-decoration:none;border:0;margin-right:8px}
+.hd{background:#1c1917;color:#f5f5f4;border-radius:26px;padding:18px 20px;border:1px solid #292524;box-shadow:0 8px 24px rgba(28,25,23,.25)}
+.hd .lab{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#fbbf24}
+.hd h1{margin:2px 0 4px;font-size:30px;line-height:1.15;font-weight:900;color:#ffffff}
+.hd p{margin:0;color:#d6d3d1;font-size:16px}
+.card{background:#ffffff;border:1px solid #e7e5e4;border-radius:24px;padding:16px 18px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.card h2{margin:0 0 8px;font-size:22px;font-weight:900}
+.card h3{margin:14px 0 6px;font-size:14px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:#92400e;border-bottom:1px solid #f5f5f4;padding-bottom:4px}
+html.fit body{font-size:24px}
+html.fit .wrap{padding:16px 22px 60px}
+html.fit .hb{font-size:26px;min-height:72px;padding:16px 26px;border-radius:20px}
+html.fit .hd{padding:26px 30px;border-radius:34px}html.fit .hd .lab{font-size:20px}html.fit .hd h1{font-size:46px}html.fit .hd p{font-size:24px}
+html.fit .card{padding:24px 26px;border-radius:30px}html.fit .card h2{font-size:32px}html.fit .card h3{font-size:20px}
+.hb2{border:0;border-radius:14px;padding:12px 20px;margin-left:8px;font:inherit;font-size:17px;font-weight:900;background:#e7e5e4;color:#1c1917;cursor:pointer}.hb2.go{background:#1c1917;color:#fbbf24}
+.who{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:12px -5px 0}
+.who button{margin:5px;border:3px solid #e7e5e4;background:#ffffff;border-radius:18px;padding:12px 22px;font-size:20px;font-weight:900}.who button.on{border-color:#1c1917;background:#1c1917;color:#fbbf24}
+.me{background:#ffffff;border-radius:28px;margin-top:14px;padding:20px;text-align:center;border:1px solid #e7e5e4}
+.me .sg{display:inline-block;width:110px;height:110px;line-height:100px;border-radius:50%;border:6px solid #b45309;font-size:54px;color:#ffffff}
+.me h2{margin:10px 0 2px;font-size:30px}.me p{margin:2px 0;color:#57534e}
+.bar{height:14px;background:#e7e5e4;border-radius:99px;overflow:hidden;max-width:520px;margin:10px auto 0}.bar i{display:block;height:100%;background:#16a34a}
+.lv{background:#ffffff;border-radius:24px;margin-top:14px;padding:16px 18px;border:1px solid #e7e5e4;border-left:12px solid #b45309}
+.lv.later{opacity:.55}
+.lv h3{margin:0;font-size:22px}.lv h3 small{font-size:15px;color:#78716c;font-weight:700;margin-left:6px}.lv p{margin:2px 0 8px;color:#57534e;font-size:16px}
+.sk{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;width:100%;text-align:left;background:#fafaf9;border:2px solid #e7e5e4;border-radius:14px;padding:10px 12px;margin:6px 0 0;font-size:18px}
+.sk .bx{-webkit-flex:none;flex:none;width:30px;height:30px;margin-right:12px;border-radius:9px;border:3px solid #a8a29e;text-align:center;line-height:24px;font-weight:900;color:#ffffff}
+.sk.on{background:#ecfdf5;border-color:#6ee7b7}.sk.on .bx{background:#059669;border-color:#059669}
+.sk .tx{-webkit-box-flex:1;-webkit-flex:1;flex:1}.sk small{display:block;color:#a8a29e;font-size:13px}
+.note{color:#57534e;font-size:15px;margin:14px 4px}
+#pad{position:fixed;left:0;top:0;right:0;bottom:0;z-index:70;background:rgba(28,25,23,.6);display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center}
+#pad .pb{background:#ffffff;border-radius:24px;padding:18px;width:340px;max-width:94vw;text-align:center}
+#pad h3{margin:0 0 4px}#pad p{margin:0 0 8px;font-size:15px;color:#57534e}
+#pad .dots i{display:inline-block;width:16px;height:16px;margin:0 6px;border-radius:50%;border:3px solid #a8a29e}#pad .dots i.on{background:#1c1917;border-color:#1c1917}
+#pad .msg{min-height:22px;color:#b91c1c;font-weight:800;font-size:14px}
+#pad .keys{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center}
+#pad .keys button{width:30%;margin:1.5%;height:58px;border:2px solid #e7e5e4;background:#fafaf9;border-radius:14px;font-size:24px;font-weight:900}#pad .keys button.s{font-size:16px}
+.set{background:#ffffff;border-radius:24px;margin-top:20px;padding:16px 18px;border:1px solid #e7e5e4}.set h2{margin:0 0 6px;font-size:22px}
+.set button{border:2px solid #e7e5e4;background:#fafaf9;border-radius:14px;padding:10px 16px;font-size:17px;font-weight:800;margin:4px 6px 0 0}.set button.on{background:#1c1917;color:#fbbf24;border-color:#1c1917}
+html.fit .who button{font-size:32px;padding:20px 36px;border-radius:24px}
+html.fit .me{padding:32px}html.fit .me .sg{width:180px;height:180px;line-height:166px;font-size:90px}html.fit .me h2{font-size:48px}html.fit .me p{font-size:26px}
+html.fit .lv{padding:24px 28px;border-radius:30px}html.fit .lv h3{font-size:34px}html.fit .lv h3 small{font-size:22px}html.fit .lv p{font-size:24px}
+html.fit .sk{font-size:27px;padding:16px 18px;border-radius:20px}html.fit .sk .bx{width:44px;height:44px;line-height:38px}html.fit .sk small{font-size:19px}
+html.fit #pad .pb{width:600px;padding:32px;border-radius:32px}html.fit #pad h3{font-size:34px}html.fit #pad p{font-size:24px}html.fit #pad .keys button{height:110px;font-size:44px}html.fit #pad .keys button.s{font-size:30px}html.fit #pad .msg{font-size:24px}
+html.fit .note{font-size:22px}html.fit .set h2{font-size:32px}html.fit .set button{font-size:26px;padding:16px 24px}
+</style>
+</head>
+<body>
+<script src="family.js?v=7"></script>
+<script src="hub.js?v=2"></script>
+<div class="wrap">
+  <div class="top"><a class="hb" href="./">&#8962; Home</a><a class="hb" href="recipes.html">Recipes</a></div>
+  <div id="app"></div>
+</div>
+<script src="kitchen-data.js?v=1"></script>
+<script>
+(function(){
+var app=document.getElementById('app'),K='family-kitchen',KS='family-kitchen-set',SEL=null,PAD=null;
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function up(el,a){while(el&&el!==document&&el.getAttribute){if(el.getAttribute(a)!==null)return el;el=el.parentNode}return null}
+function lsg(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
+function lss(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function fit(){
+  var w=window.innerWidth,h=window.innerHeight,f=h>w*1.2&&w>=700,z=f?Math.max(0.8,Math.min(2.4,w/1080)):1,c=document.documentElement;
+  c.className=((' '+c.className+' ').replace(' fit ',' ')+(f?'fit':'')).replace(/^\s+|\s+$/g,'');document.body.style.zoom=f?String(z):'';
+}
+/* the family, from the Roster (or Who's here); grown-ups are left out */
+function cooks(){
+  var r=lsg('family-roster-v2'),p=r&&r.people||{},w=lsg('family-who'),out=[],k,grown;
+  if(!Object.keys(p).length&&w&&w.people)p=w.people;
+  for(k in p)if(p.hasOwnProperty(k)){grown=p[k].name==='Dad'||p[k].name==='Mum'||(w&&w.people&&w.people[k]&&w.people[k].grown);if(!grown)out.push({id:k,name:p[k].name||'Someone',color:p[k].color||'#455a64',order:p[k].order||99})}
+  out.sort(function(a,b){return a.order-b.order});
+  return out;
+}
+function db(){var o=lsg(K);return o&&typeof o==='object'?o:{}}
+function sets(){var o=lsg(KS)||{};return {perk:o.perk===0?0:1}}
+function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+
+/* ------------------------------ draw ------------------------------ */
+function draw(){
+  var cs=cooks(),h='<div class="hd"><div class="lab">Kitchen skills</div><h1>Level up in the kitchen</h1><p>Each skill is signed off by a grown-up once you&rsquo;ve shown it. Knives, the stove and the BBQ are always side by side with a grown-up.</p></div>',i,c,o,s,lv,L=KITCHEN.levels,next,done,tot,j,sk,on,cls;
+  if(!cs.length){app.innerHTML=h+'<p class="note">Add the family on the Roster first, then come back.</p>';return}
+  if(!SEL){var now=lsg('family-who-now');if(now&&now.id&&now.until>new Date().getTime())for(i=0;i<cs.length;i++)if(cs[i].id===now.id)SEL=now.id;if(!SEL)SEL=cs[0].id}
+  h+='<div class="who">';for(i=0;i<cs.length;i++)h+='<button type="button" data-who="'+esc(cs[i].id)+'"'+(cs[i].id===SEL?' class="on"':'')+'>'+esc(cs[i].name)+'</button>';h+='</div>';
+  for(i=0;i<cs.length;i++)if(cs[i].id===SEL)c=cs[i];
+  o=db();s=o[SEL]&&o[SEL].signed||{};lv=kitchenLevel(SEL);next=null;
+  for(i=0;i<L.length;i++)if(L[i].n===lv+1)next=L[i];
+  var cur=null;for(i=0;i<L.length;i++)if(L[i].n===lv)cur=L[i];
+  done=0;tot=next?next.skills.length:0;if(next)for(j=0;j<next.skills.length;j++)if(s[next.skills[j][0]])done++;
+  h+='<div class="me"><span class="sg" style="background:'+(cur?cur.colour:'#a8a29e')+';border-color:'+(cur?cur.colour:'#a8a29e')+'">'+(cur?cur.sign:'\u2022')+'</span><h2>'+esc(c.name)+': '+esc(cur?cur.title:'Just starting')+'</h2>'
+    +(next?'<p>Next: '+esc(next.title)+'. '+done+' of '+tot+' skills shown.</p><div class="bar"><i style="width:'+Math.round(done*100/tot)+'%"></i></div>':'<p>Every level done. Brilliant cooking!</p>')+'</div>';
+  for(i=0;i<L.length;i++){
+    cls=L[i].n>lv+1?' later':'';
+    h+='<div class="lv'+cls+'" style="border-left-color:'+L[i].colour+'"><h3>'+L[i].sign+' Level '+L[i].n+': '+esc(L[i].title)+(L[i].n<=lv?' <small>&#10003; done</small>':'')+'</h3><p>'+esc(L[i].what)+'</p>';
+    for(j=0;j<L[i].skills.length;j++){sk=L[i].skills[j];on=s[sk[0]];
+      h+='<button type="button" class="sk'+(on?' on':'')+'" data-sk="'+sk[0]+'"><span class="bx">'+(on?'&#10003;':'')+'</span><span class="tx">'+esc(sk[1])+'<small>'+(on?'Signed off '+esc(on)+'. Tap to undo (grown-up PIN).':(L[i].n>lv+1?'Comes after level '+(L[i].n-1)+'.':'Shown it? A grown-up taps here and signs it off.'))+'</small></span></button>'}
+    h+='</div>'}
+  var st=sets();
+  h+='<div class="set"><h2>Settings</h2><p class="note" style="margin:0 0 6px">Kitchen perk in Hero tales: from level 3, a cook&rsquo;s hero gets +1 on Tough rolls (a well-fed hero keeps going). Changing this needs a grown-up PIN.</p>'
+    +'<button type="button" data-perk="1"'+(st.perk?' class="on"':'')+'>Perk on</button><button type="button" data-perk="0"'+(st.perk?'':' class="on"')+'>Perk off</button></div>';
+  h+='<p class="note">Where the ladder comes from: '+esc(srcList())+'. Written in our own words.</p>';
+  if(PAD)h+=pad();
+  app.innerHTML=h;
+}
+function srcList(){var a=[],k;for(k in KITCHEN.sources)a.push(KITCHEN.sources[k]);return a.join('; ')}
+
+/* ------------------------------ PIN pad: any grown-up PIN ------------------------------ */
+function pad(){
+  var i,h='<div id="pad"><div class="pb"><h3>Grown-up PIN</h3><p>'+esc(PAD.why)+'</p><div class="dots">';
+  for(i=0;i<4;i++)h+='<i'+(i<PAD.v.length?' class="on"':'')+'></i>';
+  h+='</div><div class="msg">'+esc(PAD.msg||'')+'</div><div class="keys">';
+  var ks=['1','2','3','4','5','6','7','8','9','Cancel','0','Clear'];
+  for(i=0;i<ks.length;i++)h+='<button type="button" data-k="'+ks[i]+'"'+(ks[i].length>1?' class="s"':'')+'>'+ks[i]+'</button>';
+  return h+'</div></div></div>';
+}
+function pins(){return window.FamBar&&FamBar.grownPins?FamBar.grownPins():[]}
+function ask(why,then){if(!pins().length){alert('Set a grown-up PIN first under Who\u2019s playing.');return}PAD={why:why,v:'',msg:'',then:then};draw()}
+function key(k){
+  if(k==='Cancel'){PAD=null;draw();return}
+  if(k==='Clear'){PAD.v='';PAD.msg='';draw();return}
+  PAD.v+=k;var P=pins(),i,ok=0;for(i=0;i<P.length;i++)if(P[i]===PAD.v)ok=1;
+  if(ok){var t=PAD.then;PAD=null;t();draw();return}
+  var mx=0;for(i=0;i<P.length;i++)if(P[i].length>mx)mx=P[i].length;
+  if(PAD.v.length>=mx){PAD.v='';PAD.msg='That PIN doesn\u2019t match. Try again.'}
+  draw();
+}
+function sign(sk){
+  var o=db();if(!o[SEL])o[SEL]={signed:{}};if(!o[SEL].signed)o[SEL].signed={};
+  if(o[SEL].signed[sk])delete o[SEL].signed[sk];else o[SEL].signed[sk]=today();
+  lss(K,o);o=db();o[SEL].level=kitchenLevel(SEL);lss(K,o);
+}
+
+/* ------------------------------ taps ------------------------------ */
+app.addEventListener('click',function(e){
+  var b;
+  if((b=up(e.target,'data-k'))){key(b.getAttribute('data-k'));return}
+  if((b=up(e.target,'data-who'))){SEL=b.getAttribute('data-who');draw();window.scrollTo(0,0);return}
+  if((b=up(e.target,'data-sk'))){var sk=b.getAttribute('data-sk'),o=db(),on=o[SEL]&&o[SEL].signed&&o[SEL].signed[sk];
+    ask(on?'Undo this sign-off?':'Sign off this skill as shown?',function(){sign(sk)});return}
+  if((b=up(e.target,'data-perk'))){var v=+b.getAttribute('data-perk');ask(v?'Turn the Hero tales perk on?':'Turn the Hero tales perk off?',function(){var s=lsg(KS)||{};s.perk=v;lss(KS,s)});return}
+});
+fit();window.addEventListener('resize',fit,false);
+draw();
+})();
+</script>
+</body>
+</html>

@@ -22,6 +22,9 @@
                who  'grown' (a grown-up does it), 'kid' (a kid can do it)
                     or 'both' (a kid helps, a grown-up stays close)
                why  for grown-up steps: the reason, in a few words
+               lv   for grown-up steps a young cook can share: the Kitchen
+                    skills level (kitchen.html) that makes it side by side.
+                    No lv: it stays a grown-up job whatever the level.
                use  what the step needs: [[key, share, note], ...]
                     share: how much of that ingredient this step uses
                     (1 = all of it, 2/3 = two thirds). The shares across
@@ -105,27 +108,27 @@ var RECIPES=[
     {t:'Count the chunks',use:[['campari',1],['capsicum',1]],kid:'Check the Campari tomatoes and capsicum are ready for the BBQ.',who:'kid'}
   ],
   steps:[
-    {t:'Blister the veges',use:[['roma',1],['palermo',1],['campari',1],['capsicum',1]],who:'grown',why:'the BBQ is hot',kid:'The grown-up chars the veges on the BBQ.',
+    {t:'Blister the veges',use:[['roma',1],['palermo',1],['campari',1],['capsicum',1]],who:'grown',lv:6,why:'the BBQ is hot',kid:'The grown-up chars the veges on the BBQ.',
      d:'Do this before any meat goes on the grill. Char the Palermo until the skins are black in patches, and the Roma until soft and marked. Blister the Campari and capsicum quickly so they hold their shape, and keep them separate.'},
     {t:'Peel the Palermo',use:[['palermo',0,'from step 1']],who:'both',kid:'When they have cooled, help slip off the skins and pull out the seeds.',
      d:'Cover them in a bowl for 10 minutes, then slip off the skins and pull out the stalks and seeds. Leave a few charred bits for smoke.'},
     {t:'Blend the cashews',use:[['cashew',1],['water',1]],who:'both',kid:'Tip in the cashews and water. A grown-up runs the blender.',
      d:'Blitz them on their own with about {water} of water until smooth. If the paste feels grainy, let it sit for 10 minutes and blend again.'},
-    {t:'Sizzle the whole spices',use:[['butter',1],['cardamom',1],['cloves',1],['cinnamon',1],['bay',1]],who:'grown',why:'hot butter spits',kid:'The grown-up sizzles the whole spices in butter. Sniff the smell!',
+    {t:'Sizzle the whole spices',use:[['butter',1],['cardamom',1],['cloves',1],['cinnamon',1],['bay',1]],who:'grown',lv:5,why:'hot butter spits',kid:'The grown-up sizzles the whole spices in butter. Sniff the smell!',
      d:'Melt the butter with the oil over medium heat and cook the whole spices for about 30 seconds, until they smell good.'},
-    {t:'Cook the onions',use:[['onion',1],['salt',1],['garlic',1],['ginger',1]],who:'grown',why:'the pan is hot',kid:'The onions cook until soft and golden.',
+    {t:'Cook the onions',use:[['onion',1],['salt',1],['garlic',1],['ginger',1]],who:'grown',lv:5,why:'the pan is hot',kid:'The onions cook until soft and golden.',
      d:'Add the onions and salt and cook for 15 to 20 minutes until soft and golden. Add the garlic and ginger for 2 minutes.'},
-    {t:'Fry the ground spices',use:[['chilli',2/3],['corpow',2/3],['cumin',2/3],['turmeric',2/3],['A splash of water, if the spices catch']],who:'grown',why:'hot spices can sting',kid:'Hand the grown-up your bowl of ground spices.',
+    {t:'Fry the ground spices',use:[['chilli',2/3],['corpow',2/3],['cumin',2/3],['turmeric',2/3],['A splash of water, if the spices catch']],who:'grown',lv:5,why:'hot spices can sting',kid:'Hand the grown-up your bowl of ground spices.',
      d:'Turn the heat down, add about two thirds of the ground spices and stir for 1 minute. Add a splash of water if they start to catch.'},
-    {t:'Add the Roma and Palermo',use:[['roma',0,'from step 1'],['palermo',0,'peeled, from step 2']],who:'grown',why:'the pot is hot',kid:'In go the BBQ tomatoes and peppers.',
+    {t:'Add the Roma and Palermo',use:[['roma',0,'from step 1'],['palermo',0,'peeled, from step 2']],who:'grown',lv:5,why:'the pot is hot',kid:'In go the BBQ tomatoes and peppers.',
      d:'Simmer for about 15 minutes until everything is soft.'},
     {t:'Puree',use:[],who:'grown',why:'a hot blender can blow its lid',kid:'The grown-up blends the hot sauce. Stand back!',
      d:'Lift out the cinnamon, bay, cloves and cardamom. Blend in batches with the jug half full and the lid vented, because steam can blow it off.'},
-    {t:'Thicken',use:[['cashew',0,'the paste from step 3'],['Hot water, if it needs loosening']],who:'grown',why:'the sauce bubbles and spits',kid:'The sauce cooks until thick and shiny.',
+    {t:'Thicken',use:[['cashew',0,'the paste from step 3'],['Hot water, if it needs loosening']],who:'grown',lv:5,why:'the sauce bubbles and spits',kid:'The sauce cooks until thick and shiny.',
      d:'Return the sauce to the pan and simmer until thick and glossy, about 15 to 20 minutes. Stir in the cashew paste and cook for 5 minutes, stirring the whole time so it doesn\u2019t stick. Loosen with hot water if you need to.'},
     {t:'Taste',use:[['chilli',1/3],['corpow',1/3],['cumin',1/3],['turmeric',1/3],['sugar',1],['Salt, to taste']],who:'both',kid:'Blow on a little spoonful and taste it. More spice? More salt?',
      d:'Add the last third of the ground spices if you want more, and cook for 2 minutes. Adjust the salt, and add the sugar only if it tastes sharp.'},
-    {t:'Fold in the chunks',use:[['campari',0,'from step 1'],['capsicum',0,'from step 1']],who:'grown',why:'the pot is hot',kid:'In go the Campari and capsicum chunks.',
+    {t:'Fold in the chunks',use:[['campari',0,'from step 1'],['capsicum',0,'from step 1']],who:'grown',lv:5,why:'the pot is hot',kid:'In go the Campari and capsicum chunks.',
      d:'Add the Campari and capsicum and warm them through for a few minutes.'},
     {t:'Finish off the heat',use:[['methi',1],['garam',1],['cream',1]],who:'both',kid:'Crush the kasuri methi between your hands and sprinkle it in.',
      d:'Crush the kasuri methi between your palms and stir it in with the garam masala and cream. Don\u2019t boil it again, because the cream can split.'}
@@ -161,19 +164,19 @@ var RECIPES=[
     {t:'Get the salt and oil ready',use:[['csalt',1],['coil',1]],kid:'Put some salt and a little oil in two small bowls, ready for later.',who:'kid'}
   ],
   steps:[
-    {t:'Boil',use:[['skin',1],['csalt',null,'some, for the water'],['pot',1]],who:'grown',why:'boiling water',kid:'The grown-up simmers the skin in salty water. Set a timer for 20 minutes!',
+    {t:'Boil',use:[['skin',1],['csalt',null,'some, for the water'],['pot',1]],who:'grown',lv:5,why:'boiling water',kid:'The grown-up simmers the skin in salty water. Set a timer for 20 minutes!',
      d:'Simmer the skin in salted water for 20 minutes, until it bends easily but isn\u2019t falling apart.'},
     {t:'Scrape',use:[['skin',0,'from step 1'],['scraper',1]],who:'grown',why:'the skin is hot',kid:'The grown-up scrapes off the fat underneath. Fat stays chewy, so most of it goes.',
      d:'While it\u2019s warm, scrape off most of the fat underneath with a spoon or the back of a knife. Thick fat stays chewy.'},
     {t:'Pat it dry',use:[['towels',1]],who:'both',kid:'When it\u2019s cool enough to touch, help pat the skin very dry with paper towels.',
      d:'Pat it very dry with paper towels. The drier it is, the better it crackles.'},
-    {t:'Cut into strips',use:[['skin',0,'from step 3'],['rack',1]],who:'grown',why:'a sharp knife',kid:'The grown-up cuts it into strips. Help lay them on the rack, skin side up.',
+    {t:'Cut into strips',use:[['skin',0,'from step 3'],['rack',1]],who:'grown',lv:4,why:'a sharp knife',kid:'The grown-up cuts it into strips. Help lay them on the rack, skin side up.',
      d:'Cut it into strips and lay them skin side up on the rack over the tray.'},
-    {t:'Dry it in a low oven',use:[],who:'grown',why:'the oven is hot',kid:'Into a low oven for an hour or more. Feel it after: it should feel like leather.',
+    {t:'Dry it in a low oven',use:[],who:'grown',lv:5,why:'the oven is hot',kid:'Into a low oven for an hour or more. Feel it after: it should feel like leather.',
      d:'Put the tray in the oven at 100\u00b0C for 1 to 1\u00bd hours, until the surface feels leathery.'},
     {t:'Oil and salt',use:[['coil',1],['csalt',null,'the rest, for rubbing']],who:'both',kid:'Sprinkle the salt on from up high. Don\u2019t touch the tray, it\u2019s hot.',
      d:'Rub the strips with a little oil and salt.'},
-    {t:'Crisp it',use:[],who:'grown',why:'the oven is very hot',kid:'Watch through the oven window for bubbles, and shout when it puffs up! Don\u2019t touch the glass.',
+    {t:'Crisp it',use:[],who:'grown',lv:5,why:'the oven is very hot',kid:'Watch through the oven window for bubbles, and shout when it puffs up! Don\u2019t touch the glass.',
      d:'Turn the oven up to 230\u00b0C for 15 to 25 minutes, until it bubbles all over. Watch the last few minutes, because it burns fast.'}
   ],
   notes:'From the pot to the plate takes about 2 to 2\u00bd hours, so start in good time.'
@@ -213,7 +216,7 @@ var RECIPES=[
     {t:'Weigh the tomatoes',who:'kid',kid:'Weigh the tomatoes on the scales.',use:[['tom',1]]}
   ],
   steps:[
-    {t:'Toast and grind the garam masala',who:'grown',why:'the pan is hot',kid:'The grown-up toasts the spices. Smell them!',
+    {t:'Toast and grind the garam masala',who:'grown',lv:5,why:'the pan is hot',kid:'The grown-up toasts the spices. Smell them!',
      d:'Toast the garam masala spices in a dry pan until they smell toasty. Let them cool, then grind them fine.',
      use:[['gcin',1],['gbay',1],['gcum',1],['gcor',1],['gcard',1],['gpep',1],['gclove',1],['gchil',1],['gmace',1],['gmethi',1],['gnut',1],['The method doesn\u2019t say which later step the ground garam masala goes into']]},
     {t:'Marinate the chicken',who:'both',kid:'Mix the marinade in a bowl. A grown-up handles the raw chicken.',
@@ -222,13 +225,13 @@ var RECIPES=[
     {t:'Cook the sauce base',who:'grown',why:'a pressure cooker is hot and full of steam',kid:'Everything goes in the pressure cooker. Stand back from the steam!',
      d:'Tie the whole spices in muslin. Pressure cook the tomatoes, the onions and garlic for the base, the cashews, honey, milk, ground coriander, the chilli powder and methi for the base, the butter for the base, salt and some water, on high for 25 minutes. Lift out the spice bag and blend until completely smooth.',
      use:[['wsp',1],['tom',1],['bonion',250/320,'for the base'],['bgarlic',50/70,'for the base'],['bcashew',1],['honey',1],['milk',1],['scor',1],['kchilli',0.75,'for the base'],['smethi',1/3,'for the base'],['bbutter',70/160,'for the base'],['Salt and water: the recipe doesn\u2019t give amounts']]},
-    {t:'Make the tadka',who:'grown',why:'hot butter and oil spit',kid:'The grown-up fries the onion and garlic until golden.',
+    {t:'Make the tadka',who:'grown',lv:5,why:'hot butter and oil spit',kid:'The grown-up fries the onion and garlic until golden.',
      d:'Finely chop the rest of the onion and garlic and fry them in the tadka butter and the oil until golden. Add the rest of the chilli powder for a minute, then pour in the blended sauce and simmer for 10 to 12 minutes until deep orange.',
      use:[['bonion',70/320,'for the tadka'],['bgarlic',20/70,'for the tadka'],['bbutter',40/160,'for the tadka'],['boil',1],['kchilli',0.25,'for the tadka'],['Blended sauce (from step 3)']]},
     {t:'Smoke it with coal butter',who:'grown',why:'a burning coal',kid:'Crush the roasted methi between your hands. The grown-up does the hot coal.',
      d:'Put the rest of the butter in a small metal bowl sitting on the sauce, lay the lit coal on the butter and seal the pot with foil for 7 minutes. Strain the smoky butter and stir {3:tsp} of it into the sauce with the cream and the roasted, crushed methi.',
      use:[['coal',1],['bbutter',50/160,'for the coal butter'],['bcream',1],['smethi',2/3,'roasted and crushed']]},
-    {t:'Grill and finish',who:'grown',why:'the grill is hot',kid:'The grown-up grills the chicken. Then it goes into the sauce.',
+    {t:'Grill and finish',who:'grown',lv:6,why:'the grill is hot',kid:'The grown-up grills the chicken. Then it goes into the sauce.',
      d:'Grill the chicken over hot charcoal for 15 to 20 minutes until charred and cooked right through. Shred it and simmer in the sauce for 2 to 3 minutes before serving.',
      use:[['Marinated chicken (from step 2)'],['Butter chicken sauce (from step 5)']]}
   ],
@@ -269,16 +272,16 @@ var RECIPES=[
      d:'Soak the chillies in {water} of hot water for 5 minutes. Drain them, keeping {2:tbsp} of the water.',use:[['rdch',1],['water',1]]},
     {t:'Make the paste',who:'both',kid:'Tip everything into the blender. A grown-up runs it.',
      d:'Blend the garlic, ginger, toasted coconut, almonds, soaked chillies and the saved water into a smooth paste.',use:[['rgar',1],['rgin',1],['coco',1],['almond',1],['Soaked chillies and their water (from step 1)']]},
-    {t:'Toast the spices',who:'grown',why:'the pan is hot',kid:'The grown-up toasts the spices. Then they go in the paste.',
+    {t:'Toast the spices',who:'grown',lv:5,why:'the pan is hot',kid:'The grown-up toasts the spices. Then they go in the paste.',
      d:'Dry-toast the coriander, cumin, poppy seeds and fennel over a low heat until they smell good. Blend them into the paste, then stir in the ground cardamom, cloves, mace and pepper.',
      use:[['rcor',1],['rcum',1],['poppy',1],['fennel',1],['rcard',1],['rclove',1],['rmace',1],['rpep',1]]},
-    {t:'Cook the onion and paste',who:'grown',why:'hot ghee spits',kid:'The onion cooks slowly until golden brown.',
+    {t:'Cook the onion and paste',who:'grown',lv:5,why:'hot ghee spits',kid:'The onion cooks slowly until golden brown.',
      d:'Cook the onion slowly in the ghee until golden brown. Add the bruised cardamom pods, turmeric and the paste, and cook until the ghee separates.',use:[['ronion',1],['ghee',1],['pods',1],['rturm',1],['Spice paste (from step 3)']]},
-    {t:'Add the yoghurt, tomatoes and meat',who:'grown',why:'the pot is hot',kid:'The yoghurt goes in one spoonful at a time.',
+    {t:'Add the yoghurt, tomatoes and meat',who:'grown',lv:5,why:'the pot is hot',kid:'The yoghurt goes in one spoonful at a time.',
      d:'Stir in the yoghurt a spoonful at a time. Add the tomatoes and salt and cook for 5 minutes. Add the lamb and turn it over a high heat to coat it.',
      ifswap:[['lamb',0,'Stir in the yoghurt a spoonful at a time. Add the tomatoes and salt and cook for 5 minutes. Add the beef cheek and turn it over a high heat to coat it.']],
      use:[['ryog',1],['rtom',1],['lamb',1],['Salt: the recipe doesn\u2019t give an amount']]},
-    {t:'Simmer',who:'grown',why:'the pot is hot',kid:'It bubbles gently for a long time. Sprinkle the coriander at the end.',
+    {t:'Simmer',who:'grown',lv:5,why:'the pot is hot',kid:'It bubbles gently for a long time. Sprinkle the coriander at the end.',
      d:'Cover and simmer gently for 1 to 1\u00bd hours until the lamb is very tender. Stir in the garam masala for the last 5 minutes and scatter the coriander on top.',
      ifswap:[['lamb',0,'Cover and simmer gently for 2\u00bd to 3 hours until the beef cheek falls apart. Add a splash of water if it gets too thick. Stir in the garam masala for the last 5 minutes and scatter the coriander on top.']],
      use:[['rgaram',1],['rcoriander',1]]}
@@ -314,15 +317,15 @@ var RECIPES=[
     {t:'Measure the sauce',who:'kid',kid:'Measure the soy sauces, vinegar and sugar into a jug.',use:[['lsoy',1],['dsoy',1],['vin',1],['bsugar',1]]}
   ],
   steps:[
-    {t:'Brown the pork',who:'grown',why:'hot oil spits',kid:'The grown-up browns the pork in batches.',
+    {t:'Brown the pork',who:'grown',lv:5,why:'hot oil spits',kid:'The grown-up browns the pork in batches.',
      d:'Brown the pork in batches in the oil in a heavy pot over a high heat, about 4 minutes a batch, then set it aside.',use:[['pork',1],['aoil',1],['The recipe doesn\u2019t say how to split the oil between steps 1 and 2']]},
-    {t:'Soften the onion and garlic',who:'grown',why:'the pot is hot',kid:'In go the onion and garlic.',
+    {t:'Soften the onion and garlic',who:'grown',lv:5,why:'the pot is hot',kid:'In go the onion and garlic.',
      d:'Turn the heat to medium. Cook the onion for 2 minutes, then the garlic for 1 minute until soft.',use:[['aonion',1],['agarlic',1],['The oil left in the pot (from step 1)']]},
     {t:'Add the liquids',who:'both',kid:'Hand the grown-up your jug of sauce to pour in.',
      d:'Add {water} of water, both soy sauces, the vinegar, sugar, peppercorns and bay leaves. Put the pork and its juices back in.',use:[['water',1],['lsoy',1],['dsoy',1],['vin',1],['bsugar',1],['pepc',1],['abay',1],['Browned pork (from step 1)']]},
-    {t:'Simmer',who:'grown',why:'the pot is hot',kid:'It bubbles very gently for an hour and a half.',
+    {t:'Simmer',who:'grown',lv:5,why:'the pot is hot',kid:'It bubbles very gently for an hour and a half.',
      d:'Bring it to the boil, cover with the lid open a crack, and simmer very gently for 1\u00bd hours until the pork falls apart.',use:[]},
-    {t:'Fry the pineapple',who:'grown',why:'the pan is hot',kid:'If we\u2019re having pineapple, it gets fried until golden.',
+    {t:'Fry the pineapple',who:'grown',lv:5,why:'the pan is hot',kid:'If we\u2019re having pineapple, it gets fried until golden.',
      d:'If you\u2019re using pineapple, fry it in the oil over a medium heat until golden, about 4 minutes a side.',use:[['pine',1],['poil',1]]},
     {t:'Reduce and glaze',who:'grown',why:'boiling syrup is very hot',kid:'The sauce boils down until shiny and sticky.',
      d:'Lift out the pork. Boil the liquid hard for 7 to 10 minutes until it\u2019s a thin, glossy syrup, about {375:ml}. Put the pork and pineapple back in to coat and warm through.',use:[['Pork and pineapple (from steps 4 and 5)']]}
@@ -345,7 +348,7 @@ var RECIPES=[
   alt:{rice:{must:'It\u2019s the rice!'},rsalt:{skip:'Plainer rice.'},rbutter:{skip:'Plainer rice, and no dairy.'}},
   prep:[{t:'Rinse the rice',who:'kid',kid:'Rinse the rice in cold water 3 or 4 times until the water is nearly clear. Basmati soaks for 20 minutes after.',use:[['rice',1]]}],
   steps:[
-    {t:'Cook the rice',who:'grown',why:'boiling water and steam',kid:'The grown-up starts the rice cooker.',
+    {t:'Cook the rice',who:'grown',lv:5,why:'boiling water and steam',kid:'The grown-up starts the rice cooker.',
      d:'Cook it in a rice cooker or a heavy pot with {water} of water (1 part rice to 1\u00bd parts water) and the salt.',use:[['rice',1],['water',1],['rsalt',1]]},
     {t:'Rest and fluff',who:'both',kid:'Once a grown-up has opened the lid (the steam is hot), fluff the rice with a fork.',
      d:'Rest it covered for 10 minutes, fluff it with a fork, stir in the butter and keep it warm.',use:[['rbutter',1]]}
@@ -365,7 +368,7 @@ var RECIPES=[
   alt:{shallot:{must:'They are the pickle.'},pvin:{must:'The vinegar does the pickling.'},beet:{skip:'They stay white instead of pink.'},pspice:{skip:'A plainer pickle.'}},
   prep:[{t:'Count the spices',who:'kid',kid:'Count out the cloves, star anise, cinnamon and bay leaves.',use:[['pspice',1]]}],
   steps:[
-    {t:'Simmer the pickling liquid',who:'grown',why:'hot vinegar and sugar',kid:'The grown-up simmers the vinegar with the beetroot. It turns bright pink!',
+    {t:'Simmer the pickling liquid',who:'grown',lv:5,why:'hot vinegar and sugar',kid:'The grown-up simmers the vinegar with the beetroot. It turns bright pink!',
      d:'Simmer the vinegar, sugar, beetroot and spices for 15 minutes.',use:[['pvin',1],['psugar',1],['beet',1],['pspice',1]]},
     {t:'Pour over the shallots',who:'grown',why:'hot liquid',kid:'Watch the shallots turn pink in the jar.',
      d:'Strain the hot liquid over the shallots in a clean jar. Let it cool, then keep it in the fridge.',use:[['shallot',1]]}

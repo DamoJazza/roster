@@ -171,7 +171,8 @@ html.fit .need{padding:16px 22px;border-radius:22px}html.fit .need .nl{font-size
   <div class="top"><a class="hb" href="./">&#8962; Home</a><a class="hb" href="recipes.html" id="allr" hidden>All recipes</a></div>
   <div id="app"></div>
 </div>
-<script src="recipes-data.js?v=5"></script>
+<script src="kitchen-data.js?v=1"></script>
+<script src="recipes-data.js?v=6"></script>
 <script>
 (function(){
 'use strict';
@@ -214,11 +215,21 @@ function f(){return R.serves?feed()/R.serves:1}
 function ticks(){if(!S.ticks[R.id])S.ticks[R.id]={};return S.ticks[R.id]}
 function mode(){return S.mode[R.id]||'whole'}
 function cards(){var a=[],i;for(i=0;i<R.prep.length;i++)a.push({k:'p'+i,p:R.prep[i],n:i,pre:true});for(i=0;i<R.steps.length;i++)a.push({k:'s'+i,p:R.steps[i],n:i});if(R.topping)a.push({k:'top',p:R.topping,top:true});return a}
+/* KITCHEN SKILLS link: a grown-up job marked with a level (lv) becomes a
+   side-by-side job for the signed-in young cook who has reached it (see
+   kitchen.html). Jobs with no level stay grown-up whatever the level. */
+function cook(){var n,w,p;if(!window.kitchenLevel)return null;try{n=JSON.parse(localStorage.getItem('family-who-now')||'null');w=JSON.parse(localStorage.getItem('family-who')||'null')}catch(e){}
+  if(!n||!n.id||!(n.until>new Date().getTime())||n.guest)return null;p=w&&w.people&&w.people[n.id];if(n.name==='Dad'||n.name==='Mum'||(p&&p.grown))return null;
+  return {id:n.id,name:n.name||'',level:kitchenLevel(n.id)}}
+function effWho(p){var c;if(p.who==='grown'&&p.lv&&(c=cook())&&c.level>=p.lv)return 'both';return p.who}
 function whoLabel(p,big){
-  if(p.who==='grown')return 'Grown-up job'+(p.why?(big?': ':' (')+esc(p.why)+(big?'':')'):'');
+  var c=cook(),w=effWho(p);
+  if(w==='both'&&p.who==='grown')return 'Side by side: '+esc(c.name)+' can do this with a grown-up';
+  if(p.who==='grown')return 'Grown-up job'+(p.why?(big?': ':' (')+esc(p.why)+(big?'':')'):'')+(p.lv&&window.kitchenTitle?(big?'. ':' &middot; ')+'Level '+p.lv+' cooks can help':'');
   if(p.who==='kid')return 'Kid job';
   return 'Do it together';
 }
+
 function water(){return R.water?qty(R.water[0],R.water[1],f()):''}
 /* HAVEN'T GOT IT?: a swap or a skip for a missing ingredient (see "alt"
    in recipes-data.js). The choice is saved per recipe, shows on every step
@@ -359,7 +370,7 @@ function drawWhole(cs,t){
     if(it.top)h+='<h3>To top it</h3>';
     h+='<button type="button" class="tk'+(t[it.k]?' on':'')+'" data-t="'+it.k+'"><span class="bx">'+(t[it.k]?'&#10003;':'')+'</span><span class="tx">'
       +(it.pre?'<b>'+esc(it.p.t)+'.</b> '+esc(it.p.kid):it.top?esc(it.p.t):'<span class="n">'+(it.n+1)+'.</span><b>'+esc(it.p.t)+'.</b> '+stepText(it.p))
-      +(usesLine(it.p)||'<br>')+'<span class="who '+it.p.who+'">'+whoLabel(it.p)+'</span></span></button>'}
+      +(usesLine(it.p)||'<br>')+'<span class="who '+effWho(it.p)+'">'+whoLabel(it.p)+'</span></span></button>'}
   h+='</div>';
   if(R.ahead&&R.ahead.length){h+='<div class="card ahead"><h2>Making it the day before</h2>';for(i=0;i<R.ahead.length;i++)h+='<p class="note"><b>'+esc(R.ahead[i][0])+':</b> '+esc(R.ahead[i][1])+'</p>';h+='</div>'}
   if(R.leave)h+='<div class="card"><h2>What to leave out</h2><p class="note">'+esc(R.leave)+'</p></div>';
@@ -370,7 +381,7 @@ function drawStep(cs,t){
   var pos=Math.max(0,Math.min(cs.length-1,S.pos[R.id]||0)),c=cs[pos],p=c.p,i,h,lab,nPre=R.prep.length;
   lab=c.pre?'Get ready '+(c.n+1)+' of '+nPre:c.top?'Last bit':'Step '+(c.n+1)+' of '+R.steps.length;
   h='<div class="stp"><div class="cnt">'+lab+'</div><h2>'+esc(c.top?'Top it':p.t)+'</h2>'
-    +'<div class="whobig '+p.who+'">'+(p.who==='grown'?'&#9888; ':p.who==='kid'?'&#9733; ':'&#9829; ')+whoLabel(p,true)+'</div>'
+    +'<div class="whobig '+effWho(p)+'">'+(effWho(p)==='grown'?'&#9888; ':p.who==='kid'?'&#9733; ':'&#9829; ')+whoLabel(p,true)+'</div>'
     +'<div class="kidline">'+esc(p.kid||p.t)+'</div>'+needBox(p,c.pre,c.k);
   if(!c.pre)h+='<div class="full"><b>For the grown-up:</b> '+(c.top?esc(p.t):stepText(p))+'</div>';
   if(t[c.k])h+='<div class="done">&#10003; Done</div>';
@@ -387,7 +398,7 @@ function tile(r){var fv=S.fav[r.id];
   return '<div class="tl" style="border-top-color:'+esc(r.colour||'#b45309')+'"><button type="button" class="tlb" data-r="'+esc(r.id)+'"><b>'+esc(r.title)+'</b><small>'+(r.serves?'Feeds '+r.serves:'Any amount')+'</small></button>'
     +'<button type="button" class="star'+(fv?' on':'')+'" data-fav="'+esc(r.id)+'" aria-label="Favourite">'+(fv?'&#9733;':'&#9734;')+'</button></div>'}
 function drawPick(){
-  var h='<div class="hd"><div class="lab">Recipes</div><h1>What are we cooking?</h1><p>Tap a recipe. Each one scales to feed as many people as you need. Tap the star to keep a favourite at the top.</p></div>',i,g,list,gs=GROUPS.slice(),favs=[];
+  var h='<div class="hd"><div class="lab">Recipes</div><h1>What are we cooking?</h1><p>Tap a recipe. Each one scales to feed as many people as you need. Tap the star to keep a favourite at the top.</p></div><a class="hb" style="margin-top:12px;display:inline-block" href="kitchen.html">&#9876; Kitchen skills</a>',i,g,list,gs=GROUPS.slice(),favs=[];
   for(i=0;i<RECIPES.length;i++){if(S.fav[RECIPES[i].id])favs.push(RECIPES[i]);g=RECIPES[i].group||'Other';if(gs.indexOf(g)<0)gs.push(g)}
   if(favs.length){h+='<h2 class="gh">&#9733; Favourites</h2><div class="tiles">';for(i=0;i<favs.length;i++)h+=tile(favs[i]);h+='</div>'}
   for(var k=0;k<gs.length;k++){list=[];for(i=0;i<RECIPES.length;i++)if((RECIPES[i].group||'Other')===gs[k])list.push(RECIPES[i]);if(!list.length)continue;

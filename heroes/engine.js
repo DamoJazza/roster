@@ -88,7 +88,11 @@ function heroes(){var a=[],ps=people(),i;for(i=0;i<ps.length;i++)if(DB.heroes[ps
 function hero(pid){return DB.heroes[pid]||null}
 function level(h){return R.levelOf(h.xp||0)}
 function keepBonus(h,stat){var n=0,i,k=h.keeps||[];for(i=0;i<k.length;i++)if(k[i].r===stat)n++;return Math.min(2,n)}
-function bonus(h,stat){return R.mod((h.stats||{})[stat]||10)+R.prof(level(h))+keepBonus(h,stat)}
+/* KITCHEN PERK (kitchen.html): from Kitchen skills level 3, a well-fed hero
+   gets +1 on Tough rolls. Grown-ups can switch it off there. Remove these
+   two lines and the kitchenPerk call to take it away. */
+function kitchenPerk(h,stat){var k,s;if(stat!=='tough')return 0;k=lsg('family-kitchen');s=lsg('family-kitchen-set');if(s&&s.perk===0)return 0;return k&&k[h.pid]&&k[h.pid].level>=3?1:0}
+function bonus(h,stat){return R.mod((h.stats||{})[stat]||10)+R.prof(level(h))+keepBonus(h,stat)+kitchenPerk(h,stat)}
 function makeHero(pid,o){
   var old=DB.heroes[pid],h=old||{pid:pid,xp:0,al:{good:0,bold:0},keeps:[],born:dkey(new Date()),made:new Date().getTime()},k;
   for(k in o)if(o.hasOwnProperty(k))h[k]=o[k];
