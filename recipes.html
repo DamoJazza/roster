@@ -172,7 +172,7 @@ html.fit .need{padding:16px 22px;border-radius:22px}html.fit .need .nl{font-size
   <div id="app"></div>
 </div>
 <script src="kitchen-data.js?v=1"></script>
-<script src="recipes-data.js?v=6"></script>
+<script src="recipes-data.js?v=7"></script>
 <script>
 (function(){
 'use strict';
@@ -375,6 +375,8 @@ function drawWhole(cs,t){
   if(R.ahead&&R.ahead.length){h+='<div class="card ahead"><h2>Making it the day before</h2>';for(i=0;i<R.ahead.length;i++)h+='<p class="note"><b>'+esc(R.ahead[i][0])+':</b> '+esc(R.ahead[i][1])+'</p>';h+='</div>'}
   if(R.leave)h+='<div class="card"><h2>What to leave out</h2><p class="note">'+esc(R.leave)+'</p></div>';
   if(R.notes)h+='<div class="card"><h2>Notes</h2><p class="note">'+esc(R.notes)+'</p></div>';
+  /* WHY THIS ONE: the rating, what cooks said, and any change we made */
+  if(R.why||R.fix)h+='<div class="card"><h2>Why this one</h2>'+(R.why?'<p class="note">'+esc(R.why)+'</p>':'')+(R.fix?'<p class="note"><b>'+esc(R.fix)+'</b></p>':'')+(R.link?'<p class="note">Source: <a href="'+esc(R.link)+'" target="_blank" rel="noopener">'+esc(R.link.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,''))+'</a></p>':'')+'</div>';
   return h;
 }
 function drawStep(cs,t){
@@ -393,7 +395,7 @@ function drawStep(cs,t){
 }
 /* LIBRARY: recipes as tiles in groups (Mains, Sides, Snacks, from each
    recipe's "group"), with a star to keep favourites at the top. */
-var GROUPS=['Mains','Sides','Snacks'];
+var GROUPS=['Mains','Sides','Baking','Desserts','Snacks'];
 function tile(r){var fv=S.fav[r.id];
   return '<div class="tl" style="border-top-color:'+esc(r.colour||'#b45309')+'"><button type="button" class="tlb" data-r="'+esc(r.id)+'"><b>'+esc(r.title)+'</b><small>'+(r.serves?'Feeds '+r.serves:'Any amount')+'</small></button>'
     +'<button type="button" class="star'+(fv?' on':'')+'" data-fav="'+esc(r.id)+'" aria-label="Favourite">'+(fv?'&#9733;':'&#9734;')+'</button></div>'}

@@ -42,6 +42,10 @@
      notes     a closing note
      group     where it sits in the library: Mains, Sides, Snacks, ...
      credit    whose recipe it is based on, if anyone's
+     link      the source's own page
+     why       why this one: rating, number of ratings, date read, and what
+               the cooks said, in our own words
+     fix       what was changed from the source, and why
      ifswap    on a step: [[key, swap number, text]] uses that text instead
                of d when that swap is picked (a swap that changes a time)
      Amounts in d can scale too: {3:tsp} shows 3 tsp at the written Feed.
@@ -392,5 +396,478 @@ var RECIPES=[
     {t:'Blitz it',who:'both',kid:'Tip it all into the blender. A grown-up runs it.',
      d:'Blend everything until smooth, adding a splash of water if it needs it. Taste for salt and lemon.',use:[['cor',1],['mint',1],['pea',1],['gch',1],['cgin',1],['cgar',1],['lem',1]]}
   ]
+},
+/* =====================================================================
+   TRIED AND TRUE (Dad's ask, Dec 22): well-rated recipes whose cooks'
+   comments were read. Methods in our own words; each credits its source
+   with a link, and "why" says what the cooks said. Spoons: the sources
+   don't agree on their own tablespoon size (an older reply says 20 ml,
+   a newer one 15 ml), so amounts are as printed, in NZ 15 ml spoons.
+   ===================================================================== */
+{
+  id:'bolognese',
+  title:'Spaghetti bolognese',
+  group:'Mains',
+  credit:'From RecipeTin Eats (Nagi Maehashi).',
+  link:'https://www.recipetineats.com/spaghetti-bolognese/',
+  why:'4.97 stars from 489 ratings, read 22 Dec 2026. Of about 80 comments read, around 55 were from people who had cooked it. They call it dependable and quick; many make it every week or double it to freeze, and the slow-simmer version gets the most praise. Nobody reported a mistake in the recipe. Two cooks found strong stock cubes made it salty, so taste before adding the salt.',
+  blurb:'A rich, quick bolognese for a weeknight, with a slow-simmer option for the weekend.',
+  serves:5,
+  each:'a big bowl each',
+  colour:'#b91c1c',
+  allergens:[['wheat (gluten)',['pasta','stock']],['fish (most Worcestershire sauce has anchovy)',['worc']],['dairy',['parm']]],
+  groups:[
+    ['Sauce',[[1.5,'tbsp','olive oil','oil'],[2,'','garlic cloves, minced','garlic'],[1,'','brown onion, finely chopped','onion'],[500,'g','beef mince','mince'],[125,'ml','dry red wine','wine'],[2,'','beef stock cubes, crumbled','stock'],[800,'g','canned crushed tomatoes','tom'],[2,'tbsp','tomato paste','paste'],[2,'tsp','white sugar, only if it tastes sour','sugar'],[2,'tsp','Worcestershire sauce','worc'],[2,'','bay leaves','bay'],[2,'','sprigs of fresh thyme','thyme'],[0.75,'tsp','salt','salt'],[0.5,'tsp','black pepper','pep']]],
+    ['To serve',[[400,'g','dried spaghetti','pasta'],[null,'','grated parmesan','parm'],[null,'','chopped parsley','parsley']]]
+  ],
+  alt:{
+    mince:{must:'It\u2019s the heart of the sauce.',swaps:[{n:'half pork, half beef mince',r:1,u:'g',src:'RecipeTin Eats'}]},
+    tom:{must:'The sauce is built on them.',swaps:[{n:'passata',r:1,u:'g',src:'RecipeTin Eats'}]},
+    onion:{must:'It gives the sauce its base.'},
+    stock:{must:'Cooks say it\u2019s what makes the flavour.',swaps:[{n:'beef stock powder',r:1,u:'tsp',note:'1 tsp for each cube.',src:'RecipeTin Eats'}]},
+    wine:{skip:'A little less depth.',swaps:[{n:'beef stock or water',r:1,u:'ml',src:'RecipeTin Eats'}]},
+    thyme:{skip:'Hardly any change.',swaps:[{n:'dried thyme or oregano',r:0.25,u:'tsp',note:'\u00bc tsp for each sprig.',src:'RecipeTin Eats'}]},
+    sugar:{skip:'Only needed if the tomatoes taste sour.'},worc:{skip:'A little less savoury, and no fish.'},bay:{skip:'Hardly any change.'},
+    pasta:{must:'You need something to put it on.',swaps:[{n:'gluten-free spaghetti',r:1,u:'g',note:'Use gluten-free stock and Worcestershire too. A cook did this and it worked.'}]},
+    parm:{skip:'No cheese on top.'},parsley:{skip:'No green on top.'}
+  },
+  prep:[{t:'Measure the flavourings',who:'kid',kid:'Measure the Worcestershire, salt and pepper, and pull the leaves off the thyme.',use:[['worc',1],['salt',1],['pep',1],['thyme',1]]}],
+  steps:[
+    {t:'Soften the onion',who:'grown',lv:5,why:'hot oil',kid:'The onion and garlic sizzle until soft.',
+     d:'Heat the oil in a large pot over medium-high heat. Cook the onion and garlic for about 3 minutes until soft and lightly golden.',use:[['oil',1],['onion',1],['garlic',1]]},
+    {t:'Brown the mince',who:'grown',lv:5,why:'the pot is hot',kid:'Break up the mince as it browns.',
+     d:'Turn the heat to high, add the mince and break it up as it browns. If you double the recipe, brown it in batches.',use:[['mince',1]]},
+    {t:'Add the wine',who:'grown',lv:5,why:'the pot is hot',kid:'The wine bubbles until it stops smelling like wine.',
+     d:'Pour in the wine and let it bubble for about a minute, scraping the bottom, until it no longer smells of alcohol.',use:[['wine',1]]},
+    {t:'Simmer the sauce',who:'grown',lv:5,why:'the pot is hot',kid:'Tip in your bowl of flavourings. Then taste with a grown-up.',
+     d:'Add the stock cubes, tomatoes, tomato paste, Worcestershire, bay leaves, thyme and pepper. Taste before adding the salt, since stock cubes vary. Simmer gently, uncovered, for 20 to 30 minutes, stirring now and then and adding a splash of water if it gets too thick. Stir in the sugar only if it tastes sour. Weekend version: add {185:ml} of water, cover and cook on the lowest heat for 2 to 2\u00bd hours, stirring every half hour, then uncover for 20 minutes.',
+     use:[['stock',1],['tom',1],['paste',1],['worc',1],['bay',1],['thyme',1],['salt',1],['pep',1],['sugar',1]]},
+    {t:'Cook the spaghetti',who:'grown',lv:5,why:'boiling water',kid:'The pasta cooks in a big pot of salty water.',
+     d:'Cook the spaghetti in well-salted boiling water for 1 minute less than the packet says. Keep a mug of the cooking water, then drain.',use:[['pasta',1]]},
+    {t:'Toss together',who:'grown',lv:5,why:'the pot is hot',kid:'The spaghetti gets tossed through the sauce.',
+     d:'Toss the pasta through the sauce over medium heat with about {125:ml} of the pasta water for 1\u00bd to 2 minutes, until it coats the spaghetti.',use:[['Spaghetti (from step 5)'],['Sauce (from step 4)']]}
+  ],
+  topping:{who:'kid',t:'Serve with parmesan and parsley.',kid:'Sprinkle the parmesan and parsley on top.',use:[['parm',1],['parsley',1]]},
+  ahead:[['Freezing','Cooks often double the sauce and freeze half.']]
+},
+{
+  id:'beef-stew',
+  title:'Slow cooker beef stew',
+  group:'Mains',
+  credit:'From RecipeTin Eats (Nagi Maehashi).',
+  link:'https://www.recipetineats.com/slow-cooker-beef-stew/',
+  why:'4.95 stars from 39 ratings, read 22 Dec 2026. Around 30 of the 64 comments read were from people who had cooked it: deep flavour, tender beef and a thick sauce, often better the next day. One cook gave 3 stars after 10 hours on LOW left theirs dry, so this page says to check at 8 hours the first time. It isn\u2019t made for a pressure cooker: one cook\u2019s flour scorched there.',
+  blurb:'Tender beef and vegetables in a thick red wine gravy. Set it going in the morning.',
+  serves:6,
+  each:'a big ladleful each',
+  colour:'#7c2d12',
+  allergens:[['wheat (gluten)',['flour','cube']],['fish (most Worcestershire sauce has anchovy)',['worc']]],
+  groups:[
+    ['Gravy base',[[750,'ml','low-salt beef stock','stock'],[2,'tbsp','tomato paste','paste'],[125,'ml','plain flour (about 70 g)','flour']]],
+    ['Beef',[[1.5,'tbsp','olive oil','oil'],[1250,'g','beef chuck steak, trimmed, in 4 cm cubes','beef'],[1.25,'tsp','salt','salt'],[0.75,'tsp','black pepper','pep'],[1,'','large onion, halved and sliced','onion'],[2,'','garlic cloves, finely chopped','garlic'],[500,'ml','red wine','wine']]],
+    ['Stew',[[1,'','beef stock cube, crumbled','cube'],[2,'tsp','Worcestershire sauce','worc'],[2,'','bay leaves','bay'],[3,'','sprigs of fresh thyme','thyme'],[3,'','carrots, peeled, in chunks','carrot'],[2,'','celery sticks, in 4 cm pieces','celery'],[400,'g','baby potatoes, big ones halved','pot'],[250,'ml','frozen peas','peas']]]
+  ],
+  alt:{
+    beef:{must:'You need a well-marbled braising cut like chuck.',swaps:[{n:'pork shoulder',r:1,u:'g',src:'RecipeTin Eats'}]},
+    stock:{must:'It\u2019s the gravy.'},
+    wine:{skip:'Use more stock instead.',swaps:[{n:'non-alcoholic red wine or more beef stock',r:1,u:'ml',src:'RecipeTin Eats'}]},
+    flour:{skip:'For gluten-free: leave it out, then stir in 60 ml cornflour mixed with 60 ml water with the peas and cook 10 minutes on HIGH. About 8 hours is probably enough this way.',src:'RecipeTin Eats'},
+    thyme:{skip:'Hardly any change.',swaps:[{n:'dried thyme',r:1/6,u:'tsp',note:'\u00bd tsp for the 3 sprigs.',src:'RecipeTin Eats'}]},
+    peas:{skip:'Cooks who forgot them were still happy. Corn or green beans work too.'},
+    celery:{skip:'A little less savoury.'},worc:{skip:'A little less savoury, and no fish.'},bay:{skip:'Hardly any change.'}
+  },
+  prep:[{t:'Wash the potatoes',who:'kid',kid:'Wash the baby potatoes and pick the leaves off the thyme.',use:[['pot',1],['thyme',1]]}],
+  steps:[
+    {t:'Mix the gravy base',who:'kid',kid:'In the slow cooker bowl, whisk a cup of the stock with the flour and tomato paste until smooth. Then stir in the rest of the stock.',
+     d:'In the slow cooker bowl, whisk about a third of the stock with the flour and tomato paste until smooth, then stir in the rest.',use:[['stock',1],['flour',1],['paste',1]]},
+    {t:'Season the beef',who:'both',kid:'Sprinkle the salt and pepper. A grown-up tosses the raw beef, then everyone washes their hands.',
+     d:'Toss the beef with the salt and pepper for the beef.',use:[['beef',1],['salt',0.6,'for the beef'],['pep',2/3,'for the beef']]},
+    {t:'Brown the beef',who:'grown',lv:5,why:'hot oil spits',kid:'The beef gets browned in batches.',
+     d:'Heat the oil in a large pan over high heat. Brown the beef in 2 or 3 batches, 3 to 4 minutes each, without crowding. Move each batch into the slow cooker and leave the fat in the pan.',use:[['oil',1],['Seasoned beef (from step 2)']]},
+    {t:'Soften the onion',who:'grown',lv:5,why:'the pan is hot',kid:'The onion cooks in the same pan.',
+     d:'Cook the onion in the same pan until soft, then add the garlic for about 30 seconds.',use:[['onion',1],['garlic',1]]},
+    {t:'Reduce the wine',who:'grown',lv:5,why:'boiling wine',kid:'The wine boils down until it\u2019s thick and syrupy.',
+     d:'Add the wine and boil hard until there\u2019s only about a quarter left and it\u2019s syrupy. Tip the wine and onion into the slow cooker.',use:[['wine',1]]},
+    {t:'Add the flavourings',who:'both',kid:'Drop in the stock cube, bay leaves and thyme. Stand back from the warm pot.',
+     d:'Stir in the stock cube, Worcestershire, bay leaves, thyme and the rest of the salt and pepper.',use:[['cube',1],['worc',1],['bay',1],['thyme',1],['salt',0.4,'for the stew'],['pep',1/3,'for the stew']]},
+    {t:'Add the vegetables',who:'both',kid:'Push the carrots, celery and potatoes down into the liquid.',
+     d:'Add the carrots, celery and potatoes and push them under the liquid as far as you can.',use:[['carrot',1],['celery',1],['pot',1]]},
+    {t:'Slow cook',who:'grown',why:'the cooker gets hot',kid:'Now we wait all day!',
+     d:'Cook for 10 hours on LOW or 6 on HIGH. The first time, check it at about 8 hours on LOW, because slow cookers vary and one cook found it dry at 10.',use:[]},
+    {t:'Add the peas',who:'both',kid:'Tip in the peas. A grown-up stirs gently.',
+     d:'Stir in the peas and leave about 2 minutes to heat through. Stir gently so the beef doesn\u2019t break up. Serve with mash or crusty bread.',use:[['peas',1]]}
+  ],
+  ahead:[['The night before','Assemble it in the bowl, keep it in the fridge and switch it on in the morning. It keeps 4 days in the fridge or 3 months frozen.']]
+},
+{
+  id:'souvlaki',
+  title:'Chicken souvlaki with tzatziki',
+  group:'Mains',
+  credit:'From RecipeTin Eats (Nagi Maehashi).',
+  link:'https://www.recipetineats.com/chicken-souvlaki/',
+  why:'4.94 stars from 48 ratings, read 22 Dec 2026. Around 35 of the 82 comments read were from people who had cooked it: easy, cheap, good on the BBQ, and kids and teenagers ask for it again. Nobody reported a mistake. After 6 hours in the marinade the edges turn white from the lemon, which is harmless.',
+  blurb:'Lemon and oregano chicken skewers for the BBQ, in flatbreads with cool garlicky yoghurt.',
+  serves:4,
+  each:'2 skewers each',
+  colour:'#0369a1',
+  allergens:[['dairy',['yog']],['wheat (gluten)',['bread']]],
+  groups:[
+    ['Marinade',[[750,'g','boneless, skinless chicken thighs, in 2.5 cm pieces','chicken'],[2,'tbsp','olive oil','moil'],[60,'ml','lemon juice','mlem'],[3,'','garlic cloves, minced','mgar'],[2,'tbsp','dried oregano','oreg'],[0.75,'tsp','salt','msalt'],[null,'','black pepper','mpep']]],
+    ['To cook',[[1,'tbsp','olive oil, if using a frying pan','coil'],[8,'','skewers','skew']]],
+    ['Tzatziki',[[2,'','Lebanese cucumbers','cuc'],[300,'g','plain Greek yoghurt','yog'],[2,'tsp','white wine vinegar','vin'],[1,'tbsp','lemon juice','tlem'],[0.5,'','garlic clove, minced','tgar'],[1,'tbsp','extra virgin olive oil','toil'],[0.5,'tsp','salt','tsalt']]],
+    ['To serve',[[null,'','flatbreads or pita','bread'],[null,'','lettuce','lett'],[null,'','sliced tomato','tomato']]]
+  ],
+  alt:{
+    chicken:{must:'It\u2019s the main part.',swaps:[{n:'chicken breast',r:1,u:'g',note:'Cooks faster and dries out more easily.',src:'RecipeTin Eats'},{n:'lamb or pork',r:1,u:'g',note:'Works, but the cooking time changes.',src:'RecipeTin Eats'}]},
+    mlem:{must:'The lemon is the flavour.'},oreg:{must:'The oregano is the flavour.'},yog:{must:'It\u2019s the tzatziki.'},
+    vin:{skip:'A little less tang.',swaps:[{n:'red wine or cider vinegar',r:1,u:'tsp',src:'RecipeTin Eats'}]},
+    bread:{skip:'Serve it on rice or salad instead.',swaps:[{n:'gluten-free wraps',note:'A cook making it for coeliacs used these.'}]},
+    lett:{skip:'Less crunch.'},tomato:{skip:'Less fresh.'}
+  },
+  prep:[{t:'Squeeze the lemons',who:'kid',kid:'Squeeze the lemons and measure the oregano.',use:[['mlem',1],['tlem',1],['oreg',1]]}],
+  steps:[
+    {t:'Marinate the chicken',who:'both',kid:'Mix the marinade. A grown-up adds the raw chicken, then everyone washes their hands.',
+     d:'Mix the chicken with the oil, lemon juice, garlic, oregano, salt and pepper. Keep it in the fridge for at least 3 hours, or overnight. You can freeze it in the marinade; it marinates as it thaws.',use:[['chicken',1],['moil',1],['mlem',1],['mgar',1],['oreg',1],['msalt',1],['mpep',1]]},
+    {t:'Make the tzatziki',who:'both',kid:'Grate the cucumber (stop before your fingers get close), then squeeze it dry in a tea towel and mix everything.',
+     d:'Halve the cucumbers lengthways, scrape out the seeds, grate them and squeeze dry in a tea towel. Mix with the yoghurt, vinegar, lemon juice, garlic, oil and salt. Rest it at least 20 minutes; cooks say it\u2019s even better the day before.',use:[['cuc',1],['yog',1],['vin',1],['tlem',1],['tgar',1],['toil',1],['tsalt',1]]},
+    {t:'Thread the skewers',who:'both',kid:'Thread the chicken onto the skewers, pointy end away from you. Wash your hands after.',
+     d:'Thread the chicken onto the skewers.',use:[['skew',1],['Marinated chicken (from step 1)']]},
+    {t:'Cook',who:'grown',lv:6,why:'the BBQ is hot',kid:'The skewers sizzle on the BBQ.',
+     d:'Cook on a hot, oiled BBQ, or in a frying pan over high heat with the oil, for about 3 minutes a side until cooked right through. Chicken is safe at 75\u00b0C in the middle (MPI).',use:[['coil',1]]}
+  ],
+  topping:{who:'kid',t:'Serve in flatbreads with lettuce, tomato and tzatziki.',kid:'Build your own wrap!',use:[['bread',1],['lett',1],['tomato',1],['Tzatziki (from step 2)']]}
+},
+{
+  id:'honey-garlic-chicken',
+  title:'Honey garlic chicken',
+  group:'Mains',
+  credit:'From RecipeTin Eats (Nagi Maehashi).',
+  link:'https://www.recipetineats.com/honey-garlic-chicken/',
+  why:'4.97 stars from 849 ratings, read 22 Dec 2026. Around 45 of the 80 comments read were from people who had cooked it: quick, juicy, and a hit with fussy kids. Nobody reported a mistake. Honey burns fast, so stay at the pan, and trust the short times, since the steaks are thin. Two cooks who found it sweet used less honey with a spoonful of hoisin and liked it.',
+  blurb:'Golden chicken in a sticky honey garlic sauce, on the table in 15 minutes.',
+  serves:4,
+  each:'1 thin steak each',
+  colour:'#ca8a04',
+  allergens:[['wheat (gluten)',['flour','soy']],['soy',['soy']],['dairy',['butter']]],
+  groups:[
+    ['Chicken',[[500,'g','chicken breasts (2)','chicken'],[null,'','salt and pepper','sp'],[35,'g','plain flour','flour'],[50,'g','butter','butter']]],
+    ['Sauce',[[2,'','garlic cloves, minced','garlic'],[1.5,'tbsp','apple cider vinegar','vin'],[1,'tbsp','soy sauce (light or all-purpose, not dark)','soy'],[80,'ml','runny honey','honey']]]
+  ],
+  alt:{
+    chicken:{must:'It\u2019s the main part.',swaps:[{n:'chicken thighs',r:1,u:'g',note:'Cook on medium, about 4 minutes a side.',src:'RecipeTin Eats'}]},
+    honey:{must:'It\u2019s the sauce.',swaps:[{n:'maple syrup',r:1,u:'ml',note:'Two cooks confirmed it works.',src:'RecipeTin Eats'}]},
+    soy:{must:'It balances the honey.',swaps:[{n:'tamari',r:1,u:'tbsp',note:'Gluten-free.',src:'RecipeTin Eats'}]},
+    vin:{must:'It balances the honey.',swaps:[{n:'white vinegar',r:1,u:'tbsp',src:'RecipeTin Eats'}]},
+    flour:{skip:'A cook left it out and the sauce still thickened.',swaps:[{n:'cornflour',r:1,u:'g',note:'Gluten-free if it\u2019s maize cornflour. Browns less evenly.',src:'RecipeTin Eats'}]},
+    butter:{must:'You need some fat in the pan.',swaps:[{n:'olive oil',r:0.05,u:'tbsp',note:'No dairy.',src:'RecipeTin Eats: 2\u00bd tbsp for 50 g'}]}
+  },
+  prep:[{t:'Measure the sauce',who:'kid',kid:'Measure the vinegar, soy sauce and honey into a jug.',use:[['vin',1],['soy',1],['honey',1]]}],
+  steps:[
+    {t:'Slice the chicken',who:'grown',lv:4,why:'a sharp knife and raw chicken',kid:'The grown-up slices each breast into two thin steaks.',
+     d:'Slice each breast in half sideways to make thin steaks, and season both sides.',use:[['chicken',1],['sp',1]]},
+    {t:'Flour the chicken',who:'both',kid:'Coat the steaks in flour and shake off the extra. Wash your hands after.',
+     d:'Coat the steaks in flour and shake off the excess.',use:[['flour',1]]},
+    {t:'Cook the chicken',who:'grown',lv:5,why:'hot butter',kid:'The chicken goes golden in the pan.',
+     d:'Heat a large frying pan on high and melt most of the butter, keeping a teaspoon back. Cook the chicken 2 to 3 minutes until golden, turn it and cook 1 minute more.',use:[['butter',0.9,'most of it']]},
+    {t:'Add the garlic',who:'grown',lv:5,why:'the pan is hot',kid:'In goes the garlic.',
+     d:'Turn the heat to medium-high. Push the chicken aside and add the garlic and the last of the butter. Stir briefly once the butter melts.',use:[['garlic',1],['butter',0.1,'the last bit']]},
+    {t:'Make the sauce',who:'grown',lv:5,why:'honey burns fast',kid:'Hand over your jug of sauce. It bubbles and thickens fast!',
+     d:'Pour in the vinegar, soy sauce and honey. Let it simmer about 1 minute until slightly thick, turning the chicken through it. Add a splash of water if it gets too thick. Take it off the heat straight away and serve with the sauce poured over.',use:[['vin',1],['soy',1],['honey',1]]}
+  ],
+  notes:'For rice, cooks often double the sauce.'
+},
+{
+  id:'potato-salad',
+  title:'Creamy potato salad',
+  group:'Sides',
+  credit:'From RecipeTin Eats (Nagi Maehashi).',
+  link:'https://www.recipetineats.com/potato-salad/',
+  why:'4.99 stars from 143 ratings, read 22 Dec 2026. Around 30 of the 60 comments read were from people who had made it: soaking the hot potatoes in dressing wins over people who don\u2019t like potato salad, and the newest made it for a family Christmas. Three cooks had underdone potatoes after stopping at 4 minutes, so this page spells out to keep testing.',
+  fix:'Changed from the original: the boiling step says plainly to keep testing every 30 seconds, because three cooks stopped at 4 minutes and found the potatoes underdone. Other readers pointed out the same.',
+  blurb:'Potatoes soaked in a tangy dressing while hot, then tossed with a creamy one, bacon and crunchy vegetables.',
+  serves:7,
+  each:'a big spoonful each',
+  colour:'#a16207',
+  allergens:[['egg',['mayo']],['dairy',['sour']]],
+  groups:[
+    ['Salad',[[1000,'g','floury potatoes such as Agria, peeled, in 2 cm cubes','pot'],[2,'tsp','salt, for the water','psalt'],[250,'g','streaky bacon','bacon'],[1,'','cucumber (about 15 cm), seeds scraped out, finely diced','cuc'],[2,'','celery sticks, finely sliced','celery'],[0.5,'','white onion, very finely chopped','onion']]],
+    ['Tangy dressing',[[1,'tbsp','Dijon mustard','dij'],[2,'tbsp','white wine vinegar','wvin'],[60,'ml','extra virgin olive oil','eoil'],[1,'tbsp','water','wat'],[0.5,'tsp','sugar','sug'],[0.5,'','garlic clove, grated','fgar'],[0.5,'tsp','salt','fsalt'],[0.25,'tsp','black pepper','fpep']]],
+    ['Creamy dressing',[[80,'ml','whole-egg mayonnaise','mayo'],[80,'ml','sour cream','sour'],[1,'tbsp','horseradish cream','horse'],[0.5,'tsp','salt','csalt'],[0.25,'tsp','black pepper','cpep']]]
+  ],
+  alt:{
+    pot:{must:'It\u2019s the salad. Floury or all-rounder potatoes soak up the dressing best.'},
+    mayo:{must:'It\u2019s the creamy base.'},
+    sour:{skip:'Less creamy.',swaps:[{n:'yoghurt',r:1,u:'ml',note:'One cook found Greek yoghurt a little watery.',src:'RecipeTin Eats'}]},
+    bacon:{skip:'It\u2019s vegetarian without it.'},
+    horse:{skip:'Add 2 tsp apple cider vinegar instead.',src:'RecipeTin Eats'},
+    wvin:{must:'It\u2019s the tang.',swaps:[{n:'apple cider vinegar',r:1,u:'tbsp',src:'RecipeTin Eats'}]},
+    celery:{skip:'Less crunch.',swaps:[{n:'another cucumber, deseeded and finely sliced',src:'RecipeTin Eats'}]},
+    onion:{skip:'Milder.',swaps:[{n:'1 large shallot or some red onion',src:'RecipeTin Eats'}]}
+  },
+  prep:[],
+  steps:[
+    {t:'Shake the tangy dressing',who:'kid',kid:'Put everything for the tangy dressing in a jar, screw the lid on tight, and shake!',
+     d:'Shake the tangy dressing ingredients together in a jar.',use:[['dij',1],['wvin',1],['eoil',1],['wat',1],['sug',1],['fgar',1],['fsalt',1],['fpep',1]]},
+    {t:'Boil the potatoes',who:'grown',lv:5,why:'boiling water',kid:'The potatoes cook. Help test them with a knife, with a grown-up.',
+     d:'Put the potatoes and salt in a big pot of cold water and bring to a simmer. Start testing at 4 minutes, then keep testing every 30 seconds until a knife goes in with just a little resistance. Drain gently.',use:[['pot',1],['psalt',1]]},
+    {t:'Dress them while hot',who:'grown',lv:5,why:'the potatoes are hot',kid:'The hot potatoes soak up the dressing. Then they cool for 2 hours.',
+     d:'Tip the hot potatoes into a large bowl, pour over all the tangy dressing and toss gently. Leave about 2 hours to cool and soak it up.',use:[['Tangy dressing (from step 1)']]},
+    {t:'Cook the bacon',who:'grown',lv:5,why:'hot fat spits',kid:'The bacon goes crispy.',
+     d:'Cook the bacon in two batches, starting in a cold non-stick pan over medium-high heat, until golden. Drain on paper towel, cool and chop small.',use:[['bacon',1]]},
+    {t:'Chop the vegetables',who:'grown',lv:4,why:'a sharp knife',kid:'The cucumber, celery and onion get chopped small.',
+     d:'Dice the cucumber, slice the celery and chop the onion very finely.',use:[['cuc',1],['celery',1],['onion',1]]},
+    {t:'Mix the creamy dressing',who:'kid',kid:'Stir the mayonnaise, sour cream, horseradish, salt and pepper together.',
+     d:'Mix the creamy dressing ingredients together.',use:[['mayo',1],['sour',1],['horse',1],['csalt',1],['cpep',1]]},
+    {t:'Toss it all together',who:'kid',kid:'Once the potatoes are cool, gently fold in the creamy dressing, the vegetables and most of the bacon.',
+     d:'Add the creamy dressing, the vegetables and most of the bacon to the cooled potatoes and toss gently. Scatter the rest of the bacon on top. Serve at room temperature.',use:[['Creamy dressing (from step 6)'],['Vegetables (from step 5)'],['Bacon (from step 4)']]}
+  ],
+  ahead:[['The day before','It tastes even better after a few hours or overnight, and keeps 4 to 5 days in the fridge.']],
+  notes:'Check the labels on the bacon and horseradish cream: some contain gluten, milk or egg.'
+},
+{
+  id:'garden-salad',
+  title:'Garden salad',
+  group:'Sides',
+  credit:'From RecipeTin Eats (Nagi Maehashi).',
+  link:'https://www.recipetineats.com/garden-salad/',
+  why:'4.98 stars from 45 ratings, read 22 Dec 2026. Only about 12 of the 40 comments read were from people who had made it, fewer than the others, but it\u2019s a very simple salad and nobody reported a problem. Three cooks added a pinch of sugar to the dressing, which one said won over picky eaters. Peel the cucumber if it tastes bitter.',
+  blurb:'A crisp everyday salad with a simple shake-in-a-jar dressing.',
+  serves:4,
+  each:'a big handful each',
+  colour:'#16a34a',
+  allergens:[],
+  groups:[
+    ['Salad',[[1,'','small iceberg lettuce','lett'],[125,'g','cherry tomatoes','ctom'],[1,'','Lebanese cucumber','cuc'],[1,'','carrot','carrot'],[1,'tsp','parsley or chives, finely chopped (if you like)','herb']]],
+    ['Dressing',[[1,'tbsp','cider vinegar','vin'],[3,'tbsp','extra virgin olive oil','oil'],[0.5,'tsp','Dijon mustard','dij'],[0.25,'tsp','salt','salt'],[0.5,'tsp','black pepper','pep']]]
+  ],
+  alt:{
+    lett:{must:'It\u2019s the salad.',swaps:[{n:'any lettuce or leafy greens',src:'RecipeTin Eats'}]},
+    vin:{must:'It\u2019s the tang.',swaps:[{n:'lemon juice',r:1,u:'tbsp',src:'RecipeTin Eats'}]},
+    oil:{must:'It\u2019s the dressing.',swaps:[{n:'any neutral oil',r:1,u:'tbsp',src:'RecipeTin Eats'}]},
+    ctom:{skip:'Less colour.'},cuc:{skip:'Less crunch.'},carrot:{skip:'Less colour.'},herb:{skip:'Hardly any change.'},dij:{skip:'A thinner dressing.'}
+  },
+  prep:[],
+  steps:[
+    {t:'Shake the dressing',who:'kid',kid:'Put the dressing in a jar, lid on tight, and shake. Taste: too sharp, add a little oil.',
+     d:'Shake the dressing ingredients in a jar. Taste and adjust: more oil if it\u2019s too tangy, more vinegar for more bite, or a pinch of sugar.',use:[['vin',1],['oil',1],['dij',1],['salt',1],['pep',1]]},
+    {t:'Tear the lettuce',who:'kid',kid:'Tear the lettuce into big bite-size pieces.',d:'Tear the lettuce into big bite-size pieces.',use:[['lett',1]]},
+    {t:'Cut the vegetables',who:'grown',lv:4,why:'a sharp knife',kid:'Grate the carrot (stop before your fingers get close). The grown-up cuts the rest.',
+     d:'Halve the tomatoes, slice the cucumber and grate the carrot.',use:[['ctom',1],['cuc',1],['carrot',1],['herb',1]]},
+    {t:'Toss',who:'kid',kid:'Pour on the dressing and toss it all together. Eat it straight away!',
+     d:'Pour the dressing over everything in a big bowl and toss well. Serve straight away; it isn\u2019t made to sit once dressed.',use:[['Dressing (from step 1)']]}
+  ]
+}
+,
+{
+  id:'banana-bread',
+  title:'Banana bread',
+  group:'Baking',
+  credit:'From Sally\u2019s Baking Addiction (Sally McKenney).',
+  link:'https://sallysbakingaddiction.com/best-banana-bread-recipe/',
+  why:'4.8 stars from 1,856 reviews, read 22 Dec 2026. Around 15 of the 49 comments read were from people who had baked it: moist, and many call it their best banana bread. Three found it sweet, and one halved the sugar and loved it. Nobody reported a mistake in the recipe; covering the top with foil halfway and using the right tin size stop a raw middle.',
+  blurb:'A moist, soft banana loaf. Kids can do nearly all of it.',
+  serves:10,
+  each:'a thick slice each',
+  colour:'#92400e',
+  allergens:[['wheat (gluten)',['flour']],['egg',['egg']],['dairy',['butter','yog']]],
+  groups:[
+    ['Dry',[[250,'g','plain flour','flour'],[1,'tsp','baking soda','soda'],[0.25,'tsp','salt','salt'],[0.5,'tsp','ground cinnamon','cin']]],
+    ['Wet',[[113,'g','butter, softened','butter'],[150,'g','brown sugar','bsug'],[2,'','eggs (size 7), at room temperature','egg'],[345,'g','mashed ripe banana (3 or 4)','banana'],[80,'g','plain Greek yoghurt or sour cream','yog'],[1,'tsp','vanilla','van']]],
+    ['If you like',[[null,'','chopped walnuts or chocolate chips (about 90 g nuts or 180 g chips for one loaf)','extra']]]
+  ],
+  alt:{
+    banana:{must:'It\u2019s banana bread!'},flour:{must:'It holds it together.'},soda:{must:'It makes it rise.'},egg:{must:'It holds it together.'},
+    yog:{skip:'Use something else moist instead.',swaps:[{n:'extra mashed banana or unsweetened apple sauce',r:1,u:'g',src:'Sally\u2019s Baking Addiction'}]},
+    bsug:{must:'It needs some sugar.',swaps:[{n:'white sugar',r:1,u:'g',src:'Sally\u2019s Baking Addiction'}]},
+    butter:{must:'It needs to be creamed with the sugar.',swaps:[{n:'solid coconut oil',note:'Vegetable oil doesn\u2019t work, because it won\u2019t cream with the sugar.',src:'Sally\u2019s Baking Addiction'}]},
+    cin:{skip:'Hardly any change.'},extra:{skip:'It\u2019s optional.'}
+  },
+  prep:[{t:'Mash the bananas',who:'kid',kid:'Peel the bananas and mash them with a fork. Weigh them on the scales.',use:[['banana',1]]}],
+  steps:[
+    {t:'Heat the oven',who:'grown',lv:5,why:'the oven gets hot',kid:'A grown-up heats the oven. You grease the tin.',
+     d:'Heat the oven to 175\u00b0C (about 160\u00b0C fan) with a shelf in the lower third. Grease a loaf tin. Many NZ tins are smaller than the recipe\u2019s 23 x 13 cm, so put any extra batter into a few muffin cases.',use:[]},
+    {t:'Whisk the dry mix',who:'kid',kid:'Whisk the flour, baking soda, salt and cinnamon in a bowl.',d:'Whisk the dry ingredients together.',use:[['flour',1],['soda',1],['salt',1],['cin',1]]},
+    {t:'Beat the wet mix',who:'kid',kid:'Beat the butter and brown sugar until pale. Crack in the eggs one at a time, then beat in the banana, yoghurt and vanilla.',
+     d:'Beat the butter and brown sugar on medium-high for about 3 minutes until pale. Beat in the eggs one at a time, then the banana, yoghurt and vanilla.',use:[['butter',1],['bsug',1],['egg',1],['banana',1],['yog',1],['van',1]]},
+    {t:'Fold it together',who:'kid',kid:'Stir the dry mix in gently, only until you can\u2019t see flour. The batter is thick.',
+     d:'Add the dry mix and stir only until combined. Don\u2019t overmix. Fold in the nuts or chocolate chips if you\u2019re using them.',use:[['Dry mix (from step 2)'],['extra',1]]},
+    {t:'Bake',who:'grown',lv:5,why:'the oven is hot',kid:'A grown-up puts it in. Set a timer for 30 minutes, then the foil goes on top.',
+     d:'Spread the batter in the tin and bake for 60 to 65 minutes. Halfway through, lay foil loosely over the top so it doesn\u2019t brown too much. It\u2019s done when a skewer comes out with a few moist crumbs.',use:[]},
+    {t:'Cool',who:'kid',kid:'Wait an hour (the hardest part!), then help turn it out.',d:'Cool 1 hour in the tin, then turn out and cool completely before slicing.',use:[]}
+  ],
+  notes:'Keeps 3 days wrapped, or a week in the fridge.'
+},
+{
+  id:'pancakes',
+  title:'Fluffy pancakes',
+  group:'Baking',
+  credit:'From RecipeTin Eats (Nagi Maehashi).',
+  link:'https://www.recipetineats.com/pancake-recipe/',
+  why:'4.90 stars from 239 ratings, read 22 Dec 2026. Around 18 of the 42 comments read were from people who had made them: fluffy, quick, and for many their first fluffy pancakes. One cook rated them 2 stars for thick, gummy batter, and other readers asked whether baking soda had gone in by mistake. Nobody reported a mistake in the recipe. The flour in grams is converted from cups.',
+  blurb:'Quick, fluffy, no-fail pancakes. About 13 from this amount.',
+  serves:4,
+  each:'about 3 pancakes each',
+  colour:'#d97706',
+  allergens:[['wheat (gluten)',['flour']],['egg',['egg']],['dairy',['milk','butter']]],
+  groups:[
+    ['Batter',[[300,'g','plain flour (2 cups)','flour'],[4,'tsp','baking powder (not baking soda)','bp'],[55,'g','caster sugar','sugar'],[null,'','a pinch of salt','salt'],[1,'','egg','egg'],[440,'ml','milk','milk'],[1,'tsp','vanilla','van']]],
+    ['For the pan',[[4,'tsp','butter','butter']]]
+  ],
+  alt:{
+    flour:{must:'It\u2019s the batter.'},bp:{must:'It makes them fluffy. Baking soda won\u2019t work instead.'},
+    milk:{must:'It\u2019s the batter.',swaps:[{n:'almond milk',r:1,u:'ml',note:'Two cooks used it.'}]},
+    egg:{skip:'Two cooks went egg-free with a little oil or a flax egg.'},
+    sugar:{skip:'Less sweet.'},van:{skip:'Plainer.'}
+  },
+  prep:[],
+  steps:[
+    {t:'Whisk the dry mix',who:'kid',kid:'Whisk the flour, baking powder, sugar and salt in a big bowl.',d:'Whisk the dry ingredients in a bowl.',use:[['flour',1],['bp',1],['sugar',1],['salt',1]]},
+    {t:'Add the wet',who:'kid',kid:'Crack in the egg, pour in the milk and vanilla, and whisk until smooth. No more than 30 seconds!',
+     d:'Add the egg, milk and vanilla and whisk until smooth, no more than 30 seconds.',use:[['egg',1],['milk',1],['van',1]]},
+    {t:'Cook',who:'grown',lv:5,why:'the pan is hot',kid:'Watch for bubbles on top. That\u2019s when it\u2019s time to flip!',
+     d:'Heat a non-stick pan over medium heat. Melt a little butter and wipe most of it off with paper towel. Pour in about 60 ml of batter and spread it gently. Flip when bubbles appear (about 30 seconds), then cook 30 to 45 seconds more until golden. Add a little more butter every 2 or 3 pancakes, and keep them warm in a low oven.',use:[['butter',1]]}
+  ],
+  notes:'Cooked pancakes freeze well. The batter doesn\u2019t keep.'
+},
+{
+  id:'anzac-biscuits',
+  title:'ANZAC biscuits',
+  group:'Baking',
+  credit:'From RecipeTin Eats (Nagi Maehashi).',
+  link:'https://www.recipetineats.com/anzac-biscuits-golden-oatmeal-cookies/',
+  why:'4.91 stars from 289 ratings, read 22 Dec 2026. Around 45 of the 85 comments read were from people who had baked them: easy, and just like they remember. Three found the dough too sticky and fixed it with a little more flour; two found it too crumbly and fixed it with a little more melted butter. Both fixes are in the method here. Grams are converted from cups.',
+  fix:'The golden syrup is 4 NZ tablespoons (60 ml), because the source doesn\u2019t say which spoon it uses. The dough check in step 5 covers the difference, as cooks confirmed.',
+  blurb:'Golden, chewy-crisp oat biscuits. Kids roll them; a grown-up does the hot syrup.',
+  serves:17,
+  each:'1 biscuit',
+  colour:'#b45309',
+  allergens:[['wheat and oats (gluten)',['flour','oats']],['dairy',['butter']]],
+  groups:[
+    ['Dry',[[150,'g','plain flour','flour'],[90,'g','rolled oats','oats'],[80,'g','desiccated coconut','coco'],[165,'g','caster sugar','sugar']]],
+    ['Wet',[[150,'g','butter','butter'],[4,'tbsp','golden syrup','syrup'],[1,'tsp','baking soda','soda']]]
+  ],
+  alt:{
+    syrup:{must:'It\u2019s what makes them ANZACs.',swaps:[{n:'treacle and honey',note:'1 tbsp treacle with 3 tbsp honey for 4 tbsp golden syrup.',src:'RecipeTin Eats'}]},
+    soda:{must:'It makes them crisp and golden.'},butter:{must:'It binds the dough.'},oats:{must:'They\u2019re the main part.'},
+    coco:{skip:'A cook left it out and they were still good.'},
+    sugar:{must:'Less sugar makes them crumbly.',swaps:[{n:'brown sugar',r:1,u:'g',note:'A cook tried it and it worked.'}]}
+  },
+  prep:[],
+  steps:[
+    {t:'Heat the oven',who:'grown',lv:5,why:'the oven gets hot',kid:'A grown-up heats the oven. You line 2 trays with baking paper.',
+     d:'Heat the oven to 180\u00b0C (160\u00b0C fan). Line 2 trays with baking paper.',use:[]},
+    {t:'Mix the dry',who:'kid',kid:'Mix the flour, oats, coconut and sugar in a big bowl.',d:'Mix the dry ingredients in a bowl.',use:[['flour',1],['oats',1],['coco',1],['sugar',1]]},
+    {t:'Melt the butter and syrup',who:'grown',lv:5,why:'the pot is hot',kid:'The butter and golden syrup melt together.',
+     d:'Melt the butter and golden syrup in a saucepan over medium-high heat.',use:[['butter',1],['syrup',1]]},
+    {t:'Add the baking soda',who:'grown',why:'very hot foaming syrup',kid:'Watch it foam up! The grown-up does this one.',
+     d:'Stir in the baking soda. It foams. Take it off the heat straight away.',use:[['soda',1]]},
+    {t:'Mix the dough',who:'both',kid:'Once the grown-up pours it in, stir. Squeeze some in your hand: it should hold together.',
+     d:'Pour the hot mixture into the dry mix and stir until just combined. Squeeze a little: it should hold together. Too crumbly: add a little more melted butter. Too sticky: add a little more flour.',use:[['Hot syrup mix (from step 4)']]},
+    {t:'Roll the biscuits',who:'kid',kid:'Roll level tablespoons into balls, then squash them flat. Leave space between them.',
+     d:'Roll level tablespoons of dough into balls and flatten them. Space them 2.5 cm apart.',use:[]},
+    {t:'Bake',who:'grown',lv:5,why:'the oven is hot',kid:'Set a timer. Swap the trays halfway with a grown-up.',
+     d:'Bake about 15 minutes until deep golden, swapping the trays halfway. For chewier biscuits, make them thicker and bake about 12 minutes.',use:[]},
+    {t:'Cool',who:'kid',kid:'Leave them 5 minutes, then move them to a rack. They go crisp as they cool.',d:'Leave 5 minutes on the trays, then cool on a rack.',use:[]}
+  ],
+  notes:'They keep crisp about a week in an airtight tin. Re-crisp 5 minutes at 180\u00b0C.'
+},
+{
+  id:'pavlova',
+  title:'Pavlova',
+  group:'Desserts',
+  credit:'From RecipeTin Eats (Nagi Maehashi).',
+  link:'https://www.recipetineats.com/pavlova-recipe/',
+  why:'4.97 stars from 228 ratings, read 22 Dec 2026. Around 21 of the 40 comments read were from people who had made it, many after other recipes had failed. Three had syrup weeping underneath, which stops if you beat until there\u2019s no sugar grit; one struggled on a hot, humid day. The video once gave a different oven temperature from the recipe card, and Nagi confirmed the card is right; those are the temperatures here.',
+  blurb:'Crisp outside, marshmallow inside, piled with cream and summer fruit. Bake it the night before.',
+  serves:11,
+  each:'a generous slice each',
+  colour:'#db2777',
+  allergens:[['egg',['whites']],['dairy',['cream']],['wheat, only if your cornflour is wheaten',['corn']]],
+  groups:[
+    ['Meringue',[[160,'ml','egg whites (about 5 eggs), measured, at room temperature','whites'],[270,'g','caster sugar','csug'],[1,'tbsp','cornflour','corn'],[1,'tsp','white vinegar or lemon juice','vin']]],
+    ['Cream',[[500,'ml','cold cream','cream'],[2,'tbsp','caster sugar','ccsug'],[1,'tsp','vanilla','van']]],
+    ['Topping',[[null,'','berries, kiwifruit, mango or passionfruit','fruit'],[null,'','icing sugar to dust (if you like)','icing']]]
+  ],
+  alt:{
+    whites:{must:'Fresh whites only: Nagi says carton whites don\u2019t work.'},
+    csug:{must:'Don\u2019t cut it or swap ordinary sugar: Nagi says it needs the full amount of caster sugar.'},
+    vin:{must:'It keeps the meringue stable.',swaps:[{n:'lemon juice',r:1,u:'tsp',src:'RecipeTin Eats'}]},
+    corn:{must:'It gives the marshmallow middle. Use maize cornflour for gluten-free.'},
+    fruit:{skip:'Cream alone is still lovely.'},icing:{skip:'It\u2019s optional.'}
+  },
+  prep:[{t:'Draw the circle',who:'kid',kid:'Draw a 20 cm circle on baking paper, then flip it over onto the tray.',use:[]}],
+  steps:[
+    {t:'Heat the oven',who:'grown',lv:5,why:'the oven gets hot',kid:'A grown-up heats the oven.',
+     d:'Heat the oven to 180\u00b0C (160\u00b0C fan) with a shelf in the lowest third. Stick the paper to the tray with dabs of meringue later.',use:[]},
+    {t:'Separate the eggs',who:'grown',why:'even a speck of yolk stops it whipping',kid:'Watch carefully. Not one drop of yolk!',
+     d:'Separate the eggs and measure 160 ml of whites. Five eggs can give anywhere from 100 to 180 ml.',use:[['whites',1]]},
+    {t:'Whip to soft peaks',who:'both',kid:'Run the beater on medium-high until the whites go white and fluffy.',
+     d:'Beat the whites to soft peaks, about 1\u00bd minutes on medium-high.',use:[['Egg whites (from step 2)']]},
+    {t:'Add the sugar slowly',who:'both',kid:'With the beater running, add the sugar one spoonful at a time.',
+     d:'With the beater running, add the caster sugar a tablespoon at a time over about 2 minutes.',use:[['csug',1]]},
+    {t:'Beat for 10 minutes',who:'kid',kid:'Keep beating! Rub a little between your fingers: it\u2019s ready when there\u2019s no grit.',
+     d:'Beat 10 minutes more, until a little rubbed between your fingers has no sugar grit. This stops it weeping syrup.',use:[]},
+    {t:'Add cornflour and vinegar',who:'kid',kid:'Sift in the cornflour, add the vinegar, and beat 2 more minutes.',
+     d:'Sift in the cornflour, add the vinegar and beat 2 minutes more.',use:[['corn',1],['vin',1]]},
+    {t:'Shape it',who:'both',kid:'Pile it in the circle, no taller than 5 cm, with sloping sides.',
+     d:'Pile the meringue in the circle, no taller than 5 cm, with sloping sides. On a hot or humid day, swirl the top.',use:[]},
+    {t:'Bake low and slow',who:'grown',lv:5,why:'the oven is hot',kid:'Into the oven. No opening the door!',
+     d:'Put it on the low shelf and turn the oven down to 110\u00b0C (100\u00b0C fan) straight away. Bake 1\u00bd hours without opening the door.',use:[]},
+    {t:'Cool in the oven',who:'kid',kid:'Turn the oven off and leave it inside for at least 3 hours, or overnight. Don\u2019t peek!',
+     d:'Turn the oven off and leave the pavlova inside at least 3 hours, or overnight, without moving it.',use:[]}
+  ],
+  topping:{who:'kid',t:'Just before serving, whip the cream with the sugar and vanilla, spread it on and pile on the fruit.',kid:'Whip the cream, spread it on and decorate with fruit!',use:[['cream',1],['ccsug',1],['van',1],['fruit',1],['icing',1]]},
+  ahead:[['The night before','Bake it and leave it in the oven overnight. Keep it airtight in a cool, dry place (in the fridge under paper towel on a hot day). The cream and fruit go on just before serving.']],
+  notes:'Best eaten the day it\u2019s made. NZ cream comes in 300 ml bottles, so 500 ml is about 1\u2154 bottles. To lift it off the paper, peel the paper away or slide a knife underneath.'
+},
+{
+  id:'trifle',
+  title:'Christmas trifle',
+  group:'Desserts',
+  credit:'From RecipeTin Eats (Nagi Maehashi).',
+  link:'https://www.recipetineats.com/christmas-trifle/',
+  why:'4.87 stars from 68 ratings, read 22 Dec 2026. Around 15 of the 41 comments read were from people who had made it, several for two or three Christmases running. Three said the jelly took longer to set than the page says, so start the day before. The store custard it suggests is an Australian brand that readers say is off the shelves, so this page uses the homemade custard, which cooks called easy.',
+  fix:'Changed from the original: homemade custard only, and the timing is set for making it the day before. The page\u2019s total time leaves out about 7 hours of chilling, as three cooks found.',
+  blurb:'Cake, ruby cranberry jelly, homemade custard, cream and berries. Make it the day before.',
+  serves:12,
+  each:'a big scoop each',
+  colour:'#9f1239',
+  allergens:[['wheat (gluten)',['cake']],['egg',['yolk','cake']],['dairy',['milk','cream','cake']]],
+  groups:[
+    ['Base',[[450,'g','Madeira or pound cake, in 2 cm cubes','cake'],[80,'ml','orange or apple juice (or orange liqueur for grown-ups)','juice']]],
+    ['Jelly',[[7,'tsp','gelatine powder (about 21 g)','gel'],[1500,'ml','sweetened cranberry juice','cran']]],
+    ['Custard',[[750,'ml','milk','milk'],[110,'g','caster sugar','sug'],[1,'tsp','vanilla','van'],[4,'','egg yolks','yolk'],[65,'g','cornflour','corn']]],
+    ['Fruit and cream',[[625,'g','strawberries, halved','straw'],[1,'','punnet of raspberries','rasp'],[1,'','punnet of blueberries','blue'],[625,'ml','cream','cream'],[3,'tbsp','caster sugar','csug'],[1.5,'tsp','vanilla','cvan'],[null,'','icing sugar to dust','icing']]]
+  ],
+  alt:{
+    gel:{must:'It sets the jelly.'},
+    cran:{must:'It\u2019s the jelly.',swaps:[{n:'unsweetened cranberry juice with sugar',note:'Dissolve about 110 g sugar in the hot half.',src:'RecipeTin Eats'},{n:'pomegranate juice',note:'A cook used it and it worked.'}]},
+    cake:{must:'It\u2019s the base.',swaps:[{n:'any cake, even leftover Christmas cake',src:'RecipeTin Eats'}]},
+    yolk:{must:'They set the custard.'},corn:{must:'It thickens the custard.'},
+    rasp:{skip:'Use more strawberries.'},blue:{skip:'Use more strawberries.'},juice:{skip:'The cake is a little drier.'},icing:{skip:'It\u2019s optional.'}
+  },
+  prep:[{t:'Hull the strawberries',who:'kid',kid:'Pull the green tops off the strawberries.',use:[['straw',1]]}],
+  steps:[
+    {t:'Warm the milk',who:'grown',lv:5,why:'hot milk',kid:'The milk, sugar and vanilla warm up. Not boiling!',
+     d:'Bring the milk, half the sugar and the vanilla to a simmer. Don\u2019t let it boil.',use:[['milk',1],['sug',0.5,'half'],['van',1]]},
+    {t:'Whisk the yolks',who:'both',kid:'A grown-up separates the eggs. You whisk the yolks, sugar and cornflour until smooth.',
+     d:'Whisk the yolks with the other half of the sugar, then whisk in the cornflour until smooth.',use:[['yolk',1],['sug',0.5,'the other half'],['corn',1]]},
+    {t:'Thicken the custard',who:'grown',lv:5,why:'hot custard',kid:'Watch it go thick really fast!',
+     d:'Whisk a little hot milk into the yolks, then the rest. Pour it back into the pan and whisk over low heat for about 45 seconds, until thick. Press cling film onto the surface and cool.',use:[['Warm milk (from step 1)'],['Yolk mix (from step 2)']]},
+    {t:'Layer the cake',who:'kid',kid:'Cover the bottom of the bowl with cake cubes and sprinkle on the juice.',
+     d:'Cover the bottom of a 3.5 litre bowl with cake cubes (you may not need it all) and sprinkle with the juice. Scatter about a third of the strawberries on top if you like.',use:[['cake',1],['juice',1],['straw',1/3,'about a third']]},
+    {t:'Make the jelly',who:'grown',lv:5,why:'hot juice',kid:'Sprinkle the gelatine over the cold juice. A grown-up adds the hot juice.',
+     d:'Heat half the cranberry juice to a simmer, then turn it off. Put the other half, cold, in a big bowl, sprinkle the gelatine evenly over it and whisk. Add the hot juice and whisk until the gelatine dissolves.',use:[['cran',1],['gel',1]]},
+    {t:'First jelly layer',who:'both',kid:'Pour gently down the side of the bowl. Into the fridge!',
+     d:'Slowly pour half the jelly down the side of the bowl over the cake. Chill uncovered about 1\u00bd hours, until a strawberry half sits on top without sinking. Leave the rest of the jelly on the bench.',use:[['Half the jelly (from step 5)']]},
+    {t:'Custard layer',who:'kid',kid:'Whisk the cool custard smooth, then spread it over the jelly right to the glass.',
+     d:'Whisk the cooled custard smooth and spread it over the jelly, sealing it against the glass. Chill about 1 hour until firm.',use:[['Custard (from step 3)']]},
+    {t:'Second jelly layer',who:'kid',kid:'Spoon the half-set jelly over the custard and add berries. Back in the fridge!',
+     d:'Chill the rest of the jelly about an hour, checking at 30 minutes, until it\u2019s sloppy but spoonable. Spoon it over the custard and scatter on another third of the strawberries and half the raspberries. Chill at least 3 hours, or overnight.',use:[['Rest of the jelly (from step 5)'],['straw',1/3,'another third'],['rasp',0.5,'half']]}
+  ],
+  topping:{who:'kid',t:'To serve, whip the cream with the sugar and vanilla to soft peaks, spread it on top, pile on the rest of the berries and dust with icing sugar.',kid:'Whip the cream, spread it on, and pile on the berries!',
+     use:[['cream',1],['csug',1],['cvan',1],['straw',1/3,'the rest'],['rasp',0.5,'the rest'],['blue',1],['icing',1]]},
+  ahead:[['The day before','Make it up to the end of step 8. Nagi says it keeps up to 48 hours before the cream goes on.']],
+  notes:'NZ cream comes in 300 ml bottles, so 625 ml is about 2 bottles. Check the cake label for allergens.'
 }
 ];
