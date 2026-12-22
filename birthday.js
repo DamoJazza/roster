@@ -567,11 +567,21 @@ doc.addEventListener('keydown',function(e){
   e.preventDefault();e.stopPropagation();if(k===27){stop();return}
   if(P.mode!=='end')tapped({target:R,clientX:0,clientY:0});
 },true);
+/* pad.js (game controllers, and the arrow keys in Couch mode): while the show
+   is open every button belongs to it, so nothing behind it gets pressed */
+var padOn=false;
+function hookPad(){
+  if(padOn||!window.Pad||!Pad.on)return;padOn=true;
+  Pad.on(function(ev){if(!R||!P)return false;
+    if(ev.btn==='b'||ev.btn==='start')stop();
+    else if((ev.btn==='a'||ev.btn==='right')&&P.mode!=='end')tapped({target:R,clientX:0,clientY:0});
+    return true})}
 /* change the saved present, if there still is one */
 function track(f){var o=get();if(o.gift){f(o.gift);put(o)}}
 var idle=null;
 function play(o){
   if(R)stop();
+  hookPad();
   P={id:o.id,name:o.name,nm:esc(o.name),color:o.color,test:!!o.test,done:o.done,gentle:!!S().gentle,i:0,b:0,mode:'',at:0,seen:now(),
     keep:function(){if(!P.test)track(function(g){g.i=P.i;g.run=now()})},
     opened:function(){if(!P.test)track(function(g){if(!g.opened)g.opened=now()})}};
