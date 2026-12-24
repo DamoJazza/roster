@@ -190,7 +190,7 @@ function stocking(sz,name){return '<svg viewBox="0 0 220 300" width="'+sz+'" hei
 /* ----------------------------- THE SHOW ----------------------------- */
 var R=null,O=null,Wd=0,Hd=0;
 function stop(){var i;for(i=0;i<T.length;i++)clearTimeout(T[i]);T=[];if(R&&R.parentNode)R.parentNode.removeChild(R);R=null}
-function clear(){var i;for(i=0;i<T.length;i++)clearTimeout(T[i]);T=[];R.innerHTML='';R.onclick=null;if(O&&O.test)mk('div','xtest','Secret test: nothing is opened',R);snowIn(R,10)}
+function clear(){var i;for(i=0;i<T.length;i++)clearTimeout(T[i]);T=[];R.innerHTML='';R.scrollTop=0;R.onclick=null;if(O&&O.test)mk('div','xtest','Secret test: nothing is opened',R);snowIn(R,10)}
 function snowIn(par,n){var i,f;for(i=0;i<n;i++){f=mk('i','xflake','',par);f.style.left=(4+i*(92/n))+'%';f.style.webkitAnimationDelay=f.style.animationDelay=(-(i*1.1)).toFixed(1)+'s';
   f.style.webkitAnimationDuration=f.style.animationDuration=(9+(i%4)*1.4).toFixed(1)+'s';if(i%3===0)f.style.width=f.style.height='8px'}}
 /* sizes are written for the fridge (1080 wide) and scale to this screen */

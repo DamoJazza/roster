@@ -182,6 +182,7 @@ body{background:#0b4d3b;background:-webkit-linear-gradient(160deg,#08392c 0%,#0b
   <div id="logv" hidden></div>
   <div id="weekv" hidden></div>
   <div id="setv" hidden></div>
+  <div id="marksv" hidden></div><!-- MISSIONS AND MARKS (marks.js) -->
 </div>
 <!-- ===== THE PRESENT (Christmas morning unwrap) ===== -->
 <div id="gift" hidden></div>
@@ -217,7 +218,8 @@ var FamSound={
 <script src="fit.js?v=3"></script>
 <script src="calendar-data.js?v=2"></script>
 <script src="trust.js?v=1"></script>
-<script src="wallet-data.js?v=4"></script>
+<script src="wallet-data.js?v=5"></script>
+<!-- MISSIONS AND MARKS: remove this line and the "marks" lines below to take it away. --><script src="marks.js?v=1"></script>
 <script>
 (function(){
 'use strict';
@@ -237,7 +239,7 @@ function fit(){
 fit();on(window,'resize',fit);
 var W=window.Wallet,T=window.Trust;
 if(!W||!T){$('main').innerHTML='<div class="card"><h2>The Family bank didn&#8217;t load</h2><p>Check the internet, then tap Home and Family bank again.</p></div>';return}
-var VIEWS=['main','form','logv','weekv','setv'];
+var VIEWS=['main','form','logv','weekv','setv','marksv'];
 function show(v){for(var i=0;i<VIEWS.length;i++)$(VIEWS[i]).hidden=VIEWS[i]!==v;window.scrollTo(0,0)}
 var SD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function dshort(d){return SD[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()]}
@@ -270,7 +272,7 @@ function paintMain(){
   h+='<div class="kids">';
   for(i=0;i<ks.length;i++){
     k=ks[i];n=0;for(j=0;j<st.gifts.length;j++)if(st.gifts[j].kid===k&&!st.gifts[j].open)n++;
-    h+='<div class="kid" style="border-top-color:'+esc(W.person(k).color)+';-webkit-animation-delay:'+(i*0.08)+'s;animation-delay:'+(i*0.08)+'s">'+tag(k)+'<b class="amt">'+M(st.bal[k])+'</b><div class="amtl">game credit</div>';
+    h+='<div class="kid" style="border-top-color:'+esc(W.person(k).color)+';-webkit-animation-delay:'+(i*0.08)+'s;animation-delay:'+(i*0.08)+'s">'+tag(k)+(W.sees(k)?'<b class="amt">'+M(st.bal[k])+'</b><div class="amtl">game credit</div>':'<b class="amt">&#8226;&#8226;&#8226;</b><div class="amtl">Sign in on Home to see it</div>');
     if(n){g=W.giftLocked&&W.lockedCount(st,k)===n?W.giftLocked(firstGift(st,k)):0;
       h+='<button type="button" class="gift'+(g?' shut':'')+'" data-unwrap="'+k+'">'+GIFT+(n===1?'A present':n+' presents')+(g?' '+W.opensWords(g,1):' to open')+'</button>'}
     h+='<button type="button" class="btn go" data-ask="'+k+'">Ask for a game</button>';
@@ -301,7 +303,7 @@ function paintMain(){
   if(io.length){h+='<div class="fl">IOUs</div>';for(i=0;i<io.length;i++)h+='<div class="row"><div class="tx"><b>'+nm(io[i].owes)+'</b> owes <b>'+nm(io[i].to)+'</b> one walk<small>'+(io[i].why==='swap'?'For a swapped walk, ':io[i].why?esc(io[i].why)+', ':'')+when(io[i].t)+'</small></div><button type="button" class="btn go" data-use="'+io[i].id+'">Use it</button></div>'}
   h+='</div>';
   /* grown-ups and the record */
-  h+='<div class="btns"><button type="button" class="btn gold" data-act="load">Add credit</button><button type="button" class="btn" data-act="week">This week</button><button type="button" class="btn" data-act="log">The log</button>'+(ses?'':'<button type="button" class="btn" data-act="sup">Supervised session</button>')+'</div>';
+  h+='<div class="btns"><button type="button" class="btn gold" data-act="load">Add credit</button>'+(window.Marks?'<button type="button" class="btn gold" data-act="marks">Missions and marks</button>':'')+'<button type="button" class="btn" data-act="week">This week</button><button type="button" class="btn" data-act="log">The log</button>'+(ses?'':'<button type="button" class="btn" data-act="sup">Supervised session</button>')+'</div>';
   h+='<div class="note"><b>PINs are how we trust each other here.</b> Keep yours to yourself and never use anyone else&#8217;s. Every yes is written in the log with whose PIN said it, and nobody can rub anything out. No photos or recordings, ever.</div>';
   $('main').innerHTML=h;
 }
@@ -319,6 +321,7 @@ on($('main'),'click',function(e){
     if(b==='log'){L.f='';L.n=60;return paintLog()}
     if(b==='week'){wk=W.addDays(new Date(),-((new Date().getDay()+6)%7));return paintWeek()}
     if(b==='sup')return T.startUI(function(){paintMain();toast('Supervised session on. Money still needs a grown-up&#8217;s own PIN.')});
+    if(b==='marks')return Marks.open({W:W,T:T,el:$('marksv'),show:function(){show('marksv')},leave:function(){paintMain();show('main')},toast:toast});
     return openForm({kind:b});
   }
 });
@@ -360,6 +363,9 @@ function unwrap(kid){
   T.askPin([kid],nm(kid)+', this present is for you',function(pid,via){
     /* X-REVEAL: on the day, the Christmas morning show (xmas.js) opens every present this kid has */
     if(window.Xmas&&Xmas.bank(kid,function(x){put({a:'unwrap',ref:x.id},[kid],via)},paintMain))return;
+    /* MARKS: on any other day, what shone and what's next come first (marks.js), then the box */
+    if(!(window.Marks&&Marks.show(kid,[g],box)))box();
+    function box(){
     put({a:'unwrap',ref:g.id},[kid],via);
     var o=$('gift'),from=g.by&&g.by.length?and(g.by):'the grown-ups';
     o.innerHTML='<h2>'+(isXmas()?'Merry Christmassy, '+nm(kid)+'!':nm(kid)+', this is for you')+'</h2><button type="button" class="box wob" id="box"><span class="bb"></span><span class="rv"></span><span class="rh"></span><span class="bl"></span><span class="bw"><i class="l"></i><i class="r"></i></span></button><div class="gtap" id="gtap">Tap the present to open it</div>'
@@ -370,6 +376,7 @@ function unwrap(kid){
       setTimeout(function(){$('gcard').className='gcard in'},50);confetti(o);
     });
     on($('gdone'),'click',function(){o.hidden=true;o.innerHTML='';paintMain()});
+    }
   },{everyday:1});
 }
 function confetti(o){
@@ -531,10 +538,13 @@ function go(){
 var L={f:'',n:60};
 function entry(id){var a=W.log(),i;for(i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null}
 var REQ={};
+/* a present's amount stays out of the log until it's opened, and after that the kid's own total rule holds */
+function quiet(e){var g,i;if(!e.wrap||W.grownIn())return false;g=W.state().gifts;for(i=0;i<g.length;i++)if(g[i].id===e.id&&g[i].open)return !W.sees(e.kid);return true}
 function say(e){
   var a=e.a,r=e.ref?entry(e.ref):null,amt=M(Math.abs(e.amt||0));
+  if(a==='load'&&quiet(e))return and(e.by)+' wrapped a present for '+nm(e.kid);
   if(a==='load')return e.amt<0?and(e.by)+' took '+amt+' off '+poss(e.kid)+' credit'+(e.note?': '+q(e.note):''):and(e.by)+' added '+amt+' to '+poss(e.kid)+' wallet'+(e.wrap?', wrapped as a present':'')+(e.note?': '+q(e.note):'');
-  if(a==='unwrap')return nm(r?r.kid:'')+' opened a present'+(r?' of '+M(r.amt):'')+(r&&W.early&&W.early(r,e.t)?' early, so it was wrapped back up for Christmas':'');
+  if(a==='unwrap')return nm(r?r.kid:'')+' opened a present'+(r&&!quiet(r)?' of '+M(r.amt):'')+(r&&W.early&&W.early(r,e.t)?' early, so it was wrapped back up for Christmas':'');
   if(a==='ask')return nm(e.kid)+' asked for '+q(e.title)+', '+amt;
   if(a==='ok')return and(e.by)+' said yes to '+(r?poss(r.kid)+' '+q(r.title)+', '+M(r.amt):'an ask')+(e.need>1&&!e.last?' (one of two)':'');
   if(a==='no')return and(e.by)+' said no to '+(r?poss(r.kid)+' '+q(r.title):'an ask')+(e.why?': '+esc(e.why):'');
@@ -587,8 +597,8 @@ function paintWeek(){
   h='<div class="card"><h2>Week of '+dshort(wk)+' to '+dshort(end)+'</h2><button type="button" class="opt" data-wk="-7">&#8592; Week before</button><button type="button" class="opt" data-wk="7">Week after &#8594;</button></div><div class="wk">';
   for(i=0;i<W.KIDS.length;i++){k=W.KIDS[i];x=o[k];
     h+='<div class="kid" style="border-top-color:'+esc(W.person(k).color)+'">'+tag(k)
-      +'<p>Credit added: <b>'+M(x.added)+'</b>'+(x.gifts?' and <b>'+x.gifts+'</b> '+(x.gifts===1?'present':'presents')+' to open':'')+'<br>Spent on games: <b>'+M(x.spent)+'</b><br>Games asked for: <b>'+x.asked+'</b>'+(x.no?' ('+x.no+' said no)':'')
-      +'<br>Credit now: <b>'+M(st.bal[k])+'</b></p><p>Walks given away: <b>'+x.gave+'</b><br>Walks taken on: <b>'+x.took+'</b><br>IOUs made: owes <b>'+x.owes+'</b>, owed <b>'+x.owed+'</b></p></div>'}
+      +'<p>Credit added: <b>'+(W.sees(k)?M(x.added):'&#8226;&#8226;&#8226;')+'</b>'+(x.gifts?' and <b>'+x.gifts+'</b> '+(x.gifts===1?'present':'presents')+' to open':'')+'<br>Spent on games: <b>'+M(x.spent)+'</b><br>Games asked for: <b>'+x.asked+'</b>'+(x.no?' ('+x.no+' said no)':'')
+      +(W.sees(k)?'<br>Credit now: <b>'+M(st.bal[k])+'</b>':'')+'</p><p>Walks given away: <b>'+x.gave+'</b><br>Walks taken on: <b>'+x.took+'</b><br>IOUs made: owes <b>'+x.owes+'</b>, owed <b>'+x.owed+'</b></p></div>'}
   h+='</div><button type="button" class="btn" data-wback="1">Back</button>';
   $('weekv').innerHTML=h;show('weekv');
 }
@@ -619,6 +629,7 @@ var OPTS=[
   {k:'ahead',t:'Swap walks up to',o:[[7,'1 week ahead'],[14,'2 weeks'],[28,'4 weeks']]},
   {k:'owe',t:'Giving a walk away owes one back, to start with',o:[[1,'Yes'],[0,'No']]},
   {k:'iouBoth',t:'Using an IOU needs both kids&#8217; PINs',o:[[0,'No, just the holder'],[1,'Yes, both']]},
+  {k:'own',t:'Each kid&#8217;s total shows only when they are signed in',o:[[1,'Yes'],[0,'No, everyone sees']]},
   {k:'home',t:'Show credit on the Home tile',o:[[1,'Yes'],[0,'No']]}
 ];
 var TOPTS=[
@@ -722,7 +733,7 @@ paintMain();
   setInterval(function(){var n=new Date().getTime();if(n-born>OLD*60000&&n-last>IDLE*60000&&!busy())location.reload()},60000);
 })();
 </script>
-<script src="xmas.js?v=3"></script>
+<script src="xmas.js?v=4"></script>
 <script src="pad.js?v=2"></script>
 </body>
 </html>

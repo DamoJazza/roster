@@ -158,7 +158,7 @@ function paintAll(){
 function chips(attr,sel){var h='',i;for(i=0;i<TR.length;i++)h+=opt(attr,TR[i].k,sel===TR[i].k,TR[i].n);return h}
 function paintKid(){
   var o=load(),k=KID,d=draft(o,k),g=wrapped(o,k),h,i,j,t,a=amount(o,d),sg=suggest(o,d);
-  h='<div class="card"><button type="button" class="btn" data-m-all="1">&#8592; All three</button><h2>'+tag(k)+' mission and marks</h2>';
+  h='<div class="card"><button type="button" class="btn" data-m-all="1">&#8592; All three</button><h2>'+poss(k)+' mission and marks</h2>';
   if(g)h+='<div class="mkbox"><b>'+C.W.money(g.amt)+' is wrapped</b> for '+nm(k)+'. It '+when(g)+'. If you change anything below, tap &#8220;Wrap it again&#8221; at the bottom.<br><button type="button" class="btn no" data-m-undo="1">Unwrap it and take it back</button></div>';
   h+='<div class="fl">'+poss(k)+' own mission, in a few words</div><input class="inp" id="mkm" maxlength="60" autocomplete="off" aria-label="'+poss(k)+' mission" placeholder="What they have been working on">'
    +'<div class="fl">How far they&#8217;ve come from their own start</div>';
@@ -168,7 +168,7 @@ function paintKid(){
   h+='<p class="mkh">Tap a mark again to clear it.</p>'
    +'<div class="fl">What shone most</div>'+chips('m-hi',shone(d))
    +'<div class="fl">What to work on next</div>'+chips('m-nx',next(d))
-   +'<p class="mkh">I pick these from your marks. Tap another to change one.</p>'
+   +'<p class="mkh">These follow your marks. Tap another to change one.</p>'
    +'<div class="fl">A line from '+by()+' (you can leave it empty)</div><input class="inp" id="mkl" maxlength="140" autocomplete="off" aria-label="A line from '+by()+'" placeholder="Something you saw them do">'
    +'<div class="fl">The money</div><div class="big">'+(a?money(a):'$0')+'</div>'+stepper('amt',0,[1,5,10])
    +(typeof d.amt==='number'&&d.amt!==sg?'<div class="stp"><button type="button" class="opt" data-m-sug="1">Use the suggested '+money(sg)+'</button></div>':'<p class="mkh" style="text-align:center">'+(sg?'Suggested: '+money(o.set.start||0)+' to start, plus '+steps(d)+' '+(steps(d)===1?'step':'steps')+' at '+money(o.set.step||0)+'.':'Set the starting amount under All three, or tap an amount here.')+'</p>')

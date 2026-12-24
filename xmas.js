@@ -190,7 +190,7 @@ function stocking(sz,name){return '<svg viewBox="0 0 220 300" width="'+sz+'" hei
 /* ----------------------------- THE SHOW ----------------------------- */
 var R=null,O=null,Wd=0,Hd=0;
 function stop(){var i;for(i=0;i<T.length;i++)clearTimeout(T[i]);T=[];if(R&&R.parentNode)R.parentNode.removeChild(R);R=null}
-function clear(){var i;for(i=0;i<T.length;i++)clearTimeout(T[i]);T=[];R.innerHTML='';R.onclick=null;if(O&&O.test)mk('div','xtest','Secret test: nothing is opened',R);snowIn(R,10)}
+function clear(){var i;for(i=0;i<T.length;i++)clearTimeout(T[i]);T=[];R.innerHTML='';R.scrollTop=0;R.onclick=null;if(O&&O.test)mk('div','xtest','Secret test: nothing is opened',R);snowIn(R,10)}
 function snowIn(par,n){var i,f;for(i=0;i<n;i++){f=mk('i','xflake','',par);f.style.left=(4+i*(92/n))+'%';f.style.webkitAnimationDelay=f.style.animationDelay=(-(i*1.1)).toFixed(1)+'s';
   f.style.webkitAnimationDuration=f.style.animationDuration=(9+(i%4)*1.4).toFixed(1)+'s';if(i%3===0)f.style.width=f.style.height='8px'}}
 /* sizes are written for the fridge (1080 wide) and scale to this screen */
@@ -210,7 +210,9 @@ function greet(){
   s=mk('div','xted',TED,R);s.style.width=s.style.height=F(320)+'px';s.style.marginLeft=(-F(320)/2)+'px';
   SND.bells();
   later(function(){var t=fs(mk('div','xtap',O.gifts.length?'Tap to see your present':'Tap to carry on',R),46);t.style.top=Math.round(Hd*0.58)+'px'},3600);
-  var gone=false,go=function(){if(gone)return;gone=true;if(O.gifts.length)choose();else noGift()};
+  var gone=false,go=function(){if(gone)return;gone=true;if(!O.gifts.length)return noGift();
+    /* MARKS (marks.js): what shone, what's next and a line from a grown-up come before the present. Without them it goes straight on. */
+    R.onclick=null;if(!(window.Marks&&Marks.show(O.kid,O.gifts,choose)))choose()};
   R.onclick=function(){if(ms()-t0<2500)return;go()};
   later(go,15000);
 }
