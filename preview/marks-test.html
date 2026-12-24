@@ -738,5 +738,11 @@ paintMain();
 </script>
 <script src="xmas.js?v=4"></script>
 <script src="pad.js?v=2"></script>
-</body>
+<script>/* test page only: skips the PIN pad (tested elsewhere) and can jump to a screen: ?go=set|kid|wrapped, ?as=p3 */
+(function(){var q=location.search,d=document;function c(x){var e=d.querySelector(x);if(e)e.click()}function g(k){var m=new RegExp('[?&]'+k+'=([^&]+)').exec(q);return m?m[1]:''}
+if(window.Trust)Trust.askPin=function(ids,t,done){done(ids[0],'')};
+if(g('as'))setTimeout(function(){Xmas.signIn(g('as'))},600);
+var go=g('go');if(!go)return;setTimeout(function(){c('[data-act=marks]');if(go==='set')return;c('[data-m-n=start][data-by="10"]');c('[data-m-n=step][data-by="1"]');c('[data-m-kid=p3]');
+c('[data-t=courage][data-m-lv="3"]');c('[data-t=control][data-m-lv="1"]');c('[data-t=keep][data-m-lv="2"]');var i=d.getElementById('mkm');i.value='Speak up in a group';i.dispatchEvent(new Event('input',{bubbles:true}));i=d.getElementById('mkl');i.value='Test line: I saw you do the hard thing on Saturday, and I was proud to be there.';i.dispatchEvent(new Event('input',{bubbles:true}));
+if(go==='kid')return;c('[data-m-wrap]');c('[data-m-kid=p5]');c('[data-m-wrap]')},500)})();</script></body>
 </html>
