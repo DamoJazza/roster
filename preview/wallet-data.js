@@ -48,6 +48,7 @@ var SDEF={
   owe:1,               /* giving a walk away writes an IOU back */
   iouBoth:0,           /* using an IOU also needs the PIN of the kid who owes */
   home:1,              /* show balances on the Home tile */
+  own:0,               /* a kid's total shows only when they or a grown-up are signed in (marks.js turns it on) */
   cap:0,               /* biggest game ask in dollars (0 = no limit) */
   xlock:1,             /* presents wrapped in Nov or Dec wait for Christmas morning (0 = open any time) */
   xday:25,             /* the day in December they open: 25, or 24 for Christmas Eve */
@@ -140,6 +141,10 @@ function state(){
   }
   return st;
 }
+/* WHO SEES A TOTAL: everyone, or (setting own) just that kid and the grown-ups, while signed in on Home */
+function signed(){var o=lsg('family-who-now',null);return o&&o.id&&o.until>now()?o.id:''}
+function grownIn(){return GROWN.indexOf(signed())>=0}
+function sees(kid){return !sets().own||grownIn()||signed()===kid}
 function bal(kid){var s=state();return s.bal[kid]||0}
 
 /* ---------------------------- PIN CHECK ----------------------------- */
@@ -223,8 +228,8 @@ function tileText(){
   if(n)return n+' '+(n===1?'present':'presents')+' to open';
   if(w)return w+' game '+(w===1?'ask':'asks')+' waiting for a grown-up';
   if(!sets().home)return 'Game credit and walk swaps';
-  for(i=0;i<KIDS.length;i++){k=KIDS[i];a.push(nm(k)+' '+money(s.bal[k]))}
-  return a.join(' · ');
+  for(i=0;i<KIDS.length;i++){k=KIDS[i];if(sees(k))a.push(nm(k)+' '+money(s.bal[k]))}
+  return a.length?a.join(' · '):'Game credit and walk swaps';
 }
 
 /* ------------------------------- BACKUP ----------------------------- */
@@ -240,7 +245,7 @@ function restore(b){
 }
 
 var api={KIDS:KIDS,GROWN:GROWN,sets:sets,setSet:setSet,SDEF:SDEF,person:person,nm:nm,
-  log:logAll,add:add,check:check,state:state,bal:bal,
+  log:logAll,add:add,sees:sees,grownIn:grownIn,check:check,state:state,bal:bal,
   baseWalker:baseWalker,swapFor:swapFor,walker:walker,ticked:ticked,week:week,money:money,tileText:tileText,
   backup:backup,restore:restore,dkey:dkey,fromKey:fromKey,addDays:addDays,day0:day0,
   giftOpens:giftOpens,giftLocked:giftLocked,early:early,opensWords:opensWords,lockedCount:lockedCount};

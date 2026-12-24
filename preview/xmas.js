@@ -210,7 +210,9 @@ function greet(){
   s=mk('div','xted',TED,R);s.style.width=s.style.height=F(320)+'px';s.style.marginLeft=(-F(320)/2)+'px';
   SND.bells();
   later(function(){var t=fs(mk('div','xtap',O.gifts.length?'Tap to see your present':'Tap to carry on',R),46);t.style.top=Math.round(Hd*0.58)+'px'},3600);
-  var gone=false,go=function(){if(gone)return;gone=true;if(O.gifts.length)choose();else noGift()};
+  var gone=false,go=function(){if(gone)return;gone=true;if(!O.gifts.length)return noGift();
+    /* MARKS (marks.js): what shone, what's next and a line from a grown-up come before the present. Without them it goes straight on. */
+    R.onclick=null;if(!(window.Marks&&Marks.show(O.kid,O.gifts,choose)))choose()};
   R.onclick=function(){if(ms()-t0<2500)return;go()};
   later(go,15000);
 }

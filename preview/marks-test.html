@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<script>/* TEMPORARY TEST PAGE: pretend it is another time (?t=...), with made-up PINs. Deleted after testing. */
+(function(){var q=location.search,m=/[?&]t=([^&]+)/.exec(q);if(/[?&]seed=1/.test(q)){localStorage.clear();localStorage.setItem('family-roster-v2',JSON.stringify({pin:'2468'}));localStorage.setItem('family-who',JSON.stringify({people:{p1:{name:'Dad',color:'#1e6fd9'},p2:{name:'Mum',color:'#c2185b'},p3:{name:'Zez',color:'#00897b'},p4:{name:'Eggy',color:'#ef6c00'},p5:{name:'Emi',color:'#8e24aa'}},pins:{p3:'3333',p4:'4444',p5:'5555'}}))}
+var R=Date,off=m?new R(decodeURIComponent(m[1])).getTime()-R.now():0;function F(a,b,c,d,e,f,g){var n=arguments.length;if(!(this instanceof F))return new R(R.now()+off).toString();if(!n)return new R(R.now()+off);if(n===1)return new R(a);return new R(a,b,c||(n>2?c:1),d||0,e||0,f||0,g||0)}F.prototype=R.prototype;F.now=function(){return R.now()+off};F.parse=R.parse;F.UTC=R.UTC;window.Date=F})();
+window.onerror=function(m,s,l){var d=document.createElement('div');d.textContent='ERROR '+m+' '+s+':'+l;d.style.cssText='position:fixed;left:0;bottom:0;background:#fff;color:#c00;z-index:99999;font-size:20px';document.body&&document.body.appendChild(d)};</script><title>Family bank</title>
+<!--
+  FAMILY BANK: game credit and Ted walk swaps, kept on this screen only.
+  WALLETS: a card per kid with their credit. A grown-up adds credit with
+  their own PIN (wrapped as a present to unwrap, or straight in). A kid
+  asks for a game with their PIN; a grown-up says yes with theirs (or
+  both, under Settings), the credit comes off, and the game is bought on
+  the family Steam account. No money, card or Steam link is on this page.
+  WALKS: swap a walk day (both kids' PINs), owe a walk, use an IOU. Home
+  and the Calendar show who walks that day.
+  THE LOG: everything, newest first, add-only; a grown-up can void an
+  entry with a reason. A seal on each entry shows if the log was changed.
+  THIS WEEK: a summary per kid. SETTINGS: opened with a grown-up's PIN,
+  each change logged. SUPERVISED SESSION (trust.js): with a grown-up
+  there, everyday steps (walks, IOUs, opening a present) need just a tap
+  or the party code; money steps always need a grown-up's own PIN.
+  No photos, no sound, no camera. PINs are never shown, saved or logged.
+  Data in wallet-data.js; PIN pad and sessions in trust.js.
+  Taps only. Self-contained ES5. Blocks: HELPERS, WALLETS, MONEY STEPS,
+  THE PRESENT, FORMS, THE LOG, THIS WEEK, SETTINGS, TYPING PREVIEW,
+  TAP SCROLL. Rollback: delete this file, wallet-data.js and trust.js,
+  and the Family bank tile line on Home.
+-->
+<style>
+[hidden]{display:none!important}
+*{-webkit-box-sizing:border-box;box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#0b4f6c;background:-webkit-linear-gradient(160deg,#0b4f6c 0%,#01796f 60%,#2a9d8f 100%);background:linear-gradient(160deg,#0b4f6c 0%,#01796f 60%,#2a9d8f 100%);color:#1d2633;font-family:"SamsungOne","Samsung Sans",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:22px;font-weight:600;min-height:100vh}
+button,a{font-family:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+#top{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:12px}
+#top h1{margin:0 0 0 14px;font-size:40px;font-weight:900;color:#ffffff;-webkit-flex:1;flex:1}
+.hb{display:inline-block;background:#ffffff;border:0;color:#0b4f6c;border-radius:16px;min-height:60px;padding:14px 20px;font-weight:900;font-size:22px;text-decoration:none;margin-right:8px}
+.card{background:#ffffff;border-radius:28px;box-shadow:0 10px 28px rgba(0,0,0,.3);padding:20px 22px;margin:0 0 16px}
+.card h2{margin:0 0 8px;font-size:32px;font-weight:900}
+.card p{margin:6px 0;line-height:1.35}
+.hint{font-size:18px;color:#5b6673}
+.btn{display:inline-block;border:3px solid #cfe8e4;border-radius:18px;min-height:64px;padding:10px 20px;margin:6px 8px 6px 0;font-size:24px;font-weight:900;background:#eef8f6;color:#0b4f6c}
+.btn:active{-webkit-transform:scale(.96);transform:scale(.96)}
+.btn.go{background:#01796f;border-color:#01796f;color:#ffffff}
+.btn.sel{background:#0b4f6c;border-color:#0b4f6c;color:#ffffff}
+.btn[disabled]{opacity:.4}
+.mode{display:block;width:100%;text-align:left;border:0;border-top:12px solid #01796f;border-radius:28px;background:#ffffff;padding:22px;margin:0 0 16px;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+.mode b{display:block;font-size:36px;font-weight:900;color:#0b4f6c}
+.mode span{display:block;font-size:20px;color:#4b5664;margin-top:4px}
+.mode.soon{opacity:.75;border-top-color:#9aa5b1}
+@-webkit-keyframes pop{from{opacity:0;-webkit-transform:scale(.94)}to{opacity:1;-webkit-transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+/* ===== FAMILY BANK PAGE ===== */
+body{background:#0b4d3b;background:-webkit-linear-gradient(160deg,#08392c 0%,#0b6b4f 55%,#2e9e6e 100%);background:linear-gradient(160deg,#08392c 0%,#0b6b4f 55%,#2e9e6e 100%)}
+.hb{color:#0b4d3b}
+#top .hb.r{margin:0 0 0 8px}
+.who{display:inline-block;color:#ffffff;border-radius:999px;padding:3px 14px;font-weight:900;font-size:22px;background:#455a64}
+.sec{color:#ffffff;font-size:28px;font-weight:900;margin:18px 4px 8px}
+.sec small{font-size:18px;font-weight:700;opacity:.85;margin-left:8px}
+/* three wallets side by side */
+.kids{display:-webkit-flex;display:flex;margin:0 -6px}
+.kid{-webkit-flex:1;flex:1;background:#ffffff;border-radius:26px;border-top:14px solid #455a64;margin:0 6px 12px;padding:14px 14px 12px;box-shadow:0 10px 26px rgba(0,0,0,.3);text-align:center;-webkit-animation:pop .4s ease-out both;animation:pop .4s ease-out both}
+.kid .who{font-size:26px;padding:4px 18px}
+.amt{display:block;font-size:56px;font-weight:900;color:#0b4d3b;margin:8px 0 2px;letter-spacing:-.01em}
+.amtl{font-size:16px;color:#5b6673}
+.gift.shut{background:#2e7d32}
+.gift{display:block;width:100%;border:0;border-radius:18px;background:#c62828;color:#ffffff;font-size:21px;font-weight:900;min-height:64px;margin:10px 0 0;padding:8px;box-shadow:0 0 0 4px #ffd54f inset}
+.gift svg{width:34px;height:34px;vertical-align:-9px;margin-right:6px;-webkit-animation:glow 1.6s ease-in-out infinite;animation:glow 1.6s ease-in-out infinite}
+@-webkit-keyframes glow{0%,100%{-webkit-transform:scale(1)}50%{-webkit-transform:scale(1.04)}}
+@keyframes glow{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.kid .btn{display:block;width:100%;margin:10px 0 0;font-size:21px;padding:8px}
+.rq{text-align:left;font-size:17px;line-height:1.3;background:#f3f7f5;border-radius:14px;padding:8px 10px;margin:8px 0 0}
+.rq b{color:#0b4d3b}
+.rq.yes{background:#e8f5e9}.rq.no{background:#fff3e0}
+/* rows (asks, walks, IOUs, log) */
+.row{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;border-bottom:2px solid #eef2f5;padding:10px 2px;font-size:22px;line-height:1.3}
+.row:last-child{border-bottom:0}
+.row .tx{-webkit-flex:1;flex:1}
+.row .tx small{display:block;font-size:16px;color:#5b6673;font-weight:600}
+.row .btn{margin:4px 0 4px 8px;min-height:58px;font-size:20px;padding:8px 16px}
+.row.sw{background:#fff8e1;border-radius:14px;padding-left:10px}
+.row.today .tx>b:first-child{color:#c62828}
+.row.done{opacity:.6}
+.row.vd .tx{text-decoration:line-through;opacity:.55}
+.row.vd .tx small{text-decoration:none}
+.none{color:#8a94a3;font-size:19px;padding:6px 2px}
+.btn.no{background:#fff3e0;border-color:#ffcc80;color:#8a4b00}
+.btn.gold{background:#ffb300;border-color:#ffb300;color:#3a2a00}
+.btns{margin:8px 0 0}
+.note{color:#ffffff;font-size:19px;line-height:1.4;background:rgba(0,0,0,.22);border-radius:18px;padding:14px 18px;margin:16px 0 8px}
+.note b{color:#ffd54f}
+/* forms */
+.fl{font-size:19px;font-weight:900;color:#5b6673;text-transform:uppercase;letter-spacing:.04em;margin:16px 0 6px}
+.chip{display:inline-block;border:4px solid transparent;border-radius:999px;min-height:62px;padding:8px 22px;margin:4px 8px 4px 0;font-size:24px;font-weight:900;color:#ffffff;background:#607d8b;opacity:.55}
+.chip.sel{opacity:1;border-color:#ffd54f;-webkit-transform:scale(1.05);transform:scale(1.05)}
+.opt{display:inline-block;border:3px solid #cfe8e4;border-radius:16px;min-height:60px;padding:8px 18px;margin:4px 8px 4px 0;font-size:22px;font-weight:900;background:#eef8f6;color:#0b4d3b}
+.opt.sel{background:#0b6b4f;border-color:#0b6b4f;color:#ffffff}
+.opt:disabled{opacity:.4}
+.big{font-size:72px;font-weight:900;color:#0b4d3b;text-align:center;margin:4px 0}
+.stp{text-align:center}
+.stp .opt{min-width:96px}
+.inp{width:100%;font-size:28px;padding:12px 14px;border:3px solid #cfe8e4;border-radius:16px;font-family:inherit;color:#1d2633}
+.msg{color:#c62828;font-weight:900;font-size:21px;min-height:28px;margin:10px 0 0}
+.ok2{display:block;width:100%;margin:16px 0 0;font-size:28px;min-height:78px}
+.days{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+.days .opt{width:31.5%;text-align:left;font-size:20px;line-height:1.25}
+.days .opt small{display:block;font-size:16px;font-weight:700;opacity:.8}
+/* PIN pad (no box to type in: just buttons and dots, so nothing shows the PIN) */
+#pin{position:fixed;left:0;top:0;right:0;bottom:0;z-index:40;background:rgba(5,25,20,.72);text-align:center;padding-top:120px}
+.pbox{display:inline-block;background:#ffffff;border-radius:30px;padding:24px 26px;width:560px;max-width:94%;box-shadow:0 20px 50px rgba(0,0,0,.5);-webkit-animation:pop .3s ease-out both;animation:pop .3s ease-out both}
+.pbox.shake{-webkit-animation:shake .4s;animation:shake .4s}
+@-webkit-keyframes shake{0%,100%{-webkit-transform:translateX(0)}25%{-webkit-transform:translateX(-14px)}75%{-webkit-transform:translateX(14px)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-14px)}75%{transform:translateX(14px)}}
+.ptl{font-size:24px;font-weight:900;color:#0b4d3b;line-height:1.3}
+.pq{font-size:22px;margin:10px 0}
+.pd{font-size:52px;letter-spacing:12px;color:#0b4d3b;min-height:66px}
+.pk{display:inline-block;width:30%;min-height:84px;margin:4px 1%;border:0;border-radius:18px;background:#eef8f6;font-size:36px;font-weight:900;color:#0b4d3b}
+.pk.okk{background:#0b6b4f;color:#ffffff;font-size:28px}
+.pk:active,.chip:active,.opt:active,.gift:active{-webkit-transform:scale(.95);transform:scale(.95)}
+.pm{font-size:19px;color:#c62828;font-weight:800;min-height:24px;margin:8px 0 0}
+.pick{display:block;width:100%;border:0;border-radius:18px;min-height:76px;margin:8px 0;font-size:30px;font-weight:900;color:#ffffff}
+/* the present on Christmas morning */
+#gift{position:fixed;left:0;top:0;right:0;bottom:0;z-index:45;background:#7f0000;background:-webkit-radial-gradient(center,circle,#c62828 0%,#7f0000 70%);background:radial-gradient(circle at center,#c62828 0%,#7f0000 70%);text-align:center;overflow:hidden}
+#gift h2{color:#ffffff;font-size:46px;font-weight:900;margin:150px 0 30px}
+.box{position:relative;display:inline-block;width:420px;height:400px;border:0;background:transparent;padding:0}
+.box .bb{position:absolute;left:20px;right:20px;bottom:0;height:300px;background:#2e7d32;border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,.4)}
+.box .bl{position:absolute;left:0;right:0;top:60px;height:80px;background:#388e3c;border-radius:12px;box-shadow:0 6px 14px rgba(0,0,0,.3);-webkit-transition:-webkit-transform .8s ease-in,opacity .8s;transition:transform .8s ease-in,opacity .8s}
+.box .rv{position:absolute;left:180px;width:60px;top:60px;bottom:0;background:#ffd54f}
+.box .rh{position:absolute;left:20px;right:20px;top:230px;height:50px;background:#ffd54f}
+.box .bw{position:absolute;left:150px;top:0;width:120px;height:70px;-webkit-transition:-webkit-transform .8s ease-in,opacity .8s;transition:transform .8s ease-in,opacity .8s}
+.box .bw i{position:absolute;top:10px;width:60px;height:50px;border:14px solid #ffd54f;border-radius:50% 50% 50% 50%}
+.box .bw i.l{left:-6px;-webkit-transform:rotate(-25deg);transform:rotate(-25deg)}
+.box .bw i.r{right:-6px;-webkit-transform:rotate(25deg);transform:rotate(25deg)}
+.box.wob{-webkit-animation:wob 1.2s ease-in-out infinite;animation:wob 1.2s ease-in-out infinite}
+@-webkit-keyframes wob{0%,100%{-webkit-transform:rotate(0)}20%{-webkit-transform:rotate(-4deg)}40%{-webkit-transform:rotate(4deg)}60%{-webkit-transform:rotate(-2deg)}}
+@keyframes wob{0%,100%{transform:rotate(0)}20%{transform:rotate(-4deg)}40%{transform:rotate(4deg)}60%{transform:rotate(-2deg)}}
+.box.open .bl,.box.open .bw{-webkit-transform:translate(260px,-700px) rotate(50deg);transform:translate(260px,-700px) rotate(50deg);opacity:0}
+.box.open .bb,.box.open .rv,.box.open .rh{-webkit-transition:opacity .6s .4s;transition:opacity .6s .4s;opacity:0}
+.gtap{color:#ffe082;font-size:28px;font-weight:900;margin-top:20px}
+.gcard{position:absolute;left:50%;top:330px;width:720px;margin-left:-360px;border-radius:34px;padding:40px 30px;background:#ffb300;background:-webkit-linear-gradient(135deg,#ffe082 0%,#ffb300 45%,#ff8f00 100%);background:linear-gradient(135deg,#ffe082 0%,#ffb300 45%,#ff8f00 100%);box-shadow:0 30px 70px rgba(0,0,0,.5);color:#3a2a00;opacity:0;-webkit-transform:scale(.2) rotate(-12deg);transform:scale(.2) rotate(-12deg);-webkit-transition:-webkit-transform .7s cubic-bezier(.2,1.4,.4,1) .5s,opacity .5s .5s;transition:transform .7s cubic-bezier(.2,1.4,.4,1) .5s,opacity .5s .5s}
+.gcard.in{opacity:1;-webkit-transform:scale(1) rotate(0);transform:scale(1) rotate(0)}
+.gcard .gk{font-size:26px;font-weight:900;text-transform:uppercase;letter-spacing:.08em}
+.gcard .gv{font-size:130px;font-weight:900;line-height:1.1}
+.gcard .gn{font-size:30px;font-weight:800;line-height:1.3;margin:10px 0}
+.gcard .gf{font-size:20px;font-weight:700;opacity:.85}
+.gcard .btn{margin-top:20px;font-size:28px}
+.cf{position:absolute;top:-40px;width:18px;height:28px;border-radius:4px;-webkit-animation:fall 3s linear forwards;animation:fall 3s linear forwards}
+@-webkit-keyframes fall{0%{-webkit-transform:translateY(0) rotate(0);opacity:1}100%{-webkit-transform:translateY(2100px) rotate(720deg);opacity:.6}}
+@keyframes fall{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(2100px) rotate(720deg);opacity:.6}}
+/* week summary */
+.wk{display:-webkit-flex;display:flex;margin:0 -6px}
+.wk .kid{text-align:left;font-size:19px;line-height:1.45}
+.wk .kid b{color:#0b4d3b}
+.seal{font-size:18px;font-weight:800;border-radius:14px;padding:10px 14px;margin:0 0 10px;background:#e8f5e9;color:#1b5e20}
+.seal.bad{background:#ffebee;color:#b71c1c}
+#toast{position:fixed;left:50%;bottom:60px;width:760px;margin-left:-380px;z-index:60;background:#1f2a3a;color:#ffffff;border-radius:20px;padding:18px 22px;font-size:24px;font-weight:800;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+#tp{position:fixed;top:0;left:0;right:0;z-index:50;background:#1f2a3a;color:#ffffff;padding:12px 16px 14px;box-shadow:0 6px 18px rgba(0,0,0,.4);border-bottom:4px solid #ff5a36}
+#tp .tph{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:8px}
+#tpl{-webkit-flex:1;flex:1;font-size:18px;font-weight:800;color:#ffd7cc;text-transform:uppercase;letter-spacing:.04em}
+#tpdone{background:#ff5a36;color:#ffffff;border:0;border-radius:10px;font-size:20px;font-weight:800;padding:8px 22px;min-height:48px}
+#tpt{position:relative;background:#ffffff;color:#1f2a3a;border-radius:12px;padding:10px 14px;font-size:30px;line-height:1.3;min-height:56px;max-height:300px;overflow:hidden;white-space:pre-wrap;word-wrap:break-word}
+#tpt i{display:inline-block;width:3px;height:1.1em;vertical-align:-.15em;background:#ff5a36;margin-left:2px}
+#tpt.empty{color:#8a94a3}
+/* ===== TAP SCROLL: arrow buttons for anything that scrolls (the fridge doesn't pass on swipes). Remove with its script block. ===== */
+.tsbar{display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center;margin:.3em 0}
+.tsbar button{min-width:3.4em;min-height:2.6em;margin:0 .3em;border-radius:.7em;background:#233142;color:#ffffff;font-weight:900;font-size:1.05em;border:0;cursor:pointer}
+#tspage{position:fixed;right:.4em;bottom:.6em;z-index:15;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
+#tspage button{width:2.9em;height:2.9em;margin-top:.35em;border-radius:50%;background:#233142;background:rgba(35,49,66,.82);color:#ffffff;font-size:1.15em;border:2px solid #ffffff;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#tspage button[disabled]{opacity:.3}
+</style>
+</head>
+<body>
+<!-- ===== TYPING PREVIEW (shows what you type, above the keyboard) ===== -->
+<div id="tp" hidden aria-hidden="true"><div class="tph"><span id="tpl"></span><button type="button" id="tpdone">Done</button></div><div id="tpt"></div></div>
+<div class="wrap">
+  <div id="top"><a class="hb" href="./">Home</a><h1 id="ttl">Family bank</h1><button type="button" class="hb r" id="setb">Settings</button></div>
+  <!-- ===== VIEWS: wallets (default), a form, the log, this week, settings ===== -->
+  <div id="main"></div>
+  <div id="form" hidden></div>
+  <div id="logv" hidden></div>
+  <div id="weekv" hidden></div>
+  <div id="setv" hidden></div>
+  <div id="marksv" hidden></div><!-- MISSIONS AND MARKS (marks.js) -->
+</div>
+<!-- ===== THE PRESENT (Christmas morning unwrap) ===== -->
+<div id="gift" hidden></div>
+<div id="toast" hidden></div>
+<script>
+/* =====================================================================
+   MAIN VOLUME AND MICROPHONE (the same block on every fridge page)
+   One volume for every sound the pages make: games, Backwards talk,
+   Read aloud and the sound checks. It is kept on this screen in
+   'family-volume' (0 to 100 in steps of 10; 0 means sound off), and the
+   loudness is squared, so each step is easy to hear. Ted's walk alarm keeps
+   its own volume, so turning the games down doesn't quiet it.
+   'family-mic' is the microphone switch: 'on' lets Backwards talk ask for
+   the microphone; anything else (including never set) keeps it off.
+   Both are changed under Edit on the roster page; volume also on Home.
+   To remove: delete this block. Pages then play at full volume and treat
+   the microphone as switched off.
+   ===================================================================== */
+var FamSound={
+  KV:'family-volume',KM:'family-mic',DEF:70,
+  vol:function(){var v=this.DEF,s;try{s=localStorage.getItem(this.KV);if(s!==null&&s!==''&&!isNaN(+s))v=Math.max(0,Math.min(100,Math.round(+s/10)*10))}catch(e){}return v},
+  setVol:function(v){v=Math.max(0,Math.min(100,Math.round(v/10)*10));try{localStorage.setItem(this.KV,String(v))}catch(e){}return v},
+  step:function(d){return this.setVol(this.vol()+d*10)},
+  level:function(){var v=this.vol()/100;return v*v},
+  label:function(){var v=this.vol();return v?v+'%':'Sound off'},
+  micOn:function(){try{return localStorage.getItem(this.KM)==='on'}catch(e){return false}},
+  setMic:function(v){try{localStorage.setItem(this.KM,v?'on':'off')}catch(e){}}
+};</script>
+<script src="family.js?v=7"></script>
+<script src="hub.js?v=2"></script>
+<script>window.EventIdeas=["Take Ted for a walk","Throw the ball for Ted"];</script>
+<script src="event.js?v=2"></script>
+<script src="fit.js?v=3"></script>
+<script src="calendar-data.js?v=2"></script>
+<script src="trust.js?v=1"></script>
+<script src="wallet-data.js?v=5"></script>
+<!-- MISSIONS AND MARKS: remove this line and the "marks" lines below to take it away. --><script src="marks.js?v=1"></script>
+<script>
+(function(){
+'use strict';
+/* =====================================================================
+   HELPERS
+   ===================================================================== */
+function $(id){return document.getElementById(id)}
+function on(el,ev,fn){el.addEventListener(ev,fn,false)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function up(el,attr,stop){while(el&&el!==stop&&el.nodeType===1){if(el.getAttribute(attr)!==null)return el;el=el.parentNode}return null}
+function now(){return new Date().getTime()}
+function pad(n){return (n<10?'0':'')+n}
+function fit(){
+  var w=window.innerWidth,h=window.innerHeight,f=h>w*1.2&&w>=700,z=f?Math.max(0.8,Math.min(2.4,w/1080)):1;
+  document.documentElement.className=f?'fit':'';document.body.style.zoom=f?String(z):'';
+}
+fit();on(window,'resize',fit);
+var W=window.Wallet,T=window.Trust;
+if(!W||!T){$('main').innerHTML='<div class="card"><h2>The Family bank didn&#8217;t load</h2><p>Check the internet, then tap Home and Family bank again.</p></div>';return}
+var VIEWS=['main','form','logv','weekv','setv','marksv'];
+function show(v){for(var i=0;i<VIEWS.length;i++)$(VIEWS[i]).hidden=VIEWS[i]!==v;window.scrollTo(0,0)}
+var SD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function dshort(d){return SD[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()]}
+function when(t){var d=new Date(t),h=d.getHours();return dshort(d)+', '+((h%12)||12)+':'+pad(d.getMinutes())+(h<12?'am':'pm')}
+function nm(id){return esc(W.nm(id))}
+function poss(id){return nm(id)+'&#8217;s'}
+function tag(id){var p=W.person(id);return '<span class="who" style="background:'+esc(p.color)+'">'+esc(p.name)+'</span>'}
+function and(ids){var a=[],i;for(i=0;i<ids.length;i++)a.push(nm(ids[i]));return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1]}
+function q(s){return '&#8220;'+esc(s)+'&#8221;'}
+var M=W.money;
+var tt=null;
+function toast(h){var t=$('toast');t.innerHTML=h;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},4200)}
+/* after 10 minutes with no taps, go back to Home (but not halfway through a form) */
+var lastT=now();
+(function(){var ev=['touchstart','mousedown','keydown'],i;for(i=0;i<ev.length;i++)document.addEventListener(ev[i],function(){lastT=now()},true)})();
+setInterval(function(){if($('form').hidden&&$('gift').hidden&&now()-lastT>=10*60000)location.href='./'},15000);
+var GIFT='<svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="12" rx="1.5"/><path d="M2 9h20M12 9v12M12 9c-2-4-6-5-6-2s6 2 6 2zM12 9c2-4 6-5 6-2s-6 2-6 2z"/></svg>';
+/* a step done during a supervised session is logged with who was supervising */
+function by(ids,via){return via?{by:[],sup:via}:{by:ids}}
+function put(e,ids,via){var b=by(ids,via);if(b.sup)e.sup=b.sup;return W.add(e,b.by)}
+
+/* =====================================================================
+   WALLETS (the main view): a card per kid, presents, game asks,
+   Ted's walks for the week ahead, IOUs, and the grown-ups' buttons
+   ===================================================================== */
+function walkDays(n,from){var a=[],i,d,t=W.day0(new Date());for(i=from||0;i<n;i++){d=W.addDays(t,i);a.push(d)}return a}
+function swapOn(d){var b=W.baseWalker(d);return W.swapFor(W.dkey(d),'walk',b)}
+function paintMain(){
+  var st=W.state(),S=W.sets(),h='',i,j,k,r,g,n,ks=W.KIDS,wait=[],yes=[],d,sw,ds,today=W.day0(new Date()).getTime(),io,ses=T.session();
+  h+='<div class="kids">';
+  for(i=0;i<ks.length;i++){
+    k=ks[i];n=0;for(j=0;j<st.gifts.length;j++)if(st.gifts[j].kid===k&&!st.gifts[j].open)n++;
+    h+='<div class="kid" style="border-top-color:'+esc(W.person(k).color)+';-webkit-animation-delay:'+(i*0.08)+'s;animation-delay:'+(i*0.08)+'s">'+tag(k)+(W.sees(k)?'<b class="amt">'+M(st.bal[k])+'</b><div class="amtl">game credit</div>':'<b class="amt">&#8226;&#8226;&#8226;</b><div class="amtl">Sign in on Home to see it</div>');
+    if(n){g=W.giftLocked&&W.lockedCount(st,k)===n?W.giftLocked(firstGift(st,k)):0;
+      h+='<button type="button" class="gift'+(g?' shut':'')+'" data-unwrap="'+k+'">'+GIFT+(n===1?'A present':n+' presents')+(g?' '+W.opensWords(g,1):' to open')+'</button>'}
+    h+='<button type="button" class="btn go" data-ask="'+k+'">Ask for a game</button>';
+    for(j=0;j<st.req.length;j++){r=st.req[j];if(r.kid!==k)continue;
+      if(r.st==='wait'){h+='<div class="rq">'+q(r.title)+' <b>'+M(r.amt)+'</b><br>Waiting for a grown-up</div>';wait.push(r)}
+      else if(r.st==='yes'&&!r.got){h+='<div class="rq yes">'+q(r.title)+' <b>'+M(r.amt)+'</b><br>Yes! Coming on Steam</div>';yes.push(r)}
+      else if(r.st==='no'&&now()-r.done<3*86400000)h+='<div class="rq no">'+q(r.title)+': not this time'+(r.why?'. '+esc(r.why):'')+'</div>';
+    }
+    h+='</div>';
+  }
+  h+='</div>';
+  /* grown-ups: asks to answer and games to buy */
+  if(wait.length||yes.length){
+    h+='<div class="sec">For a grown-up</div><div class="card">';
+    for(i=0;i<wait.length;i++){r=wait[i];h+='<div class="row"><div class="tx"><b>'+nm(r.kid)+'</b> asks for '+q(r.title)+', <b>'+M(r.amt)+'</b><small>'+when(r.t)+(r.oks.length?' &#183; '+nm(r.oks[0].by[0])+' said yes, one more needed':'')+'</small></div><button type="button" class="btn go" data-yes="'+r.id+'">Yes</button><button type="button" class="btn no" data-no="'+r.id+'">No</button><button type="button" class="btn" data-cancel="'+r.id+'">Take back</button></div>'}
+    for(i=0;i<yes.length;i++){r=yes[i];h+='<div class="row"><div class="tx">Buy '+q(r.title)+' for <b>'+nm(r.kid)+'</b> on the family Steam account<small>'+M(r.amt)+' taken off on '+when(r.done)+'</small></div><button type="button" class="btn gold" data-got="'+r.id+'">Bought it</button></div>'}
+    h+='</div>';
+  }
+  /* Ted's walks for the week ahead */
+  h+='<div class="sec">Ted&#8217;s walks<small>swap a day, or owe one</small></div><div class="card">';
+  ds=walkDays(7);
+  for(i=0;i<ds.length;i++){
+    d=ds[i];sw=swapOn(d);k=W.walker(d);
+    h+='<div class="row'+(sw?' sw':'')+(i===0?' today':'')+'"><div class="tx"><b>'+(i===0?'Today':dshort(d))+'</b>: '+tag(k)+' walks Ted'+(sw?'<small>Swapped: '+nm(sw.to)+' takes '+poss(sw.from)+' walk'+(sw.iou?', using an IOU':'')+(W.ticked(d)?'. Walked, so this swap is done.':'')+'</small>':'')+'</div></div>';
+  }
+  h+='<div class="btns"><button type="button" class="btn go" data-act="swap">Swap a walk day</button><button type="button" class="btn" data-act="iou">Owe a walk</button></div>';
+  io=[];for(i=0;i<st.ious.length;i++)if(st.ious[i].open)io.push(st.ious[i]);
+  if(io.length){h+='<div class="fl">IOUs</div>';for(i=0;i<io.length;i++)h+='<div class="row"><div class="tx"><b>'+nm(io[i].owes)+'</b> owes <b>'+nm(io[i].to)+'</b> one walk<small>'+(io[i].why==='swap'?'For a swapped walk, ':io[i].why?esc(io[i].why)+', ':'')+when(io[i].t)+'</small></div><button type="button" class="btn go" data-use="'+io[i].id+'">Use it</button></div>'}
+  h+='</div>';
+  /* grown-ups and the record */
+  h+='<div class="btns"><button type="button" class="btn gold" data-act="load">Add credit</button>'+(window.Marks?'<button type="button" class="btn gold" data-act="marks">Missions and marks</button>':'')+'<button type="button" class="btn" data-act="week">This week</button><button type="button" class="btn" data-act="log">The log</button>'+(ses?'':'<button type="button" class="btn" data-act="sup">Supervised session</button>')+'</div>';
+  h+='<div class="note"><b>PINs are how we trust each other here.</b> Keep yours to yourself and never use anyone else&#8217;s. Every yes is written in the log with whose PIN said it, and nobody can rub anything out. No photos or recordings, ever.</div>';
+  $('main').innerHTML=h;
+}
+on($('main'),'click',function(e){
+  var b,m=$('main');
+  if((b=up(e.target,'data-unwrap',m)))return unwrap(b.getAttribute('data-unwrap'));
+  if((b=up(e.target,'data-ask',m)))return openForm({kind:'ask',kid:b.getAttribute('data-ask')});
+  if((b=up(e.target,'data-yes',m)))return approve(b.getAttribute('data-yes'));
+  if((b=up(e.target,'data-no',m)))return openForm({kind:'no',ref:b.getAttribute('data-no')});
+  if((b=up(e.target,'data-cancel',m)))return takeBack(b.getAttribute('data-cancel'));
+  if((b=up(e.target,'data-got',m)))return bought(b.getAttribute('data-got'));
+  if((b=up(e.target,'data-use',m)))return openForm({kind:'use',ref:b.getAttribute('data-use')});
+  if((b=up(e.target,'data-act',m))){
+    b=b.getAttribute('data-act');
+    if(b==='log'){L.f='';L.n=60;return paintLog()}
+    if(b==='week'){wk=W.addDays(new Date(),-((new Date().getDay()+6)%7));return paintWeek()}
+    if(b==='sup')return T.startUI(function(){paintMain();toast('Supervised session on. Money still needs a grown-up&#8217;s own PIN.')});
+    if(b==='marks')return Marks.open({W:W,T:T,el:$('marksv'),show:function(){show('marksv')},leave:function(){paintMain();show('main')},toast:toast});
+    return openForm({kind:b});
+  }
+});
+function findReq(id){var s=W.state().req,i;for(i=0;i<s.length;i++)if(s[i].id===id)return s[i];return null}
+function findIou(id){var s=W.state().ious,i;for(i=0;i<s.length;i++)if(s[i].id===id)return s[i];return null}
+
+/* =====================================================================
+   MONEY STEPS (always a grown-up's own PIN, even in a supervised session)
+   ===================================================================== */
+function approve(id){
+  var r=findReq(id),S=W.sets(),need=S.approve==='both'?2:1,ids=W.GROWN.slice(0),i;if(!r)return;
+  for(i=0;i<r.oks.length;i++)if(ids.indexOf(r.oks[i].by[0])>=0)ids.splice(ids.indexOf(r.oks[i].by[0]),1);
+  T.askPin(ids,'Say yes to '+poss(r.kid)+' '+q(r.title)+' for '+M(r.amt),function(pid){
+    var x=findReq(id);if(!x||x.st!=='wait')return paintMain();
+    if(x.oks.length+1>=need&&W.bal(x.kid)<x.amt){toast(nm(x.kid)+' only has '+M(W.bal(x.kid))+' now, so this can&#8217;t go through.');return paintMain()}
+    W.add({a:'ok',ref:id,need:need,last:x.oks.length+1>=need?1:0},[pid]);
+    paintMain();toast(x.oks.length+1>=need?'Done. '+M(x.amt)+' off '+poss(x.kid)+' credit. Now it&#8217;s bought on the family Steam account.':'Thanks. One more grown-up says yes to finish it.');
+  });
+}
+function bought(id){
+  var r=findReq(id);if(!r)return;
+  T.askPin(W.GROWN,'Bought '+q(r.title)+' for '+nm(r.kid)+' on Steam?',function(pid){W.add({a:'got',ref:id},[pid]);paintMain();toast('Ticked off. Have fun, '+nm(r.kid)+'!')});
+}
+/* a kid takes back their own ask (their PIN, or a grown-up's) */
+function takeBack(id){
+  var r=findReq(id);if(!r)return;
+  T.askPin([r.kid].concat(W.GROWN),'Take back the ask for '+q(r.title)+'?',function(pid,via){put({a:'cancel',ref:id},[pid],via);paintMain();toast('Taken back.')},{everyday:1});
+}
+
+/* =====================================================================
+   THE PRESENT: wrapped credit, opened by the kid with their PIN
+   ===================================================================== */
+function firstGift(st,kid){var i;for(i=0;i<st.gifts.length;i++)if(st.gifts[i].kid===kid&&!st.gifts[i].open)return st.gifts[i];return null}
+function isXmas(){var d=new Date(),S=W.sets();return d.getMonth()===11&&(d.getDate()===25||d.getDate()===S.xday)}
+function unwrap(kid){
+  var st=W.state(),g=null,i,lk=0,pk=0;for(i=0;i<st.gifts.length;i++)if(st.gifts[i].kid===kid&&!st.gifts[i].open){if(W.giftLocked&&W.giftLocked(st.gifts[i])){lk=lk||W.giftLocked(st.gifts[i]);pk=pk||st.gifts[i].peek;continue}g=st.gifts[i];break}
+  if(!g&&lk){toast((pk?'Nice try, '+esc(nm(kid))+'! The elves wrapped it back up. It ':'Not yet, '+esc(nm(kid))+'! Your present ')+esc(W.opensWords(lk))+'. No peeking!');return paintMain()}
+  if(!g)return paintMain();
+  T.askPin([kid],nm(kid)+', this present is for you',function(pid,via){
+    /* X-REVEAL: on the day, the Christmas morning show (xmas.js) opens every present this kid has */
+    if(window.Xmas&&Xmas.bank(kid,function(x){put({a:'unwrap',ref:x.id},[kid],via)},paintMain))return;
+    /* MARKS: on any other day, what shone and what's next come first (marks.js), then the box */
+    if(!(window.Marks&&Marks.show(kid,[g],box)))box();
+    function box(){
+    put({a:'unwrap',ref:g.id},[kid],via);
+    var o=$('gift'),from=g.by&&g.by.length?and(g.by):'the grown-ups';
+    o.innerHTML='<h2>'+(isXmas()?'Merry Christmassy, '+nm(kid)+'!':nm(kid)+', this is for you')+'</h2><button type="button" class="box wob" id="box"><span class="bb"></span><span class="rv"></span><span class="rh"></span><span class="bl"></span><span class="bw"><i class="l"></i><i class="r"></i></span></button><div class="gtap" id="gtap">Tap the present to open it</div>'
+      +'<div class="gcard" id="gcard"><div class="gk">Game credit</div><div class="gv">'+M(g.amt)+'</div>'+(g.note?'<div class="gn">'+esc(g.note)+'</div>':'')+'<div class="gf">Added by '+from+'. Spend it by asking for a game.</div><button type="button" class="btn go" id="gdone">Lovely!</button></div>';
+    o.hidden=false;
+    on($('box'),'click',function(){
+      var b=$('box');if(b.className.indexOf('open')>=0)return;b.className='box open';$('gtap').style.opacity='0';
+      setTimeout(function(){$('gcard').className='gcard in'},50);confetti(o);
+    });
+    on($('gdone'),'click',function(){o.hidden=true;o.innerHTML='';paintMain()});
+    }
+  },{everyday:1});
+}
+function confetti(o){
+  var C=['#ffd54f','#ffffff','#4caf50','#29b6f6','#ff7043','#ec407a'],i,c;
+  for(i=0;i<46;i++){c=document.createElement('i');c.className='cf';c.style.left=Math.floor(Math.random()*100)+'%';c.style.background=C[i%C.length];
+    c.style.webkitAnimationDelay=c.style.animationDelay=(Math.random()*1.2).toFixed(2)+'s';c.style.webkitAnimationDuration=c.style.animationDuration=(2.4+Math.random()*1.6).toFixed(2)+'s';o.appendChild(c)}
+}
+
+/* =====================================================================
+   FORMS: add credit, ask for a game, say no, swap a walk, owe a walk,
+   use an IOU, void a log entry. F holds what has been picked so far.
+   ===================================================================== */
+var F={};
+function openForm(o){F=o;F.amt=F.amt||0;F.note='';F.msg='';
+  if(o.kind==='load'){F.kids=[];F.sign=1;F.wrap=W.sets().wrap}
+  if(o.kind==='swap'){F.step=1;F.owe=W.sets().owe}
+  if(o.kind==='iou'){F.owes='';F.to='';F.why=''}
+  paintForm();show('form');}
+function chips(ids,sel,attr){var h='',i,p;for(i=0;i<ids.length;i++){p=W.person(ids[i]);h+='<button type="button" class="chip'+(sel(ids[i])?' sel':'')+'" style="background:'+esc(p.color)+'" data-'+attr+'="'+ids[i]+'">'+esc(p.name)+'</button>'}return h}
+function amountBlock(){var S=W.sets(),h='<div class="big">'+M(F.amt)+'</div><div class="stp">',i;
+  for(i=S.steps.length-1;i>=0;i--)h+='<button type="button" class="opt" data-amt="'+(-S.steps[i]*100)+'">&#8722;'+S.steps[i]+'</button>';
+  for(i=0;i<S.steps.length;i++)h+='<button type="button" class="opt" data-amt="'+(S.steps[i]*100)+'">+'+S.steps[i]+'</button>';
+  h+='<br><button type="button" class="opt" data-amt="c5">+50c</button><button type="button" class="opt" data-amt="c-5">&#8722;50c</button></div>';return h}
+function others(k){var a=[],i;for(i=0;i<W.KIDS.length;i++)if(W.KIDS[i]!==k)a.push(W.KIDS[i]);return a}
+function paintForm(){
+  var h='<div class="card">',S=W.sets(),k=F.kind,r,i,d,ds,sw,io,b;
+  if(k==='load'){
+    h+='<h2>'+(F.sign>0?'Add credit':'Take credit off')+'</h2><p class="hint">For a grown-up. It needs your own PIN.</p>';
+    h+='<button type="button" class="opt'+(F.sign>0?' sel':'')+'" data-sign="1">Add</button><button type="button" class="opt'+(F.sign<0?' sel':'')+'" data-sign="-1">Take off</button>';
+    h+='<div class="fl">Whose wallet</div>'+chips(W.KIDS,function(x){return F.kids.indexOf(x)>=0},'kids')+'<button type="button" class="opt" data-all="1">All three</button>';
+    h+='<div class="fl">How much'+(F.kids.length>1?' each':'')+'</div>'+amountBlock();
+    if(F.sign>0){h+='<div class="stp">';for(i=0;i<S.quick.length;i++)h+='<button type="button" class="opt" data-set="'+(S.quick[i]*100)+'">$'+S.quick[i]+'</button>';h+='</div>'}
+    h+='<div class="fl">'+(F.sign>0?'What it&#8217;s for':'Why')+'</div><input class="inp" id="fnote" maxlength="80" aria-label="'+(F.sign>0?'What it&#8217;s for':'Why it comes off')+'" placeholder="'+(F.sign>0?'Merry Christmas from Mum and Dad':'Why it comes off')+'">';
+    if(F.sign>0)h+='<div class="fl">Wrap it as a present?</div><button type="button" class="opt'+(F.wrap?' sel':'')+'" data-wrap="1">Yes, to unwrap</button><button type="button" class="opt'+(F.wrap?'':' sel')+'" data-wrap="0">No, straight in</button>';
+    b=F.kids.length&&F.amt>0?(F.sign>0?'Add '+M(F.amt)+' to '+and(F.kids):'Take '+M(F.amt)+' off '+and(F.kids)):'Pick a wallet and an amount';
+  }else if(k==='ask'){
+    h+='<h2>Ask for a game</h2>'+chips(W.KIDS,function(x){return F.kid===x},'kid');
+    if(F.kid){
+      h+='<p>'+nm(F.kid)+' has <b>'+M(W.bal(F.kid))+'</b>.</p><div class="fl">Which game</div><input class="inp" id="fnote" maxlength="60" aria-label="Which game" placeholder="The game&#8217;s name on Steam">';
+      h+='<div class="fl">Its price on Steam</div>'+amountBlock();
+      if(F.amt>0)h+='<p class="hint">'+nm(F.kid)+' would have '+M(W.bal(F.kid)-F.amt)+' left.</p>';
+    }
+    b=F.kid?'Ask with '+poss(F.kid)+' PIN':'Who&#8217;s asking?';
+  }else if(k==='no'){
+    r=findReq(F.ref);if(!r)return back();
+    h+='<h2>Say no to '+q(r.title)+'?</h2><p>'+nm(r.kid)+' asked for it, '+M(r.amt)+'. They&#8217;ll see the reason.</p><div class="fl">Reason</div>';
+    ds=['Not right now','Let&#8217;s talk about it','Not for your age yet','Let&#8217;s wait for a sale'];
+    for(i=0;i<ds.length;i++)h+='<button type="button" class="opt'+(F.why===ds[i]?' sel':'')+'" data-why="'+ds[i]+'">'+ds[i]+'</button>';
+    b='Say no';
+  }else if(k==='swap'){
+    h+='<h2>Swap a walk day</h2>';
+    if(F.step===1){
+      h+='<div class="fl">Which day</div><div class="days">';ds=walkDays(S.ahead);
+      for(i=0;i<ds.length;i++){d=ds[i];sw=swapOn(d);h+='<button type="button" class="opt'+(F.d===W.dkey(d)?' sel':'')+'" data-day="'+W.dkey(d)+'"'+(sw||(i===0&&W.ticked(d))?' disabled':'')+'>'+(i===0?'Today':dshort(d))+'<small>'+(sw?'Already swapped':nm(W.walker(d))+' walks')+'</small></button>'}
+      h+='</div>';
+      if(F.d){d=W.fromKey(F.d);F.from=W.walker(d);h+='<div class="fl">Who takes '+poss(F.from)+' walk?</div>'+chips(others(F.from),function(x){return F.to===x},'to')}
+      if(F.to){h+='<div class="fl">Does '+nm(F.from)+' owe one back?</div><button type="button" class="opt'+(F.owe?' sel':'')+'" data-owe="1">Yes, '+nm(F.from)+' owes '+nm(F.to)+' a walk</button><button type="button" class="opt'+(F.owe?'':' sel')+'" data-owe="0">No, it&#8217;s a favour</button>'}
+      b=F.to?nm(F.from)+' gives '+dshort(W.fromKey(F.d))+' to '+nm(F.to):'Pick a day, then who takes it';
+    }
+  }else if(k==='iou'){
+    h+='<h2>Owe a walk</h2><p class="hint">For a walk swapped some other way, or a favour. Both PINs.</p><div class="fl">Who owes a walk</div>'+chips(W.KIDS,function(x){return F.owes===x},'owes');
+    if(F.owes){h+='<div class="fl">To whom</div>'+chips(others(F.owes),function(x){return F.to===x},'to')}
+    if(F.to){h+='<div class="fl">What for</div>';ds=['A walk swap','Helped me out','A favour'];for(i=0;i<ds.length;i++)h+='<button type="button" class="opt'+(F.why===ds[i]?' sel':'')+'" data-why="'+ds[i]+'">'+ds[i]+'</button>'}
+    b=F.to?nm(F.owes)+' owes '+nm(F.to)+' one walk':'Pick who owes, then to whom';
+  }else if(k==='use'){
+    io=findIou(F.ref);if(!io||!io.open)return back();
+    h+='<h2>Use '+poss(io.owes)+' IOU</h2><p>'+nm(io.owes)+' walks Ted for '+nm(io.to)+' on a day '+nm(io.to)+' would walk.</p><div class="fl">Which day</div><div class="days">';
+    ds=walkDays(S.ahead);var any=0;
+    for(i=0;i<ds.length;i++){d=ds[i];if(W.walker(d)!==io.to||swapOn(d)||(i===0&&W.ticked(d)))continue;any=1;h+='<button type="button" class="opt'+(F.d===W.dkey(d)?' sel':'')+'" data-day="'+W.dkey(d)+'">'+(i===0?'Today':dshort(d))+'<small>'+nm(io.to)+' walks</small></button>'}
+    h+='</div>'+(any?'':'<p class="none">'+nm(io.to)+' has no walk days coming up to use it on.</p>');
+    b=F.d?nm(io.owes)+' walks on '+dshort(W.fromKey(F.d)):'Pick a day';
+  }else if(k==='void'){
+    r=entry(F.ref);if(!r)return back();
+    h+='<h2>Void this?</h2><p>'+say(r)+'</p><p class="hint">For a grown-up. The entry stays in the log, crossed out, with your name and reason, and whatever it did is undone.</p><div class="fl">Reason</div>';
+    ds=['A mistake','Wrong amount','Put in twice','It didn&#8217;t happen'];
+    for(i=0;i<ds.length;i++)h+='<button type="button" class="opt'+(F.why===ds[i]?' sel':'')+'" data-why="'+ds[i]+'">'+ds[i]+'</button>';
+    h+='<input class="inp" id="fnote" maxlength="80" aria-label="Or a reason of your own" placeholder="Or a reason of your own" style="margin-top:8px">';
+    b='Void it';
+  }
+  h+='<div class="msg" id="fmsg">'+(F.msg||'')+'</div><button type="button" class="btn go ok2" data-fgo="1">'+b+'</button><button type="button" class="btn" data-fback="1">Back</button></div>';
+  $('form').innerHTML=h;
+  var n=$('fnote');if(n){n.value=F.note||'';on(n,'input',function(){F.note=n.value})}
+}
+function back(){F={};paintMain();show('main')}
+on($('form'),'click',function(e){
+  var f=$('form'),b,v,i;
+  if(up(e.target,'data-fback',f))return k0();
+  if((b=up(e.target,'data-sign',f))){F.sign=+b.getAttribute('data-sign');return paintForm()}
+  if((b=up(e.target,'data-kids',f))){v=b.getAttribute('data-kids');i=F.kids.indexOf(v);if(i>=0)F.kids.splice(i,1);else F.kids.push(v);return paintForm()}
+  if(up(e.target,'data-all',f)){F.kids=W.KIDS.slice(0);return paintForm()}
+  if((b=up(e.target,'data-kid',f))){F.kid=b.getAttribute('data-kid');return paintForm()}
+  if((b=up(e.target,'data-amt',f))){v=b.getAttribute('data-amt');if(v==='c5')v=50;else if(v==='c-5')v=-50;else v=+v;F.amt=Math.max(0,Math.min(100000,F.amt+v));return paintForm()}
+  if((b=up(e.target,'data-set',f))){F.amt=+b.getAttribute('data-set');return paintForm()}
+  if((b=up(e.target,'data-wrap',f))){F.wrap=+b.getAttribute('data-wrap');return paintForm()}
+  if((b=up(e.target,'data-why',f))){F.why=b.getAttribute('data-why');return paintForm()}
+  if((b=up(e.target,'data-day',f))){F.d=b.getAttribute('data-day');F.to='';F.owe=W.sets().owe;return paintForm()}
+  if((b=up(e.target,'data-to',f))){F.to=b.getAttribute('data-to');return paintForm()}
+  if((b=up(e.target,'data-owes',f))){F.owes=b.getAttribute('data-owes');F.to='';return paintForm()}
+  if((b=up(e.target,'data-owe',f))){F.owe=+b.getAttribute('data-owe');return paintForm()}
+  if(up(e.target,'data-fgo',f))return go();
+});
+function k0(){if(F.kind==='void'){F={};return paintLog()}back()}
+function msg(h){F.msg=h;$('fmsg').innerHTML=h}
+function done(h){F={};paintMain();show('main');toast(h)}
+function go(){
+  var k=F.kind,S=W.sets(),r,io,note=(F.note||'').replace(/^\s+|\s+$/g,''),i,ids;
+  if(k==='load'){
+    if(!F.kids.length)return msg('Pick whose wallet.');if(F.amt<=0)return msg('Pick an amount.');
+    if(F.sign<0){if(!note)return msg('Say why it comes off.');for(i=0;i<F.kids.length;i++)if(W.bal(F.kids[i])<F.amt)return msg(nm(F.kids[i])+' only has '+M(W.bal(F.kids[i]))+'.')}
+    ids=F.kids.slice(0);
+    T.askPin(W.GROWN,(F.sign>0?'Add ':'Take ')+M(F.amt)+(F.sign>0?' to ':' off ')+and(ids),function(pid){
+      for(i=0;i<ids.length;i++)W.add({a:'load',kid:ids[i],amt:F.sign*F.amt,note:note,wrap:F.sign>0&&F.wrap?1:0},[pid]);
+      done(F.sign>0?(F.wrap?'Wrapped and waiting for '+and(ids)+' to open.':'Added to '+and(ids)+'.'):'Taken off '+and(ids)+'.');
+    });
+  }else if(k==='ask'){
+    if(!F.kid)return msg('Pick who&#8217;s asking.');if(!note)return msg('Type the game&#8217;s name.');if(F.amt<=0)return msg('Put in its price.');
+    if(F.amt>W.bal(F.kid))return msg('That&#8217;s more than '+nm(F.kid)+' has ('+M(W.bal(F.kid))+').');
+    if(S.cap&&F.amt>S.cap*100)return msg('The most for one game is $'+S.cap+'.');
+    T.askPin([F.kid],nm(F.kid)+', ask for '+q(note)+' for '+M(F.amt)+'?',function(pid){
+      W.add({a:'ask',kid:F.kid,title:note,amt:F.amt},[pid]);done('Asked. A grown-up says yes or no with their PIN.');
+    });
+  }else if(k==='no'){
+    r=findReq(F.ref);if(!r)return back();
+    T.askPin(W.GROWN,'Say no to '+poss(r.kid)+' '+q(r.title)+'?',function(pid){W.add({a:'no',ref:r.id,why:F.why||''},[pid]);done('Said no. '+nm(r.kid)+' keeps their credit.')});
+  }else if(k==='swap'){
+    if(!F.d||!F.to)return msg('Pick a day, then who takes it.');
+    var from=F.from,to=F.to,d=F.d,owe=F.owe,t=dshort(W.fromKey(d));
+    T.askPin([from],nm(from)+', give your walk on '+t+' to '+nm(to)+'?',function(p1,via){
+      function fin(v2){var e={a:'swap',d:d,duty:'walk',from:from,to:to,iou:owe?1:0};if(via||v2)e.sup=via||v2;W.add(e,via||v2?[]:[from,to]);done(nm(to)+' walks Ted on '+t+'.'+(owe?' '+nm(from)+' owes '+nm(to)+' one back.':''))}
+      if(via)return fin('');
+      T.askPin([to],nm(to)+', take '+poss(from)+' walk on '+t+'?',function(p2,v2){fin(v2)},{everyday:1});
+    },{everyday:1});
+  }else if(k==='iou'){
+    if(!F.owes||!F.to)return msg('Pick who owes, then to whom.');
+    var ow=F.owes,tw=F.to,why=F.why||'';
+    T.askPin([ow],nm(ow)+', owe '+nm(tw)+' one walk?',function(p1,via){
+      function fin(v2){var e={a:'iou',owes:ow,to:tw,why:why};if(via||v2)e.sup=via||v2;W.add(e,via||v2?[]:[ow,tw]);done(nm(ow)+' owes '+nm(tw)+' one walk.')}
+      if(via)return fin('');
+      T.askPin([tw],nm(tw)+', is that right?',function(p2,v2){fin(v2)},{everyday:1});
+    },{everyday:1});
+  }else if(k==='use'){
+    io=findIou(F.ref);if(!io)return back();if(!F.d)return msg('Pick a day.');
+    var dd=F.d,t2=dshort(W.fromKey(dd));
+    T.askPin([io.to],nm(io.to)+', use '+poss(io.owes)+' IOU on '+t2+'?',function(p1,via){
+      function fin(v2){var e={a:'use',ref:io.id,d:dd};if(via||v2)e.sup=via||v2;W.add(e,via||v2?[]:(S.iouBoth?[io.to,io.owes]:[io.to]));done(nm(io.owes)+' walks Ted on '+t2+'. IOU used.')}
+      if(via||!S.iouBoth)return fin('');
+      T.askPin([io.owes],nm(io.owes)+', walk on '+t2+' for '+nm(io.to)+'?',function(p2,v2){fin(v2)},{everyday:1});
+    },{everyday:1});
+  }else if(k==='void'){
+    r=entry(F.ref);if(!r)return back();var why2=note||F.why;if(!why2)return msg('Pick or type a reason.');
+    T.askPin(W.GROWN,'Void this entry?',function(pid){W.add({a:'void',ref:r.id,why:why2},[pid]);F={};paintLog();toast('Voided, with your reason, in the log.')});
+  }
+}
+
+/* =====================================================================
+   THE LOG: every entry, newest first. Nothing can be changed or
+   deleted here; a grown-up can void an entry with a reason.
+   ===================================================================== */
+var L={f:'',n:60};
+function entry(id){var a=W.log(),i;for(i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null}
+var REQ={};
+/* a present's amount stays out of the log until it's opened, and after that the kid's own total rule holds */
+function quiet(e){var g,i;if(!e.wrap||W.grownIn())return false;g=W.state().gifts;for(i=0;i<g.length;i++)if(g[i].id===e.id&&g[i].open)return !W.sees(e.kid);return true}
+function say(e){
+  var a=e.a,r=e.ref?entry(e.ref):null,amt=M(Math.abs(e.amt||0));
+  if(a==='load'&&quiet(e))return and(e.by)+' wrapped a present for '+nm(e.kid);
+  if(a==='load')return e.amt<0?and(e.by)+' took '+amt+' off '+poss(e.kid)+' credit'+(e.note?': '+q(e.note):''):and(e.by)+' added '+amt+' to '+poss(e.kid)+' wallet'+(e.wrap?', wrapped as a present':'')+(e.note?': '+q(e.note):'');
+  if(a==='unwrap')return nm(r?r.kid:'')+' opened a present'+(r&&!quiet(r)?' of '+M(r.amt):'')+(r&&W.early&&W.early(r,e.t)?' early, so it was wrapped back up for Christmas':'');
+  if(a==='ask')return nm(e.kid)+' asked for '+q(e.title)+', '+amt;
+  if(a==='ok')return and(e.by)+' said yes to '+(r?poss(r.kid)+' '+q(r.title)+', '+M(r.amt):'an ask')+(e.need>1&&!e.last?' (one of two)':'');
+  if(a==='no')return and(e.by)+' said no to '+(r?poss(r.kid)+' '+q(r.title):'an ask')+(e.why?': '+esc(e.why):'');
+  if(a==='cancel')return 'The ask for '+(r?q(r.title):'a game')+' was taken back';
+  if(a==='got')return and(e.by)+' bought '+(r?q(r.title)+' for '+nm(r.kid):'a game')+' on Steam';
+  if(a==='swap')return nm(e.from)+' gave the walk on '+dshort(W.fromKey(e.d))+' to '+nm(e.to)+(e.iou?', and owes '+nm(e.to)+' one back':'');
+  if(a==='iou')return nm(e.owes)+' now owes '+nm(e.to)+' one walk'+(e.why?' ('+esc(e.why)+')':'');
+  if(a==='use'){var ow=r?(r.a==='iou'?r.owes:r.from):'';return (r?nm(r.to)+' used '+poss(ow)+' IOU: '+nm(ow)+' walks Ted on ':'An IOU was used for ')+dshort(W.fromKey(e.d))}
+  if(a==='void')return and(e.by)+' voided an entry: '+esc(e.why||'');
+  if(a==='lock')return 'Too many wrong PINs for '+nm(e.who)+', so the PIN pad paused';
+  if(a==='sup')return e.on?and(e.by)+' started a supervised session until '+T.clock(e.until)+(e.code?', with the party code':''):'The supervised session ended'+(e.how==='time'?' on time':'');
+  if(a==='set')return and(e.by)+' changed a setting: '+esc(e.txt||'');
+  if(a==='restore')return 'The log was put back from a backup ('+e.n+' entries)';
+  return esc(a);
+}
+var CANVOID={load:1,unwrap:1,ask:1,ok:1,no:1,cancel:1,got:1,swap:1,iou:1,use:1};
+function touches(e,k){if(!k)return true;if(k==='grown')return e.by&&(e.by.indexOf('p1')>=0||e.by.indexOf('p2')>=0);var r=e.ref?entry(e.ref):null;
+  return e.kid===k||e.from===k||e.to===k||e.owes===k||e.who===k||(r&&(r.kid===k||r.from===k||r.to===k||r.owes===k))}
+function paintLog(){
+  var a=W.log(),c=W.check(),vd={},h='<div class="card"><h2>The log</h2>',i,e,n=0,f=['','p3','p4','p5','grown'],fl=['Everyone','','','','Grown-ups'];
+  for(i=0;i<a.length;i++)if(a[i].a==='void')vd[a[i].ref]=a[i];
+  h+='<div class="seal'+(c.ok?'':' bad')+'">'+(c.ok?(c.n?'All '+c.n+' entries check out: nothing in the log has been changed.':'Nothing in the log yet.'):'Entry '+(c.bad+1)+' doesn&#8217;t match its seal, so the log was changed outside this page. Everything from there on may not be right.')+'</div>';
+  for(i=0;i<f.length;i++)h+='<button type="button" class="opt'+(L.f===f[i]?' sel':'')+'" data-lf="'+f[i]+'">'+(fl[i]||nm(f[i]))+'</button>';
+  for(i=a.length-1;i>=0&&n<L.n;i--){
+    e=a[i];if(!touches(e,L.f))continue;n++;
+    h+='<div class="row'+(vd[e.id]?' vd':'')+'"><div class="tx">'+say(e)+'<small>'+when(e.t)
+      +(e.sup?' &#183; during '+poss(e.sup)+' supervised session':e.by&&e.by.length&&e.a!=='sup'?' &#183; PIN: '+and(e.by):'')
+      +(vd[e.id]?' &#183; Voided by '+and(vd[e.id].by)+': '+esc(vd[e.id].why||''):'')+'</small></div>'
+      +(CANVOID[e.a]&&!vd[e.id]?'<button type="button" class="btn" data-void="'+e.id+'">Void</button>':'')+'</div>';
+  }
+  if(!n)h+='<p class="none">Nothing here yet.</p>';
+  if(n>=L.n)h+='<button type="button" class="btn" data-more="1">Show older</button>';
+  h+='<p class="hint">Entries can&#8217;t be changed or deleted. A grown-up can void one with a reason, and the void goes in the log too.</p><button type="button" class="btn" data-lback="1">Back</button></div>';
+  $('logv').innerHTML=h;show('logv');
+}
+on($('logv'),'click',function(e){
+  var v=$('logv'),b;
+  if((b=up(e.target,'data-lf',v))){L.f=b.getAttribute('data-lf');L.n=60;return paintLog()}
+  if(up(e.target,'data-more',v)){L.n+=60;return paintLog()}
+  if((b=up(e.target,'data-void',v))){openForm({kind:'void',ref:b.getAttribute('data-void')});return}
+  if(up(e.target,'data-lback',v)){paintMain();show('main')}
+});
+
+/* =====================================================================
+   THIS WEEK: a summary per kid, Monday to Sunday
+   ===================================================================== */
+var wk=new Date();
+function paintWeek(){
+  var o=W.week(wk),st=W.state(),h,i,k,x,end=W.addDays(wk,6);
+  h='<div class="card"><h2>Week of '+dshort(wk)+' to '+dshort(end)+'</h2><button type="button" class="opt" data-wk="-7">&#8592; Week before</button><button type="button" class="opt" data-wk="7">Week after &#8594;</button></div><div class="wk">';
+  for(i=0;i<W.KIDS.length;i++){k=W.KIDS[i];x=o[k];
+    h+='<div class="kid" style="border-top-color:'+esc(W.person(k).color)+'">'+tag(k)
+      +'<p>Credit added: <b>'+(W.sees(k)?M(x.added):'&#8226;&#8226;&#8226;')+'</b>'+(x.gifts?' and <b>'+x.gifts+'</b> '+(x.gifts===1?'present':'presents')+' to open':'')+'<br>Spent on games: <b>'+M(x.spent)+'</b><br>Games asked for: <b>'+x.asked+'</b>'+(x.no?' ('+x.no+' said no)':'')
+      +(W.sees(k)?'<br>Credit now: <b>'+M(st.bal[k])+'</b>':'')+'</p><p>Walks given away: <b>'+x.gave+'</b><br>Walks taken on: <b>'+x.took+'</b><br>IOUs made: owes <b>'+x.owes+'</b>, owed <b>'+x.owed+'</b></p></div>'}
+  h+='</div><button type="button" class="btn" data-wback="1">Back</button>';
+  $('weekv').innerHTML=h;show('weekv');
+}
+on($('weekv'),'click',function(e){var v=$('weekv'),b;
+  if((b=up(e.target,'data-wk',v))){wk=W.addDays(wk,+b.getAttribute('data-wk'));return paintWeek()}
+  if(up(e.target,'data-wback',v)){paintMain();show('main')}});
+
+/* =====================================================================
+   SETTINGS: a grown-up's own PIN opens them; each change is logged
+   ===================================================================== */
+var setBy='';
+var OPTS=[
+  {k:'approve',t:'Who says yes to a game',o:[['one','One grown-up'],['both','Both grown-ups']]},
+  {k:'wrap',t:'New credit comes wrapped as a present',o:[[1,'Yes'],[0,'No']]},
+  {k:'xlock',t:'Presents wrapped in November or December wait for Christmas',o:[[1,'Yes'],[0,'No, open any time']]},
+  {k:'xday',t:'They open on',o:[[25,'Christmas Day'],[24,'Christmas Eve']]},
+  {k:'xhr',t:'From',o:[[5,'5am'],[6,'6am'],[7,'7am'],[8,'8am'],[18,'6pm'],[0,'Midnight']]},
+  {k:'xreveal',t:'Christmas morning show when a kid first signs in',o:[[1,'Yes'],[0,'No, plain unwrap']]},
+  {k:'xwrap',t:'Present wrapper',o:[['both','Kid picks'],['pinata','Pi&#241;ata'],['stocking','Stocking']]},
+  {k:'xtaps',t:'Whacks to burst the pi&#241;ata',o:[[3,'3'],[5,'5'],[8,'8'],[12,'12']]},
+  {k:'xcoin',t:'Each coin is worth',o:[[1,'$1'],[2,'$2'],[5,'$5']]},
+  {k:'xspeed',t:'Coins pour',o:[['slow','Slowly'],['normal','Normal'],['fast','Fast']]},
+  {k:'xsound',t:'Show sounds',o:[[1,'On'],[0,'Off']]},
+  {k:'xsnow',t:'Snow on Home that day',o:[[1,'Yes'],[0,'No']]},
+  {k:'cap',t:'Most for one game',o:[[0,'No limit'],[20,'$20'],[50,'$50'],[100,'$100']]},
+  {k:'steps',t:'The &#8722; and + buttons',o:[['1,5,10','$1 $5 $10'],['5,10,20','$5 $10 $20']]},
+  {k:'quick',t:'Quick amounts when adding',o:[['10,20,50','$10 $20 $50'],['5,10,20','$5 $10 $20'],['20,50,100','$20 $50 $100']]},
+  {k:'ahead',t:'Swap walks up to',o:[[7,'1 week ahead'],[14,'2 weeks'],[28,'4 weeks']]},
+  {k:'owe',t:'Giving a walk away owes one back, to start with',o:[[1,'Yes'],[0,'No']]},
+  {k:'iouBoth',t:'Using an IOU needs both kids&#8217; PINs',o:[[0,'No, just the holder'],[1,'Yes, both']]},
+  {k:'own',t:'Each kid&#8217;s total shows only when they are signed in',o:[[1,'Yes'],[0,'No, everyone sees']]},
+  {k:'home',t:'Show credit on the Home tile',o:[[1,'Yes'],[0,'No']]}
+];
+var TOPTS=[
+  {k:'mins',t:'Supervised session lasts, to start with',o:[[30,'30 min'],[60,'1 hour'],[120,'2 hours'],[240,'4 hours']]},
+  {k:'code',t:'Supervised session uses the party code',o:[[1,'Yes'],[0,'No, just a tap']]},
+  {k:'tries',t:'Wrong PINs before a pause',o:[[3,'3'],[5,'5']]},
+  {k:'wait',t:'Pause after that',o:[[30,'30 seconds'],[60,'1 minute'],[300,'5 minutes']]}
+];
+function cur(S,k){var v=S[k];return v instanceof Array?v.join(','):v}
+function paintSet(){
+  var S=W.sets(),TS=T.sets(),h='<div class="card"><h2>Settings</h2><p class="hint">Opened with '+poss(setBy)+' PIN. Every change goes in the log.</p>',i,j,o;
+  function rows(L,src,pre){for(i=0;i<L.length;i++){o=L[i];h+='<div class="fl">'+o.t+'</div>';for(j=0;j<o.o.length;j++)h+='<button type="button" class="opt'+(String(cur(src,o.k))===String(o.o[j][0])?' sel':'')+'" data-'+pre+'="'+o.k+'" data-v="'+o.o[j][0]+'">'+o.o[j][1]+'</button>'}}
+  rows(OPTS,S,'sk');rows(TOPTS,TS,'tk');
+  h+='<div class="fl">Party code (only works while a supervised session runs)</div><input class="inp" id="party" maxlength="6" inputmode="numeric" aria-label="Party code" value="'+esc(TS.party)+'" style="width:220px"> <button type="button" class="btn go" data-party="1">Save code</button>';
+  h+='<div class="msg" id="smsg"></div><button type="button" class="btn" data-sback="1">Done</button></div>';
+  $('setv').innerHTML=h;show('setv');
+}
+function label(L,k,v){var i,j;for(i=0;i<L.length;i++)if(L[i].k===k)for(j=0;j<L[i].o.length;j++)if(String(L[i].o[j][0])===String(v))return L[i].t.replace(/&#8722;/g,'-').replace(/&#8217;/g,'’')+': '+L[i].o[j][1];return k}
+on($('setv'),'click',function(e){
+  var v=$('setv'),b,k,x,p;
+  if((b=up(e.target,'data-sk',v))){k=b.getAttribute('data-sk');x=b.getAttribute('data-v');
+    W.setSet(k,(k==='steps'||k==='quick')?x.split(',').map(Number):(k==='approve'?x:+x));
+    W.add({a:'set',txt:label(OPTS,k,x)},[setBy]);return paintSet()}
+  if((b=up(e.target,'data-tk',v))){k=b.getAttribute('data-tk');x=+b.getAttribute('data-v');T.setSet(k,x);W.add({a:'set',txt:label(TOPTS,k,x)},[setBy]);return paintSet()}
+  if(up(e.target,'data-party',v)){p=$('party').value.replace(/\D/g,'');if(p.length<3||p.length>6){$('smsg').innerHTML='Use 3 to 6 numbers.';return}
+    T.setSet('party',p);W.add({a:'set',txt:'Party code changed'},[setBy]);$('smsg').innerHTML='Saved. It works only during a supervised session.';return}
+  if(up(e.target,'data-sback',v)){setBy='';paintMain();show('main')}
+});
+on($('setb'),'click',function(){T.askPin(W.GROWN,'Family bank settings',function(pid){setBy=pid;paintSet()})});
+
+/* refresh the wallets when a supervised session starts or ends, and now and then */
+T.hooks.changed=function(){paintMain()};
+setInterval(function(){if(!$('main').hidden&&!$('trpin'))paintMain()},60000);
+paintMain();
+})();
+</script>
+<script>
+/* =====================================================================
+   TYPING PREVIEW: when a text box is in use, a big copy of what you type
+   sits at the top of the screen, so the fridge keyboard can't hide it.
+   The same as the other pages'. Remove this block, its CSS and the #tp HTML.
+   ===================================================================== */
+(function(){
+  var el=null,timer=null,d=document;
+  function $(id){return d.getElementById(id)}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+  function wants(t){if(!t||!t.tagName)return false;var g=t.tagName,ty=(t.getAttribute('type')||'text').toLowerCase();if(g==='TEXTAREA')return true;return g==='INPUT'&&(ty==='text'||ty==='search'||ty==='')}
+  function draw(){
+    var box=$('tpt'),v,at,c=d.createElement('i');if(!el)return;v=el.value||'';
+    at=typeof el.selectionStart==='number'?el.selectionStart:v.length;if(at>v.length)at=v.length;
+    box.innerHTML='';
+    if(v){box.appendChild(d.createTextNode(v.slice(0,at)));box.appendChild(c);box.appendChild(d.createTextNode(v.slice(at)));box.className=''}
+    else{box.appendChild(c);box.appendChild(d.createTextNode(el.getAttribute('placeholder')||'Start typing'));box.className='empty'}
+  }
+  function show(t){el=t;$('tpl').innerHTML=esc(t.getAttribute('aria-label')||t.getAttribute('placeholder')||'Typing').replace(/&amp;#8217;/g,'&#8217;');draw();$('tp').hidden=false;
+    clearInterval(timer);timer=setInterval(function(){if(d.activeElement!==el)hide();else draw()},400)}
+  function hide(){clearInterval(timer);timer=null;el=null;$('tp').hidden=true}
+  function inn(e){var t=e.target;if(wants(t)&&el!==t)show(t)}
+  function out(e){if(e.target===el)setTimeout(function(){if(d.activeElement!==el)hide()},50)}
+  d.addEventListener('focus',inn,true);d.addEventListener('focusin',inn,false);
+  d.addEventListener('blur',out,true);d.addEventListener('focusout',out,false);
+  function typed(e){if(e.target===el)draw()}
+  d.addEventListener('input',typed,false);d.addEventListener('keyup',typed,false);
+  $('tp').addEventListener('mousedown',function(e){e.preventDefault()},false);
+  $('tp').addEventListener('click',function(){var t=el;hide();if(t&&t.blur)t.blur()},false);
+})();
+</script>
+<script>
+/* =====================================================================
+   TAP SCROLL: the fridge doesn't pass on swipes, so two round buttons at
+   the bottom right move the page when it is taller than the screen.
+   Remove this script block and the TAP SCROLL CSS block to take it away.
+   ===================================================================== */
+(function(){
+  'use strict';
+  var pb=null;
+  function top(){return window.pageYOffset||document.documentElement.scrollTop||document.body.scrollTop||0}
+  function check(){
+    var h=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight),v=window.innerHeight,t=top(),j;
+    if(!pb){pb=document.createElement('div');pb.id='tspage';pb.innerHTML='<button type="button" data-tp="-1" aria-label="Page up">&#9650;</button><button type="button" data-tp="1" aria-label="Page down">&#9660;</button>';document.body.appendChild(pb)}
+    pb.hidden=!(h>v+8);j=pb.getElementsByTagName('button');j[0].disabled=t<4;j[1].disabled=t+v>=h-4;
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target;while(b&&b.nodeType===1&&!b.getAttribute('data-tp'))b=b.parentNode;
+    if(!b||b.nodeType!==1)return;window.scrollBy(0,Math.round(window.innerHeight*0.7)*(+b.getAttribute('data-tp')));setTimeout(check,350);
+  },false);
+  window.addEventListener('resize',check,false);window.addEventListener('scroll',check,false);
+  setInterval(check,1500);setTimeout(check,300);
+})();
+</script>
+<script>
+/* FRESH PAGE: if this page has sat open on the fridge for over 30 minutes
+   and nobody has tapped it for 5, it quietly reloads, so the fridge always
+   runs the newest version (an old copy left open is how a present got
+   opened before Christmas). Settings: OLD and IDLE below, in minutes.
+   To remove: delete this script block. */
+(function(){
+  var OLD=30,IDLE=5,born=new Date().getTime(),last=born;
+  function busy(){var i,ids=['gift'],o;for(i=0;i<ids.length;i++){o=document.getElementById(ids[i]);if(o&&!o.hidden&&o.innerHTML)return true}return false}
+  document.addEventListener('click',function(){last=new Date().getTime()},true);
+  setInterval(function(){var n=new Date().getTime();if(n-born>OLD*60000&&n-last>IDLE*60000&&!busy())location.reload()},60000);
+})();
+</script>
+<script src="xmas.js?v=4"></script>
+<script src="pad.js?v=2"></script>
+</body>
+</html>
