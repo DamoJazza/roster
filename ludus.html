@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>The lost Roman game</title>
+<!--
+  THE LOST ROMAN GAME (Ludus Coriovalli, "the Coriovallum game").
+  Two players on one screen, or one against the fridge. Four hunters try to
+  trap two prey on the lines of a worn stone from Roman Heerlen.
+
+  SOURCES, checked 27 December 2026:
+  - Rules, board and starting places: "Play like a Roman", the sheet from
+    Maastricht University, Leiden University, Het Romeins Museum and
+    Restaura (February 2026).
+  - What is known and what is a best guess: W. Crist and others, "Ludus
+    Coriovalli", Antiquity 100 (409), 2026, doi 10.15184/aqy.2025.10264
+    (open access, CC BY 4.0). The board is their "board 6".
+  OUR OWN ADDITIONS, all adjustable in Settings: the move limit (so the prey
+  can win), hints, choosing who moves first and where the prey start (the
+  paper says these are easy to vary), and playing against the fridge.
+
+  ludus-data.js holds every position, worked out by tools/ludus-solve.js. It
+  only loads when hints or the fridge are used.
+  Taps only. ES5 for the 2016 fridge. Settings are kept on this screen in
+  'family-ludus'; nothing else is saved.
+  Blocks: MAIN VOLUME, HELPERS, SETTINGS, SOUND, PLAYERS, BOARD, FRIDGE
+  PLAYER, PLAY, END, MENU, TAP SCROLL.
+  To remove: delete this page, ludus-data.js, tools/ludus-solve.js and the
+  LINK: Lost Roman game block in games.html.
+-->
+<style>
+[hidden]{display:none!important}
+*{-webkit-box-sizing:border-box;box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{background-color:#b8763a}
+.wrap .art{width:36%;margin:0 auto 16px}
+body{background:#4a2311;background:-webkit-linear-gradient(160deg,#4a2311 0%,#8a4b22 60%,#b8763a 100%);background:linear-gradient(160deg,#4a2311 0%,#8a4b22 60%,#b8763a 100%);color:#1d2633;font-family:"SamsungOne","Samsung Sans",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:22px;font-weight:600;min-height:100vh}
+button,a{font-family:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+#top{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:12px}
+#top h1{margin:0 0 0 14px;font-size:38px;font-weight:900;color:#ffffff;-webkit-flex:1;flex:1}
+.hb{display:inline-block;background:#ffffff;border:0;color:#4a2311;border-radius:16px;min-height:60px;padding:14px 20px;font-weight:900;font-size:22px;text-decoration:none;margin-right:8px}
+.card{background:#ffffff;border-radius:28px;box-shadow:0 10px 28px rgba(0,0,0,.3);padding:20px 22px;margin:0 0 16px}
+.card h2{margin:0 0 8px;font-size:32px;font-weight:900}
+.card h3{margin:16px 0 4px;font-size:24px;font-weight:900;color:#4a2311}
+.card p{margin:6px 0;line-height:1.38}
+.card ol,.card ul{margin:6px 0;padding-left:1.4em}.card li{margin:6px 0;line-height:1.35}
+.hint{font-size:18px;color:#56616d}
+.btn{display:inline-block;border:3px solid #ecd9c3;border-radius:18px;min-height:64px;padding:10px 20px;margin:6px 8px 6px 0;font-size:24px;font-weight:900;line-height:1.2;background:#fbf3ea;color:#4a2311}
+.btn:active,.big:active,.mode:active{-webkit-transform:scale(.97);transform:scale(.97)}
+.btn.go{background:#a8481a;border-color:#a8481a;color:#ffffff}
+.btn.sel{background:#4a2311;border-color:#4a2311;color:#ffffff}
+.btn[disabled]{opacity:.4}
+.big{display:block;width:100%;min-height:90px;margin:12px 0 0;border:0;border-radius:24px;background:#a8481a;color:#ffffff;font-size:34px;font-weight:900;line-height:1.2;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.mode{display:block;width:100%;text-align:left;border:0;border-top:12px solid #a8481a;border-radius:28px;background:#ffffff;padding:20px 22px;margin:0 0 16px;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+.mode b{display:block;font-size:34px;font-weight:900;color:#4a2311}
+.mode span{display:block;font-size:20px;color:#4b5664;margin-top:4px;line-height:1.3}
+.srow{margin:12px 0}.srow .lbl{display:block;font-weight:900;margin-bottom:2px}
+.src{font-size:16px;color:#56616d}
+.turn{border-radius:24px;padding:14px 20px;margin:0 0 12px;color:#ffffff;font-size:30px;font-weight:900;line-height:1.2}
+.turn span{display:block;font-size:20px;font-weight:700;margin-top:2px}
+.tag{display:inline-block;padding:4px 14px;border-radius:999px;background:#fbf3ea;border:2px solid #ecd9c3;color:#4a2311;font-size:18px;font-weight:900}
+.row2{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+html.fit body{font-size:28px}
+html.fit #top h1{font-size:50px}
+html.fit .hb{font-size:28px;min-height:76px}
+html.fit .card h2{font-size:42px}html.fit .card h3{font-size:32px}
+html.fit .hint{font-size:24px}html.fit .src{font-size:21px}html.fit .tag{font-size:24px}
+html.fit .btn{font-size:30px;min-height:84px}
+html.fit .big{min-height:116px;font-size:42px}
+html.fit .mode b{font-size:46px}html.fit .mode span{font-size:27px}
+html.fit .turn{font-size:42px}html.fit .turn span{font-size:27px}
+/* ===== TAP SCROLL: arrow buttons for a page taller than the screen (the fridge doesn't pass on swipes). Remove with its script block. ===== */
+#tspage{position:fixed;right:.4em;bottom:.6em;z-index:15;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
+#tspage button{width:2.9em;height:2.9em;margin-top:.35em;border-radius:50%;background:#233142;background:rgba(35,49,66,.82);color:#ffffff;font-size:1.15em;border:2px solid #ffffff;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#tspage button[disabled]{opacity:.3}
+.bd{display:block;width:100%}
+#bd{margin:0 auto}
+.stonebox{background:#e7dfd0;border-radius:28px;box-shadow:0 10px 28px rgba(0,0,0,.35);padding:10px;margin:0 0 12px}
+.ln{stroke:#5b4a3a;stroke-width:9;stroke-linecap:round}
+.lh{stroke:#fffdf7;stroke-width:8;stroke-linecap:round}
+.pt{fill:#7a6650}
+.hit{fill:#000000;fill-opacity:0;cursor:pointer}
+.ok{fill:#2e7d32;fill-opacity:.25;stroke:#2e7d32;stroke-width:7}
+.hintr{fill:none;stroke:#ff6f00;stroke-width:9}
+.selr{fill:none;stroke:#2e7d32;stroke-width:9}
+.shad{fill:#000000;fill-opacity:.25}
+.gh{fill:#17315c;stroke:#0b1a33;stroke-width:4}.gp{fill:#f2a71b;stroke:#8a5a00;stroke-width:4}
+.shine{fill:#ffffff;fill-opacity:.45}
+.eye{fill:#3b2600}
+.x{stroke:#c62828;stroke-width:9;stroke-linecap:round}
+.gem{display:inline-block;width:.9em;height:.9em;border-radius:50%;vertical-align:-.08em;margin-right:.3em;border:3px solid #ffffff}
+.gem.h{background:#17315c}.gem.p{background:#f2a71b}
+.tbl{width:100%;border-collapse:collapse;font-size:1.1em}.tbl td{padding:10px 6px;border-top:2px solid #ecd9c3}.tbl td:last-child{text-align:right;font-weight:900}
+.know{border-left:10px solid #2e7d32;background:#eef6ee;border-radius:14px;padding:8px 16px;margin:10px 0}
+.know.g{border-left-color:#ef6c00;background:#fff4e6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="top"><a class="hb" href="./">Home</a><a class="hb" href="games.html">Games</a><h1>Lost Roman game</h1></div>
+
+  <div id="menu">
+    <div class="stonebox art" id="art" aria-hidden="true"></div>
+    <button type="button" class="mode" data-go="two"><b>Two players</b><span>One of you hunts with four pieces, the other hides with two. Then swap.</span></button>
+    <button type="button" class="mode" data-go="one"><b>Play the fridge</b><span>You hunt first, then the fridge hunts you.</span></button>
+    <button type="button" class="mode" data-go="how"><b>How to play</b><span>The rules in five short steps.</span></button>
+    <button type="button" class="mode" data-go="story"><b>The stone&#8217;s story</b><span>What&#8217;s known, and what&#8217;s a best guess.</span></button>
+    <div class="card"><h2>Settings</h2><div id="sets"></div><p class="hint">Saved on this screen.</p></div>
+  </div>
+
+  <div id="setup" hidden></div>
+
+  <div id="play" hidden>
+    <div class="turn" id="turn"></div>
+    <div class="stonebox"><div id="bd"></div></div>
+    <div class="card"><p id="say"></p>
+      <button type="button" class="btn" id="undo">Undo</button><button type="button" class="btn" id="hint">Show me a good move</button><button type="button" class="btn" id="stop">Stop game</button></div>
+  </div>
+
+  <div id="done" hidden><div class="card" id="donec"></div></div>
+
+  <div id="how" hidden>
+    <div class="card"><h2>How to play</h2>
+      <ol>
+        <li><b>Hunter:</b> four dark pieces. The hunter goes first.</li>
+        <li><b>Prey:</b> two gold pieces, hiding at the far end.</li>
+        <li><b>Moving:</b> take turns to slide one piece along a line to the next empty spot. No jumping.</li>
+        <li><b>Trapped:</b> a piece is trapped when it can&#8217;t move. The hunt ends when both prey are trapped.</li>
+        <li><b>Swap:</b> count the hunter&#8217;s moves, then swap jobs. Whoever traps the prey in fewer moves wins.</li>
+      </ol>
+      <p class="hint">Our own extra rule: if the hunter runs out of moves, the prey escape. You can change the limit in Settings.</p>
+      <h3>A tip for each side</h3>
+      <p><b>Hunters:</b> move together. A piece left behind leaves a gap.</p>
+      <p><b>Prey:</b> the corners are dangerous. Keep near the middle line, where there are more ways out.</p>
+      <button type="button" class="big" data-go="menu">Got it</button>
+    </div>
+  </div>
+
+  <div id="story" hidden>
+    <div class="card"><h2>The stone&#8217;s story</h2>
+      <p>This board is scratched into a small stone in a museum in Heerlen, in the Netherlands. In Roman times the town was called Coriovallum.</p>
+      <p>Nobody wrote the rules down. So researchers had two computer players try 130 versions of a game on the stone&#8217;s lines, and checked which ones would wear it down in the same places.</p>
+      <div class="know"><b>Known</b><p>The stone is limestone from France, about 21 cm long. It is worn smooth along its lines, as if hard pieces had been pushed along them.</p></div>
+      <div class="know g"><b>Best guess</b><p>That it is a game at all is &#8220;most likely&#8221;, the researchers say, but not certain. It was probably carved between about AD 250 and 476.</p><p>Nine versions fitted the wear, and all were games about trapping. Seven had four pieces against two, like this one.</p><p>The stone&#8217;s lines can be read as six different boards. This is the one the researchers think most likely.</p></div>
+      <div class="know g"><b>Worked out for this page</b><p>There are 90,090 positions, so we checked them all. If nobody makes a mistake, the hunter always wins, in 20 moves.</p></div>
+      <p class="src">Rules and board: &#8220;Play like a Roman&#8221;, Maastricht University, Leiden University, Het Romeins Museum and Restaura, 2026. Research: Crist and others, &#8220;Ludus Coriovalli&#8221;, Antiquity, February 2026, doi 10.15184/aqy.2025.10264 (CC BY 4.0).</p>
+      <button type="button" class="big" data-go="menu">Back</button>
+    </div>
+  </div>
+</div>
+<script>
+/* =====================================================================
+   MAIN VOLUME AND MICROPHONE (the same block on every fridge page)
+   One volume for every sound the pages make: games, Backwards talk,
+   Read aloud and the sound checks. It is kept on this screen in
+   'family-volume' (0 to 100 in steps of 10; 0 means sound off), and the
+   loudness is squared, so each step is easy to hear. Ted's walk alarm keeps
+   its own volume, so turning the games down doesn't quiet it.
+   'family-mic' is the microphone switch: 'on' lets Backwards talk ask for
+   the microphone; anything else (including never set) keeps it off.
+   Both are changed under Edit on the roster page; volume also on Home.
+   To remove: delete this block. Pages then play at full volume and treat
+   the microphone as switched off.
+   ===================================================================== */
+var FamSound={
+  KV:'family-volume',KM:'family-mic',DEF:70,
+  vol:function(){var v=this.DEF,s;try{s=localStorage.getItem(this.KV);if(s!==null&&s!==''&&!isNaN(+s))v=Math.max(0,Math.min(100,Math.round(+s/10)*10))}catch(e){}return v},
+  setVol:function(v){v=Math.max(0,Math.min(100,Math.round(v/10)*10));try{localStorage.setItem(this.KV,String(v))}catch(e){}return v},
+  step:function(d){return this.setVol(this.vol()+d*10)},
+  level:function(){var v=this.vol()/100;return v*v},
+  label:function(){var v=this.vol();return v?v+'%':'Sound off'},
+  micOn:function(){try{return localStorage.getItem(this.KM)==='on'}catch(e){return false}},
+  setMic:function(v){try{localStorage.setItem(this.KM,v?'on':'off')}catch(e){}}
+};
+</script>
+<script src="family.js?v=7"></script>
+<script src="hub.js?v=2"></script>
+<script>window.EventIdeas=["Take Ted for a walk","Throw the ball for Ted"];</script>
+<script src="event.js?v=2"></script>
+<script src="fit.js?v=3"></script>
+<script>
+(function(){
+'use strict';
+var VIEWS=['menu','setup','play','done','how','story'],IDLE_MIN=10;
+/* =====================================================================
+   HELPERS
+   ===================================================================== */
+function $(id){return document.getElementById(id)}
+function on(el,ev,fn){if(el)el.addEventListener(ev,fn,false)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function up(el,attr,stop){while(el&&el!==stop&&el.nodeType===1){if(el.getAttribute(attr)!==null)return el;el=el.parentNode}return null}
+function now(){return new Date().getTime()}
+function load(k,d){try{var o=JSON.parse(localStorage.getItem(k)||'null');return o===null?d:o}catch(e){return d}}
+function keep(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function fit(){
+  var w=window.innerWidth,h=window.innerHeight,f=h>w*1.2&&w>=700,z=f?Math.max(0.8,Math.min(2.4,w/1080)):1;
+  document.documentElement.className=f?'fit':'';document.body.style.zoom=f?String(z):'';
+}
+fit();on(window,'resize',fit);
+function show(v){for(var i=0;i<VIEWS.length;i++)$(VIEWS[i]).hidden=VIEWS[i]!==v;window.scrollTo(0,0)}
+/* nobody has touched the screen for a while: go back to Home */
+var lastT=now();
+(function(){var ev=['touchstart','mousedown','keydown'],i;for(i=0;i<ev.length;i++)document.addEventListener(ev[i],function(){lastT=now()},true)})();
+setInterval(function(){if(now()-lastT>=IDLE_MIN*60000)location.href='./'},15000);
+
+/* =====================================================================
+   SETTINGS ('family-ludus' on this screen)
+     lim    hunter moves before the prey escape (0 = no limit)
+     first  who moves first: 'h' hunter (the researchers' sheet) or 'p' prey
+     start  where the prey begin: 'c' the far corners (the sheet) or 'm'
+            the two spots between them
+     lv     the fridge's level: 0 follow the player's skill age, 1 to 3
+     hints  the Show me a good move button
+     sound  soft sounds
+   ===================================================================== */
+var SK='family-ludus',DEF={lim:40,first:'h',start:'c',lv:0,hints:true,sound:true};
+var S=(function(){var o=load(SK,{}),k,r={};for(k in DEF)r[k]=o[k]!==undefined?o[k]:DEF[k];return r})();
+var SETS=[
+  {k:'lim',t:'The prey escape after',v:[[30,'30 moves'],[40,'40 moves'],[60,'60 moves'],[0,'Never']]},
+  {k:'first',t:'Who moves first?',v:[['h','The hunter'],['p','The prey']]},
+  {k:'start',t:'Where do the prey start?',v:[['c','Far corners'],['m','Middle of the far side']]},
+  {k:'lv',t:'How well does the fridge play?',v:[[0,'Match me'],[1,'Gentle'],[2,'Fair'],[3,'Sharp']],h:'Match me goes by the skill age of whoever is signed in.'},
+  {k:'hints',t:'Show me a good move',v:[[true,'On'],[false,'Off']]},
+  {k:'sound',t:'Sounds',v:[[true,'On'],[false,'Off']]}
+];
+function keepS(){keep(SK,S)}
+function setRow(o){
+  var h='<div class="srow"><span class="lbl">'+o.t+'</span>',i;
+  for(i=0;i<o.v.length;i++)h+='<button type="button" class="btn'+(S[o.k]===o.v[i][0]?' sel':'')+'" data-set="'+o.k+'" data-v="'+i+'">'+o.v[i][1]+'</button>';
+  return h+(o.h?'<div class="hint">'+o.h+'</div>':'')+'</div>';
+}
+function drawSets(){var h='',i;for(i=0;i<SETS.length;i++)h+=setRow(SETS[i]);$('sets').innerHTML=h}
+on($('sets'),'click',function(e){
+  var b=up(e.target,'data-set',$('sets')),i,k;if(!b)return;k=b.getAttribute('data-set');
+  for(i=0;i<SETS.length;i++)if(SETS[i].k===k)S[k]=SETS[i].v[+b.getAttribute('data-v')][0];
+  keepS();drawSets();if(window.onSets)window.onSets(k);
+});
+/* =====================================================================
+   SOUND: short, soft notes at the main volume.
+   ===================================================================== */
+var AC=window.AudioContext||window.webkitAudioContext,ac=null;
+function tone(f,secs,vol,wait){
+  var v=(window.FamSound?FamSound.level():1)*(vol||0.4),t,o,g;if(!S.sound||!AC||!v)return;
+  try{if(!ac)ac=new AC();if(ac.state==='suspended'&&ac.resume)ac.resume();
+    t=ac.currentTime+(wait||0);o=ac.createOscillator();g=ac.createGain?ac.createGain():ac.createGainNode();
+    o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.linearRampToValueAtTime(0.0001,t+secs);
+    o.connect(g);g.connect(ac.destination);if(o.start){o.start(t);o.stop(t+secs+0.05)}else{o.noteOn(t);o.noteOff(t+secs+0.05)}}catch(e){}
+}
+function tune(a){for(var i=0;i<a.length;i++)tone(a[i],0.28,0.35,i*0.13)}
+var vs=false;
+/* =====================================================================
+   PLAYERS: names and colours come from the home page ('family-who') on
+   this screen. Nothing about the family is written in this file.
+   ===================================================================== */
+function people(){var d=load('family-who',{}),p=d.people||{},r=[],k;for(k in p)if(p.hasOwnProperty(k)&&p[k]&&p[k].name)r.push(p[k].name);return r}
+function signedIn(){var o=load('family-who-now',null);return o&&o.id&&o.until>now()?(o.guest?'Guest':o.name):''}
+var who=['',''];
+function nm(i){return who[i]||(i===1&&vs?'The fridge':'Player '+(i+1))}
+function chips(i){
+  var L=people(),h='<div class="srow"><span class="lbl">'+(i?'Second player':vs?'Who&#8217;s playing?':'First player')+'</span>',k,n;
+  L.unshift('');
+  for(k=0;k<L.length;k++){n=L[k];if(n&&n===who[1-i])continue;
+    h+='<button type="button" class="btn'+(who[i]===n?' sel':'')+'" data-who="'+i+'" data-n="'+esc(n)+'">'+(n?esc(n):'Player '+(i+1))+'</button>'}
+  return h+'</div>';
+}
+if(window.Skill&&Skill.name)Skill.name('ludus','Lost Roman game');
+
+/* =====================================================================
+   BOARD: 14 spots, set out like the researchers' print-out. The hunters
+   start along the bottom, the prey at the top.
+   ===================================================================== */
+var XY=[[70,70],[262,70],[358,70],[550,70],[70,255],[550,255],[70,440],[550,440],[70,625],[550,625],[70,810],[262,810],[358,810],[550,810]];
+var E=[[0,1],[1,2],[2,3],[0,4],[4,6],[6,8],[8,10],[3,5],[5,7],[7,9],[9,13],[10,11],[11,12],[12,13],[1,4],[2,5],[8,11],[9,12],[6,7]];
+var N=[],g=null,sel=-1,hintM=null,busy=false,gen=0;
+(function(){var i;for(i=0;i<14;i++)N.push([]);for(i=0;i<E.length;i++){N[E[i][0]].push(E[i][1]);N[E[i][1]].push(E[i][0])}})();
+function has(a,x){for(var i=0;i<a.length;i++)if(a[i]===x)return true;return false}
+function steps(st,n){var r=[],i;for(i=0;i<N[n].length;i++)if(!has(st.h,N[n][i])&&!has(st.p,N[n][i]))r.push(N[n][i]);return r}
+function moves(st){var a=st.t?st.p:st.h,r=[],i,j,m;for(i=0;i<a.length;i++){m=steps(st,a[i]);for(j=0;j<m.length;j++)r.push([a[i],m[j]])}return r}
+function trapped(st){return !steps(st,st.p[0]).length&&!steps(st,st.p[1]).length}
+function moved(st,m){var o={h:st.h.slice(0),p:st.p.slice(0),t:1-st.t},a=st.t?o.p:o.h,i;for(i=0;i<a.length;i++)if(a[i]===m[0])a[i]=m[1];return o}
+function piece(n,kind,x,y,stuck){
+  var h='<circle class="shad" cx="'+(x+3)+'" cy="'+(y+6)+'" r="38"/><circle class="'+(kind?'gp':'gh')+'" cx="'+x+'" cy="'+y+'" r="37"/><ellipse class="shine" cx="'+(x-11)+'" cy="'+(y-15)+'" rx="13" ry="8"/>';
+  if(kind)h+=stuck?'<path class="x" d="M'+(x-13)+' '+(y-9)+'l26 26M'+(x+13)+' '+(y-9)+'l-26 26"/>':'<circle class="eye" cx="'+(x-9)+'" cy="'+(y+6)+'" r="5"/><circle class="eye" cx="'+(x+9)+'" cy="'+(y+6)+'" r="5"/>';
+  return h;
+}
+/* slide: {from,to,f} draws that piece part way along its line */
+function svg(st,slide){
+  var h='<svg class="bd" viewBox="0 0 620 880" xmlns="http://www.w3.org/2000/svg">',i,a,b,k,L,x,y,n,ok=sel>-1?steps(st,sel):[];
+  for(k=0;k<2;k++)for(i=0;i<E.length;i++){a=XY[E[i][0]];b=XY[E[i][1]];h+='<line class="'+(k?'ln':'lh')+'" x1="'+(a[0]+(k?0:4))+'" y1="'+(a[1]+(k?0:5))+'" x2="'+(b[0]+(k?0:4))+'" y2="'+(b[1]+(k?0:5))+'"/>'}
+  for(i=0;i<14;i++)h+='<circle class="pt" cx="'+XY[i][0]+'" cy="'+XY[i][1]+'" r="15"/>';
+  for(i=0;i<ok.length;i++)h+='<circle class="ok" cx="'+XY[ok[i]][0]+'" cy="'+XY[ok[i]][1]+'" r="38"/>';
+  for(k=0;k<2;k++){L=k?st.p:st.h;for(i=0;i<L.length;i++){n=L[i];x=XY[n][0];y=XY[n][1];
+    if(slide&&slide.from===n){x+=(XY[slide.to][0]-x)*slide.f;y+=(XY[slide.to][1]-y)*slide.f}
+    h+=piece(n,k,Math.round(x),Math.round(y),k&&!slide&&!steps(st,n).length)}}
+  if(sel>-1)h+='<circle class="selr" cx="'+XY[sel][0]+'" cy="'+XY[sel][1]+'" r="45"/>';
+  if(hintM)h+='<circle class="hintr" cx="'+XY[hintM[0]][0]+'" cy="'+XY[hintM[0]][1]+'" r="45"/><circle class="hintr" stroke-dasharray="14 10" cx="'+XY[hintM[1]][0]+'" cy="'+XY[hintM[1]][1]+'" r="42"/>';
+  for(i=0;i<14;i++)h+='<circle class="hit" data-n="'+i+'" cx="'+XY[i][0]+'" cy="'+XY[i][1]+'" r="'+(i===1||i===2||i===11||i===12?47:66)+'"/>';
+  return h+'</svg>';
+}
+
+/* =====================================================================
+   FRIDGE PLAYER and HINTS: looks each position up in ludus-data.js.
+   Sharp never slips. Fair slips now and then, Gentle often.
+   ===================================================================== */
+var hi=null,pi=null;
+function pc(x){var c=0;while(x){x&=x-1;c++}return c}
+function needTable(fn){
+  if(window.LUDUS_TABLE){fn(true);return}
+  var s=document.createElement('script');s.src='ludus-data.js?v=1';s.onload=function(){fn(!!window.LUDUS_TABLE)};s.onerror=function(){fn(false)};document.body.appendChild(s);
+}
+function mask(a){var m=0,i;for(i=0;i<a.length;i++)m|=1<<a[i];return m}
+/* the table lists hunter-to-move first, then hunters by mask, then prey by mask, leaving out overlaps */
+function value(st){
+  var h=mask(st.h),p=mask(st.p),i,n=0,q,c;
+  if(!hi){hi={};pi=[];for(i=0;i<16384;i++){c=pc(i);if(c===4)hi[i]=n++;else if(c===2)pi.push(i)}}
+  for(i=0,q=0;i<pi.length&&pi[i]!==p;i++)if(!(pi[i]&h))q++;
+  return LUDUS_TABLE.charCodeAt((st.t?45045:0)+hi[h]*45+q)-65;
+}
+function best(st,slip){
+  var m=moves(st),i,v,r=[],b=null;if(!m.length)return null;
+  if(!window.LUDUS_TABLE||Math.random()<slip)return pick(m);
+  for(i=0;i<m.length;i++){v=value(moved(st,m[i]));if(st.t)v=-v;if(b===null||v<b){b=v;r=[m[i]]}else if(v===b)r.push(m[i])}
+  return pick(r);
+}
+function level(){return S.lv||(window.Skill&&Skill.band?Skill.band('ludus',3):2)}
+function slip(){return [0,0.5,0.2,0][level()]}
+
+/* =====================================================================
+   PLAY: a match is two hunts, with the jobs swapped in between.
+   ===================================================================== */
+var M=null;   /* the match: hunter of hunt 1, which hunt, the results */
+function start(){
+  M={h1:0,n:0,res:[null,null],hinted:[0,0]};hunt();
+}
+function hunter(){return M.n?1-M.h1:M.h1}
+function mover(){return g.t?1-hunter():hunter()}
+function hunt(){
+  gen++;g={h:[10,11,12,13],p:S.start==='m'?[1,2]:[0,3],t:S.first==='p'?1:0};
+  g.c=0;g.past=[];sel=-1;hintM=null;busy=false;
+  show('play');draw();next();
+}
+/* the board is as big as fits above the buttons without scrolling */
+function size(){var z=parseFloat(document.body.style.zoom)||1,h=window.innerHeight/z-(z!==1||/fit/.test(document.documentElement.className)?585:480);$('bd').style.maxWidth=Math.round(Math.max(330,Math.min(760,h*620/880)))+'px'}
+function draw(slide){size();$('bd').innerHTML=svg(g,slide)}
+function info(){
+  var m=mover(),hu=!g.t,left=S.lim?S.lim-g.c:0,mine=!(vs&&m===1);
+  $('turn').style.background=hu?'#2a4f8f':'#a15c00';
+  $('turn').innerHTML='<i class="gem '+(hu?'h':'p')+'"></i>'+(mine?esc(nm(m))+(hu?', hunt!':', hide!'):'The fridge is thinking')
+    +'<span>Hunt '+(M.n+1)+' of 2. '+esc(nm(hunter()))+' has made '+g.c+(g.c===1?' move':' moves')+(S.lim?', '+left+' left':'')+'.</span>';
+  $('say').innerHTML=!mine?'Wait for the fridge.':sel>-1?'Now tap a green spot.':'Tap one of your '+(hu?'dark':'gold')+' pieces.';
+  $('undo').disabled=!g.past.length||busy;$('hint').hidden=!S.hints;$('hint').disabled=busy||!mine;
+}
+function next(){
+  var id=gen;
+  if(trapped(g)){finish(true);return}
+  if(S.lim&&g.c>=S.lim&&!g.t){finish(false);return}
+  /* a hunter with nowhere to go passes the turn (this is very rare) */
+  if(!moves(g).length){g.t=1-g.t}
+  if(vs&&mover()===1){busy=true;info();needTable(function(){setTimeout(function(){if(id===gen&&g)go(best(g,slip()))},650)});return}
+  busy=false;info();
+}
+function go(m){
+  var id=gen,f=0,t0=now();if(!m){busy=false;next();return}
+  busy=true;sel=-1;hintM=null;info();tone(g.t?392:262,0.16,0.35);
+  (function tick(){
+    if(id!==gen)return;f=Math.min(1,(now()-t0)/240);
+    if(f<1){draw({from:m[0],to:m[1],f:f});setTimeout(tick,30);return}
+    var was=g,o=moved(g,m);o.past=was.past.concat([{h:was.h,p:was.p,t:was.t,c:was.c}]);o.c=was.c+(was.t?0:1);
+    g=o;busy=false;draw();next();
+  })();
+}
+on($('bd'),'click',function(e){
+  var b=up(e.target,'data-n',$('bd')),n,a;if(!b||busy||!g)return;n=+b.getAttribute('data-n');a=g.t?g.p:g.h;
+  if(has(a,n)){if(!steps(g,n).length){$('say').innerHTML='That piece can&#8217;t move. Try another one.';return}sel=sel===n?-1:n;hintM=null;draw();info();return}
+  if(sel>-1&&has(steps(g,sel),n)){go([sel,n]);return}
+  if(sel>-1)$('say').innerHTML='Slide along a line to a green spot.';
+});
+on($('undo'),'click',function(){
+  var o;if(busy||!g.past.length)return;
+  /* against the fridge, take back its move as well as yours */
+  do{o=g.past[g.past.length-1];o={h:o.h,p:o.p,t:o.t,c:o.c,past:g.past.slice(0,-1)};g=o}while(vs&&mover()===1&&g.past.length);
+  sel=-1;hintM=null;draw();next();
+});
+on($('hint'),'click',function(){
+  if(busy)return;var id=gen;
+  needTable(function(ok){if(id!==gen||busy)return;if(!ok){$('say').innerHTML='Hints need the internet the first time. Try again in a moment.';return}
+    hintM=best(g,0);sel=-1;M.hinted[M.n]++;draw();$('say').innerHTML='Try moving the ringed piece to the dotted ring.'});
+});
+on($('stop'),'click',function(){gen++;show('menu')});
+
+/* =====================================================================
+   END of a hunt, and of the match
+   ===================================================================== */
+function row(i){var r=M.res[i],who1=i?1-M.h1:M.h1;return '<tr><td>'+esc(nm(who1))+' hunting</td><td>'+(r===null?'to come':r?r+' moves':'they escaped')+'</td></tr>'}
+function finish(got){
+  var id=gen,h,a,b,w,hu=hunter();busy=true;info();M.res[M.n]=got?g.c:0;
+  $('turn').innerHTML=got?'Both trapped!<span>'+esc(nm(hu))+' did it in '+g.c+' moves.</span>':'The prey escaped!<span>'+esc(nm(1-hu))+' lasted all '+S.lim+' moves.</span>';
+  $('say').innerHTML='';tune(got?[330,392,523]:[523,440,392]);
+  setTimeout(function(){
+    if(id!==gen)return;
+    h='<h2>'+(got?esc(nm(hu))+' trapped them in '+g.c+' moves':esc(nm(1-hu))+' got away')+'</h2><table class="tbl">'+row(0)+row(1)+'</table>';
+    if(!M.n){
+      h+='<p>Now swap jobs. '+(vs?'The fridge hunts and you hide.':esc(nm(1-hu))+' hunts and '+esc(nm(hu))+' hides.')+'</p><button type="button" class="big" data-end="swap">Swap and play</button>';
+    }else{
+      a=M.res[0]||9999;b=M.res[1]||9999;w=a===b?-1:a<b?M.h1:1-M.h1;
+      h='<h2>'+(w<0?'It&#8217;s a draw. Play again!':(vs?(w?'The fridge wins this time':'You beat the fridge!'):esc(nm(w))+' wins!'))+'</h2><table class="tbl">'+row(0)+row(1)+'</table>';
+      if(M.hinted[0]+M.hinted[1])h+='<p class="hint">Hints used: '+(M.hinted[0]+M.hinted[1])+'.</p>';
+      h+='<p class="hint">With no mistakes on either side, a hunt takes 20 moves.</p><button type="button" class="big" data-end="again">Play again</button>';
+      if(vs&&w>-1&&window.Skill&&!M.hinted[0]&&!M.hinted[1]&&!S.lv)Skill.result('ludus',w===0);
+      if(w>-1&&!(vs&&w))tune([523,659,784,1047]);
+    }
+    $('donec').innerHTML=h+'<button type="button" class="btn" data-end="menu">Menu</button>';show('done');
+  },1700);
+}
+on($('done'),'click',function(e){
+  var b=up(e.target,'data-end',$('done')),a;if(!b)return;a=b.getAttribute('data-end');
+  if(a==='swap'){M.n=1;hunt()}else if(a==='again'){start();}else show('menu');
+});
+
+/* =====================================================================
+   MENU and SETUP
+   ===================================================================== */
+function setup(){
+  $('setup').innerHTML='<div class="card"><h2>'+(vs?'You against the fridge':'Who&#8217;s playing?')+'</h2>'+chips(0)+(vs?'':chips(1))
+    +'<p class="hint">'+(vs?'You hunt first.':'The first player hunts first.')+' Then you swap.</p><button type="button" class="big" data-s="go">Start</button><button type="button" class="btn" data-s="menu">Back</button></div>';
+}
+on($('setup'),'click',function(e){
+  var b=up(e.target,'data-who',$('setup'));
+  if(b){who[+b.getAttribute('data-who')]=b.getAttribute('data-n');setup();return}
+  b=up(e.target,'data-s',$('setup'));if(!b)return;if(b.getAttribute('data-s')==='go')start();else show('menu');
+});
+on(document,'click',function(e){
+  var b=up(e.target,'data-go',document.body),a;if(!b)return;a=b.getAttribute('data-go');
+  if(a==='two'||a==='one'){vs=a==='one';who[1]='';if(!who[0])who[0]=signedIn();setup();show('setup')}
+  else if(b.getAttribute('data-go'))show(a);
+});
+drawSets();
+/* the picture at the top of the menu */
+$('art').innerHTML=svg({h:[8,11,7,13],p:[2,4],t:0}).replace(/<circle class="hit"[^>]*>/g,'');
+/* ?test opens a door for our own checks; nothing on the page uses it */
+if(/[?&]test/.test(location.search))window.LudusTest={value:value,best:best,moved:moved,trapped:trapped,state:function(){return g},need:needTable};
+})();
+</script>
+<script>
+/* =====================================================================
+   TAP SCROLL: the fridge doesn't pass on swipes, so two round buttons at
+   the bottom right move the page when it is taller than the screen.
+   Remove this script block and the TAP SCROLL CSS block to take it away.
+   ===================================================================== */
+(function(){
+  'use strict';
+  var pb=null;
+  function top(){return window.pageYOffset||document.documentElement.scrollTop||document.body.scrollTop||0}
+  function check(){
+    var h=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight),v=window.innerHeight,t=top(),j;
+    if(!pb){pb=document.createElement('div');pb.id='tspage';pb.innerHTML='<button type="button" data-tp="-1" aria-label="Page up">&#9650;</button><button type="button" data-tp="1" aria-label="Page down">&#9660;</button>';document.body.appendChild(pb)}
+    pb.hidden=!(h>v+8);j=pb.getElementsByTagName('button');j[0].disabled=t<4;j[1].disabled=t+v>=h-4;
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target;while(b&&b.nodeType===1&&!b.getAttribute('data-tp'))b=b.parentNode;
+    if(!b||b.nodeType!==1)return;window.scrollBy(0,Math.round(window.innerHeight*0.7)*(+b.getAttribute('data-tp')));setTimeout(check,350);
+  },false);
+  window.addEventListener('resize',check,false);window.addEventListener('scroll',check,false);
+  setInterval(check,1500);setTimeout(check,300);
+})();
+</script>
+<script src="pad.js?v=2"></script>
+</body>
+</html>

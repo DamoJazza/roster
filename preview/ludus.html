@@ -35,7 +35,7 @@
 *{-webkit-box-sizing:border-box;box-sizing:border-box}
 html,body{margin:0;padding:0}
 html{background-color:#b8763a}
-.wrap .art{width:46%;margin:0 auto 16px}
+.wrap .art{width:36%;margin:0 auto 16px}
 body{background:#4a2311;background:-webkit-linear-gradient(160deg,#4a2311 0%,#8a4b22 60%,#b8763a 100%);background:linear-gradient(160deg,#4a2311 0%,#8a4b22 60%,#b8763a 100%);color:#1d2633;font-family:"SamsungOne","Samsung Sans",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:22px;font-weight:600;min-height:100vh}
 button,a{font-family:inherit;color:inherit;cursor:pointer}
 .wrap{max-width:1000px;margin:0 auto;padding:16px}
@@ -344,7 +344,7 @@ function hunt(){
   show('play');draw();next();
 }
 /* the board is as big as fits above the buttons without scrolling */
-function size(){var z=parseFloat(document.body.style.zoom)||1,h=window.innerHeight/z-(z!==1||/fit/.test(document.documentElement.className)?500:430);$('bd').style.maxWidth=Math.round(Math.max(330,Math.min(760,h*620/880)))+'px'}
+function size(){var z=parseFloat(document.body.style.zoom)||1,h=window.innerHeight/z-(z!==1||/fit/.test(document.documentElement.className)?585:480);$('bd').style.maxWidth=Math.round(Math.max(330,Math.min(760,h*620/880)))+'px'}
 function draw(slide){size();$('bd').innerHTML=svg(g,slide)}
 function info(){
   var m=mover(),hu=!g.t,left=S.lim?S.lim-g.c:0,mine=!(vs&&m===1);
