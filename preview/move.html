@@ -142,9 +142,9 @@ html.wide .big{font-size:2.1rem;min-height:5rem;margin-top:.8rem;border-radius:1
 html.wide #menu{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-justify-content:space-between;justify-content:space-between;-webkit-align-items:stretch;align-items:stretch}
 html.wide .hero{width:56%;padding:.5rem 1.5rem .5rem .5rem}html.wide .hero .pic{width:11rem}html.wide .hero p{margin:.2rem 0}
 html.wide .len{width:43%;margin:0 0 1rem}html.wide .len button{font-size:2rem;margin:0 0 0 .8rem;min-height:4rem;border-radius:1.6rem}
-html.wide .rts{width:100%;margin:0 -.5rem}
+html.wide .rts{width:-webkit-calc(100% + 1rem);width:calc(100% + 1rem);margin:0 -.5rem}
 html.wide .rt{width:-webkit-calc(25% - 1rem);width:calc(25% - 1rem);margin:0 .5rem 1rem;padding-bottom:1rem;border-radius:1.6rem}
-html.wide .rt .pic{height:7.6rem}html.wide .rt b{font-size:1.9rem;margin:.6rem 1.1rem 0}html.wide .rt span{font-size:1.25rem;margin:.2rem 1.1rem 0}html.wide .rt em{font-size:1.3rem;padding:.3rem .9rem;right:.7rem;top:.7rem}
+html.wide .rt .pic{height:7.6rem}html.wide .rt b{font-size:1.9rem;margin:.6rem 1.1rem 0}html.wide .rt span{font-size:1.25rem;min-height:3.9em;margin:.2rem 1.1rem 0}html.wide .rt .pic svg{margin:0 auto}html.wide .rt em{font-size:1.3rem;padding:.3rem .9rem;right:.7rem;top:.7rem}
 html.wide #menu .big{width:49.4%;margin:0 0 1rem!important}
 html.wide #menu>.card:not(.hero){width:49.4%}
 /* before a routine: Start on the left, what's in it on the right */
@@ -161,7 +161,7 @@ html.wide #play .stage{-webkit-flex:none;flex:none;margin:0}
 html.wide #pside{-webkit-flex:1;flex:1;min-width:0;margin-left:1.5rem;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
 html.wide .clk{position:static;-webkit-flex:none;flex:none;font-size:5.6rem!important;line-height:1.05;border-radius:1.6rem;padding:.3rem 1rem}
 html.wide .clk small{display:inline-block;font-size:2rem;margin-left:1rem;vertical-align:.35em}
-html.wide #ptx{-webkit-flex:1;flex:1;min-height:0;overflow:hidden;margin:.8rem 0 0!important;padding:1rem 1.5rem}
+html.wide #ptx{position:relative;-webkit-flex:1;flex:1;min-height:0;overflow:hidden;margin:.8rem 0 0!important;padding:1rem 1.5rem}
 html.wide .mv{font-size:1.65em;margin-bottom:.3em}html.wide .side{font-size:.55em;margin-left:.6em;padding:.2em .8em}
 html.wide .how li{font-size:1em;margin:.28em 0;line-height:1.25}html.wide .tipb{font-size:.92em;margin-top:.5em;padding:.4em .8em}
 html.wide .row{-webkit-flex:none;flex:none;margin:.8rem -.4rem 0}
@@ -281,14 +281,14 @@ var Wide={on:false,side:0,
   },
   /* the words are as big as the space lets them be */
   words:function(){
-    var p=$('ptx'),k=2.4;if(!this.on||!this.playing)return;
-    do{p.style.fontSize=k.toFixed(2)+'rem';k-=0.1}while(p.scrollHeight>p.clientHeight+1&&k>1.2);
+    var p=$('ptx'),k=2.4,e=p.lastElementChild;if(!this.on||!this.playing||!e)return;
+    do{p.style.fontSize=k.toFixed(2)+'rem';k-=0.1}while(k>1.2&&e.offsetTop+e.offsetHeight>p.clientHeight-10);
   },
   /* pad.js sleeps until asked, so the fridge never has it running */
   keys:function(){if(!this.on||!window.Pad||!Pad.wake)return false;Pad.wake();return true},
   /* a new view: start the remote's ring on the button most likely wanted */
   view:function(v){
-    var r=document.documentElement,b,had;this.playing=v==='play';if(!this.on)return;
+    var r=document.documentElement,b,had;this.v=v;this.playing=v==='play';if(!this.on)return;
     had=/\bpadnav\b/.test(r.className);fit();if(!this.keys())return;
     b=v==='play'?$('pz'):v==='menu'?$('rts').querySelector('button'):$(v).querySelector('.big')||$('bk');
     Pad.focus(b);if(v!=='play')window.scrollTo(0,0);if(!had)r.className=r.className.replace(/\s*\bpadnav\b/,'');
@@ -302,7 +302,7 @@ function fit(){
   var sw=Math.max(f?440:300,Math.min(w/z-30,1000,(h/z-(f?770:600))*1.2));
   $('st').style.maxWidth=sw+'px';$('clk').style.fontSize=Math.round(sw*0.088)+'px';
 }
-fit();on(window,'resize',fit);on(window,'load',function(){Wide.keys()});
+fit();on(window,'resize',fit);on(window,'load',function(){if(Wide.v)Wide.view(Wide.v)});
 function show(v){for(var i=0;i<VIEWS.length;i++)$(VIEWS[i]).hidden=VIEWS[i]!==v;$('bk').hidden=v==='menu'||v==='play';window.scrollTo(0,0);Wide.view(v)}
 /* nobody has touched the screen for a while: go back to Home (not while a
    routine is running) */
