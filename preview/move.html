@@ -79,7 +79,7 @@ button{-webkit-tap-highlight-color:transparent}
 @-webkit-keyframes wag{from{-webkit-transform:rotate(-12deg)}to{-webkit-transform:rotate(16deg)}}
 @keyframes wag{from{transform:rotate(-12deg)}to{transform:rotate(16deg)}}
 .saybub{position:absolute;left:4%;top:5%;max-width:46%;background:#ffffff;border-radius:18px;padding:8px 16px;font-size:20px;font-weight:800;color:#0f4c4a;box-shadow:0 3px 10px rgba(0,0,0,.15)}
-.clk{position:absolute;right:4%;top:5%;min-width:3.1em;text-align:center;background:#0f4c4a;color:#ffffff;border-radius:24px;padding:6px 16px;font-size:58px;font-weight:900;line-height:1.1}
+.clk{position:absolute;right:4%;top:5%;min-width:2.3em;text-align:center;background:#0f4c4a;color:#ffffff;border-radius:24px;padding:6px 16px;font-size:58px;font-weight:900;line-height:1.1}
 .clk.rest{background:#1565c0}
 .clk small{display:block;font-size:17px;font-weight:800}
 /* the player */
@@ -112,9 +112,11 @@ html.fit .btn{font-size:30px;min-height:84px}html.fit .big{min-height:120px;font
 html.fit .len button{min-height:92px;font-size:30px}
 html.fit .rt .pic{height:210px}html.fit .rt b{font-size:36px}html.fit .rt span{font-size:23px}html.fit .rt em{font-size:23px}
 html.fit .ph{font-size:28px}html.fit .mv{font-size:54px}html.fit .side{font-size:28px}html.fit .how li{font-size:32px}html.fit .tipb{font-size:29px}
-html.fit .row button{min-height:112px;font-size:34px}html.fit .stopif{font-size:25px}html.fit .clk{font-size:88px}html.fit .clk small{font-size:23px}html.fit .saybub{font-size:27px}
+html.fit .row button{min-height:108px;font-size:32px;padding:6px}html.fit .stopif{font-size:25px}html.fit .clk{font-size:88px}html.fit .clk small{font-size:23px}html.fit .saybub{font-size:27px}
 html.fit .lib button{font-size:25px}
-html:not(.fit) #play .stage{max-width:680px;margin:0 auto}
+#play .stage{margin:0 auto}
+#ptx .how{padding:0}
+#ptx{min-height:210px}html.fit #ptx{min-height:268px}
 @media (max-width:640px){.rt{width:-webkit-calc(100% - 14px);width:calc(100% - 14px)}.lib button{width:-webkit-calc(50% - 12px);width:calc(50% - 12px)}.clk{font-size:38px}.mv{font-size:30px}.how li{font-size:20px}.row button{font-size:18px;min-height:70px}.len button{font-size:18px;padding:4px}#top h1{font-size:28px}.saybub{font-size:15px}}
 /* ===== TAP SCROLL: arrow buttons for a page taller than the screen (the fridge doesn't pass on swipes). Remove with its script block. ===== */
 #tspage{position:fixed;right:.4em;bottom:.6em;z-index:15;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
@@ -155,8 +157,7 @@ html:not(.fit) #play .stage{max-width:680px;margin:0 auto}
     <div class="stage" id="st"><div id="figbox"></div><div class="saybub" id="bub" hidden></div><div class="clk" id="clk"></div></div>
     <div class="card" id="ptx" style="margin-top:12px"></div>
     <div class="row" id="lvls"></div>
-    <div class="row"><button type="button" data-p="back">Back</button><button type="button" class="go" data-p="pause" id="pz">Pause</button><button type="button" data-p="skip">Skip</button></div>
-    <div class="row"><button type="button" data-p="stop">Finish here</button></div>
+    <div class="row"><button type="button" data-p="back">Back</button><button type="button" class="go" data-p="pause" id="pz">Pause</button><button type="button" data-p="skip">Skip</button><button type="button" data-p="stop">Finish</button></div>
     <p class="stopif">If something hurts or you feel unwell, stop. A stretch should feel gentle, never sore.</p>
   </div>
 
@@ -211,6 +212,8 @@ function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function fit(){
   var w=window.innerWidth,h=window.innerHeight,f=h>w*1.2&&w>=700,z=f?Math.max(0.8,Math.min(2.4,w/1080)):1;
   document.documentElement.className=f?'fit':'';document.body.style.zoom=f?String(z):'';
+  /* the drawing shrinks on a shorter screen, so the buttons stay in view */
+  $('st').style.maxWidth=Math.max(f?480:300,Math.min(1000,(h/z-(f?730:600))*1.2))+'px';
 }
 fit();on(window,'resize',fit);
 function show(v){for(var i=0;i<VIEWS.length;i++)$(VIEWS[i]).hidden=VIEWS[i]!==v;$('bk').hidden=v==='menu'||v==='play';window.scrollTo(0,0)}
