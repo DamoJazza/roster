@@ -21,6 +21,9 @@
       day before, what to leave out
     STEP BY STEP: one big step at a time for kids to follow, each marked as a
       grown-up job, a kid job, or one to do together
+    EVERYDAY OR SPECIAL: the library opens on everyday meals and keeps the
+      rich and sweet ones for birthdays, Christmas and other special days
+      (sorted in recipes-when.js, by New Zealand's healthy eating guidance)
   Ticks and the Feed number are saved on this screen only ('family-recipes').
   To remove: delete this file, recipes-data*.js, recipes-index.js,
   ingredients.js and the Recipes tile line in index.html.
@@ -168,6 +171,22 @@ html.fit .chp{min-height:72px;font-size:26px;padding:12px 24px}html.fit .fl{font
 html.fit .gh{font-size:30px}html.fit .tlb{min-height:170px;padding:22px 80px 22px 24px}html.fit .tlb b{font-size:32px}html.fit .tlb small{font-size:22px}html.fit .star{width:70px;height:70px;font-size:44px;line-height:70px}html.fit .cred{font-size:20px!important}
 .uses{display:block;font-size:14px;color:#57534e;margin-top:3px}.uses b{color:#1c1917}
 html.fit .need{padding:16px 22px;border-radius:22px}html.fit .need .nl{font-size:19px}html.fit .need li{font-size:28px;padding:7px 0}html.fit .need .nn{font-size:24px}html.fit .uses{font-size:21px}
+/* ===== EVERYDAY OR SPECIAL (recipes-when.js) ===== */
+.whn{display:-webkit-box;display:-webkit-flex;display:flex;margin:14px -5px 0}
+.whn button{-webkit-box-flex:1;-webkit-flex:1 1 0;flex:1 1 0;min-width:0;min-height:76px;margin:0 5px;padding:10px 12px;border-radius:20px;border:3px solid #e7e5e4;background:#ffffff;color:#292524;font-size:20px;font-weight:900;line-height:1.15}
+.whn button small{display:block;margin-top:3px;font-size:14px;font-weight:700;color:#57534e}
+.whn button.e.on{background:#166534;border-color:#166534;color:#ffffff}.whn button.s.on{background:#9d174d;border-color:#9d174d;color:#ffffff}.whn button.a.on{background:#292524;border-color:#292524;color:#ffffff}
+.whn button.on small{color:#ffffff}
+.whn button.a{-webkit-box-flex:.6;-webkit-flex:.6 1 0;flex:.6 1 0}
+.hd.ev{background:#14532d;border-color:#166534}.hd.ev .lab{color:#bbf7d0}.hd.ev p{color:#ecfdf5}
+.hd.sp{background:#831843;border-color:#9d174d;padding-top:0;overflow:hidden}.hd.sp .lab{color:#fde68a}.hd.sp p{color:#fdf2f8}
+.bunt{display:block;width:100%;height:38px;margin:0 0 8px}
+.occ{display:inline-block;margin:10px 8px 0 0;padding:8px 16px;border-radius:14px;background:#fef3c7;color:#78350f;font-weight:800;font-size:17px}
+.plate{border-left:10px solid #166534}.plate.sp{border-left-color:#9d174d}.plate h2{color:#14532d}.plate.sp h2{color:#831843}
+.wb{display:inline-block;margin:0 0 0 8px;padding:2px 12px;border-radius:99px;background:#bbf7d0;color:#14532d;font-size:13px;letter-spacing:0;text-transform:none}.wb.sp{background:#fbcfe8;color:#831843}
+html.fit .whn button{min-height:120px;font-size:32px;border-radius:28px}html.fit .whn button small{font-size:21px}
+html.fit .bunt{height:60px}html.fit .hd.sp{padding-top:0}html.fit .occ{font-size:25px;padding:12px 22px}html.fit .wb{font-size:19px;padding:4px 16px}
+@media (max-width:560px){.whn button{font-size:16px;min-height:68px;padding:8px 6px}.whn button small{font-size:12px}}
 @media (max-width:560px){.hd h1{font-size:24px}.stp h2{font-size:28px}.stp .kidline{font-size:22px}.nav button{font-size:19px;min-height:64px}.box .big{font-size:22px}}
 @media print{.top,.tabs,#fbar,#hubbar,.nav{display:none!important}body{background:#ffffff}}
 </style>
@@ -180,8 +199,10 @@ html.fit .need{padding:16px 22px;border-radius:22px}html.fit .need .nl{font-size
   <div id="app"></div>
 </div>
 <script src="kitchen-data.js?v=1"></script>
-<script src="ingredients.js?v=1"></script>
-<script src="recipes-index.js?v=1"></script>
+<script src="ingredients.js?v=2"></script>
+<script src="recipes-index.js?v=2"></script>
+<script src="recipes-when.js?v=1"></script>
+<script src="calendar-data.js?v=2"></script>
 <script>
 (function(){
 'use strict';
@@ -219,6 +240,40 @@ function qty(a,u,f){
 /* ------------------------------ state ------------------------------ */
 var RECIPES=window.RECIPES=window.RECIPES||[];
 var S=load(),R=null;
+/* =====================================================================
+   EVERYDAY OR SPECIAL: the sorting is in recipes-when.js. The library
+   opens on everyday meals each time (S.open changes that, at the bottom of
+   the library), and WH is what's showing now: 'every', 'special' or ''.
+   Coming up: the next birthday on the family Calendar and the next big
+   day, read on this screen only. Without recipes-when.js the library shows
+   everything together.
+   ===================================================================== */
+var WD=window.RECIPE_WHEN||null;
+var WH=WD?(S.open==='special'||S.open==='all'?(S.open==='all'?'':'special'):'every'):'';
+function whenOf(id){return WD&&WD[id]?WD[id][0]:''}
+var BUNT=(function(){var c=['#fde68a','#fb7185','#93c5fd','#86efac','#fdba74'],s='<svg class="bunt" viewBox="0 0 600 38" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4h600" stroke="#fdf2f8" stroke-width="3"/>',i;for(i=0;i<15;i++)s+='<path d="M'+(i*40+3)+' 4h34l-17 '+(i%2?28:32)+'z" fill="'+c[i%5]+'"/>';return s+'</svg>'})();
+function inDays(n){return n===0?'today':n===1?'tomorrow':'in '+n+' days'}
+/* the next birthday, and the next Christmas, New Year's Eve, Easter or Matariki */
+function comingUp(){
+  var C=window.Cal,out=[],t,d,i,k,L,bd=null,big=null,nm;if(!C)return out;
+  try{t=C.today();
+    for(i=0;i<366&&(!bd||!big);i++){d=C.add(t,i);
+      if(!bd){L=C.on(d);for(k=0;k<L.length;k++)if(L[k].ic==='bday'){bd={n:i,t:L[k].t};break}}
+      if(!big){nm=d.getMonth()===11&&d.getDate()===25?'Christmas Day':d.getMonth()===11&&d.getDate()===31?'New Year\u2019s Eve':'';
+        if(!nm&&/^Good Friday/.test(C.holiday(C.add(d,-2))))nm='Easter Sunday';
+        if(!nm&&C.holiday(d)==='Matariki')nm='Matariki';
+        if(nm)big={n:i,t:nm}}}
+  }catch(e){}
+  if(bd)out.push(bd);if(big)out.push(big);out.sort(function(a,b){return a.n-b.n});return out;
+}
+function occLine(){var L=comingUp(),i,h='',b=0;for(i=0;i<L.length;i++)h+='<span class="occ">'+esc(L[i].t)+' '+inDays(L[i].n)+'</span>';return h}
+function badge(){var w=whenOf(R.id);return w?'<span class="wb'+(w==='special'?' sp':'')+'">'+(w==='special'?'Special occasion':'Everyday')+'</span>':''}
+/* the card at the top of a whole recipe: what goes with it, or what to save it for */
+function plateCard(){var w=WD&&WD[R.id],L;if(!w)return '';
+  if(w[0]==='every')return '<div class="card plate"><h2>On the plate</h2><p class="note">'+esc(w[1])+'</p></div>';
+  L=comingUp();
+  return '<div class="card plate sp"><h2>One to look forward to</h2><p class="note">'+esc(w[1])+'</p>'+(w[2]?'<p class="note"><b>For an ordinary day:</b> '+esc(w[2])+'</p>':'')+(L.length?'<p class="note">Coming up: '+esc(L[0].t)+', '+inDays(L[0].n)+'.</p>':'')+'</div>'}
+
 function find(id){for(var i=0;i<RECIPES.length;i++)if(RECIPES[i].id===id)return RECIPES[i];return null}
 function feed(){return R.serves?(S.feed[R.id]||R.serves):0}
 function f(){return R.serves?feed()/R.serves:1}
@@ -349,7 +404,7 @@ function draw(){
   if(!R){drawPick();return}
   var t=ticks(),cs=cards(),done=0,i,h='',fd=feed(),P=[10,20,30,40,60];
   for(i=0;i<cs.length;i++)if(t[cs[i].k])done++;
-  h+='<div class="hd"><div class="lab">Recipe</div><h1>'+esc(R.title)+'</h1><p>'+esc(R.blurb)+'</p>'+(R.credit?'<p class="cred">'+esc(R.credit)+'</p>':'')
+  h+='<div class="hd"><div class="lab">Recipe'+badge()+'</div><h1>'+esc(R.title)+'</h1><p>'+esc(R.blurb)+'</p>'+(R.credit?'<p class="cred">'+esc(R.credit)+'</p>':'')
     +algLine()
     +'<div class="boxes">';
   /* the Feed and per-person boxes show only for a recipe with amounts */
@@ -371,7 +426,7 @@ function draw(){
   app.innerHTML=h;
 }
 function drawWhole(cs,t){
-  var seenA={},h='<div class="card"><h2>Ingredients</h2><p class="note">'+(R.serves?'For '+feed()+' people. ':'')+'Tick each one as you get it out.</p><div class="cols">',i,j,g,it,k,a=f(),half=Math.ceil(R.groups.length/2);
+  var seenA={},h=plateCard()+'<div class="card"><h2>Ingredients</h2><p class="note">'+(R.serves?'For '+feed()+' people. ':'')+'Tick each one as you get it out.</p><div class="cols">',i,j,g,it,k,a=f(),half=Math.ceil(R.groups.length/2);
   for(i=0;i<R.groups.length;i++){g=R.groups[i];if(i===0||i===half)h+=(i?'</div>':'')+'<div>';
     h+='<h3>'+esc(g[0])+'</h3>';
     for(j=0;j<g[1].length;j++){it=g[1][j];k='i'+i+'_'+j;
@@ -428,14 +483,19 @@ var IDX=window.RECIPE_INDEX||[];
 function regionOf(c){for(var i=0;i<CUISINES.length;i++)for(var j=0;j<CUISINES[i][1].length;j++)if(CUISINES[i][1][j]===c)return CUISINES[i][0];return 'Everyday basics'}
 function hasMeal(r,m){for(var i=0;i<r.meals.length;i++)if(r.meals[i]===m)return true;return false}
 function firstMeal(r){var b=99,i,k;for(i=0;i<r.meals.length;i++){k=MEALS.indexOf(r.meals[i]);if(k>=0&&k<b)b=k}return b<99?MEALS[b]:'Other'}
-function okR(r,m,g,c){return (!m||hasMeal(r,m))&&(!g||regionOf(r.cuisine)===g)&&(!c||r.cuisine===c)}
+function okR(r,m,g,c){return (!WH||whenOf(r.id)===WH)&&(!m||hasMeal(r,m))&&(!g||regionOf(r.cuisine)===g)&&(!c||r.cuisine===c)}
 function tile(r){var fv=S.fav[r.id];
   return '<div class="tl" style="border-top-color:'+esc(r.colour||'#b45309')+'"><button type="button" class="tlb" data-r="'+esc(r.id)+'"><b>'+esc(r.title)+'</b><small>'+esc(r.cuisine&&r.cuisine!=='Everyday'?r.cuisine+' \u00b7 ':'')+(r.serves?'Feeds '+r.serves:'Any amount')+'</small></button>'
     +'<button type="button" class="star'+(fv?' on':'')+'" data-fav="'+esc(r.id)+'" aria-label="Favourite">'+(fv?'&#9733;':'&#9734;')+'</button></div>'}
 function chip(attr,v,lab,n,on){return '<button type="button" class="chp'+(on?' on':'')+'" '+attr+'="'+esc(v)+'">'+esc(lab)+(n!==null?' <i>'+n+'</i>':'')+'</button>'}
 function drawPick(){
   var m=S.lm||'',g=S.lg||'',c=S.lc||'',i,k,n,list,h,favs=[],heads=[],rs=[];
-  h='<div class="hd"><div class="lab">Recipes</div><h1>What are we cooking?</h1><p>Pick a meal or a part of the world, or both. Each recipe scales to feed as many people as you need, and the star keeps a favourite at the top.</p></div><a class="hb" style="margin-top:12px;display:inline-block" href="kitchen.html">&#9876; Kitchen skills</a>';
+  n=0;for(i=0;i<IDX.length;i++)if(whenOf(IDX[i].id)==='every')n++;k=IDX.length-n;
+  if(WH==='special')h='<div class="hd sp">'+BUNT+'<div class="lab">Special occasions</div><h1>Something to look forward to</h1><p>The rich, the sweet and the crackly, saved for birthdays, Christmas and other big days. Enjoy every bite together.</p>'+occLine()+'</div>';
+  else if(WH==='every')h='<div class="hd ev"><div class="lab">Everyday recipes</div><h1>What are we cooking?</h1><p>Plenty of vegetables, beans, fish, eggs and lean meat, for energy to play, learn and grow. The rich and sweet ones are waiting under Special occasions.</p></div>';
+  else h='<div class="hd"><div class="lab">Recipes</div><h1>What are we cooking?</h1><p>Pick a meal or a part of the world, or both. Each recipe scales to feed as many people as you need, and the star keeps a favourite at the top.</p></div>';
+  if(WD)h+='<div class="whn"><button type="button" class="e'+(WH==='every'?' on':'')+'" data-wh="every">Everyday<small>'+n+' recipes</small></button><button type="button" class="s'+(WH==='special'?' on':'')+'" data-wh="special">Special occasions<small>'+k+' recipes</small></button><button type="button" class="a'+(WH?'':' on')+'" data-wh="">All<small>'+IDX.length+'</small></button></div>';
+  h+='<a class="hb" style="margin-top:12px;display:inline-block" href="kitchen.html">&#9876; Kitchen skills</a>';
   /* Meal row: counts follow the From choice */
   h+='<div class="frow"><span class="fl">Meal</span>'+chip('data-fm','','All',null,!m);
   for(k=0;k<MEALS.length;k++){n=0;for(i=0;i<IDX.length;i++)if(okR(IDX[i],MEALS[k],g,c))n++;if(n||m===MEALS[k])h+=chip('data-fm',MEALS[k],MEALS[k],n,m===MEALS[k])}
@@ -447,13 +507,15 @@ function drawPick(){
     if(rs.length>1||c)h+='<div class="frow"><span class="fl">Cuisine</span>'+chip('data-fc','','All',null,!c)+rs.join('')+'</div>'}
   list=[];for(i=0;i<IDX.length;i++)if(okR(IDX[i],m,g,c)){list.push(IDX[i]);if(S.fav[IDX[i].id])favs.push(IDX[i])}
   h+='<p class="fcount">'+(list.length===1?'1 recipe':list.length+' recipes')+(m||g||c?' <button type="button" class="chp sm" data-fx="1">Show them all</button>':'')+'</p>';
-  if(!list.length)h+='<p class="note">Nothing here yet.</p>';
+  if(!list.length)h+='<p class="note">'+(WH==='every'?'Nothing everyday here. Try Special occasions, or tap Show them all.':WH==='special'?'Nothing for special occasions here. Try Everyday, or tap Show them all.':'Nothing here yet.')+'</p>';
   if(favs.length){h+='<h2 class="gh">&#9733; Favourites</h2><div class="tiles">';for(i=0;i<favs.length;i++)h+=tile(favs[i]);h+='</div>'}
   /* headings: by meal, or by cuisine once a meal is picked */
   for(i=0;i<list.length;i++){k=m?list[i].cuisine||'Everyday':firstMeal(list[i]);if(heads.indexOf(k)<0)heads.push(k)}
   if(!m)heads.sort(function(a,b){return MEALS.indexOf(a)-MEALS.indexOf(b)});else heads.sort();
   for(k=0;k<heads.length;k++){h+='<h2 class="gh">'+esc(heads[k])+'</h2><div class="tiles">';
     for(i=0;i<list.length;i++)if((m?list[i].cuisine||'Everyday':firstMeal(list[i]))===heads[k])h+=tile(list[i]);h+='</div>'}
+  if(WD)h+='<div class="card" style="margin-top:22px"><h2>How they\u2019re sorted</h2><p class="note">We followed New Zealand\u2019s own healthy eating guidance. Everyday recipes are built on vegetables, whole or simple grains, beans, fish, eggs and lean meat. Special occasion ones have more butter, cream, coconut cream, sugar or salt, or they\u2019re deep-fried. All of them are here to enjoy: it\u2019s only about how often.</p><p class="note">Sources: Eating and Activity Guidelines for New Zealand Adults, and Healthy Food and Drink Guidance: Schools (Ministry of Health).</p>'
+    +'<h3>Open this page on</h3>'+chip('data-wo','every','Everyday',null,S.open!=='special'&&S.open!=='all')+chip('data-wo','special','Special occasions',null,S.open==='special')+chip('data-wo','all','All',null,S.open==='all')+'</div>';
   app.innerHTML=h;
 }
 /* LOADING: a recipe's file (named in recipes-index.js) loads the first time
@@ -472,6 +534,8 @@ app.addEventListener('click',function(e){
   var b=up(e.target,'data-r'),a,t,cs,pos,v;
   if((a=up(e.target,'data-fav'))){a=a.getAttribute('data-fav');if(S.fav[a])delete S.fav[a];else S.fav[a]=1;save(S);draw();return}
   if(b){openR(b.getAttribute('data-r'));return}
+  if(!R&&(b=up(e.target,'data-wh'))){WH=b.getAttribute('data-wh');draw();window.scrollTo(0,0);return}
+  if(!R&&(b=up(e.target,'data-wo'))){S.open=b.getAttribute('data-wo');save(S);draw();return}
   if(!R&&(b=up(e.target,'data-fm')||up(e.target,'data-fg')||up(e.target,'data-fc')||up(e.target,'data-fx'))){
     if(b.getAttribute('data-fm')!==null)S.lm=b.getAttribute('data-fm');
     else if(b.getAttribute('data-fg')!==null){S.lg=b.getAttribute('data-fg');S.lc=''}
@@ -501,6 +565,8 @@ app.addEventListener('click',function(e){
 /* ------------------------------ start ------------------------------ */
 var m=location.search.match(/[?&]r=([\w-]+)/);
 fit();window.addEventListener('resize',fit,false);
+/* a meal or place picked last time that has nothing to show now is cleared */
+(function(){var i;for(i=0;i<IDX.length;i++)if(okR(IDX[i],S.lm,S.lg,S.lc))return;S.lm='';S.lg='';S.lc=''})();
 if(m)openR(m[1]);else draw();
 })();
 </script>

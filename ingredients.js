@@ -321,6 +321,20 @@ var ING={
 'buttermilk':{n:'buttermilk',tip:'Sold in cartons in the chilled section of most supermarkets.'},
 'chorizo':{n:'chorizo sausages',aka:[['Portuguese','chouri\u00e7o'],['Spanish','chorizo']],not:'Spanish-style cured chorizo slices into neat coins; raw Mexican-style chorizo is soft and crumbles.',tip:'Some are spicy: pick a mild one for kids.'},
 'kale':{n:'kale',tip:'In Portugal caldo verde is made with couve-galega (Portuguese cabbage); kale, including dark cavolo nero, is the usual stand-in.'},
+/* --- added with the everyday recipes --- */
+'apple-puree':{n:'unsweetened apple pur\u00e9e',aka:[['US','unsweetened applesauce']],not:'Not the sweet apple sauce sold for roast pork.',tip:'Or stew a peeled apple with a splash of water and mash it.'},
+'onion-powder':{n:'onion powder',not:'Not onion salt, which is mostly salt.'},
+'garlic-powder':{n:'garlic powder',not:'Not garlic salt, which is mostly salt.'},
+'red-cabbage':{n:'red cabbage',aka:[['Also','purple cabbage']]},
+'pumpkin-seed':{n:'pumpkin seeds',aka:[['US, Mexico','pepitas']]},
+'sunflower-seed':{n:'sunflower seeds'},
+'sun-dried-tomato':{n:'sun-dried tomatoes',tip:'In a jar near the olives. Drain off the oil.'},
+'kalamata-olive':{n:'pitted Kalamata olives',tip:'Even pitted ones can hide a stone, so check them for little kids.'},
+'brown-rice':{n:'brown rice',tip:'It takes longer than white rice, so put it on first.'},
+'baby-bok-choy':{n:'baby bok choy',c:['baby bok choy','baby bok choy'],aka:[['Also','baby pak choy']]},
+'sugar-snap-pea':{n:'sugar snap peas',tip:'Snow peas work the same way.'},
+'edamame':{n:'frozen shelled edamame beans',aka:[['English','young soybeans']],tip:'Buy the ones already out of their pods.'},
+'cannellini-bean':{n:'canned cannellini beans',aka:[['Also','white kidney beans'],['US','Great Northern beans are close']]},
 /* --- gear --- */
 'charcoal':{n:'charcoal',c:['lump of charcoal','lumps of charcoal']},
 'skewer':{n:'skewers',c:['skewer','skewers']}

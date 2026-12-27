@@ -16,6 +16,15 @@ files.forEach(function(f){
     out.push({id:r.id,title:r.title,cuisine:r.cuisine||'',meals:r.meals||[],colour:r.colour||'',serves:r.serves||0,file:f,pre:(r.prep||[]).length,steps:r.steps.length,top:r.topping?1:0});
   });
 });
+/* every recipe needs a line in recipes-when.js (everyday or special occasion) */
+var wf=path.join(dir,'recipes-when.js');
+if(fs.existsSync(wf)){
+  var W=new Function(fs.readFileSync(wf,'utf8')+';return RECIPE_WHEN')(),miss=[],k,ne=0;
+  out.forEach(function(o){var w=W[o.id];if(!w||(w[0]!=='every'&&w[0]!=='special')||!w[1])miss.push(o.id);else if(w[0]==='every')ne++});
+  for(k in W)if(!ids[k])miss.push(k+' (no such recipe)');
+  if(miss.length)throw new Error('Fix these in recipes-when.js: '+miss.join(', '));
+  console.log(ne+' everyday, '+(out.length-ne)+' special occasion');
+}
 var js='/* Made by tools/recipe-index.js from the recipes-data*.js files. Don\'t edit by hand. */\n'
   +'var RECIPE_FILES='+JSON.stringify(vers)+';\nvar RECIPE_INDEX=[\n'+out.map(function(o){return JSON.stringify(o).replace(/[\u007f-\uffff]/g,function(c){return '\\u'+('000'+c.charCodeAt(0).toString(16)).slice(-4)})}).join(',\n')+'\n];\n';
 fs.writeFileSync(path.join(dir,'recipes-index.js'),js);console.log(out.length+' recipes in '+files.length+' files');
