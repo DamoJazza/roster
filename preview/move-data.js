@@ -32,6 +32,9 @@
             in the easier way)
      v      's' seen from the side, facing right, or 'f' from the front
      prop   'wall', 'bench', 'chair' or '' ; hold2 'bottle' in both hands
+     st     which pose to show in still pictures (0 if left out)
+     top    1 draws the left arm in front of the body
+     under  1 draws the right arm behind the head
      a      which foot stays put: 'l', 'r', 'toe' or 'hip' (the body stays)
      f      the drawing: [[milliseconds to get here, pose], ...], looping
    A POSE is a few angles in degrees. 0 hangs straight down, plus is
@@ -82,7 +85,7 @@ highknees:{n:'High knees',src:'BHF',kind:'puff',v:'s',a:'hip',jump:1,
   easy:'March instead, with one foot always on the floor.',more:'Pump your arms and go quicker.',
   ez:[[380,{lr:[70,-8],ar:[-32,42],al:[34,98]}],[120,{lr:[70,-8],ar:[-32,42],al:[34,98]}],[380,{ll:[70,-8],al:[-32,42],ar:[34,98]}],[120,{ll:[70,-8],al:[-32,42],ar:[34,98]}]],
   f:[[190,{lr:[86,-14],ar:[-34,46],al:[36,104],fl:62}],[130,{lr:[50,-30],ll:[14,-20],air:7,ar:[-6,70],al:[8,80]}],[190,{ll:[86,-14],al:[-34,46],ar:[36,104],fr:62}],[130,{ll:[50,-30],lr:[14,-20],air:7,al:[-6,70],ar:[8,80]}]]},
-star:{n:'Star jumps',src:'BHF',kind:'puff',v:'f',a:'hip',jump:1,
+star:{n:'Star jumps',src:'BHF',kind:'puff',v:'f',a:'hip',jump:1,st:3,
   how:['Jump your feet apart and swing your arms up like a star.','Jump back in. Land softly with bent knees.'],
   easy:'Step one foot out at a time instead of jumping.',more:'Jump a little higher and land like a cat.',
   ez:[[420,{ar:[150,158],al:[-150,-158],lr:[26,26],x:-9}],[160,{ar:[150,158],al:[-150,-158],lr:[26,26],x:-9}],[420,{}],[80,{}],[420,{ar:[150,158],al:[-150,-158],ll:[-26,-26],x:9}],[160,{ar:[150,158],al:[-150,-158],ll:[-26,-26],x:9}],[420,{}],[80,{}]],
@@ -149,11 +152,11 @@ chest:{n:'Open your chest',src:'CSP',kind:'stretch',v:'f',a:'hip',hold:1,
   how:['Sit or stand tall with your thumbs up.','Open your arms wide until you feel your chest stretch.','Shoulders down, shoulder blades gently together.'],
   easy:'Keep your elbows bent and your arms lower.',more:'Take a slow, deep breath in as you open.',
   f:[[1600,{al:[-76,-82],ar:[76,82]}],[1600,{al:[-84,-92],ar:[84,92]}]]},
-shoulder:{n:'Arm across',src:'BHF',kind:'stretch',v:'f',a:'hip',sides:1,hold:1,
+shoulder:{n:'Arm across',src:'BHF',kind:'stretch',v:'f',a:'hip',top:1,sides:1,hold:1,
   how:['Bring one arm across your body.','Use your other hand, just above the elbow, to pull it in gently.','Keep your shoulders down.'],
   easy:'Pull less, or hold your arm lower.',more:'Turn your head to look over the stretching shoulder.',
   f:[[1600,{ar:[-74,-78],hl:'elbow',bl:-1}],[1600,{ar:[-79,-84],hl:'elbow',bl:-1}]]},
-triceps:{n:'Reach behind your head',src:'BHF',kind:'stretch',v:'f',a:'hip',sides:1,hold:1,
+triceps:{n:'Reach behind your head',src:'BHF',kind:'stretch',v:'f',a:'hip',under:1,sides:1,hold:1,
   how:['Bend one arm behind your head, hand down your back.','Gently ease the elbow back with your other hand.','Never force it.'],
   easy:'Just reach your hand to the back of your neck.',more:'Reach a little further down your back.',
   f:[[1600,{ar:[164,-24],hl:'elbow',bl:-1}],[1600,{ar:[170,-20],hl:'elbow',bl:-1}]]},
@@ -165,7 +168,7 @@ neckturn:{n:'Look over your shoulder',src:'NHS',kind:'stretch',v:'f',a:'hip',
   how:['Shoulders loose. Slowly turn your head to one side.','Hold for five counts, come back to the middle, then swap.','Go only as far as is comfy.'],
   easy:'Turn just a little.',more:'Breathe out slowly as you turn.',
   f:[[900,{ht:1}],[2200,{ht:1}],[800,{ht:0}],[300,{ht:0}],[900,{ht:-1}],[2200,{ht:-1}],[800,{ht:0}],[300,{ht:0}]]},
-necktilt:{n:'Ear to shoulder',src:'NHS',kind:'stretch',v:'f',a:'hip',sides:1,
+necktilt:{n:'Ear to shoulder',src:'NHS',kind:'stretch',v:'f',a:'hip',top:1,sides:1,
   how:['Hold one shoulder down with your other hand.','Slowly tip your head away from it, and hold for five counts.','Come back up slowly.'],
   easy:'Tip just a little.',more:'Breathe out slowly as you tip.',
   f:[[900,{h:-22,al:[-8,-4],ar:[8,4],hl:'shoulder',bl:-1}],[2400,{h:-22,ar:[8,4],hl:'shoulder',bl:-1}],[900,{ar:[8,4],hl:'shoulder',bl:-1}],[350,{ar:[8,4],hl:'shoulder',bl:-1}]]},

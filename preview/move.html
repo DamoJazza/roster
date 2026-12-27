@@ -35,7 +35,7 @@ button{-webkit-tap-highlight-color:transparent}
 .wrap{max-width:1000px;margin:0 auto;padding:16px}
 #top{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:12px}
 #top h1{margin:0 0 0 14px;font-size:38px;font-weight:900;color:#ffffff;-webkit-flex:1;flex:1}
-.hb{display:inline-block;background:#ffffff;border:0;color:#0f4c4a;border-radius:16px;min-height:60px;padding:14px 20px;font-weight:900;font-size:22px;text-decoration:none;margin-right:8px}
+.hb{display:inline-block;background:#ffffff;border:0;color:#0f4c4a;border-radius:16px;min-height:60px;padding:14px 20px;font-weight:900;font-size:22px;line-height:32px;text-decoration:none;margin-right:8px;vertical-align:top}
 .card{background:#ffffff;border-radius:28px;box-shadow:0 10px 28px rgba(0,0,0,.25);padding:20px 22px;margin:0 0 16px}
 .card h2{margin:0 0 8px;font-size:32px;font-weight:900;color:#0f4c4a}
 .card h3{margin:16px 0 4px;font-size:24px;font-weight:900;color:#0f4c4a}
@@ -102,9 +102,10 @@ button{-webkit-tap-highlight-color:transparent}
 .lib{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -6px}
 .lib button{width:-webkit-calc(33.33% - 12px);width:calc(33.33% - 12px);margin:0 6px 12px;border:3px solid #cfe5dd;border-radius:20px;background:#ffffff;padding:0 0 10px;overflow:hidden;font-size:20px;font-weight:900;color:#0f4c4a}
 .lib button .stage{border-radius:0;margin-bottom:8px}
+.lib button span{display:block;min-height:2.4em;line-height:1.2;padding:0 6px}
 .fact{border-left:10px solid #14695b;background:#eef8f4;border-radius:14px;padding:8px 16px;margin:10px 0}
 html.fit body{font-size:28px}
-html.fit #top h1{font-size:50px}html.fit .hb{font-size:28px;min-height:76px}
+html.fit #top h1{font-size:50px}html.fit .hb{font-size:28px;min-height:76px;padding:20px 24px;line-height:36px}
 html.fit .card h2{font-size:42px}html.fit .card h3{font-size:32px}
 html.fit .hint{font-size:24px}html.fit .src{font-size:21px}
 html.fit .btn{font-size:30px;min-height:84px}html.fit .big{min-height:120px;font-size:44px}
@@ -191,7 +192,6 @@ var FamSound={
 <script src="hub.js?v=2"></script>
 <script>window.EventIdeas=["Take Ted for a walk","Throw the ball for Ted"];</script>
 <script src="event.js?v=2"></script>
-<script src="fit.js?v=3"></script>
 <script src="move-data.js?v=1"></script>
 <script>
 (function(){
@@ -361,15 +361,20 @@ var DECO={
   rope:'<path d="M30 232h240" stroke="#c43c00" stroke-width="5" stroke-dasharray="12 8"/>'
 };
 function shirt(){var o=load('family-who-now',null);return o&&o.until>now()&&/^#[0-9a-f]{6}$/i.test(o.color||'')?o.color:'#e65100'}
+/* sleeves a touch darker than the shirt, so an arm shows up against it */
+function shade(c,k){var o='#',i,v;for(i=1;i<7;i+=2){v=Math.round(parseInt(c.substr(i,2),16)*k);o+=(v<16?'0':'')+v.toString(16)}return o}
 function frames(id,lvl){var m=MOVES[id];return lvl<0&&m.ez||(m.jump&&!S.jump&&m.ez)||m.f}
 function P(a,b,c){return 'M'+a[0].toFixed(1)+' '+a[1].toFixed(1)+'L'+b[0].toFixed(1)+' '+b[1].toFixed(1)+(c?'L'+c[0].toFixed(1)+' '+c[1].toFixed(1):'')}
 function half(a,b,k){return [a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k]}
 function Fig(box,id,lvl,flip){
-  var m=MOVES[id],c=shirt(),L=function(n,cl,w,st){return '<path class="limb '+cl+'" data-l="'+n+'" stroke-width="'+w+'"'+(st?' style="stroke:'+st+'"':'')+'/>'};
+  var m=MOVES[id],c=shirt(),cs=shade(c,0.84),LA,RA,L=function(n,cl,w,st){return '<path class="limb '+cl+'" data-l="'+n+'" stroke-width="'+w+'"'+(st?' style="stroke:'+st+'"':'')+'/>'};
   this.m=m;this.K=[];var F=frames(id,lvl),i;for(i=0;i<F.length;i++)this.K.push([F[i][0],full(F[i][1],m)]);
+  /* top draws the left arm in front of the body, under draws the right arm behind the head */
+  LA=L('la',m.v==='f'?'sk':'sk far',11)+L('ls','',14,cs)+(m.hold2?'<rect class="bot" data-l="bl" width="9" height="20" rx="3"/>':'');
+  RA=L('ra','sk',11)+L('rs','',14,cs)+(m.hold2?'<rect class="bot" data-l="br" width="9" height="20" rx="3"/>':'');
   box.innerHTML='<svg class="fig" viewBox="0 0 300 250" xmlns="http://www.w3.org/2000/svg"><g'+(flip?' transform="translate(300 0) scale(-1 1)"':'')+'>'+PROPS[m.prop||'']+DECO[m.deco||'']
     +'<ellipse data-l="sd" cx="150" cy="233" rx="34" ry="5" fill="#000000" opacity=".14"/>'
-    +L('la',m.v==='f'?'sk':'sk far',11)+L('ls','',14,c)+(m.hold2?'<rect class="bot" data-l="bl" width="9" height="20" rx="3"/>':'')
+    +(m.top?'':LA)+(m.under?RA:'')
     +L('ll',m.v==='f'?'pn':'pn far',15)+L('lf',m.v==='f'?'sh':'sh far',9)
     +(m.v==='f'?L('rl','pn',15)+L('rf','sh',9):'')
     +L('nk','sk',10)+L('to','',m.v==='f'?30:27,c)+(m.v==='f'?L('yo','',16,c):'')
@@ -377,7 +382,7 @@ function Fig(box,id,lvl,flip){
     +'<g data-l="hd"><circle cx="'+(m.v==='s'?-2:0)+'" cy="-3" r="16.5" fill="#4e342e"/><circle class="skf" cx="'+(m.v==='s'?2:0)+'" cy="1.5" r="14.5"/><g data-l="fa">'
     +(m.v==='s'?'<circle cx="9" cy="-1" r="2" fill="#1d2633"/><path d="M6 8q4 2 7-1" stroke="#1d2633" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="-3" cy="2" r="3" fill="#bd8055"/>'
       :'<circle cx="-5" cy="0" r="2" fill="#1d2633"/><circle cx="5" cy="0" r="2" fill="#1d2633"/><path d="M-5 7q5 5 10 0" stroke="#1d2633" stroke-width="2" fill="none" stroke-linecap="round"/>')+'</g></g>'
-    +L('ra','sk',11)+L('rs','',14,c)+(m.hold2?'<rect class="bot" data-l="br" width="9" height="20" rx="3"/>':'')+'</g></svg>';
+    +(m.under?'':RA)+(m.top?LA:'')+'</g></svg>';
   this.e={};var q=box.querySelectorAll('[data-l]');for(i=0;i<q.length;i++)this.e[q[i].getAttribute('data-l')]=q[i];
   this.tot=0;for(i=0;i<this.K.length;i++)this.tot+=this.K[i][0];this.run=false;this.t0=now();
 }
@@ -400,7 +405,7 @@ Fig.prototype.at=function(ms){
   if(i>=K.length)i=K.length-1;k=t/K[i][0];k=k<0.5?2*k*k:1-2*(1-k)*(1-k);   /* ease in and out */
   this.put(mix(K[(i+K.length-1)%K.length][1],K[i][1],k));
 };
-Fig.prototype.still=function(){this.put(this.K[0][1]);return this};
+Fig.prototype.still=function(){this.put(this.K[Math.min(this.m.st||0,this.K.length-1)][1]);return this};
 var RAF=window.requestAnimationFrame||function(f){return setTimeout(f,33)};
 Fig.prototype.play=function(){
   var me=this,last=0;me.run=true;me.t0=now();
@@ -465,7 +470,7 @@ function intro(r){
   h='<div class="card" style="border-top:14px solid '+r.c+'"><h2 style="color:'+r.c+'">'+r.n+'</h2><p>'+r.d+'</p><p><b>About '+mins(p)+' minutes.</b>'+(w?' You\u2019ll need '+w+'.':' Nothing to fetch.')+'</p>';
   if(r.id==='stretch')h+='<p class="hint">Stretch when you\u2019re already warm: after a walk, sport or another routine. Before sport, choose Warm up.</p>';
   h+='<p class="hint">Room to swing your arms? No socks on a slippery floor?</p><button type="button" class="big" data-go="start">Start</button></div><div class="card"><h2>What\u2019s in it</h2><div class="lib">';
-  for(i=0;i<L.length;i++){w=L[i].split('*')[0];if(sn[w])continue;sn[w]=1;h+='<button type="button" data-one="'+w+'"><div class="stage" data-pic="'+w+'"></div>'+esc(MOVES[w].n)+'</button>'}
+  for(i=0;i<L.length;i++){w=L[i].split('*')[0];if(sn[w])continue;sn[w]=1;h+='<button type="button" data-one="'+w+'"><div class="stage" data-pic="'+w+'"></div><span>'+esc(MOVES[w].n)+'</span></button>'}
   $('intro').innerHTML=h+'</div></div>';pics($('intro'));show('intro');
 }
 function pics(box){var b=box.querySelectorAll('[data-pic]'),i;for(i=0;i<b.length;i++)new Fig(b[i],b[i].getAttribute('data-pic'),0).still()}
@@ -539,7 +544,7 @@ function finish(all){
 on($('play'),'click',function(e){
   var b=up(e.target,'data-p',$('play')),a;if(!G)return;
   if(b){a=b.getAttribute('data-p');if(a==='pause')pause(!G.paused);else if(a==='back'){if(G.p[G.i].k==='go'&&G.p[G.i].s*1000-G.left>4000)hop(0);else hop(-1)}else if(a==='skip')hop(1);else if(a==='stop')finish(false);return}
-  b=up(e.target,'data-l',$('lvls'));if(b&&up(b,'id',null)&&b.nodeName==='BUTTON'){G.lvl=+b.getAttribute('data-l');drawPart()}
+  b=up(e.target,'data-l',$('play'));if(b&&b.nodeName==='BUTTON'){G.lvl=+b.getAttribute('data-l');drawPart()}
 });
 
 /* =====================================================================
@@ -549,7 +554,7 @@ var KINDS=[['warm','Warm-ups'],['puff','Moves that make you puff'],['strong','St
 function lib(){
   var h='',i,k;if(hf)hf.stop();
   for(i=0;i<KINDS.length;i++){h+='<div class="card"><h2>'+KINDS[i][1]+'</h2><div class="lib">';
-    for(k in MOVES)if(MOVES[k].kind===KINDS[i][0])h+='<button type="button" data-one="'+k+'"><div class="stage" data-pic="'+k+'"></div>'+esc(MOVES[k].n)+'</button>';
+    for(k in MOVES)if(MOVES[k].kind===KINDS[i][0])h+='<button type="button" data-one="'+k+'"><div class="stage" data-pic="'+k+'"></div><span>'+esc(MOVES[k].n)+'</span></button>';
     h+='</div></div>'}
   $('lib').innerHTML=h;pics($('lib'));show('lib');
 }

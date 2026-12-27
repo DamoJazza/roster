@@ -120,7 +120,7 @@ RECIPES.push(
   serves:5,
   each:'a big bowl each, with rice',
   colour:'#9f1239',
-  allergens:[['soy',['soy','edam','oys']],['wheat (gluten) (in most soy sauce, oyster sauce and Shaoxing wine)',['soy','oys','wine1','wine2']],['shellfish (oyster sauce)',['oys']],['tree nuts (cashews)',['cashew']],['sesame',['ses']],['wheat, only if your cornflour is wheaten',['corn']]],
+  allergens:[['soy',['soy','edam','oys']],['wheat (in most soy sauce, oyster sauce, Shaoxing wine and some cornflour)',['soy','oys','wine1','wine2','corn']],['shellfish (oyster sauce)',['oys']],['tree nuts (cashews)',['cashew']],['sesame',['ses']]],
   groups:[
     ['Sauce',[[4,'tsp','cornflour','corn'],[250,'ml','water','water'],[1,'tbsp','oyster-sauce','oys'],[2,'tbsp','shaoxing-wine','wine1'],[2,'tbsp','light-soy','soy'],[null,'','white-pepper','pep1','a pinch']]],
     ['Chicken',[[350,'g','chicken-thigh','chicken','in 1 cm strips'],[1,'tbsp','shaoxing-wine','wine2'],[null,'','white-pepper','pep2','a pinch']]],
