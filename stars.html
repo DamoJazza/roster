@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Tonight's southern stars</title>
+<!--
+  TONIGHT'S SOUTHERN STARS: a map of the whole sky for a New Zealand place,
+  date and time, with a short list of what to look for.
+
+  SOURCES, checked 27 December 2026:
+  - Stars and constellation lines: stars-data.js, from d3-celestial (Olaf
+    Frohn, BSD licence), which uses the Extended Hipparcos Compilation.
+  - Sun, Moon and planets: sky.js, from JPL's published orbits and the
+    Astronomical Almanac's Moon formula. Checked against the Astronomy
+    Engine library and the Royal Astronomical Society of New Zealand's "The
+    Evening Sky in January 2027".
+  - Maori names: Te Ara, Te Aka Maori Dictionary, and Te Awamutu Space
+    Centre for Venus and Mars. Names differ between iwi.
+  - Star facts: the RASNZ evening sky notes by Alan Gilmore.
+
+  Works without the internet once it has loaded. It can't see the weather.
+  Taps only. ES5 for the 2016 fridge: the map is drawn once per tap, with
+  nothing moving. Settings are kept on this screen in 'family-stars'.
+  Blocks: HELPERS, SETTINGS, WHAT TO LOOK FOR, TIME, THE MAP, WORDS, TAPS,
+  TAP SCROLL.
+  To remove: delete this page, sky.js, stars-data.js, stars-licence.txt and
+  tools/make-stars.js, and the STARS tile lines in index.html.
+-->
+<style>
+[hidden]{display:none!important}
+*{-webkit-box-sizing:border-box;box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{background-color:#1f2f5c}
+.wrap .art{width:36%;margin:0 auto 16px}
+body{background:#070b1c;background:-webkit-linear-gradient(160deg,#070b1c 0%,#101a3c 60%,#1f2f5c 100%);background:linear-gradient(160deg,#070b1c 0%,#101a3c 60%,#1f2f5c 100%);color:#1d2633;font-family:"SamsungOne","Samsung Sans",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:22px;font-weight:600;min-height:100vh}
+button,a{font-family:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+#top{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:12px}
+#top h1{margin:0 0 0 14px;font-size:38px;font-weight:900;color:#ffffff;-webkit-flex:1;flex:1}
+.hb{display:inline-block;background:#ffffff;border:0;color:#14204a;border-radius:16px;min-height:60px;padding:14px 20px;font-weight:900;font-size:22px;text-decoration:none;margin-right:8px}
+.card{background:#ffffff;border-radius:28px;box-shadow:0 10px 28px rgba(0,0,0,.3);padding:20px 22px;margin:0 0 16px}
+.card h2{margin:0 0 8px;font-size:32px;font-weight:900}
+.card h3{margin:16px 0 4px;font-size:24px;font-weight:900;color:#14204a}
+.card p{margin:6px 0;line-height:1.38}
+.card ol,.card ul{margin:6px 0;padding-left:1.4em}.card li{margin:6px 0;line-height:1.35}
+.hint{font-size:18px;color:#56616d}
+.btn{display:inline-block;border:3px solid #cfd9f3;border-radius:18px;min-height:64px;padding:10px 20px;margin:6px 8px 6px 0;font-size:24px;font-weight:900;line-height:1.2;background:#eef2fc;color:#14204a}
+.btn:active,.big:active,.mode:active{-webkit-transform:scale(.97);transform:scale(.97)}
+.btn.go{background:#2f52b8;border-color:#2f52b8;color:#ffffff}
+.btn.sel{background:#14204a;border-color:#14204a;color:#ffffff}
+.btn[disabled]{opacity:.4}
+.big{display:block;width:100%;min-height:90px;margin:12px 0 0;border:0;border-radius:24px;background:#2f52b8;color:#ffffff;font-size:34px;font-weight:900;line-height:1.2;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.mode{display:block;width:100%;text-align:left;border:0;border-top:12px solid #2f52b8;border-radius:28px;background:#ffffff;padding:20px 22px;margin:0 0 16px;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+.mode b{display:block;font-size:34px;font-weight:900;color:#14204a}
+.mode span{display:block;font-size:20px;color:#4b5664;margin-top:4px;line-height:1.3}
+.srow{margin:12px 0}.srow .lbl{display:block;font-weight:900;margin-bottom:2px}
+.src{font-size:16px;color:#56616d}
+.turn{border-radius:24px;padding:14px 20px;margin:0 0 12px;color:#ffffff;font-size:30px;font-weight:900;line-height:1.2}
+.turn span{display:block;font-size:20px;font-weight:700;margin-top:2px}
+.tag{display:inline-block;padding:4px 14px;border-radius:999px;background:#eef2fc;border:2px solid #cfd9f3;color:#14204a;font-size:18px;font-weight:900}
+.row2{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+html.fit body{font-size:28px}
+html.fit #top h1{font-size:50px}
+html.fit .hb{font-size:28px;min-height:76px}
+html.fit .card h2{font-size:42px}html.fit .card h3{font-size:32px}
+html.fit .hint{font-size:24px}html.fit .src{font-size:21px}html.fit .tag{font-size:24px}
+html.fit .btn{font-size:30px;min-height:84px}
+html.fit .big{min-height:116px;font-size:42px}
+html.fit .mode b{font-size:46px}html.fit .mode span{font-size:27px}
+html.fit .turn{font-size:42px}html.fit .turn span{font-size:27px}
+/* ===== TAP SCROLL: arrow buttons for a page taller than the screen (the fridge doesn't pass on swipes). Remove with its script block. ===== */
+#tspage{position:fixed;right:.4em;bottom:.6em;z-index:15;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
+#tspage button{width:2.9em;height:2.9em;margin-top:.35em;border-radius:50%;background:#233142;background:rgba(35,49,66,.82);color:#ffffff;font-size:1.15em;border:2px solid #ffffff;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#tspage button[disabled]{opacity:.3}
+.sky{position:relative;margin:0 auto 10px;max-width:940px}
+#cv{display:block;width:100%;height:auto;border-radius:28px;cursor:pointer}
+.when{text-align:center}
+.when .big1{font-size:1.5em;font-weight:900;line-height:1.2;color:#14204a}
+.bar{display:-webkit-flex;display:flex;margin:8px -4px 0}
+.bar .btn{-webkit-flex:1;flex:1;margin:4px;padding:8px 6px;text-align:center;min-width:0}
+.look{display:block;width:100%;text-align:left;border:0;border-top:2px solid #e3e9f6;background:transparent;padding:12px 4px;min-height:64px;line-height:1.3;font-size:1em;font-weight:600}
+.look b{font-weight:900;color:#14204a}.look i{display:inline-block;width:.8em;height:.8em;border-radius:50%;margin-right:.45em;border:2px solid rgba(0,0,0,.25)}
+.look.sel{background:#fff6d6;border-radius:14px}
+.look span{display:block;color:#3f4b5a;margin-left:1.25em}
+#info{border-left:10px solid #f2a71b;background:#fff8e6;border-radius:16px;padding:10px 16px;margin:0 0 10px}
+.sun{margin:4px 0}
+#pl{-webkit-justify-content:center;justify-content:center;margin-top:6px}#pl .btn{margin:4px}
+.card{padding:16px 20px}
+html.fit .when .big1{font-size:1.6em}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="top"><a class="hb" href="./">Home</a><h1>Tonight&#8217;s stars</h1><button type="button" class="hb" id="aboutb">About</button></div>
+  <div id="map">
+    <div class="sky"><canvas id="cv" width="1000" height="1000" aria-label="A map of the sky"></canvas></div>
+    <div class="card when">
+      <div class="big1" id="when"></div><div class="hint" id="mode"></div>
+      <div class="bar"><button type="button" class="btn" data-step="-60">&#8722;1 hour</button><button type="button" class="btn" data-step="-15">&#8722;15 min</button><button type="button" class="btn go" data-step="0" id="tn">Tonight</button><button type="button" class="btn" data-step="15">+15 min</button><button type="button" class="btn" data-step="60">+1 hour</button></div>
+      <div class="bar"><button type="button" class="btn" data-day="-1">&#9664; Day before</button><button type="button" class="btn" data-day="1">Day after &#9654;</button></div>
+      <div class="bar" id="face"></div>
+      <div class="row2" id="pl"></div>
+    </div>
+    <div class="card"><h2>What to look for</h2><div id="info" hidden></div><div id="list"></div></div>
+    <div class="card"><h2>When it gets dark</h2><div id="dark"></div></div>
+    <div class="card"><h2>Settings</h2><div id="sets"></div><p class="hint">Saved on this screen.</p></div>
+  </div>
+  <div id="about" hidden>
+    <div class="card"><h2>How to use the map</h2>
+      <ol>
+        <li>Pick the way you&#8217;re facing: north, east, south or west.</li>
+        <li>That side of the map is now at the bottom, where the horizon in front of you is. The middle of the map is straight overhead.</li>
+        <li>Tap anything on the list, and the map turns to face it and rings it.</li>
+        <li>Give your eyes ten minutes away from bright lights. The fridge is a bright light too!</li>
+      </ol>
+      <h3>What it can&#8217;t do</h3>
+      <p>It doesn&#8217;t know about clouds, hills or street lights. It leaves out satellites, comets and the very faint stars.</p>
+      <h3>M&#257;ori names</h3>
+      <p>Names for stars differ between iwi, so yours may know other ones. These come from Te Ara, Te Aka M&#257;ori Dictionary and Te Awamutu Space Centre.</p>
+      <p class="src">Stars and lines: d3-celestial by Olaf Frohn (BSD licence), from the Extended Hipparcos Compilation. Planets: orbits published by NASA&#8217;s Jet Propulsion Laboratory. Star facts: &#8220;The Evening Sky in January 2027&#8221;, Royal Astronomical Society of New Zealand.</p>
+      <button type="button" class="big" id="aback">Back to the map</button>
+    </div>
+  </div>
+</div>
+<script src="family.js?v=7"></script>
+<script src="hub.js?v=2"></script>
+<script>window.EventIdeas=["Take Ted for a walk","Throw the ball for Ted"];</script>
+<script src="event.js?v=2"></script>
+<script src="fit.js?v=3"></script>
+<script src="sky.js?v=1"></script>
+<script src="stars-data.js?v=1"></script>
+<script>
+(function(){
+'use strict';
+var VIEWS=['map','about'],IDLE_MIN=10;
+/* =====================================================================
+   HELPERS
+   ===================================================================== */
+function $(id){return document.getElementById(id)}
+function on(el,ev,fn){if(el)el.addEventListener(ev,fn,false)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function up(el,attr,stop){while(el&&el!==stop&&el.nodeType===1){if(el.getAttribute(attr)!==null)return el;el=el.parentNode}return null}
+function now(){return new Date().getTime()}
+function load(k,d){try{var o=JSON.parse(localStorage.getItem(k)||'null');return o===null?d:o}catch(e){return d}}
+function keep(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function fit(){
+  var w=window.innerWidth,h=window.innerHeight,f=h>w*1.2&&w>=700,z=f?Math.max(0.8,Math.min(2.4,w/1080)):1;
+  document.documentElement.className=f?'fit':'';document.body.style.zoom=f?String(z):'';
+}
+fit();on(window,'resize',fit);
+function show(v){for(var i=0;i<VIEWS.length;i++)$(VIEWS[i]).hidden=VIEWS[i]!==v;window.scrollTo(0,0)}
+/* nobody has touched the screen for a while: go back to Home */
+var lastT=now();
+(function(){var ev=['touchstart','mousedown','keydown'],i;for(i=0;i<ev.length;i++)document.addEventListener(ev[i],function(){lastT=now()},true)})();
+setInterval(function(){if(now()-lastT>=IDLE_MIN*60000)location.href='./'},15000);
+if(!window.STARS||!window.Sky){$('map').innerHTML='<div class="card"><h2>The star map didn&#8217;t load</h2><p>Check the internet, then tap Home and try again.</p></div>';return}
+
+/* =====================================================================
+   SETTINGS ('family-stars' on this screen)
+     pl     place: a row of PLACES. Add a row to add a place.
+     names  'both', 'en' or 'mi'
+     lines  constellation lines and names
+     lots   more faint stars
+     milky  the Milky Way
+   ===================================================================== */
+var PLACES=[['Auckland',-36.85,174.76],['Queenstown',-45.03,168.66],['Wellington',-41.29,174.78],['Christchurch',-43.53,172.64],['Tekapo',-44.00,170.48]];
+var SK='family-stars',DEF={pl:'Auckland',names:'both',lines:true,lots:true,milky:true};
+var S=(function(){var o=load(SK,{}),k,r={};for(k in DEF)r[k]=o[k]!==undefined?o[k]:DEF[k];return r})();
+var SETS=[
+  {k:'names',t:'Names',v:[['both','M&#257;ori and English'],['en','English'],['mi','M&#257;ori first']],h:'M&#257;ori first still uses English where we don&#8217;t have a checked M&#257;ori name.'},
+  {k:'lines',t:'Constellation lines',v:[[true,'On'],[false,'Off']]},
+  {k:'lots',t:'How many stars?',v:[[true,'Lots'],[false,'Just the bright ones']]},
+  {k:'milky',t:'The Milky Way',v:[[true,'On'],[false,'Off']]}
+];
+function keepS(){keep(SK,S)}
+function setRow(o){
+  var h='<div class="srow"><span class="lbl">'+o.t+'</span>',i;
+  for(i=0;i<o.v.length;i++)h+='<button type="button" class="btn'+(S[o.k]===o.v[i][0]?' sel':'')+'" data-set="'+o.k+'" data-v="'+i+'">'+o.v[i][1]+'</button>';
+  return h+(o.h?'<div class="hint">'+o.h+'</div>':'')+'</div>';
+}
+function drawSets(){var h='',i;for(i=0;i<SETS.length;i++)h+=setRow(SETS[i]);$('sets').innerHTML=h}
+on($('sets'),'click',function(e){
+  var b=up(e.target,'data-set',$('sets')),i,k;if(!b)return;k=b.getAttribute('data-set');
+  for(i=0;i<SETS.length;i++)if(SETS[i].k===k)S[k]=SETS[i].v[+b.getAttribute('data-v')][0];
+  keepS();drawSets();if(window.onSets)window.onSets(k);
+});
+window.onSets=function(){paint()};
+function place(){for(var i=0;i<PLACES.length;i++)if(PLACES[i][0]===S.pl)return {name:PLACES[i][0],lat:PLACES[i][1],lon:PLACES[i][2]};return {name:PLACES[0][0],lat:PLACES[0][1],lon:PLACES[0][2]}}
+
+/* =====================================================================
+   WHAT TO LOOK FOR. Each one: id, English name, Maori name (only where
+   checked), colour, a line about it, and where it is (a body, or right
+   ascension and declination). Best first; the list shows what's up.
+   ===================================================================== */
+var THINGS=[
+  {id:'moon',en:'The Moon',mi:'Marama',c:'#f4efd8',body:'moon'},
+  {id:'venus',en:'Venus',mi:'K&#333;p&#363;',mt:'K\u014dp\u016b',c:'#fff7c8',body:'venus',say:'The brightest planet. It never strays far from the Sun, so look just after sunset or just before sunrise.'},
+  {id:'jupiter',en:'Jupiter',c:'#ffdf9e',body:'jupiter',say:'The biggest planet: a bright, steady, golden light.'},
+  {id:'mars',en:'Mars',mi:'Matawhero',c:'#ff8a5c',body:'mars',say:'The orange-red one.'},
+  {id:'saturn',en:'Saturn',c:'#f3e3ae',body:'saturn',say:'A steady, cream-coloured light. You need a telescope to see its rings.'},
+  {id:'mercury',en:'Mercury',c:'#d8d2c4',body:'mercury',say:'Small, quick and hard to catch. It is always close to the Sun.'},
+  {id:'crux',en:'The Southern Cross',mi:'M&#257;hutonga',mt:'M\u0101hutonga',c:'#bcd4ff',at:[187.5,-59.9],say:'The stars on our flag. It is also called Te Punga, the anchor of Tamar&#275;reti&#8217;s canoe.'},
+  {id:'pointers',en:'The Pointers',c:'#ffe9b0',at:[215.4,-60.7],say:'Two bright stars that point to the Southern Cross. The one further from the Cross is the closest star you can see at night, about 4.3 light years away.'},
+  {id:'belt',en:'Orion&#8217;s Belt',et:"Orion's Belt",mi:'Tautoru',c:'#bcd4ff',at:[84.05,-1.2],say:'Three stars in a row. With the sword above them, they make the Pot.'},
+  {id:'matariki',en:'The Pleiades',mi:'Matariki',c:'#bcd4ff',at:[56.75,24.12],say:'A tiny, misty cluster of stars, about 440 light years away.'},
+  {id:'sirius',en:'Sirius',mi:'Takurua',c:'#dfe9ff',at:[101.29,-16.72],say:'The brightest star in the night sky, and one of the nearest: about 9 light years away.'},
+  {id:'canopus',en:'Canopus',mi:'Atutahi',c:'#fffbe8',at:[95.99,-52.70],say:'The second-brightest star in the night sky.'},
+  {id:'rigel',en:'Rigel',mi:'Puanga',c:'#cfe0ff',at:[78.63,-8.20],say:'A blue supergiant about 800 light years away. In some places it marks the M&#257;ori new year.'},
+  {id:'betelgeuse',en:'Betelgeuse',c:'#ffb37a',at:[88.79,7.41],say:'A huge red giant, about 400 light years away. Look for its orange colour.'},
+  {id:'antares',en:'Antares',mi:'Rehua',c:'#ff9a6b',at:[247.35,-26.43],say:'The orange-red heart of the Scorpion.'},
+  {id:'clouds',en:'The Clouds of Magellan',c:'#cdd6ee',at:[80.9,-69.76],say:'Two misty patches that are really small galaxies. You need a dark place and no Moon.'},
+  {id:'aldebaran',en:'Aldebaran',mi:'Taumata-kuku',c:'#ffbf8a',at:[68.98,16.51],say:'The orange eye of the Bull.'},
+  {id:'achernar',en:'Achernar',c:'#cfe0ff',at:[24.43,-57.24],say:'One of the brightest southern stars, all on its own.'},
+  {id:'procyon',en:'Procyon',c:'#fff6e0',at:[114.83,5.22],say:'The Little Dog&#8217;s bright star.'},
+  {id:'regulus',en:'Regulus',c:'#dfe9ff',at:[152.09,11.97],say:'The brightest star in the Lion.'},
+  {id:'spica',en:'Spica',c:'#dfe9ff',at:[201.30,-11.16],say:'The brightest star in Virgo.'},
+  {id:'arcturus',en:'Arcturus',c:'#ffc994',at:[213.92,19.18],say:'A bright orange star, low in the north.'},
+  {id:'fomalhaut',en:'Fomalhaut',c:'#eef3ff',at:[344.41,-29.62],say:'A bright star in a quiet part of the sky.'},
+  {id:'capella',en:'Capella',c:'#fff1c4',at:[79.17,46.00],say:'Only just peeps over the northern horizon, and not from the far south.'},
+  {id:'altair',en:'Altair',c:'#eef3ff',at:[297.70,8.87],say:'The Eagle&#8217;s bright star.'},
+  {id:'vega',en:'Vega',c:'#dfe9ff',at:[279.23,38.78],say:'A brilliant star that stays low in the north here.'}
+];
+/* which constellations get a name on the map, in plain words */
+var CONS={Ori:'Orion, the Hunter',Tau:'Taurus, the Bull',CMa:'The Great Dog',Leo:'Leo, the Lion',Sco:'Scorpius, the Scorpion',Sgr:'Sagittarius, the Archer',Gem:'Gemini, the Twins',Vir:'Virgo, the Maiden',Cen:'The Centaur',Eri:'Eridanus, the River',Cet:'Cetus, the Whale',Peg:'Pegasus',Gru:'Grus, the Crane',Aqr:'Aquarius',Aql:'Aquila, the Eagle',Hya:'Hydra, the Water Snake',Phe:'The Phoenix',Lup:'The Wolf',Ara:'The Altar',Vel:'Vela, the Sails',Car:'Carina, the Keel',Lep:'The Hare',Crv:'The Crow',Cap:'Capricornus',Lib:'Libra, the Scales',Oph:'Ophiuchus',Boo:'Bo\u00f6tes',Pav:'Pavo, the Peacock',TrA:'Southern Triangle',Lyr:'Lyra, the Harp',Cyg:'Cygnus, the Swan',Ari:'Aries, the Ram',Psc:'Pisces, the Fish'};
+
+/* =====================================================================
+   TIME. T is the moment on the map; live means "now". When it's light, the
+   map shows this evening, once the brighter stars are out.
+   ===================================================================== */
+var T=0,live=true,face=0,ring='';
+function sunAlt(t){return Sky.where('sun',t,place()).alt}
+/* the noon before a moment, on the New Zealand clock */
+function noon(t){var d=Sky.nz(t),n=Sky.fromNz(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),12);return n>t?Sky.fromNz(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()-1,12):n}
+function evening(n){var t=Sky.cross('sun',-9,-1,n,place());return Math.ceil((t||n+10*3600000)/900000)*900000}
+function tonight(){var t=now(),d=Sky.nz(t);if(sunAlt(t)<-8)return t;return evening(d.getUTCHours()<12?Sky.fromNz(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),12):noon(t))}
+var DN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function clock(t){var d=Sky.nz(Math.round(t/60000)*60000),h=d.getUTCHours(),m=d.getUTCMinutes();return (h%12||12)+':'+(m<10?'0':'')+m+(h<12?' am':' pm')}
+function date(t){var d=Sky.nz(t);return DN[d.getUTCDay()]+' '+d.getUTCDate()+' '+MN[d.getUTCMonth()]}
+
+/* =====================================================================
+   THE MAP: overhead in the middle, the horizon round the edge, and the way
+   you're facing at the bottom.
+   ===================================================================== */
+var cv=$('cv'),cx=cv.getContext('2d'),RAD=430,MID=500,spots=[],Q=null;
+var COL=['#c4d6ff','#eaf0ff','#fff8ea','#ffe2b0','#ffc08a'];
+/* star positions for this year, worked out once */
+function years(){
+  var c=Sky.cent(T||now()),i,j,k,a,q;if(Q&&Math.abs(Q.c-c)<0.01)return;Q={c:c,s:[],l:[],n:{}};
+  for(i=0;i<STARS.S.length;i+=4){q=Sky.precess(STARS.S[i],STARS.S[i+1],c);Q.s.push([q,STARS.S[i+2],STARS.S[i+3]])}
+  for(i=0;i<STARS.L.length;i++)for(j=0;j<STARS.L[i][1].length;j++){a=[];for(k=0;k<STARS.L[i][1][j].length;k+=2)a.push(Sky.precess(STARS.L[i][1][j][k],STARS.L[i][1][j][k+1],c));Q.l.push(a)}
+  for(k in CONS)if(STARS.C[k])Q.n[k]=Sky.precess(STARS.C[k][0],STARS.C[k][1],c);
+}
+function xy(h){var r=(90-h.alt)/90*RAD,a=(h.az-face)*Math.PI/180;return [MID+r*Math.sin(a),MID+r*Math.cos(a)]}
+function see(q){var p=place();return Sky.altaz(q,T,p.lat,p.lon)}
+function thing(o){return o.body?Sky.where(o.body,T,place()):see(Sky.precess(o.at[0],o.at[1],Sky.cent(T)))}
+function dot(p,r,c,al){cx.globalAlpha=al===undefined?1:al;cx.fillStyle=c;cx.beginPath();cx.arc(p[0],p[1],r,0,7);cx.fill();cx.globalAlpha=1}
+var boxes=[];
+/* write a label unless it would sit on another one */
+function label(t,p,size,c,dy,force){
+  cx.font='800 '+size+'px "SamsungOne",Roboto,"Helvetica Neue",Arial,sans-serif';
+  var w=cx.measureText(t).width,x=p[0]-w/2,y=p[1]+dy,i,b,q;
+  x=Math.max(14,Math.min(986-w,x));q=[x-5,y-size,x+w+5,y+7];
+  if(!force)for(i=0;i<boxes.length;i++){b=boxes[i];if(q[0]<b[2]&&q[2]>b[0]&&q[1]<b[3]&&q[3]>b[1])return false}
+  boxes.push(q);cx.lineWidth=6;cx.strokeStyle='rgba(5,9,26,.85)';cx.lineJoin='round';cx.strokeText(t,x,y);cx.fillStyle=c;cx.fillText(t,x,y);return true;
+}
+function plain(o,k){var m=o.mt||(o.mi&&!/&/.test(o.mi)?o.mi:''),e=o.et||o.en.replace(/^The /,'');if(k==='en'||!m)return e;return k==='mi'?m:m+' ('+e+')'}
+function galaxy(l,b){   /* galactic to J2000 equatorial */
+  var D=Math.PI/180,dg=27.12825*D,ag=192.85948,ln=122.93192;
+  var s=Math.sin(b*D)*Math.sin(dg)+Math.cos(b*D)*Math.cos(dg)*Math.cos((ln-l)*D),y=Math.cos(b*D)*Math.sin((ln-l)*D),x=Math.sin(b*D)*Math.cos(dg)-Math.cos(b*D)*Math.sin(dg)*Math.cos((ln-l)*D);
+  return [ag+Math.atan2(y,x)/D,Math.asin(s)/D];
+}
+function paint(){
+  if(live)T=tonight();years();
+  var i,j,h,p,q,a,g,sa=sunAlt(T),dark=sa<-6,L=[['N',0],['NE',45],['E',90],['SE',135],['S',180],['SW',225],['W',270],['NW',315]],mo=Sky.where('moon',T,place()),ph=Sky.phase(T),lim=sa>-6?1.5:S.lots?4.7:3;
+  boxes=[];spots=[];cx.clearRect(0,0,1000,1000);
+  cx.fillStyle='#0a1024';cx.fillRect(0,0,1000,1000);
+  g=cx.createRadialGradient(MID,MID,60,MID,MID,RAD);
+  if(sa>-0.8){g.addColorStop(0,'#3f7fc4');g.addColorStop(1,'#a9cdea')}else if(!dark){g.addColorStop(0,'#16264f');g.addColorStop(1,'#7a5a6e')}else{g.addColorStop(0,'#070c22');g.addColorStop(.8,'#0d1738');g.addColorStop(1,'#1c2c58')}
+  cx.fillStyle=g;cx.beginPath();cx.arc(MID,MID,RAD,0,7);cx.fill();
+  cx.save();cx.beginPath();cx.arc(MID,MID,RAD,0,7);cx.clip();
+  /* the Milky Way: a soft band along the middle of our galaxy */
+  if(S.milky&&dark){cx.lineCap=cx.lineJoin='round';for(j=0;j<4;j++){
+    cx.strokeStyle='rgba(170,186,232,'+[.05,.06,.07,.08][j]+')';cx.lineWidth=[128,92,58,26][j];cx.beginPath();q=false;
+    for(i=0;i<=360;i+=4){a=galaxy(i,0);h=see({ra:a[0],dec:a[1]});if(h.alt<-14){q=false;continue}p=xy(h);if(q)cx.lineTo(p[0],p[1]);else cx.moveTo(p[0],p[1]);q=true}cx.stroke()}}
+  if(dark){h=see({ra:80.9,dec:-69.76});if(h.alt>0)dot(xy(h),17,'#c9d3f2',.28);h=see({ra:13.2,dec:-72.8});if(h.alt>0)dot(xy(h),10,'#c9d3f2',.28)}
+  /* constellation lines */
+  if(S.lines&&dark){cx.strokeStyle='rgba(140,165,225,.42)';cx.lineWidth=2;cx.beginPath();
+    for(i=0;i<Q.l.length;i++){a=null;for(j=0;j<Q.l[i].length;j++){h=see(Q.l[i][j]);p=xy(h);if(a&&(h.alt>0||a[1]>0)){cx.moveTo(a[0][0],a[0][1]);cx.lineTo(p[0],p[1])}a=[p,h.alt]}}cx.stroke()}
+  if(sa<-0.8)for(i=0;i<Q.s.length;i++){if(Q.s[i][1]>lim)break;h=see(Q.s[i][0]);if(h.alt<=0)continue;dot(xy(h),Math.max(1.3,7.2-1.5*Q.s[i][1]),COL[Q.s[i][2]],Q.s[i][1]>3.6?.75:1)}
+  if(sa>-0.8){h=Sky.where('sun',T,place());if(h.alt>0)dot(xy(h),24,'#fff3b0')}
+  cx.restore();
+  /* the edge and the directions */
+  cx.strokeStyle='#5b74b8';cx.lineWidth=5;cx.beginPath();cx.arc(MID,MID,RAD,0,7);cx.stroke();
+  for(i=0;i<8;i++){a=(L[i][1]-face)*Math.PI/180;p=[MID+463*Math.sin(a),MID+463*Math.cos(a)];cx.font='900 '+(i%2?26:42)+'px Roboto,Arial,sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle=L[i][1]===face?'#ffd75e':i%2?'#93a5d6':'#e6ecff';cx.fillText(L[i][0],p[0],p[1])}
+  cx.textAlign='left';cx.textBaseline='alphabetic';
+  /* the Moon, with its lit part, and the planets */
+  if(mo.alt>0){p=xy(mo);dot(p,19,'#4a5170');cx.fillStyle='#f4efd8';moonShape(p,18,ph)}
+  for(i=0;i<THINGS.length;i++){var o=THINGS[i];h=thing(o);if(h.alt<=0||(sa>-6&&!o.body))continue;p=xy(h);
+    if(o.body&&o.id!=='moon'&&sa<-0.8){dot(p,11,o.c,.25);dot(p,7,o.c)}
+    spots.push([p,o])}
+  /* the ringed one first, so its name always shows; then planets; then stars */
+  for(j=0;j<3;j++)for(i=0;i<spots.length;i++){q=spots[i];var sel=q[1].id===ring;if((j===0)!==sel)continue;if(j&&(j===1)!==!!q[1].body)continue;
+    if(sel){cx.strokeStyle='#ffd75e';cx.lineWidth=5;cx.beginPath();cx.arc(q[0][0],q[0][1],34,0,7);cx.stroke()}
+    if(sa>-0.8&&q[1].id!=='moon')continue;
+    label(plain(q[1],S.names),q[0],sel?28:24,sel?'#ffd75e':q[1].body?'#ffe7a8':'#ffffff',sel?64:36,sel)}
+  if(S.lines&&dark)for(i in Q.n){h=see(Q.n[i]);if(h.alt>10)label(CONS[i],xy(h),20,'#9fb4ea',0)}
+  words(sa,ph,mo);
+}
+/* the lit part of the Moon; in the south a growing Moon is lit on the left when you face north */
+function moonShape(p,r,ph){
+  var k=ph.up?-1:1,e=1-2*ph.lit,i,a;cx.save();cx.translate(p[0],p[1]);cx.beginPath();
+  for(i=0;i<=20;i++){a=-Math.PI/2+Math.PI*i/20;cx.lineTo(k*r*Math.cos(a),r*Math.sin(a))}
+  for(i=20;i>=0;i--){a=-Math.PI/2+Math.PI*i/20;cx.lineTo(k*e*r*Math.cos(a),r*Math.sin(a))}
+  cx.closePath();cx.fill();cx.restore();
+}
+
+/* =====================================================================
+   WORDS: the list, the time and when it gets dark
+   ===================================================================== */
+var CD=['north','north-east','east','south-east','south','south-west','west','north-west'];
+function dir(az){return CD[Math.round(az/45)%8]}
+function high(h){return h<12?'just above the horizon':h<30?'low':h<55?'about halfway up':h<75?'high up':'almost overhead'}
+function whereIs(h){return h.alt>=75?'almost overhead':h.alt<12?'just above the horizon in the '+dir(h.az):high(h.alt)+' in the '+dir(h.az)}
+function both(o){return !o.mi||S.names==='en'?'<b>'+o.en+'</b>':S.names==='mi'?'<b>'+o.mi+'</b>':'<b>'+o.mi+'</b> ('+o.en.replace(/^The /,'the ')+')'}
+function moonSay(ph){var l=Math.round(ph.lit*100);return (l<2?'A new Moon, too thin to see.':l>97?'A full Moon.':(ph.up?'Growing':'Shrinking')+', '+l+'% lit.')+(l>50?' It washes out the faint stars.':'')}
+function later(o){   /* planets that rise later tonight */
+  var p=place(),n=noon(T),up=Sky.cross(o.body,0,1,T,p,14*3600000),sr=Sky.cross('sun',-6,1,Math.max(T,n+8*3600000),p);return up&&(!sr||up<sr)?up:0}
+function words(sa,ph,mo){
+  var h='',i,o,w,n=0,p=place(),nn=noon(T),s0,s6,s18,t,late=[],sun=sa>-0.8;
+  $('when').innerHTML=clock(T)+', '+date(T);
+  $('mode').innerHTML=(live?(Math.abs(T-now())<60000?'The sky right now':'This evening'):'')+(live?', ':'')+'from '+p.name+', facing '+CD[face/45]+'.';
+  $('tn').className='btn'+(live?' go':'');
+  for(i=0;i<THINGS.length;i++){o=THINGS[i];w=thing(o);
+    if(o.body&&o.id!=='moon'&&w.alt<=3){t=later(o);if(t)late.push([t,both(o)+' at '+clock(t)]);continue}
+    if(w.alt<(o.id==='moon'?1:o.body?3:10)||(sun&&o.id!=='moon')||(sa>-6&&!o.body&&n>2))continue;
+    if(o.id==='clouds'&&(sa>-12||(mo.alt>0&&ph.lit>.3)))continue;
+    if(o.id==='moon'&&ph.lit<.02)continue;
+    if(++n>8&&o.id!==ring)continue;
+    h+='<button type="button" class="look'+(o.id===ring?' sel':'')+'" data-look="'+o.id+'"><i style="background:'+o.c+'"></i>'+both(o)+'<span>'+whereIs(w).replace(/^./,function(c){return c.toUpperCase()})+'.</span></button>';
+  }
+  if(sun)h='<p>The Sun is up, so the stars are hiding. Tap <b>Tonight</b> to see this evening&#8217;s sky.</p>'+h;
+  late.sort(function(a,b){return a[0]-b[0]});for(i=0;i<late.length;i++)late[i]=late[i][1];if(late.length)h+='<p class="hint">Rising later: '+late.join(', ')+'.</p>';
+  $('list').innerHTML=h;
+  o=null;for(i=0;i<THINGS.length;i++)if(THINGS[i].id===ring)o=THINGS[i];
+  w=o?thing(o):null;$('info').hidden=!(o&&w.alt>0);
+  if(o&&w.alt>0)$('info').innerHTML=both(o)+'. '+(o.id==='moon'?moonSay(ph):o.say)+' <br>Face '+dir(w.az)+' and look '+high(w.alt).replace('low','low down').replace('about ','')+'.';
+  s0=Sky.cross('sun',-0.833,-1,nn,p);s6=Sky.cross('sun',-6,-1,nn,p);s18=Sky.cross('sun',-18,-1,nn,p);
+  $('dark').innerHTML='<p class="sun">On '+date(nn)+' in '+p.name+':</p><p class="sun"><b>Sunset:</b> '+clock(s0)+'</p><p class="sun"><b>First bright stars:</b> from about '+clock(s6)+'</p><p class="sun"><b>Properly dark:</b> '+(s18?clock(s18):'it doesn&#8217;t get fully dark tonight')+'</p>';
+  h='';for(i=0;i<PLACES.length;i++)h+='<button type="button" class="btn'+(PLACES[i][0]===p.name?' sel':'')+'" data-pl="'+PLACES[i][0]+'">'+PLACES[i][0]+'</button>';$('pl').innerHTML=h;
+  h='';for(i=0;i<4;i++)h+='<button type="button" class="btn'+(face===i*90?' sel':'')+'" data-face="'+i*90+'">'+['North','East','South','West'][i]+'</button>';$('face').innerHTML=h;
+}
+
+/* =====================================================================
+   TAPS
+   ===================================================================== */
+function look(id){
+  var i,h;ring=ring===id?'':id;
+  if(ring)for(i=0;i<THINGS.length;i++)if(THINGS[i].id===id){h=thing(THINGS[i]);if(h.alt<75)face=Math.round(h.az/90)%4*90}
+  paint();
+}
+on($('map'),'click',function(e){
+  var r=$('map'),b;
+  if((b=up(e.target,'data-step',r))){b=+b.getAttribute('data-step');if(!b){live=true;ring=''}else{T=(live?Math.round(T/900000)*900000:T)+b*60000;live=false}paint();return}
+  if((b=up(e.target,'data-day',r))){T+=(+b.getAttribute('data-day'))*86400000;live=false;paint();return}
+  if((b=up(e.target,'data-face',r))){face=+b.getAttribute('data-face');paint();return}
+  if((b=up(e.target,'data-pl',r))){S.pl=b.getAttribute('data-pl');keepS();paint();return}
+  if((b=up(e.target,'data-look',r))){look(b.getAttribute('data-look'));window.scrollTo(0,0);return}
+  if(e.target===cv){   /* the nearest named thing to the tap */
+    var q=cv.getBoundingClientRect(),x=(e.clientX-q.left)/q.width*1000,y=(e.clientY-q.top)/q.height*1000,i,d,m=70*70,o=null;
+    for(i=0;i<spots.length;i++){d=Math.pow(spots[i][0][0]-x,2)+Math.pow(spots[i][0][1]-y,2);if(d<m){m=d;o=spots[i][1]}}
+    if(o){ring=ring===o.id?'':o.id;paint()}}
+});
+on($('aboutb'),'click',function(){show('about')});on($('aback'),'click',function(){show('map')});
+drawSets();paint();
+/* keep up with the sky while it shows right now */
+setInterval(function(){if(live&&!$('map').hidden)paint()},60000);
+/* ?test opens a door for our own checks; ?at=2027-01-09T21:30 (New Zealand time) and ?place= set the map */
+(function(){var m=location.search.match(/[?&]at=(\d+)-(\d+)-(\d+)T(\d+):(\d+)/),p=location.search.match(/[?&]place=(\w+)/),f=location.search.match(/[?&]face=(\d+)/);
+  if(p)S.pl=p[1];if(f)face=+f[1];if(m){T=Sky.fromNz(+m[1],m[2]-1,+m[3],+m[4],+m[5]);live=false}if(m||p||f)paint();
+  if(/[?&]test/.test(location.search))window.StarsTest={look:look,spots:function(){return spots}}})();
+})();
+</script>
+<script>
+/* =====================================================================
+   TAP SCROLL: the fridge doesn't pass on swipes, so two round buttons at
+   the bottom right move the page when it is taller than the screen.
+   Remove this script block and the TAP SCROLL CSS block to take it away.
+   ===================================================================== */
+(function(){
+  'use strict';
+  var pb=null;
+  function top(){return window.pageYOffset||document.documentElement.scrollTop||document.body.scrollTop||0}
+  function check(){
+    var h=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight),v=window.innerHeight,t=top(),j;
+    if(!pb){pb=document.createElement('div');pb.id='tspage';pb.innerHTML='<button type="button" data-tp="-1" aria-label="Page up">&#9650;</button><button type="button" data-tp="1" aria-label="Page down">&#9660;</button>';document.body.appendChild(pb)}
+    pb.hidden=!(h>v+8);j=pb.getElementsByTagName('button');j[0].disabled=t<4;j[1].disabled=t+v>=h-4;
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target;while(b&&b.nodeType===1&&!b.getAttribute('data-tp'))b=b.parentNode;
+    if(!b||b.nodeType!==1)return;window.scrollBy(0,Math.round(window.innerHeight*0.7)*(+b.getAttribute('data-tp')));setTimeout(check,350);
+  },false);
+  window.addEventListener('resize',check,false);window.addEventListener('scroll',check,false);
+  setInterval(check,1500);setTimeout(check,300);
+})();
+</script>
+<script src="pad.js?v=2"></script>
+</body>
+</html>

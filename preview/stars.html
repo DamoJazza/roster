@@ -33,7 +33,7 @@
 *{-webkit-box-sizing:border-box;box-sizing:border-box}
 html,body{margin:0;padding:0}
 html{background-color:#1f2f5c}
-.wrap .art{width:46%;margin:0 auto 16px}
+.wrap .art{width:36%;margin:0 auto 16px}
 body{background:#070b1c;background:-webkit-linear-gradient(160deg,#070b1c 0%,#101a3c 60%,#1f2f5c 100%);background:linear-gradient(160deg,#070b1c 0%,#101a3c 60%,#1f2f5c 100%);color:#1d2633;font-family:"SamsungOne","Samsung Sans",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:22px;font-weight:600;min-height:100vh}
 button,a{font-family:inherit;color:inherit;cursor:pointer}
 .wrap{max-width:1000px;margin:0 auto;padding:16px}
@@ -234,7 +234,7 @@ var T=0,live=true,face=0,ring='';
 function sunAlt(t){return Sky.where('sun',t,place()).alt}
 /* the noon before a moment, on the New Zealand clock */
 function noon(t){var d=Sky.nz(t),n=Sky.fromNz(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),12);return n>t?Sky.fromNz(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()-1,12):n}
-function evening(n){var t=Sky.cross('sun',-12,-1,n,place());return Math.ceil((t||n+10*3600000)/900000)*900000}
+function evening(n){var t=Sky.cross('sun',-9,-1,n,place());return Math.ceil((t||n+10*3600000)/900000)*900000}
 function tonight(){var t=now(),d=Sky.nz(t);if(sunAlt(t)<-8)return t;return evening(d.getUTCHours()<12?Sky.fromNz(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),12):noon(t))}
 var DN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
 function clock(t){var d=Sky.nz(Math.round(t/60000)*60000),h=d.getUTCHours(),m=d.getUTCMinutes();return (h%12||12)+':'+(m<10?'0':'')+m+(h<12?' am':' pm')}

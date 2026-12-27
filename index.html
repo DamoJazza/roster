@@ -1846,6 +1846,8 @@ ICON.recipes='<path d="M4 11h16v3a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6z"/><path d="M2 
 ICON.kitchen='<path d="M6 13a4 4 0 0 1 1.5-7.7A4.5 4.5 0 0 1 16.5 5.3 4 4 0 0 1 18 13v6H6z"/><path d="M6 16h12"/>';
 ICON.heroes='<path d="M12 2l2 4 4 .5-3 3 .8 4.5L12 12l-3.8 2 .8-4.5-3-3 4-.5z"/><path d="M7 15l-3 6h16l-3-6"/>';
 ICON.bank='<rect x="3" y="9" width="18" height="12" rx="1.5"/><path d="M2 9h20M12 9v12M12 9c-2-4-6-5-6-2s6 2 6 2zM12 9c2-4 6-5 6-2s-6 2-6 2z"/>';
+/* STARS tile icon: a star over the horizon */
+ICON.stars='<path d="M12 3l1.8 4.6 4.9.3-3.8 3.1 1.3 4.8L12 13l-4.2 2.8 1.3-4.8-3.8-3.1 4.9-.3z"/><path d="M3 20c5 1.6 13 1.6 18 0"/>';
 var TILES=[
   {id:'roster',name:'Roster',color:'#ff5a36',go:'#roster'},
   /* CALENDAR tile (calendar.html and calendar-data.js). To take it away, swap this line back to:
@@ -1864,6 +1866,8 @@ var TILES=[
   {id:'news',name:'What\u2019s new',color:'#ff6f00',go:'new.html',sub:(window.News?(function(n){return n?n+' new '+(n===1?'thing':'things')+' to see, with how to play and patch notes':'All caught up. Tap to look back at what arrived'})(News.unseen()):'New games and patch notes')},
   /* BIRD OF THE DAY tile (bird.html and birds-data.js). Remove this line and the birds-data.js script line to take it away. */
   {id:'bird',name:'Bird of the day',color:'#2e7d32',go:'bird.html',sub:(window.Birds?(function(b){return (b.reo===b.en?b.en:b.reo+' ('+b.en+')')+'. Tap to hear its call'})(Birds.today()):'A native bird and its call')},
+  /* STARS tile (stars.html, sky.js and stars-data.js). Remove this line and the ICON.stars line to take it away. */
+  {id:'stars',name:'Tonight\u2019s stars',color:'#2f52b8',go:'stars.html',sub:'What to look for in the southern sky, and which way to face'},
   /* HERO TALES tile (the heroes/ folder). Remove this line and the ICON.heroes line to take it away. */
   {id:'heroes',name:'Hero tales',color:'#8e24aa',go:'heroes/',sub:'Your hero\u2019s adventure today, as a comic'},
   /* RECIPES tile (recipes.html, recipes-index.js and the recipes-data*.js files). Remove this line and the ICON.recipes line to take it away. */
