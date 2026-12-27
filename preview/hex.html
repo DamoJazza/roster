@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Hex</title>
+<!--
+  HEX: two players race to join their own two sides of a honeycomb board.
+  Two people on one screen, or one against the fridge.
+
+  SOURCES, checked 27 December 2026:
+  - Rules, history and "it can't end in a draw": Wolfram MathWorld, "Game of
+    Hex" (Piet Hein, 1942; John Nash on his own, 1948, who also showed the
+    first player can always win), and Polypad's Hex lesson (Amplify).
+  - The swap rule that makes going first fair: Normat 55:1 (2007), a Nordic
+    mathematics journal, which calls it the pie rule.
+  OUR OWN ADDITIONS, all adjustable: board sizes from 5 to 11 (11 is the
+  usual one; 7 suits a quick family game), a head start for a younger player,
+  and playing against the fridge.
+
+  Taps only. ES5 for the 2016 fridge. Settings are kept on this screen in
+  'family-hex'; nothing else is saved.
+  Blocks: MAIN VOLUME, HELPERS, SETTINGS, SOUND, PLAYERS, BOARD, FRIDGE
+  PLAYER, PLAY, END, MENU, TAP SCROLL.
+  To remove: delete this page and the Hex line in the BOARD GAMES block of
+  games.html.
+-->
+<style>
+[hidden]{display:none!important}
+*{-webkit-box-sizing:border-box;box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#1b1f4b;background:-webkit-linear-gradient(160deg,#1b1f4b 0%,#33397f 60%,#5a4a9c 100%);background:linear-gradient(160deg,#1b1f4b 0%,#33397f 60%,#5a4a9c 100%);color:#1d2633;font-family:"SamsungOne","Samsung Sans",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:22px;font-weight:600;min-height:100vh}
+button,a{font-family:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+#top{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:12px}
+#top h1{margin:0 0 0 14px;font-size:38px;font-weight:900;color:#ffffff;-webkit-flex:1;flex:1}
+.hb{display:inline-block;background:#ffffff;border:0;color:#23285f;border-radius:16px;min-height:60px;padding:14px 20px;font-weight:900;font-size:22px;text-decoration:none;margin-right:8px}
+.card{background:#ffffff;border-radius:28px;box-shadow:0 10px 28px rgba(0,0,0,.3);padding:20px 22px;margin:0 0 16px}
+.card h2{margin:0 0 8px;font-size:32px;font-weight:900}
+.card h3{margin:16px 0 4px;font-size:24px;font-weight:900;color:#23285f}
+.card p{margin:6px 0;line-height:1.38}
+.card ol,.card ul{margin:6px 0;padding-left:1.4em}.card li{margin:6px 0;line-height:1.35}
+.hint{font-size:18px;color:#56616d}
+.btn{display:inline-block;border:3px solid #d5d6f0;border-radius:18px;min-height:64px;padding:10px 20px;margin:6px 8px 6px 0;font-size:24px;font-weight:900;line-height:1.2;background:#f1f1fb;color:#23285f}
+.btn:active,.big:active,.mode:active{-webkit-transform:scale(.97);transform:scale(.97)}
+.btn.go{background:#4b3fae;border-color:#4b3fae;color:#ffffff}
+.btn.sel{background:#23285f;border-color:#23285f;color:#ffffff}
+.btn[disabled]{opacity:.4}
+.big{display:block;width:100%;min-height:90px;margin:12px 0 0;border:0;border-radius:24px;background:#4b3fae;color:#ffffff;font-size:34px;font-weight:900;line-height:1.2;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.mode{display:block;width:100%;text-align:left;border:0;border-top:12px solid #4b3fae;border-radius:28px;background:#ffffff;padding:20px 22px;margin:0 0 16px;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+.mode b{display:block;font-size:34px;font-weight:900;color:#23285f}
+.mode span{display:block;font-size:20px;color:#4b5664;margin-top:4px;line-height:1.3}
+.srow{margin:12px 0}.srow .lbl{display:block;font-weight:900;margin-bottom:2px}
+.src{font-size:16px;color:#56616d}
+.turn{border-radius:24px;padding:14px 20px;margin:0 0 12px;color:#ffffff;font-size:30px;font-weight:900;line-height:1.2}
+.turn span{display:block;font-size:20px;font-weight:700;margin-top:2px}
+.tag{display:inline-block;padding:4px 14px;border-radius:999px;background:#f1f1fb;border:2px solid #d5d6f0;color:#23285f;font-size:18px;font-weight:900}
+.row2{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+html.fit body{font-size:28px}
+html.fit #top h1{font-size:50px}
+html.fit .hb{font-size:28px;min-height:76px}
+html.fit .card h2{font-size:42px}html.fit .card h3{font-size:32px}
+html.fit .hint{font-size:24px}html.fit .src{font-size:21px}html.fit .tag{font-size:24px}
+html.fit .btn{font-size:30px;min-height:84px}
+html.fit .big{min-height:116px;font-size:42px}
+html.fit .mode b{font-size:46px}html.fit .mode span{font-size:27px}
+html.fit .turn{font-size:42px}html.fit .turn span{font-size:27px}
+/* ===== TAP SCROLL: arrow buttons for a page taller than the screen (the fridge doesn't pass on swipes). Remove with its script block. ===== */
+#tspage{position:fixed;right:.4em;bottom:.6em;z-index:15;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
+#tspage button{width:2.9em;height:2.9em;margin-top:.35em;border-radius:50%;background:#233142;background:rgba(35,49,66,.82);color:#ffffff;font-size:1.15em;border:2px solid #ffffff;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#tspage button[disabled]{opacity:.3}
+.hx{display:block;width:100%}
+.hexbox{background:#eceef8;border-radius:28px;box-shadow:0 10px 28px rgba(0,0,0,.35);padding:10px 6px;margin:0 0 12px}
+.c{fill:#ffffff;stroke:#9aa1c4;stroke-width:3;cursor:pointer}
+.c.o{fill:#e65100;stroke:#a33a00}.c.b{fill:#1565c0;stroke:#0b3f7d}
+.c.w{stroke:#ffd400;stroke-width:9}
+.c.k{fill:#c8f0cb;stroke:#2e7d32;stroke-width:7}
+.mk{pointer-events:none}
+.so{fill:#ffffff}.sb{fill:none;stroke:#ffffff;stroke-width:8}
+.ls{fill:none;stroke:#ffd400;stroke-width:7;pointer-events:none}
+.eo{fill:none;stroke:#e65100;stroke-width:22;stroke-linecap:round;stroke-linejoin:round}
+.eb{fill:none;stroke:#1565c0;stroke-width:22;stroke-linecap:round;stroke-linejoin:round}
+.gem{display:inline-block;width:.95em;height:.95em;border-radius:50%;vertical-align:-.1em;margin-right:.3em;border:3px solid #ffffff}
+.gem.o{background:#e65100}.gem.b{background:#1565c0}
+.mini{display:block;width:100%;max-width:460px;margin:8px auto}
+.know{border-left:10px solid #4b3fae;background:#f1f1fb;border-radius:14px;padding:8px 16px;margin:10px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="top"><a class="hb" href="./">Home</a><a class="hb" href="games.html">Games</a><h1>Hex</h1></div>
+
+  <div id="menu">
+    <button type="button" class="mode" data-go="two"><b>Two players</b><span>Join your two sides before the other player joins theirs.</span></button>
+    <button type="button" class="mode" data-go="one"><b>Play the fridge</b><span>Take on the fridge. It can play gently.</span></button>
+    <button type="button" class="mode" data-go="how"><b>How to play</b><span>Four short rules, one clever trick and where Hex came from.</span></button>
+    <div class="card"><h2>Settings</h2><div id="sets"></div><p class="hint">Saved on this screen.</p></div>
+  </div>
+
+  <div id="setup" hidden></div>
+
+  <div id="play" hidden>
+    <div class="turn" id="turn"></div>
+    <div class="hexbox" id="bd"></div>
+    <div class="card"><p id="say"></p>
+      <div id="swapbox" hidden><button type="button" class="big" id="swap">Swap: take that move</button></div>
+      <button type="button" class="btn" id="undo">Undo</button><button type="button" class="btn" id="stop">Stop game</button></div>
+  </div>
+
+  <div id="done" hidden><div class="hexbox" id="bd2"></div><div class="card" id="donec"></div></div>
+
+  <div id="how" hidden>
+    <div class="card"><h2>How to play</h2>
+      <ol>
+        <li><b>Orange</b> joins the top to the bottom. <b>Blue</b> joins the left to the right.</li>
+        <li>Take turns to fill one empty cell. Cells never move or change back.</li>
+        <li>The first unbroken chain between your two sides wins. It can bend as much as it likes.</li>
+        <li><b>The swap:</b> going first is a big help. So after the very first move, the second player may take that move for themselves.</li>
+      </ol>
+      <h3>A clever trick: the bridge</h3>
+      <div id="mini"></div>
+      <p>These two orange cells are as good as joined. If Blue takes one gap, Orange takes the other.</p>
+      <div class="know"><b>It can&#8217;t end in a draw</b><p>Fill the whole board and one side must be joined. The only way to block a chain completely is to finish your own.</p></div>
+      <h3>Where it came from</h3>
+      <p>Piet Hein, a Danish mathematician and poet, invented Hex in 1942. John Nash, an American student, thought of the same game by himself in 1948. He proved that the first player could always win with perfect play, but not how.</p>
+      <p class="src">Sources: Wolfram MathWorld, &#8220;Game of Hex&#8221;; Polypad by Amplify, &#8220;Hex&#8221;; Normat 55:1 (2007) for the swap rule.</p>
+      <button type="button" class="big" data-go="menu">Got it</button>
+    </div>
+  </div>
+</div>
+<script>
+/* =====================================================================
+   MAIN VOLUME AND MICROPHONE (the same block on every fridge page)
+   One volume for every sound the pages make: games, Backwards talk,
+   Read aloud and the sound checks. It is kept on this screen in
+   'family-volume' (0 to 100 in steps of 10; 0 means sound off), and the
+   loudness is squared, so each step is easy to hear. Ted's walk alarm keeps
+   its own volume, so turning the games down doesn't quiet it.
+   'family-mic' is the microphone switch: 'on' lets Backwards talk ask for
+   the microphone; anything else (including never set) keeps it off.
+   Both are changed under Edit on the roster page; volume also on Home.
+   To remove: delete this block. Pages then play at full volume and treat
+   the microphone as switched off.
+   ===================================================================== */
+var FamSound={
+  KV:'family-volume',KM:'family-mic',DEF:70,
+  vol:function(){var v=this.DEF,s;try{s=localStorage.getItem(this.KV);if(s!==null&&s!==''&&!isNaN(+s))v=Math.max(0,Math.min(100,Math.round(+s/10)*10))}catch(e){}return v},
+  setVol:function(v){v=Math.max(0,Math.min(100,Math.round(v/10)*10));try{localStorage.setItem(this.KV,String(v))}catch(e){}return v},
+  step:function(d){return this.setVol(this.vol()+d*10)},
+  level:function(){var v=this.vol()/100;return v*v},
+  label:function(){var v=this.vol();return v?v+'%':'Sound off'},
+  micOn:function(){try{return localStorage.getItem(this.KM)==='on'}catch(e){return false}},
+  setMic:function(v){try{localStorage.setItem(this.KM,v?'on':'off')}catch(e){}}
+};
+</script>
+<script src="family.js?v=7"></script>
+<script src="hub.js?v=2"></script>
+<script>window.EventIdeas=["Take Ted for a walk","Throw the ball for Ted"];</script>
+<script src="event.js?v=2"></script>
+<script src="fit.js?v=3"></script>
+<script>
+(function(){
+'use strict';
+var VIEWS=['menu','setup','play','done','how'],IDLE_MIN=10;
+/* =====================================================================
+   HELPERS
+   ===================================================================== */
+function $(id){return document.getElementById(id)}
+function on(el,ev,fn){if(el)el.addEventListener(ev,fn,false)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function up(el,attr,stop){while(el&&el!==stop&&el.nodeType===1){if(el.getAttribute(attr)!==null)return el;el=el.parentNode}return null}
+function now(){return new Date().getTime()}
+function load(k,d){try{var o=JSON.parse(localStorage.getItem(k)||'null');return o===null?d:o}catch(e){return d}}
+function keep(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function fit(){
+  var w=window.innerWidth,h=window.innerHeight,f=h>w*1.2&&w>=700,z=f?Math.max(0.8,Math.min(2.4,w/1080)):1;
+  document.documentElement.className=f?'fit':'';document.body.style.zoom=f?String(z):'';
+}
+fit();on(window,'resize',fit);
+function show(v){for(var i=0;i<VIEWS.length;i++)$(VIEWS[i]).hidden=VIEWS[i]!==v;window.scrollTo(0,0)}
+/* nobody has touched the screen for a while: go back to Home */
+var lastT=now();
+(function(){var ev=['touchstart','mousedown','keydown'],i;for(i=0;i<ev.length;i++)document.addEventListener(ev[i],function(){lastT=now()},true)})();
+setInterval(function(){if(now()-lastT>=IDLE_MIN*60000)location.href='./'},15000);
+
+/* =====================================================================
+   SETTINGS ('family-hex' on this screen)
+     n      cells along each side (5, 7, 9 or 11)
+     swap   the second player may take the first move
+     check  tap once to choose and again to place: 'auto' (only on the big
+            11 board), 'yes' or 'no'
+     lv     the fridge's level: 0 follow the player's skill age, 1 to 3
+     sound  soft sounds
+   ===================================================================== */
+var SK='family-hex',DEF={n:7,swap:true,check:'auto',lv:0,sound:true};
+var S=(function(){var o=load(SK,{}),k,r={};for(k in DEF)r[k]=o[k]!==undefined?o[k]:DEF[k];return r})();
+var SETS=[
+  {k:'n',t:'Board size',v:[[5,'5: tiny'],[7,'7: quick'],[9,'9: longer'],[11,'11: full size']]},
+  {k:'swap',t:'The swap rule',v:[[true,'On'],[false,'Off']],h:'Keeps it fair for whoever goes second.'},
+  {k:'check',t:'Tap twice to place a cell',v:[['auto','Only on size 11'],['yes','Always'],['no','Never']]},
+  {k:'lv',t:'How well does the fridge play?',v:[[0,'Match me'],[1,'Gentle'],[2,'Fair'],[3,'Sharp']],h:'Match me goes by the skill age of whoever is signed in.'},
+  {k:'sound',t:'Sounds',v:[[true,'On'],[false,'Off']]}
+];
+function keepS(){keep(SK,S)}
+function setRow(o){
+  var h='<div class="srow"><span class="lbl">'+o.t+'</span>',i;
+  for(i=0;i<o.v.length;i++)h+='<button type="button" class="btn'+(S[o.k]===o.v[i][0]?' sel':'')+'" data-set="'+o.k+'" data-v="'+i+'">'+o.v[i][1]+'</button>';
+  return h+(o.h?'<div class="hint">'+o.h+'</div>':'')+'</div>';
+}
+function drawSets(){var h='',i;for(i=0;i<SETS.length;i++)h+=setRow(SETS[i]);$('sets').innerHTML=h}
+on($('sets'),'click',function(e){
+  var b=up(e.target,'data-set',$('sets')),i,k;if(!b)return;k=b.getAttribute('data-set');
+  for(i=0;i<SETS.length;i++)if(SETS[i].k===k)S[k]=SETS[i].v[+b.getAttribute('data-v')][0];
+  keepS();drawSets();if(window.onSets)window.onSets(k);
+});
+/* =====================================================================
+   SOUND: short, soft notes at the main volume.
+   ===================================================================== */
+var AC=window.AudioContext||window.webkitAudioContext,ac=null;
+function tone(f,secs,vol,wait){
+  var v=(window.FamSound?FamSound.level():1)*(vol||0.4),t,o,g;if(!S.sound||!AC||!v)return;
+  try{if(!ac)ac=new AC();if(ac.state==='suspended'&&ac.resume)ac.resume();
+    t=ac.currentTime+(wait||0);o=ac.createOscillator();g=ac.createGain?ac.createGain():ac.createGainNode();
+    o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.linearRampToValueAtTime(0.0001,t+secs);
+    o.connect(g);g.connect(ac.destination);if(o.start){o.start(t);o.stop(t+secs+0.05)}else{o.noteOn(t);o.noteOff(t+secs+0.05)}}catch(e){}
+}
+function tune(a){for(var i=0;i<a.length;i++)tone(a[i],0.28,0.35,i*0.13)}
+var vs=false;
+/* =====================================================================
+   PLAYERS: names and colours come from the home page ('family-who') on
+   this screen. Nothing about the family is written in this file.
+   ===================================================================== */
+function people(){var d=load('family-who',{}),p=d.people||{},r=[],k;for(k in p)if(p.hasOwnProperty(k)&&p[k]&&p[k].name)r.push(p[k].name);return r}
+function signedIn(){var o=load('family-who-now',null);return o&&o.id&&o.until>now()?(o.guest?'Guest':o.name):''}
+var who=['',''];
+function nm(i){return who[i]||(i===1&&vs?'The fridge':'Player '+(i+1))}
+function chips(i){
+  var L=people(),h='<div class="srow"><span class="lbl">'+(i?'Second player':vs?'Who&#8217;s playing?':'First player')+'</span>',k,n;
+  L.unshift('');
+  for(k=0;k<L.length;k++){n=L[k];if(n&&n===who[1-i])continue;
+    h+='<button type="button" class="btn'+(who[i]===n?' sel':'')+'" data-who="'+i+'" data-n="'+esc(n)+'">'+(n?esc(n):'Player '+(i+1))+'</button>'}
+  return h+'</div>';
+}
+if(window.Skill&&Skill.name)Skill.name('hex','Hex');
+
+/* =====================================================================
+   BOARD: n rows of n cells, each row half a cell further right. A cell is
+   0 empty, 1 orange (top to bottom) or 2 blue (left to right).
+   ===================================================================== */
+var W3=Math.sqrt(3),R=50,NB={};
+function near(n){
+  if(NB[n])return NB[n];var a=[],D=[[0,-1],[0,1],[-1,0],[-1,1],[1,0],[1,-1]],r,c,k,x,y,l;
+  for(r=0;r<n;r++)for(c=0;c<n;c++){l=[];for(k=0;k<6;k++){y=r+D[k][0];x=c+D[k][1];if(x>=0&&y>=0&&x<n&&y<n)l.push(y*n+x)}a.push(l)}
+  NB[n]=a;return a;
+}
+function ctr(n,i){var r=Math.floor(i/n),c=i%n;return [40+W3*R*(c+r/2+0.5),40+R+r*1.5*R]}
+function corner(p,k){var a=Math.PI/180*(60*k-90);return [(p[0]+R*Math.cos(a)).toFixed(1),(p[1]+R*Math.sin(a)).toFixed(1)]}
+function poly(p){var s=[],k;for(k=0;k<6;k++)s.push(corner(p,k).join(','));return s.join(' ')}
+function line(cls,pts){return '<polyline class="'+cls+'" points="'+pts.join(' ')+'"/>'}
+function svg(b,n,o){
+  o=o||{};var w=80+W3*R*(1.5*n-0.5),h=80+R*2+(n-1)*1.5*R,s='<svg class="hx" viewBox="0 0 '+Math.round(w)+' '+Math.round(h)+'" xmlns="http://www.w3.org/2000/svg">',i,p,t=[],bt=[],l=[],r=[],c;
+  /* the coloured sides: orange along the top and bottom, blue down the left and right */
+  for(i=0;i<n;i++){
+    p=ctr(n,i);t.push(corner([p[0],p[1]-11],5),corner([p[0],p[1]-11],0),corner([p[0],p[1]-11],1));
+    p=ctr(n,(n-1)*n+i);bt.push(corner([p[0],p[1]+11],4),corner([p[0],p[1]+11],3),corner([p[0],p[1]+11],2));
+    p=ctr(n,i*n);l.push(corner([p[0]-10,p[1]+5],5),corner([p[0]-10,p[1]+5],4),corner([p[0]-10,p[1]+5],3));
+    p=ctr(n,i*n+n-1);r.push(corner([p[0]+10,p[1]-5],0),corner([p[0]+10,p[1]-5],1),corner([p[0]+10,p[1]-5],2));
+  }
+  s+=line('eb',l)+line('eb',r)+line('eo',t)+line('eo',bt);
+  for(i=0;i<n*n;i++){p=ctr(n,i);c=b[i];
+    s+='<polygon class="c'+(c===1?' o':c===2?' b':o.pick===i?' k':'')+(o.win&&o.win[i]?' w':'')+'" data-i="'+i+'" points="'+poly(p)+'"/>';
+    if(c)s+=c===1?'<circle class="mk so" cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="11"/>':'<circle class="mk sb" cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="15"/>';
+    if(o.last===i)s+='<circle class="ls" cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="28"/>';
+  }
+  return s+'</svg>';
+}
+/* the winning chain for player p as a list of cells, or null (shortest way round, so the ringed chain is neat) */
+function chain(b,n,p){
+  var N=near(n),from=[],q=[],i,j,x,y,out;
+  for(i=0;i<n*n;i++)from.push(-2);
+  for(i=0;i<n;i++){j=p===1?i:i*n;if(b[j]===p){from[j]=-1;q.push(j)}}
+  for(i=0;i<q.length;i++){x=q[i];
+    if(p===1?x>=n*(n-1):x%n===n-1){out={};while(x>-1){out[x]=1;x=from[x]}return out}
+    for(j=0;j<N[x].length;j++){y=N[x][j];if(b[y]===p&&from[y]===-2){from[y]=x;q.push(y)}}}
+  return null;
+}
+
+/* =====================================================================
+   FRIDGE PLAYER: finishes a win, stops yours, keeps its bridges, and
+   otherwise plays the rest of the game out at random many times over and
+   picks the cell that turns up most in its wins. It thinks in short
+   bursts, so the screen stays awake. More playing out makes it stronger.
+   ===================================================================== */
+var LEVELS=[null,{most:60,ms:400,care:false},{most:500,ms:900,care:true},{most:6000,ms:1600,care:true}];
+function level(){return S.lv||(window.Skill&&Skill.band?Skill.band('hex',3):2)}
+function wins(b,n,p,i){b[i]=p;var w=!!chain(b,n,p);b[i]=0;return w}
+/* every cell joined to cell i */
+function group(b,n,i){var N=near(n),o={},q=[i],k,j,y;o[i]=1;for(k=0;k<q.length;k++)for(j=0;j<N[q[k]].length;j++){y=N[q[k]][j];if(b[y]===b[i]&&!o[y]){o[y]=1;q.push(y)}}return o}
+/* one of my bridges has just been poked: the cell that mends it, or -1 */
+function mend(b,n,p,last){
+  var N=near(n),L,k,a,c,i,j,m,d,G,x;if(last<0)return -1;L=N[last];
+  for(i=0;i<L.length;i++){m=L[i];if(b[m])continue;
+    /* m is empty and next to the poke: do both touch the same two cells of mine that aren't already touching? */
+    a=[];for(j=0;j<N[m].length;j++){k=N[m][j];if(b[k]===p){for(c=0;c<L.length;c++)if(L[c]===k)a.push(k)}}
+    if(a.length>=2&&!group(b,n,a[0])[a[1]])return m;
+    /* a bridge to the edge */
+    if(a.length===1){d=p===1?[Math.floor(m/n),Math.floor(last/n)]:[m%n,last%n];if((d[0]===0&&d[1]===0)||(d[0]===n-1&&d[1]===n-1)){
+      G=group(b,n,a[0]);k=0;for(x in G)if((p===1?Math.floor(x/n):x%n)===d[0])k=1;if(!k)return m}}}
+  return -1;
+}
+function think(b0,n,p,last,lv,done){
+  var L=LEVELS[lv],q=3-p,b=b0.slice(0),free=[],i,N=near(n),won=[],had=[],total=0,t0=now(),rnd=[],st=[],seen=[],stamp=0;
+  for(i=0;i<n*n;i++){seen.push(0);won.push(0);had.push(0);if(!b[i])free.push(i)}
+  /* opening: the middle, or a modest cell near a corner when you could swap for it */
+  if(free.length===n*n){done(S.swap&&lv>1?pick([n+1,n*n-n-2]):Math.floor(n*n/2));return}
+  if(L.care){
+    for(i=0;i<free.length;i++)if(wins(b,n,p,free[i])){done(free[i]);return}
+    for(i=0;i<free.length;i++)if(wins(b,n,q,free[i])){done(free[i]);return}
+    i=mend(b,n,p,last);if(i>-1){done(i);return}
+  }
+  /* does orange join top to bottom on a full board? */
+  function orange(){
+    var k,x,y,m,sp=0;stamp++;for(k=0;k<n;k++)if(rnd[k]===1){st[sp++]=k;seen[k]=stamp}
+    while(sp){x=st[--sp];if(x>=n*(n-1))return true;m=N[x];for(k=0;k<m.length;k++){y=m[k];if(rnd[y]===1&&seen[y]!==stamp){seen[y]=stamp;st[sp++]=y}}}
+    return false;
+  }
+  function burst(){
+    var t1=now(),k,j,x,mine=Math.ceil(free.length/2),o;
+    while(total<L.most&&now()-t1<45){
+      for(k=free.length-1;k>0;k--){j=Math.floor(Math.random()*(k+1));x=free[k];free[k]=free[j];free[j]=x}
+      for(k=0;k<b.length;k++)rnd[k]=b[k];for(k=0;k<free.length;k++)rnd[free[k]]=k<mine?p:q;
+      o=orange()?1:2;for(k=0;k<mine;k++){had[free[k]]++;if(o===p)won[free[k]]++}total++;
+    }
+    if(total<L.most&&now()-t0<L.ms){setTimeout(burst,10);return}
+    var bi=free[0],bv=-1,v;for(k=0;k<free.length;k++){v=had[free[k]]?won[free[k]]/had[free[k]]:0;if(v>bv){bv=v;bi=free[k]}}
+    done(bi);
+  }
+  burst();
+}
+/* is the first move worth taking? (anything near the middle is) */
+function strong(n,i){var r=Math.floor(i/n),c=i%n,m=(n-1)/2;return Math.abs(r-m)+Math.abs(c-m)<=n/2&&r>0&&c>0&&r<n-1&&c<n-1}
+
+/* =====================================================================
+   PLAY. side[k] is the player (0 or 1) who has colour k+1.
+   ===================================================================== */
+var g=null,gen=0,tally=[0,0],firstUp=0,head=-1;
+function start(){
+  gen++;var n=S.n,i,f=head>-1?head:firstUp;g={n:n,b:[],side:f?[1,0]:[0,1],t:1,past:[],last:-1,moves:0,pick:-1,extra:head>-1?1:0,swapped:false,over:false,busy:false};
+  for(i=0;i<n*n;i++)g.b.push(0);show('play');next();
+}
+function mover(){return g.side[g.t-1]}
+function canSwap(){return S.swap&&head<0&&g.moves===1&&!g.swapped}
+function draw(){$('bd').innerHTML=svg(g.b,g.n,{last:g.last,pick:g.pick})}
+function twice(){return S.check==='yes'||(S.check==='auto'&&g.n>=11)}
+function info(){
+  var m=mover(),mine=!(vs&&m===1),o=g.t===1;
+  $('turn').style.background=o?'#b84100':'#1565c0';
+  $('turn').innerHTML='<i class="gem '+(o?'o':'b')+'"></i>'+(mine?esc(nm(m))+', your turn':'The fridge is thinking')+'<span>'+(o?'Orange: join the top to the bottom.':'Blue: join the left to the right.')+'</span>';
+  $('say').innerHTML=!mine?'Wait for the fridge.':g.pick>-1?'Tap the green cell again to place it.':canSwap()?'Tap an empty cell, or take the first move for yourself.':g.extra&&!g.moves?'Head start: you get two cells to begin.':g.note||'Tap an empty cell.';
+  $('swapbox').hidden=!(mine&&canSwap());$('undo').disabled=!g.past.length||!mine;
+}
+function next(){
+  draw();var id=gen;
+  if(vs&&mover()===1){g.busy=true;info();
+    setTimeout(function(){if(id!==gen)return;
+      if(canSwap()&&level()>1&&strong(g.n,g.last)){swap();return}
+      think(g.b,g.n,g.t,g.last,level(),function(i){if(id===gen)place(i)})},450);return}
+  g.busy=false;info();
+}
+function save(){g.past.push({b:g.b.slice(0),side:g.side.slice(0),t:g.t,last:g.last,moves:g.moves,extra:g.extra,swapped:g.swapped})}
+function place(i){
+  var c;save();g.b[i]=g.t;g.last=i;g.pick=-1;g.note='';g.moves++;tone(g.t===1?330:440,0.18,0.35);
+  c=g.moves>=g.n?chain(g.b,g.n,g.t):null;if(c){finish(c);return}
+  if(g.extra&&g.moves===1){g.extra=0;next();return}   /* the head start: one more cell for the same player */
+  g.t=3-g.t;next();
+}
+function swap(){
+  save();g.swapped=true;g.side=[g.side[1],g.side[0]];tune([392,523]);
+  g.note=vs&&g.side[0]===1?'The fridge took your move, so you&#8217;re blue now.':'Swapped! '+esc(nm(g.side[0]))+' is orange now, and '+(vs?'the fridge':esc(nm(g.side[1])))+' is blue.';
+  next();
+}
+on($('swap'),'click',function(){if(g&&!g.busy&&canSwap())swap()});
+on($('bd'),'click',function(e){
+  var b=up(e.target,'data-i',$('bd')),i;if(!b||!g||g.busy||g.over)return;i=+b.getAttribute('data-i');
+  if(g.b[i]){$('say').innerHTML='That cell is taken. Tap an empty one.';return}
+  if(twice()&&g.pick!==i){g.pick=i;draw();info();return}
+  place(i);
+});
+on($('undo'),'click',function(){
+  var o,k;if(!g||g.busy||!g.past.length)return;
+  do{o=g.past.pop();for(k in o)g[k]=o[k]}while(vs&&mover()===1&&g.past.length);
+  g.pick=-1;g.note='';next();
+});
+on($('stop'),'click',function(){gen++;show('menu')});
+
+/* =====================================================================
+   END
+   ===================================================================== */
+function finish(c){
+  var id=gen,w=mover();g.over=true;g.busy=true;tally[w]++;
+  $('bd').innerHTML=svg(g.b,g.n,{win:c});$('swapbox').hidden=true;$('undo').disabled=true;
+  $('turn').innerHTML=vs&&w===1?'The fridge joined up!':esc(nm(w))+' joined up!';$('say').innerHTML='';
+  tune(vs&&w===1?[523,440,392]:[523,659,784,1047]);
+  if(vs&&!S.lv&&window.Skill&&head<0)Skill.result('hex',w===0);
+  setTimeout(function(){
+    if(id!==gen)return;$('bd2').innerHTML=svg(g.b,g.n,{win:c});
+    $('donec').innerHTML='<h2>'+(vs?(w?'The fridge wins this time':'You beat the fridge!'):esc(nm(w))+' wins!')+'</h2><p>Games won: '+esc(nm(0))+' '+tally[0]+', '+(vs?'the fridge':esc(nm(1)))+' '+tally[1]+'.</p>'
+      +(head<0?'<p class="hint">'+(vs&&firstUp===0?'The fridge goes':esc(nm(1-firstUp))+(vs?', you go':' goes'))+' first next time.</p>':'')
+      +'<button type="button" class="big" data-end="again">Play again</button><button type="button" class="btn" data-end="menu">Menu</button>';show('done');
+  },2200);
+}
+on($('done'),'click',function(e){
+  var b=up(e.target,'data-end',$('done'));if(!b)return;
+  if(b.getAttribute('data-end')==='again'){firstUp=1-firstUp;start()}else show('menu');
+});
+
+/* =====================================================================
+   MENU and SETUP
+   ===================================================================== */
+function setup(){
+  var h='<div class="card"><h2>'+(vs?'You against the fridge':'Who&#8217;s playing?')+'</h2>'+chips(0)+(vs?'':chips(1)),i;
+  h+='<div class="srow"><span class="lbl">A head start?</span><button type="button" class="btn'+(head<0?' sel':'')+'" data-head="-1">No</button>';
+  for(i=0;i<(vs?1:2);i++)h+='<button type="button" class="btn'+(head===i?' sel':'')+'" data-head="'+i+'">'+esc(nm(i))+' gets two cells</button>';
+  h+='<div class="hint">Good when someone is younger or new. The swap is off when there&#8217;s a head start.</div></div>';
+  $('setup').innerHTML=h+'<button type="button" class="big" data-s="go">Start on size '+S.n+'</button><button type="button" class="btn" data-s="menu">Back</button></div>';
+}
+on($('setup'),'click',function(e){
+  var b=up(e.target,'data-who',$('setup'));
+  if(b){who[+b.getAttribute('data-who')]=b.getAttribute('data-n');tally=[0,0];setup();return}
+  b=up(e.target,'data-head',$('setup'));if(b){head=+b.getAttribute('data-head');setup();return}
+  b=up(e.target,'data-s',$('setup'));if(!b)return;if(b.getAttribute('data-s')==='go'){firstUp=0;start()}else show('menu');
+});
+on(document,'click',function(e){
+  var b=up(e.target,'data-go',document.body),a;if(!b)return;a=b.getAttribute('data-go');
+  if(a==='two'||a==='one'){vs=a==='one';who[1]='';head=-1;tally=[0,0];if(!who[0])who[0]=signedIn();setup();show('setup')}
+  else show(a);
+});
+/* the bridge picture */
+(function(){
+  var b=[0,0,0,0,0,0,0,0,0,0,0,0],p,i,s='<svg class="mini" viewBox="0 20 380 260" xmlns="http://www.w3.org/2000/svg">',cells=[[0,1],[0,2],[1,0],[1,1],[1,2],[2,0],[2,1]];
+  for(i=0;i<cells.length;i++){p=[W3*R*(cells[i][1]+cells[i][0]/2+0.5),R+20+cells[i][0]*1.5*R];
+    var o=i===1||i===5+1,k=i===3||i===4;
+    s+='<polygon class="c'+(o?' o':k?' k':'')+'" points="'+poly(p)+'"/>'+(o?'<circle class="so" cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="11"/>':'')}
+  $('mini').innerHTML=s+'</svg>';
+})();
+drawSets();
+/* ?test opens a door for our own checks; nothing on the page uses it */
+if(/[?&]test/.test(location.search))window.HexTest={chain:chain,think:think,near:near,mend:mend,ctr:ctr,state:function(){return g}};
+})();
+</script>
+<script>
+/* =====================================================================
+   TAP SCROLL: the fridge doesn't pass on swipes, so two round buttons at
+   the bottom right move the page when it is taller than the screen.
+   Remove this script block and the TAP SCROLL CSS block to take it away.
+   ===================================================================== */
+(function(){
+  'use strict';
+  var pb=null;
+  function top(){return window.pageYOffset||document.documentElement.scrollTop||document.body.scrollTop||0}
+  function check(){
+    var h=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight),v=window.innerHeight,t=top(),j;
+    if(!pb){pb=document.createElement('div');pb.id='tspage';pb.innerHTML='<button type="button" data-tp="-1" aria-label="Page up">&#9650;</button><button type="button" data-tp="1" aria-label="Page down">&#9660;</button>';document.body.appendChild(pb)}
+    pb.hidden=!(h>v+8);j=pb.getElementsByTagName('button');j[0].disabled=t<4;j[1].disabled=t+v>=h-4;
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target;while(b&&b.nodeType===1&&!b.getAttribute('data-tp'))b=b.parentNode;
+    if(!b||b.nodeType!==1)return;window.scrollBy(0,Math.round(window.innerHeight*0.7)*(+b.getAttribute('data-tp')));setTimeout(check,350);
+  },false);
+  window.addEventListener('resize',check,false);window.addEventListener('scroll',check,false);
+  setInterval(check,1500);setTimeout(check,300);
+})();
+</script>
+<script src="pad.js?v=2"></script>
+</body>
+</html>
