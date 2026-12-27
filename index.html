@@ -811,7 +811,7 @@ html.fit #myday .wb{font-size:28px;min-height:72px}
 <script>window.EventIdeas=["Take Ted for a walk","Throw the ball for Ted"];</script>
 <script src="event.js?v=3"></script>
 <script src="birds-data.js?v=2"></script>
-<script src="news-data.js?v=6"></script>
+<script src="news-data.js?v=7"></script>
 <script src="recipes-index.js?v=1"></script>
 <script src="calendar-data.js?v=2"></script>
 <script src="trust.js?v=1"></script>
@@ -1857,7 +1857,7 @@ var TILES=[
   {id:'weather',name:'Weather',color:'#f29d12',go:'weather.html',sub:'Today, tomorrow and what to wear'},
   {id:'whiteboard',name:'Whiteboard',color:'#00838f',go:'board.html',sub:'Draw, colour in, dot to dot and pixel art'},
   {id:'todo',name:'To-do',color:'#2e7d32',soon:'Lists to tick off'},
-  {id:'games',name:'Games',color:'#7c4dff',go:'games.html',sub:'22 games and a pet pen'},
+  {id:'games',name:'Games',color:'#7c4dff',go:'games.html',sub:'24 games and a pet pen'},
   {id:'eat',name:'We\u2019re eating',color:'#0277bd',go:'eat.html',sub:'Fish, pets and Dad jokes for 10, 20 or 30 minutes'},
   {id:'back',name:'Backwards talk',color:'#5e35b1',go:'backwards.html',sub:'Say a word, hear it backwards, then copy it'},
   /* FAMILY BANK tile (wallet.html, wallet-data.js, trust.js). Remove this line and those two script lines to take it away. */
@@ -2857,7 +2857,7 @@ App.add({
   paint:function(tapped){
     var el=$('hmorn'),n=new Date(),lv=this.leaveAt(n),c=this.cfg(),p,col,nm,jobs,dn,need=0,left,i,h,sc,cls,msg,x,bl='',all=true,tot=0;
     var gs=$('tsub_games');
-    if(gs)gs.innerHTML=(lv&&this.gameLeft(n)<=0)?'Game time is over until after school':'22 games and a pet pen';
+    if(gs)gs.innerHTML=(lv&&this.gameLeft(n)<=0)?'Game time is over until after school':'24 games and a pet pen';
     if(!lv){if(!el.hidden){el.hidden=true}$('mpop').hidden=true;this.popping=false;return}
     p=App.person(c.who);col=p?colorOf(p):'#00838f';nm=p?(App.rotName?App.rotName(c.who):p.name):'You';
     jobs=this.jobs();dn=this.done(n);
