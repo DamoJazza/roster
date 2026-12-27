@@ -168,6 +168,7 @@ css();
 if(couch())setTimeout(function(){if(!current())first();ringOff()},400);
 
 window.Pad={
+  wake:function(){seen=true}, /* a page that wants arrow keys without Couch mode (Get moving on a wide screen) */
   on:function(f){L.push(f);return f},off:function(f){for(var i=L.length-1;i>=0;i--)if(L[i]===f)L.splice(i,1)},
   only:function(n){onlyPad=(n===null||n===undefined)?null:n},
   keyPads:function(b){kp=!!b},keyOn:function(){return kp&&!!S.kb},
