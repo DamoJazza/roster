@@ -31,7 +31,7 @@
 *{-webkit-box-sizing:border-box;box-sizing:border-box}
 html,body{margin:0;padding:0}
 html{background-color:#5a4a9c}
-.art{width:46%;margin:0 auto 16px}
+.wrap .art{width:46%;margin:0 auto 16px}
 body{background:#1b1f4b;background:-webkit-linear-gradient(160deg,#1b1f4b 0%,#33397f 60%,#5a4a9c 100%);background:linear-gradient(160deg,#1b1f4b 0%,#33397f 60%,#5a4a9c 100%);color:#1d2633;font-family:"SamsungOne","Samsung Sans",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:22px;font-weight:600;min-height:100vh}
 button,a{font-family:inherit;color:inherit;cursor:pointer}
 .wrap{max-width:1000px;margin:0 auto;padding:16px}
@@ -85,7 +85,7 @@ html.fit .turn{font-size:42px}html.fit .turn span{font-size:27px}
 .eb{fill:none;stroke:#1565c0;stroke-width:22;stroke-linecap:round;stroke-linejoin:round}
 .gem{display:inline-block;width:.95em;height:.95em;border-radius:50%;vertical-align:-.1em;margin-right:.3em;border:3px solid #ffffff}
 .gem.o{background:#e65100}.gem.b{background:#1565c0}
-.art.wide{width:66%}
+.wrap .art.wide{width:66%}
 .art .c{cursor:default}
 .mini{display:block;width:100%;max-width:460px;margin:8px auto}
 .know{border-left:10px solid #4b3fae;background:#f1f1fb;border-radius:14px;padding:8px 16px;margin:10px 0}
@@ -274,7 +274,8 @@ function svg(b,n,o){
     p=ctr(n,i*n+n-1);r.push(corner([p[0]+10,p[1]-5],0),corner([p[0]+10,p[1]-5],1),corner([p[0]+10,p[1]-5],2));
   }
   s+=line('eb',l)+line('eb',r)+line('eo',t)+line('eo',bt);
-  for(i=0;i<n*n;i++){p=ctr(n,i);c=b[i];
+  /* the winning chain goes on last, so its gold edge isn't covered */
+  for(var z=0;z<2;z++)for(i=0;i<n*n;i++){if(!!(o.win&&o.win[i])!==!!z)continue;p=ctr(n,i);c=b[i];
     s+='<polygon class="c'+(c===1?' o':c===2?' b':o.pick===i?' k':'')+(o.win&&o.win[i]?' w':'')+'" data-i="'+i+'" points="'+poly(p)+'"/>';
     if(c)s+=c===1?'<circle class="mk so" cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="11"/>':'<circle class="mk sb" cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="15"/>';
     if(o.last===i)s+='<circle class="ls" cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="28"/>';
