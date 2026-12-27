@@ -2529,6 +2529,20 @@ G.add({
 </script>
 <script>
 /* =====================================================================
+   LINK: Hex. A card for hex.html (join your two sides of a
+   honeycomb board).
+   Remove this block to take the card away.
+   ===================================================================== */
+(function(){
+  var pk=document.getElementById('picker'),a;if(!pk)return;
+  a=document.createElement('a');a.className='card pick';a.href='hex.html';
+  a.style.borderTopColor='#4b3fae';a.style.textDecoration='none';a.style.color='inherit';
+  a.innerHTML='<i><svg viewBox="0 0 24 24" fill="none" stroke="#4b3fae" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l4.5 2.6v5.2L12 12.9l-4.5-2.6V5.1z"/><path d="M7.5 10.3v5.2L12 18l4.5-2.5v-5.2"/><path d="M12 12.9V18"/></svg></i><b>Hex</b><span>Join your two sides of the honeycomb before the other player does. It can&#8217;t end in a draw.</span>';
+  pk.appendChild(a);
+})();
+</script>
+<script>
+/* =====================================================================
    LINK: Whose call? A card for the bird call game on bird.html (Bird of
    the day). Remove this block to take the card away.
    ===================================================================== */
