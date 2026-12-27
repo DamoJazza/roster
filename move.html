@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Get moving</title>
+<!--
+  GET MOVING: warm-ups, stretches, strength, balance and animal moves for the
+  whole family, done standing in front of the screen. A drawn figure does
+  each move, a clock counts it down, and every move has an easier way.
+
+  The moves, where each comes from and the routines are in move-data.js.
+  It is about energy, strength and feeling good together. It never shows
+  weight, calories or body measurements, and there is no streak to break:
+  the only count is how many times the family has finished a routine, and
+  that never goes down.
+
+  Taps only. ES5 for the 2016 fridge. Kept on this screen in 'family-move':
+  the settings and that one count. Nothing about anyone's health is asked
+  for or saved.
+  Blocks: MAIN VOLUME, HELPERS, SETTINGS, SOUND, KEEP AWAKE, FIGURE, MENU,
+  PLAN, PLAYER, END, LIBRARY, TAP SCROLL.
+  To remove: delete this page and move-data.js, and take the Get moving
+  tile lines out of index.html.
+-->
+<style>
+[hidden]{display:none!important}
+*{-webkit-box-sizing:border-box;box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{background-color:#1a7f64}
+body{background:#0f4c4a;background:-webkit-linear-gradient(160deg,#0f4c4a 0%,#14695b 55%,#2f8f5b 100%);background:linear-gradient(160deg,#0f4c4a 0%,#14695b 55%,#2f8f5b 100%);color:#1d2633;font-family:"SamsungOne","Samsung Sans",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:22px;font-weight:600;min-height:100vh}
+button,a{font-family:inherit;color:inherit;cursor:pointer}
+button{-webkit-tap-highlight-color:transparent}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+#top{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:12px}
+#top h1{margin:0 0 0 14px;font-size:38px;font-weight:900;color:#ffffff;-webkit-flex:1;flex:1}
+.hb{display:inline-block;background:#ffffff;border:0;color:#0f4c4a;border-radius:16px;min-height:60px;padding:14px 20px;font-weight:900;font-size:22px;line-height:32px;text-decoration:none;margin-right:8px;vertical-align:top}
+.card{background:#ffffff;border-radius:28px;box-shadow:0 10px 28px rgba(0,0,0,.25);padding:20px 22px;margin:0 0 16px}
+.card h2{margin:0 0 8px;font-size:32px;font-weight:900;color:#0f4c4a}
+.card h3{margin:16px 0 4px;font-size:24px;font-weight:900;color:#0f4c4a}
+.card p{margin:6px 0;line-height:1.38}
+.card ul{margin:6px 0;padding-left:1.2em}.card li{margin:6px 0;line-height:1.35}
+.hint{font-size:18px;color:#4f5b66}
+.src{font-size:16px;color:#4f5b66}
+.btn{display:inline-block;border:3px solid #cfe5dd;border-radius:18px;min-height:64px;padding:10px 20px;margin:6px 8px 6px 0;font-size:24px;font-weight:900;line-height:1.2;background:#eef8f4;color:#0f4c4a}
+.btn.sel{background:#0f4c4a;border-color:#0f4c4a;color:#ffffff}
+.btn:active,.big:active,.rt:active{-webkit-transform:scale(.97);transform:scale(.97)}
+.big{display:block;width:100%;min-height:96px;margin:12px 0 0;border:0;border-radius:24px;background:#c43c00;color:#ffffff;font-size:36px;font-weight:900;line-height:1.2;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.big.alt{background:#0f4c4a}
+.srow{margin:12px 0}.srow .lbl{display:block;font-weight:900;margin-bottom:2px}
+/* the menu */
+.hero{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;padding:14px 22px 14px 10px;overflow:hidden}
+.hero .pic{width:34%;-webkit-flex:none;flex:none}.hero .tx{-webkit-flex:1;flex:1;min-width:0;padding-left:10px}
+.len{display:-webkit-flex;display:flex;margin:0 -5px 14px}
+.len button{-webkit-flex:1;flex:1;margin:0 5px;min-height:74px;border-radius:20px;border:3px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);color:#ffffff;font-size:24px;font-weight:900}
+.len button.sel{background:#ffd54f;border-color:#ffd54f;color:#3b2a00}
+.rts{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -7px 8px}
+.rt{position:relative;width:-webkit-calc(50% - 14px);width:calc(50% - 14px);margin:0 7px 14px;text-align:left;border:0;border-radius:28px;background:#ffffff;padding:0 0 16px;overflow:hidden;box-shadow:0 10px 28px rgba(0,0,0,.25)}
+.rt .pic{height:170px;overflow:hidden;text-align:center}
+.rt .pic svg{height:100%;width:auto}
+.rt b{display:block;margin:10px 18px 0;font-size:28px;font-weight:900;line-height:1.15}
+.rt span{display:block;margin:4px 18px 0;font-size:18px;line-height:1.3;color:#3f4b57}
+.rt em{position:absolute;right:12px;top:12px;padding:5px 14px;border-radius:99px;background:#ffffff;font-style:normal;font-size:18px;font-weight:900;color:#1d2633;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+/* the figure */
+.stage{position:relative;border-radius:28px;overflow:hidden;background:#e6f4ee;background:-webkit-linear-gradient(top,#dff1ea 0%,#f4fbf7 74%,#d9c7a8 74%,#cdb893 100%);background:linear-gradient(to bottom,#dff1ea 0%,#f4fbf7 74%,#d9c7a8 74%,#cdb893 100%)}
+.fig{display:block;width:100%}
+.fig .limb{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sk{stroke:#d99a6c}.skf{fill:#d99a6c}.sk.far{stroke:#bd8055}
+.pn{stroke:#2b3a55}.pn.far{stroke:#1e293f}
+.sh{stroke:#ffffff}.sh.far{stroke:#d7dde2}
+.prop{fill:#8d6e4f}.prop2{fill:#6d5239}.propw{fill:#b9cfc6}.propl{fill:#a3bdb3}
+.bot{fill:#4fc3f7;stroke:#0277bd;stroke-width:2}
+.ln{fill:none;stroke:#c43c00;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.tedc{position:absolute;left:2.5%;bottom:3%;width:17%}
+.tedc svg{display:block;width:100%}
+.tedc.r{left:auto;right:2.5%}
+.wag{-webkit-animation:wag .5s ease-in-out infinite alternate;animation:wag .5s ease-in-out infinite alternate;-webkit-transform-origin:190px 150px;transform-origin:190px 150px}
+@-webkit-keyframes wag{from{-webkit-transform:rotate(-12deg)}to{-webkit-transform:rotate(16deg)}}
+@keyframes wag{from{transform:rotate(-12deg)}to{transform:rotate(16deg)}}
+.saybub{position:absolute;left:4%;top:5%;max-width:46%;background:#ffffff;border-radius:18px;padding:8px 16px;font-size:20px;font-weight:800;color:#0f4c4a;box-shadow:0 3px 10px rgba(0,0,0,.15)}
+.clk{position:absolute;right:4%;top:5%;min-width:2.3em;text-align:center;background:#0f4c4a;color:#ffffff;border-radius:24px;padding:6px 16px;font-size:58px;font-weight:900;line-height:1.1}
+.clk.rest{background:#1565c0}
+.clk small{display:block;font-size:.3em;font-weight:800}
+/* the player */
+#play .card{padding:16px 22px}
+.ph{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;color:#ffffff;font-size:22px;font-weight:900;margin:0 4px 8px}
+.ph span{-webkit-flex:1;flex:1}
+.pb{height:14px;border-radius:99px;background:rgba(255,255,255,.3);overflow:hidden;margin:0 0 12px}
+.pb i{display:block;height:100%;width:0;background:#ffd54f;border-radius:99px}
+.mv{font-size:40px;font-weight:900;line-height:1.1;color:#0f4c4a;margin:0 0 6px}
+.side{display:inline-block;margin-left:12px;padding:4px 16px;border-radius:99px;background:#e3f2fd;color:#0d47a1;font-size:22px;vertical-align:middle}
+.how{margin:0;padding:0;list-style:none}.how li{font-size:25px;margin:5px 0;line-height:1.3}
+.tipb{margin:10px 0 0;padding:10px 16px;border-radius:16px;font-size:23px;line-height:1.3;background:#fff3d6;color:#5b3b00}
+.tipb.more{background:#ede3f7;color:#4a148c}
+.row{display:-webkit-flex;display:flex;margin:12px -6px 0}
+.row button{-webkit-flex:1;flex:1;min-height:88px;margin:0 6px;border:0;border-radius:22px;background:#ffffff;color:#0f4c4a;font-size:26px;font-weight:900;box-shadow:0 5px 14px rgba(0,0,0,.2)}
+.row button.go{background:#c43c00;color:#ffffff;-webkit-flex:1.5;flex:1.5}
+.row button.sel{background:#ffd54f;color:#3b2a00}
+.stopif{margin:12px 4px 0;color:#ffffff;font-size:20px;font-weight:700;line-height:1.35}
+/* pick one move */
+.lib{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -6px}
+.lib button{width:-webkit-calc(33.33% - 12px);width:calc(33.33% - 12px);margin:0 6px 12px;border:3px solid #cfe5dd;border-radius:20px;background:#ffffff;padding:0 0 10px;overflow:hidden;font-size:20px;font-weight:900;color:#0f4c4a}
+.lib button .stage{border-radius:0;margin-bottom:8px}
+.lib button span{display:block;min-height:2.4em;line-height:1.2;padding:0 6px}
+.fact{border-left:10px solid #14695b;background:#eef8f4;border-radius:14px;padding:8px 16px;margin:10px 0}
+html.fit body{font-size:28px}
+html.fit #top h1{font-size:50px}html.fit .hb{font-size:28px;min-height:76px;padding:20px 24px;line-height:36px}
+html.fit .card h2{font-size:42px}html.fit .card h3{font-size:32px}
+html.fit .hint{font-size:24px}html.fit .src{font-size:21px}
+html.fit .btn{font-size:30px;min-height:84px}html.fit .big{min-height:120px;font-size:44px}
+html.fit .len button{min-height:92px;font-size:30px}
+html.fit .rt .pic{height:210px}html.fit .rt b{font-size:36px}html.fit .rt span{font-size:23px}html.fit .rt em{font-size:23px}
+html.fit .ph{font-size:28px}html.fit .mv{font-size:54px}html.fit .side{font-size:28px}html.fit .how li{font-size:32px}html.fit .tipb{font-size:29px}
+html.fit .row button{min-height:108px;font-size:32px;padding:6px}html.fit .stopif{font-size:25px}html.fit .saybub{font-size:27px}
+html.fit .lib button{font-size:25px}
+#play .stage{margin:0 auto}
+#ptx .how{padding:0}
+#ptx{min-height:210px}html.fit #ptx{min-height:240px}
+@media (max-width:640px){.rt{width:-webkit-calc(100% - 14px);width:calc(100% - 14px)}.lib button{width:-webkit-calc(50% - 12px);width:calc(50% - 12px)}.mv{font-size:30px}.how li{font-size:20px}.row button{font-size:18px;min-height:70px}.len button{font-size:18px;padding:4px}#top h1{font-size:28px}.saybub{font-size:15px}}
+/* ===== TAP SCROLL: arrow buttons for a page taller than the screen (the fridge doesn't pass on swipes). Remove with its script block. ===== */
+#tspage{position:fixed;right:.4em;bottom:.6em;z-index:15;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
+#tspage button{width:2.9em;height:2.9em;margin-top:.35em;border-radius:50%;background:#233142;background:rgba(35,49,66,.82);color:#ffffff;font-size:1.15em;border:2px solid #ffffff;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#tspage button[disabled]{opacity:.3}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="top"><a class="hb" href="./">Home</a><button type="button" class="hb" data-go="menu" id="bk" hidden>All routines</button><h1>Get moving</h1></div>
+
+  <div id="menu">
+    <div class="card hero"><div class="pic" id="hpic"></div><div class="tx"><h2>Move together, feel good</h2><p id="hsay"></p></div></div>
+    <div class="len" id="lens"></div>
+    <div class="rts" id="rts"></div>
+    <button type="button" class="big" data-go="surprise">Surprise us</button>
+    <button type="button" class="big alt" data-go="lib" style="margin-bottom:16px">Learn one move at a time</button>
+    <div class="card"><h2>Before you start</h2><ul>
+      <li>Clear a space and move the pets, bags and chairs out of the way.</li>
+      <li>Wear shoes or go barefoot. Socks slide on a hard floor.</li>
+      <li>Warm up first, and stretch at the end when your muscles are warm.</li>
+      <li>Lean on the bench or a wall, never on the fridge door.</li>
+      <li><b>If something hurts, or you feel dizzy or unwell, stop.</b> Tell a grown-up. If someone has chest pain, collapses or can&#8217;t get their breath back, call 111.</li>
+      <li>Had an injury or an operation, have a health condition, or expecting a baby? Ask your doctor or physio which moves suit you. This page can&#8217;t tell you that.</li></ul>
+      <h3>How much is about right?</h3>
+      <div class="fact"><b>Kids and teenagers:</b> an hour or more a day that makes you puff, all added up. Sport, dancing and walking the dog all count.</div>
+      <div class="fact"><b>Grown-ups:</b> about two and a half hours over the week, and something that makes you stronger on two days.</div>
+      <div class="fact"><b>Everyone:</b> get up often if you&#8217;ve been sitting. A little is always better than none, and rest days are part of it.</div>
+      <p class="src">Moves from the NHS, the Chartered Society of Physiotherapy, the British Heart Foundation and Christchurch City Council&#8217;s Tumbletimes. Safety and how much to do from ACC and Health New Zealand. Read 28 December 2026. The drawings and animal names are ours.</p></div>
+    <div class="card"><h2>Settings</h2><div id="sets"></div><p class="hint">Saved on this screen.</p></div>
+  </div>
+
+  <div id="intro" hidden></div>
+
+  <div id="play" hidden>
+    <div class="ph"><span id="pn"></span><b id="pc"></b></div>
+    <div class="pb"><i id="pbar"></i></div>
+    <div class="stage" id="st"><div id="figbox"></div><div class="saybub" id="bub" hidden></div><div class="clk" id="clk"></div></div>
+    <div class="card" id="ptx" style="margin-top:12px"></div>
+    <div class="row" id="lvls"></div>
+    <div class="row"><button type="button" data-p="back">Back</button><button type="button" class="go" data-p="pause" id="pz">Pause</button><button type="button" data-p="skip">Skip</button><button type="button" data-p="stop">Finish</button></div>
+    <p class="stopif">If something hurts or you feel unwell, stop. A stretch should feel gentle, never sore.</p>
+  </div>
+
+  <div id="done" hidden></div>
+  <div id="lib" hidden></div>
+</div>
+<script>
+/* =====================================================================
+   MAIN VOLUME AND MICROPHONE (the same block on every fridge page)
+   One volume for every sound the pages make: games, Backwards talk,
+   Read aloud and the sound checks. It is kept on this screen in
+   'family-volume' (0 to 100 in steps of 10; 0 means sound off), and the
+   loudness is squared, so each step is easy to hear. Ted's walk alarm keeps
+   its own volume, so turning the games down doesn't quiet it.
+   'family-mic' is the microphone switch: 'on' lets Backwards talk ask for
+   the microphone; anything else (including never set) keeps it off.
+   Both are changed under Edit on the roster page; volume also on Home.
+   To remove: delete this block. Pages then play at full volume and treat
+   the microphone as switched off.
+   ===================================================================== */
+var FamSound={
+  KV:'family-volume',KM:'family-mic',DEF:70,
+  vol:function(){var v=this.DEF,s;try{s=localStorage.getItem(this.KV);if(s!==null&&s!==''&&!isNaN(+s))v=Math.max(0,Math.min(100,Math.round(+s/10)*10))}catch(e){}return v},
+  setVol:function(v){v=Math.max(0,Math.min(100,Math.round(v/10)*10));try{localStorage.setItem(this.KV,String(v))}catch(e){}return v},
+  step:function(d){return this.setVol(this.vol()+d*10)},
+  level:function(){var v=this.vol()/100;return v*v},
+  label:function(){var v=this.vol();return v?v+'%':'Sound off'},
+  micOn:function(){try{return localStorage.getItem(this.KM)==='on'}catch(e){return false}},
+  setMic:function(v){try{localStorage.setItem(this.KM,v?'on':'off')}catch(e){}}
+};
+</script>
+<script src="family.js?v=7"></script>
+<script src="hub.js?v=2"></script>
+<script>window.EventIdeas=["Take Ted for a walk","Throw the ball for Ted"];</script>
+<script src="event.js?v=2"></script>
+<script src="move-data.js?v=1"></script>
+<script>
+(function(){
+'use strict';
+var VIEWS=['menu','intro','play','done','lib'],IDLE_MIN=10;
+/* =====================================================================
+   HELPERS
+   ===================================================================== */
+function $(id){return document.getElementById(id)}
+function on(el,ev,fn){if(el)el.addEventListener(ev,fn,false)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function up(el,attr,stop){while(el&&el!==stop&&el.nodeType===1){if(el.getAttribute(attr)!==null)return el;el=el.parentNode}return null}
+function now(){return new Date().getTime()}
+function load(k,d){try{var o=JSON.parse(localStorage.getItem(k)||'null');return o===null?d:o}catch(e){return d}}
+function keep(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function fit(){
+  var w=window.innerWidth,h=window.innerHeight,f=h>w*1.2&&w>=700,z=f?Math.max(0.8,Math.min(2.4,w/1080)):1;
+  document.documentElement.className=f?'fit':'';document.body.style.zoom=f?String(z):'';
+  /* the drawing shrinks on a shorter screen, so the buttons stay in view */
+  var sw=Math.max(f?440:300,Math.min(w/z-30,1000,(h/z-(f?770:600))*1.2));
+  $('st').style.maxWidth=sw+'px';$('clk').style.fontSize=Math.round(sw*0.088)+'px';
+}
+fit();on(window,'resize',fit);
+function show(v){for(var i=0;i<VIEWS.length;i++)$(VIEWS[i]).hidden=VIEWS[i]!==v;$('bk').hidden=v==='menu'||v==='play';window.scrollTo(0,0)}
+/* nobody has touched the screen for a while: go back to Home (not while a
+   routine is running) */
+var lastT=now();
+(function(){var ev=['touchstart','mousedown','keydown'],i;for(i=0;i<ev.length;i++)document.addEventListener(ev[i],function(){lastT=now()},true)})();
+setInterval(function(){if(G&&!G.paused)lastT=now();if(now()-lastT>=IDLE_MIN*60000)location.href='./'},15000);
+
+/* =====================================================================
+   SETTINGS ('family-move' on this screen)
+     len    which length the menu starts on: s, m or l
+     secs   seconds for each move
+     hold   seconds to hold a stretch, each side
+     rest   seconds of rest in Get strong and Huff and puff
+     lvl    -1 easier, 0 as shown, 1 a bit more
+     jump   false swaps every jump for a step
+     sound  soft beeps       say  say each move's name out loud
+     count  show how many times the family has finished a routine
+     n      that number: it only ever goes up
+   ===================================================================== */
+var SK='family-move',DEF={len:'m',secs:30,hold:20,rest:15,lvl:0,jump:true,sound:true,say:false,count:true,n:0};
+var S=(function(){var o=load(SK,{}),k,r={};for(k in DEF)r[k]=o[k]!==undefined?o[k]:DEF[k];return r})();
+var TALK=!!(window.speechSynthesis&&window.SpeechSynthesisUtterance);
+var SETS=[
+  {k:'secs',t:'Time for each move',v:[[20,'20 seconds'],[30,'30 seconds'],[45,'45 seconds'],[60,'1 minute']]},
+  {k:'hold',t:'Hold each stretch for',v:[[15,'15 seconds'],[20,'20 seconds'],[30,'30 seconds']],h:'Each side.'},
+  {k:'rest',t:'Rest between moves',v:[[10,'10 seconds'],[15,'15 seconds'],[20,'20 seconds'],[30,'30 seconds']],h:'For Get strong and Huff and puff. The others flow on, with a few seconds to change over.'},
+  {k:'lvl',t:'Start each routine on',v:[[-1,'Easier'],[0,'As shown'],[1,'A bit more']]},
+  {k:'jump',t:'Jumping',v:[[true,'Jumps are fine'],[false,'Step instead']],h:'Step instead is quieter, and kinder to sore knees.'},
+  {k:'sound',t:'Beeps',v:[[true,'On'],[false,'Off']]},
+  {k:'count',t:'Show how many we\u2019ve finished',v:[[true,'Yes'],[false,'No']],h:'It only ever goes up. Missing a day changes nothing.'}
+];
+if(TALK)SETS.splice(6,0,{k:'say',t:'Say the name of each move',v:[[true,'On'],[false,'Off']]});
+function keepS(){keep(SK,S)}
+function setRow(o){
+  var h='<div class="srow"><span class="lbl">'+o.t+'</span>',i;
+  for(i=0;i<o.v.length;i++)h+='<button type="button" class="btn'+(S[o.k]===o.v[i][0]?' sel':'')+'" data-set="'+o.k+'" data-v="'+i+'">'+o.v[i][1]+'</button>';
+  return h+(o.h?'<div class="hint">'+o.h+'</div>':'')+'</div>';
+}
+function drawSets(){var h='',i;for(i=0;i<SETS.length;i++)h+=setRow(SETS[i]);$('sets').innerHTML=h}
+on($('sets'),'click',function(e){
+  var b=up(e.target,'data-set',$('sets')),i,k;if(!b)return;k=b.getAttribute('data-set');
+  for(i=0;i<SETS.length;i++)if(SETS[i].k===k)S[k]=SETS[i].v[+b.getAttribute('data-v')][0];
+  keepS();drawSets();drawMenu();
+});
+
+/* =====================================================================
+   SOUND: short, soft notes at the main volume, and an optional voice.
+   ===================================================================== */
+var AC=window.AudioContext||window.webkitAudioContext,ac=null;
+function tone(f,secs,vol,wait){
+  var v=(window.FamSound?FamSound.level():1)*(vol||0.4),t,o,g;if(!S.sound||!AC||!v)return;
+  try{if(!ac)ac=new AC();if(ac.state==='suspended'&&ac.resume)ac.resume();
+    t=ac.currentTime+(wait||0);o=ac.createOscillator();g=ac.createGain?ac.createGain():ac.createGainNode();
+    o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.linearRampToValueAtTime(0.0001,t+secs);
+    o.connect(g);g.connect(ac.destination);if(o.start){o.start(t);o.stop(t+secs+0.05)}else{o.noteOn(t);o.noteOff(t+secs+0.05)}}catch(e){}
+}
+function tune(a){for(var i=0;i<a.length;i++)tone(a[i],0.28,0.35,i*0.13)}
+function say(s){var u,v=window.FamSound?FamSound.level():1;if(!S.say||!TALK||!v)return;try{speechSynthesis.cancel();u=new SpeechSynthesisUtterance(s);u.lang='en-NZ';u.volume=v;speechSynthesis.speak(u)}catch(e){}}
+
+/* =====================================================================
+   KEEP AWAKE (the same way as We're eating): the Screen Wake Lock if the
+   browser has one, otherwise a tiny silent black video on a loop. Started
+   by the tap on Start, let go at the end or on Pause.
+   ===================================================================== */
+var AW={lock:null,vid:null,how:'',
+  hold:function(){
+    var me=this;
+    if(navigator.wakeLock&&navigator.wakeLock.request){
+      try{navigator.wakeLock.request('screen').then(function(l){me.lock=l;me.how='lock'},function(){me.video()});return}catch(e){}
+    }
+    me.video();
+  },
+  video:function(){
+    var v=this.vid,me=this,p;
+    if(!v){v=document.createElement('video');v.muted=true;v.loop=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.setAttribute('aria-hidden','true');
+      v.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:1';
+      v.innerHTML='<source src="awake.webm" type="video/webm"><source src="awake.mp4" type="video/mp4">';document.body.appendChild(v);this.vid=v}
+    try{p=v.play();if(p&&p.then)p.then(function(){me.how='video'},function(){});else me.how='video'}catch(e){}
+  },
+  again:function(){if(!this.lock||this.lock.released){this.lock=null;this.hold()}},
+  letGo:function(){if(this.lock){try{this.lock.release()}catch(e){}this.lock=null}if(this.vid){try{this.vid.pause()}catch(e){}}this.how=''}
+};
+on(document,'visibilitychange',function(){if(!document.hidden&&G&&!G.paused)AW.again()});
+
+/* =====================================================================
+   FIGURE: a jointed person drawn from the angles in move-data.js. Each
+   pose is worked out from the hips, stood on the floor, then the angles
+   glide from one pose to the next. Fig.still draws one pose; Fig.play
+   keeps it moving, about 30 drawings a second.
+   ===================================================================== */
+var D2R=Math.PI/180,FLOOR=226,LEG=40,TOR=56,UP=29,FO=27;
+function pt(p,l,a){return [p[0]+l*Math.sin(a*D2R),p[1]+l*Math.cos(a*D2R)]}
+function dd(v,d){return v===undefined?d:v}
+/* fill in what a pose leaves out */
+function full(q,m){
+  var f=m.v==='f',r={},k,D={t:0,h:0,ht:0,x:0,air:0,sy:0,bl:f?-1:1,br:1};
+  for(k in D)r[k]=dd(q[k],D[k]);
+  r.al=(q.al||(f?[-9,-5]:[-2,8])).slice();r.ar=(q.ar||(f?[9,5]:[2,12])).slice();
+  r.ll=(q.ll||(f?[-3,-3]:[0,0])).slice();r.lr=(q.lr||(f?[3,3]:[0,0])).slice();
+  r.hl=q.hl||null;r.hr=q.hr||null;
+  if(f){r.fl=dd(q.fl,-68);r.fr=dd(q.fr,68)}
+  else{ /* a foot in the air follows its leg; a foot on the floor lies flat */
+    var yl=Math.cos(r.ll[0]*D2R)+Math.cos(r.ll[1]*D2R),yr=Math.cos(r.lr[0]*D2R)+Math.cos(r.lr[1]*D2R);
+    r.fl=dd(q.fl,yl<yr-0.08?r.ll[1]+80:90);r.fr=dd(q.fr,yr<yl-0.08?r.lr[1]+80:90)}
+  return r;
+}
+function mix(a,b,k){
+  var r={},n;for(n in a){
+    if(typeof a[n]==='number')r[n]=a[n]+(b[n]-a[n])*k;
+    else if(a[n]&&typeof a[n]!=='string'&&b[n]&&typeof b[n]!=='string')r[n]=[a[n][0]+(b[n][0]-a[n][0])*k,a[n][1]+(b[n][1]-a[n][1])*k];
+    else r[n]=a[n]}
+  return r;
+}
+/* the elbow when a hand has to reach a place */
+function reach(s,h,bend){
+  var dx=h[0]-s[0],dy=h[1]-s[1],d=Math.sqrt(dx*dx+dy*dy)||1,m=UP+FO-0.5,a,c,b;
+  if(d>m){h=[s[0]+dx*m/d,s[1]+dy*m/d];d=m}if(d<4)d=4;
+  a=Math.atan2(h[0]-s[0],h[1]-s[1]);c=(UP*UP+d*d-FO*FO)/(2*UP*d);b=Math.acos(Math.max(-1,Math.min(1,c)));
+  return [pt(s,UP,(a-bend*b)/D2R),h];
+}
+function joints(p,m){
+  var f=m.v==='f',H=[0,0],T=[TOR*Math.sin(p.t*D2R),-TOR*Math.cos(p.t*D2R)],c=Math.cos(p.t*D2R),s=Math.sin(p.t*D2R),J={},wf=f?21:0,hp=f?9:0,ft=f?9:15,low,dx,dy,k,b;
+  J.hl=[-hp,0];J.hr=[hp,0];
+  J.sl=[T[0]-wf*c-5*s,T[1]-wf*s+5*c-p.sy];J.sr=[T[0]+wf*c-5*s,T[1]+wf*s+5*c-p.sy];
+  J.kl=pt(J.hl,LEG,p.ll[0]);J.al=pt(J.kl,LEG,p.ll[1]);J.tl=pt(J.al,ft,p.fl);
+  J.kr=pt(J.hr,LEG,p.lr[0]);J.ar=pt(J.kr,LEG,p.lr[1]);J.tr=pt(J.ar,ft,p.fr);
+  J.H=H;J.T=T;J.N=pt(T,25,180-(p.t+p.h));J.nk=pt(T,10,180-(p.t+p.h*0.4));
+  low=Math.max(J.al[1],J.ar[1],J.tl[1],J.tr[1]);dy=FLOOR-p.air-low;b=150+(m.ax||0);
+  dx=m.a==='l'?b-hp-J.al[0]:m.a==='toe'&&!f?b+15-J.tl[0]:b+p.x;
+  for(k in J)J[k]=[J[k][0]+dx,J[k][1]+dy];
+  J.er=pt(J.sr,UP,p.ar[0]);J.wr=pt(J.er,FO,p.ar[1]);J.el=pt(J.sl,UP,p.al[0]);J.wl=pt(J.el,FO,p.al[1]);
+  if(p.hl){k=p.hl==='elbow'?[J.er[0]+3,J.er[1]+2]:p.hl==='shoulder'?[J.sr[0]-3,J.sr[1]+1]:p.hl;b=reach(J.sl,k,p.bl);J.el=b[0];J.wl=b[1]}
+  if(p.hr){k=p.hr==='foot'?J.ar:p.hr;b=reach(J.sr,k,p.br);J.er=b[0];J.wr=b[1]}
+  return J;
+}
+var PROPS={
+  '':'',
+  wall:'<rect class="propw" x="236" y="0" width="64" height="232"/><rect class="propl" x="236" y="0" width="5" height="232"/>',
+  bench:'<rect class="prop2" x="184" y="152" width="116" height="80"/><rect class="prop" x="174" y="144" width="126" height="9" rx="3"/><path d="M226 160v66M264 160v66" stroke="#5a4330" stroke-width="2"/>',
+  benchl:'<rect class="prop2" x="0" y="152" width="92" height="80"/><rect class="prop" x="0" y="144" width="102" height="9" rx="3"/><path d="M34 160v66" stroke="#5a4330" stroke-width="2"/>',
+  chair:'<rect class="prop2" x="82" y="126" width="8" height="106" rx="3"/><rect class="prop" x="82" y="196" width="50" height="9" rx="3"/><rect class="prop2" x="122" y="204" width="8" height="28" rx="2"/>'
+};
+var DECO={
+  '':'',
+  roll:'<path class="ln" d="M112 84a13 13 0 1 1 -4 14M107 90l1 9 8-3"/><path class="ln" d="M188 84a13 13 0 1 0 4 14M193 90l-1 9 -8-3"/>',
+  rope:'<path d="M30 232h240" stroke="#c43c00" stroke-width="5" stroke-dasharray="12 8"/>'
+};
+function shirt(){var o=load('family-who-now',null);return o&&o.until>now()&&/^#[0-9a-f]{6}$/i.test(o.color||'')?o.color:'#e65100'}
+/* sleeves a touch darker than the shirt, so an arm shows up against it */
+function shade(c,k){var o='#',i,v;for(i=1;i<7;i+=2){v=Math.round(parseInt(c.substr(i,2),16)*k);o+=(v<16?'0':'')+v.toString(16)}return o}
+function frames(id,lvl){var m=MOVES[id];return lvl<0&&m.ez||(m.jump&&!S.jump&&m.ez)||m.f}
+function P(a,b,c){return 'M'+a[0].toFixed(1)+' '+a[1].toFixed(1)+'L'+b[0].toFixed(1)+' '+b[1].toFixed(1)+(c?'L'+c[0].toFixed(1)+' '+c[1].toFixed(1):'')}
+function half(a,b,k){return [a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k]}
+function Fig(box,id,lvl,flip){
+  var m=MOVES[id],c=shirt(),cs=shade(c,0.84),LA,RA,L=function(n,cl,w,st){return '<path class="limb '+cl+'" data-l="'+n+'" stroke-width="'+w+'"'+(st?' style="stroke:'+st+'"':'')+'/>'};
+  this.m=m;this.K=[];var F=frames(id,lvl),i;for(i=0;i<F.length;i++)this.K.push([F[i][0],full(F[i][1],m)]);
+  /* top draws the left arm in front of the body, under draws the right arm behind the head */
+  LA=L('la',m.v==='f'?'sk':'sk far',11)+L('ls','',14,cs)+(m.hold2?'<rect class="bot" data-l="bl" width="9" height="20" rx="3"/>':'');
+  RA=L('ra','sk',11)+L('rs','',14,cs)+(m.hold2?'<rect class="bot" data-l="br" width="9" height="20" rx="3"/>':'');
+  box.innerHTML='<svg class="fig" viewBox="0 0 300 250" xmlns="http://www.w3.org/2000/svg"><g'+(flip?' transform="translate(300 0) scale(-1 1)"':'')+'>'+PROPS[m.prop||'']+DECO[m.deco||'']
+    +'<ellipse data-l="sd" cx="150" cy="233" rx="34" ry="5" fill="#000000" opacity=".14"/>'
+    +(m.top?'':LA)+(m.under?RA:'')
+    +L('ll',m.v==='f'?'pn':'pn far',15)+L('lf',m.v==='f'?'sh':'sh far',9)
+    +(m.v==='f'?L('rl','pn',15)+L('rf','sh',9):'')
+    +L('nk','sk',10)+L('to','',m.v==='f'?30:27,c)+(m.v==='f'?L('yo','',16,c):'')
+    +(m.v==='s'?L('rl','pn',15)+L('rf','sh',9):'')
+    +'<g data-l="hd"><circle cx="'+(m.v==='s'?-2:0)+'" cy="-3" r="16.5" fill="#4e342e"/><circle class="skf" cx="'+(m.v==='s'?2:0)+'" cy="1.5" r="14.5"/><g data-l="fa">'
+    +(m.v==='s'?'<circle cx="9" cy="-1" r="2" fill="#1d2633"/><path d="M6 8q4 2 7-1" stroke="#1d2633" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="-3" cy="2" r="3" fill="#bd8055"/>'
+      :'<circle cx="-5" cy="0" r="2" fill="#1d2633"/><circle cx="5" cy="0" r="2" fill="#1d2633"/><path d="M-5 7q5 5 10 0" stroke="#1d2633" stroke-width="2" fill="none" stroke-linecap="round"/>')+'</g></g>'
+    +(m.under?'':RA)+(m.top?LA:'')+'</g></svg>';
+  this.e={};var q=box.querySelectorAll('[data-l]');for(i=0;i<q.length;i++)this.e[q[i].getAttribute('data-l')]=q[i];
+  this.tot=0;for(i=0;i<this.K.length;i++)this.tot+=this.K[i][0];this.run=false;this.t0=now();
+}
+Fig.prototype.put=function(p){
+  var J=joints(p,this.m),e=this.e,f=this.m.v==='f',mx=(J.al[0]+J.ar[0])/2;
+  e.la.setAttribute('d',P(J.sl,J.el,J.wl));e.ra.setAttribute('d',P(J.sr,J.er,J.wr));
+  e.ls.setAttribute('d',P(J.sl,half(J.sl,J.el,0.5)));e.rs.setAttribute('d',P(J.sr,half(J.sr,J.er,0.5)));
+  e.ll.setAttribute('d',P(J.hl,J.kl,J.al));e.rl.setAttribute('d',P(J.hr,J.kr,J.ar));
+  e.lf.setAttribute('d',P(J.al,J.tl));e.rf.setAttribute('d',P(J.ar,J.tr));
+  e.nk.setAttribute('d',P(J.T,J.nk));e.to.setAttribute('d',P(half(J.H,J.T,0.03),half(J.H,J.T,0.84)));
+  if(e.yo)e.yo.setAttribute('d',P(J.sl,J.sr));
+  e.hd.setAttribute('transform','translate('+J.N[0].toFixed(1)+' '+J.N[1].toFixed(1)+') rotate('+(p.t*0.6+p.h).toFixed(1)+')');
+  e.fa.setAttribute('transform','translate('+(p.ht*8).toFixed(1)+' 0)');
+  e.sd.setAttribute('cx',mx.toFixed(1));e.sd.setAttribute('rx',Math.max(20,30+Math.abs(J.al[0]-J.ar[0])/2-p.air).toFixed(1));
+  if(e.bl){this.bot(e.bl,J.el,J.wl);this.bot(e.br,J.er,J.wr)}
+};
+Fig.prototype.bot=function(el,a,b){var g=-Math.atan2(b[0]-a[0],b[1]-a[1])/D2R;el.setAttribute('transform','translate('+b[0].toFixed(1)+' '+b[1].toFixed(1)+') rotate('+(g+90).toFixed(1)+') translate(-4.5 -10)')};
+Fig.prototype.at=function(ms){
+  var K=this.K,t=ms%this.tot,i,k;for(i=0;i<K.length;i++){if(t<K[i][0])break;t-=K[i][0]}
+  if(i>=K.length)i=K.length-1;k=t/K[i][0];k=k<0.5?2*k*k:1-2*(1-k)*(1-k);   /* ease in and out */
+  this.put(mix(K[(i+K.length-1)%K.length][1],K[i][1],k));
+};
+Fig.prototype.still=function(){this.put(this.K[Math.min(this.m.st||0,this.K.length-1)][1]);return this};
+var RAF=window.requestAnimationFrame||function(f){return setTimeout(f,33)};
+Fig.prototype.play=function(){
+  var me=this,last=0;me.run=true;me.t0=now();
+  (function go(){if(!me.run)return;var n=now();if(n-last>=30){last=n;me.at(n-me.t0)}RAF(go)})();return me;
+};
+Fig.prototype.stop=function(){this.run=false};
+
+/* Ted, the coach in the corner. He wags. */
+var TED='<svg viewBox="0 0 230 190"><path class="wag" d="M182 150q34 -10 30 -44q-22 4 -38 30z" fill="#8d6e63"/><ellipse cx="115" cy="172" rx="58" ry="20" fill="#8d6e63"/><ellipse cx="60" cy="86" rx="24" ry="44" fill="#5d4037" transform="rotate(20 60 86)"/><ellipse cx="170" cy="86" rx="24" ry="44" fill="#5d4037" transform="rotate(-20 170 86)"/><ellipse cx="115" cy="98" rx="62" ry="60" fill="#a1887f"/><ellipse cx="115" cy="130" rx="34" ry="26" fill="#d7ccc8"/><circle cx="92" cy="88" r="8" fill="#1d2633"/><circle cx="138" cy="88" r="8" fill="#1d2633"/><circle cx="95" cy="85" r="2.5" fill="#fff"/><circle cx="141" cy="85" r="2.5" fill="#fff"/><ellipse cx="115" cy="118" rx="13" ry="9" fill="#1d2633"/><path d="M103 136Q115 146 127 136" stroke="#1d2633" stroke-width="4" fill="none"/><ellipse cx="115" cy="148" rx="9" ry="10" fill="#ef5350"/><path d="M62 62Q115 26 168 62" stroke="#c43c00" stroke-width="12" fill="none" stroke-linecap="round"/></svg>';
+var CHEER=['Lovely work!','Nice and steady!','Keep breathing!','You\u2019ve got this!','Woof! Looking good!','Smile, it helps!','Stand up tall!','Your own pace is best!'];
+
+/* =====================================================================
+   PLAN: turns a routine into a list of parts with times.
+     go    a move ('side' is 1 or 2 when it's done on both sides)
+     swap  a few seconds to change sides
+     rest  a breather, showing what's next
+   ===================================================================== */
+var CHANGE=6,SWAP=5,READY=8;
+function plan(list,soft){
+  var out=[],i,a,m,x,s,n=0;
+  for(i=0;i<list.length;i++){a=list[i].split('*');m=MOVES[a[0]];x=+(a[1]||1);n++;
+    if(i)out.push({k:'rest',id:a[0],s:soft||m.kind==='stretch'?CHANGE:S.rest,n:n});else out.push({k:'ready',id:a[0],s:READY,n:n});
+    if(m.sides){s=m.hold?S.hold:Math.max(15,Math.round(S.secs/2));out.push({k:'go',id:a[0],s:s*x,side:1,n:n});out.push({k:'swap',id:a[0],s:SWAP,n:n});out.push({k:'go',id:a[0],s:s*x,side:2,n:n})}
+    else out.push({k:'go',id:a[0],s:(m.hold?S.hold:S.secs)*x,n:n})}
+  out.of=n;return out;
+}
+function mins(p){var t=0,i;for(i=0;i<p.length;i++)t+=p[i].s;return Math.max(1,Math.round(t/60))}
+function routine(id){for(var i=0;i<ROUTINES.length;i++)if(ROUTINES[i].id===id)return ROUTINES[i];return null}
+/* a mixed bag: warm up, a bit of everything, then a stretch */
+function surprise(){
+  var by={},k,L,n=S.len==='s'?1:S.len==='l'?3:2;for(k in MOVES)(by[MOVES[k].kind]=by[MOVES[k].kind]||[]).push(k);
+  function some(kind,n){var a=by[kind].slice(),o=[],i;for(i=0;i<n&&a.length;i++)o.push(a.splice(Math.floor(Math.random()*a.length),1)[0]);return o}
+  L=some('warm',Math.min(2,n)).concat(some('puff',n),some('strong',n),some('steady',1),some('stretch',n));
+  return {id:'surprise',n:'Surprise!',c:'#c43c00',d:'A mixed bag, different every time.',list:L};
+}
+
+/* =====================================================================
+   MENU
+   ===================================================================== */
+var LENS=[['s','Short'],['m','Regular'],['l','Long']],hf=null;
+var DAYM=['flamingo','star','calf','sitstand','bunny','heeltoe','sidebend','meerkat','punches','wallpress','crab','kneelift'];
+function drawMenu(){
+  var h='',i,r,d=new Date(),dm=DAYM[Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate(),12).getTime()/86400000)%DAYM.length],b;
+  for(i=0;i<3;i++)h+='<button type="button" class="'+(S.len===LENS[i][0]?'sel':'')+'" data-len="'+LENS[i][0]+'">'+LENS[i][1]+'</button>';
+  $('lens').innerHTML=h;h='';
+  for(i=0;i<ROUTINES.length;i++){r=ROUTINES[i];h+='<button type="button" class="rt" data-r="'+r.id+'"><div class="pic stage" style="border-radius:0" data-pic="'+r.id+'"></div><em>'+mins(plan(r[S.len],r.soft))+' min</em><b style="color:'+r.c+'">'+r.n+'</b><span>'+r.d+'</span></button>'}
+  $('rts').innerHTML=h;
+  b=$('rts').querySelectorAll('[data-pic]');for(i=0;i<b.length;i++){r=routine(b[i].getAttribute('data-pic'));new Fig(b[i],{warm:'kneelift',stretch:'calf',strong:'squat',puff:'star',animals:'crab',steady:'oneleg',screen:'chest',wake:'sidebend'}[r.id],0).still()}
+  if(hf)hf.stop();hf=new Fig($('hpic'),dm,0).play();
+  $('hsay').innerHTML='Today\u2019s move is the <b>'+esc(MOVES[dm].n.toLowerCase())+'</b>. Give it a go while the kettle boils, or pick a routine.'
+    +(S.count&&S.n?'<br><span class="hint">This family has finished '+S.n+(S.n===1?' routine':' routines')+' here so far.</span>':'');
+}
+on($('lens'),'click',function(e){var b=up(e.target,'data-len',$('lens'));if(!b)return;S.len=b.getAttribute('data-len');keepS();drawMenu()});
+on($('rts'),'click',function(e){var b=up(e.target,'data-r',$('rts'));if(!b)return;intro(routine(b.getAttribute('data-r')))});
+
+var CUR=null;
+function needs(L){var o={},i,m,a=[];for(i=0;i<L.length;i++){m=MOVES[L[i].split('*')[0]];if(m.prop==='chair')o.c=1;if(m.prop==='wall')o.w=1;if(/^bench/.test(m.prop||''))o.b=1;if(m.hold2)o.h=1}
+  if(o.c)a.push('a solid chair with no wheels');if(o.w)a.push('a clear bit of wall');if(o.b)a.push('the bench to hold');if(o.h)a.push('two small bottles of water');
+  return a.length?a.length===1?a[0]:a.slice(0,-1).join(', ')+' and '+a[a.length-1]:''}
+function intro(r){
+  var L=r.list||r[S.len],p=plan(L,r.soft||r.id==='surprise'),h,i,sn={},w=needs(L);CUR={r:r,L:L};if(hf)hf.stop();
+  h='<div class="card" style="border-top:14px solid '+r.c+'"><h2 style="color:'+r.c+'">'+r.n+'</h2><p>'+r.d+'</p><p><b>About '+mins(p)+' minutes.</b>'+(w?' You\u2019ll need '+w+'.':' Nothing to fetch.')+'</p>';
+  if(r.id==='stretch')h+='<p class="hint">Stretch when you\u2019re already warm: after a walk, sport or another routine. Before sport, choose Warm up.</p>';
+  h+='<p class="hint">Room to swing your arms? No socks on a slippery floor?</p><button type="button" class="big" data-go="start">Start</button></div><div class="card"><h2>What\u2019s in it</h2><div class="lib">';
+  for(i=0;i<L.length;i++){w=L[i].split('*')[0];if(sn[w])continue;sn[w]=1;h+='<button type="button" data-one="'+w+'"><div class="stage" data-pic="'+w+'"></div><span>'+esc(MOVES[w].n)+'</span></button>'}
+  $('intro').innerHTML=h+'</div></div>';pics($('intro'));show('intro');
+}
+function pics(box){var b=box.querySelectorAll('[data-pic]'),i;for(i=0;i<b.length;i++)new Fig(b[i],b[i].getAttribute('data-pic'),0).still()}
+
+/* =====================================================================
+   PLAYER
+   ===================================================================== */
+var G=null,pf=null;
+function start(r,L,one){
+  G={r:r,one:one||0,p:plan(L,r.soft||r.id==='surprise'),i:-1,lvl:S.lvl,paused:false,did:0};
+  AW.hold();tone(440,0.01,0.01);show('play');part(0);
+}
+function part(i){
+  var q,m;if(i>=G.p.length){finish(true);return}
+  G.i=i;q=G.p[i];m=MOVES[q.id];G.left=q.s*1000;G.at=now();G.beep=99;
+  drawPart();
+  if(q.k==='go'){tune(q.side===2?[660]:[523,784]);if(q.side!==2)say(m.n)}
+  else if(q.k==='rest'){tune([784,523]);say(MOVES[q.id].kind==='stretch'?'Next, '+m.n:'Rest. Next, '+m.n)}
+  else if(q.k==='swap'){tone(587,0.25,0.35);say('Other side')}
+  if(q.k==='go')G.did++;
+}
+function drawPart(){
+  var q=G.p[G.i],m=MOVES[q.id],h,i,flip=q.side===2||q.k==='swap',b=$('bub');
+  if(pf)pf.stop();
+  $('figbox').innerHTML='<div></div><div class="tedc'+((/^(wall|bench|chair)$/.test(m.prop||'')?1:0)!==(flip?1:0)&&m.prop!=='benchl'?'':' r')+'">'+TED+'</div>';
+  if(m.prop==='benchl')$('figbox').lastChild.className='tedc'+(flip?'':' r');
+  if(m.prop==='chair')$('figbox').lastChild.className='tedc'+(flip?'':' r');
+  pf=new Fig($('figbox').firstChild,q.id,G.lvl,flip);if(G.paused)pf.still();else pf.play();
+  $('pn').innerHTML=esc(G.r.n);$('pc').innerHTML=G.one?'':q.n+' of '+G.p.of;
+  h='<div class="mv">'+(q.k==='ready'?'Get ready: ':q.k==='rest'?'Next: ':'')+esc(m.n)+(q.k==='swap'?'<span class="side">Swap sides</span>':q.side?'<span class="side">'+(q.side===1?'First side':'Other side')+'</span>':'')+'</div><ul class="how">';
+  for(i=0;i<m.how.length;i++)h+='<li>'+esc(m.how[i])+'</li>';h+='</ul>';
+  if(G.lvl<0||(m.jump&&!S.jump))h+='<div class="tipb"><b>Easier:</b> '+esc(m.easy)+'</div>';
+  if(G.lvl>0&&m.more)h+='<div class="tipb more"><b>A bit more:</b> '+esc(m.more)+'</div>';
+  $('ptx').innerHTML=h;
+  $('lvls').innerHTML='<button type="button" class="'+(G.lvl<0?'sel':'')+'" data-l="-1">Easier</button><button type="button" class="'+(G.lvl===0?'sel':'')+'" data-l="0">As shown</button><button type="button" class="'+(G.lvl>0?'sel':'')+'" data-l="1">A bit more</button>';
+  b.innerHTML=q.k==='rest'?(MOVES[q.id].kind==='stretch'||G.r.soft?'Change over':'Breathe and shake it out'):q.k==='ready'?'Ready?':q.k==='swap'?'Swap!':'';b.hidden=!b.innerHTML;
+  $('clk').className='clk'+(q.k==='go'?'':' rest');clock();
+}
+function clock(){
+  var s=Math.max(0,Math.ceil(G.left/1000)),q=G.p[G.i],t=0,d=0,i;
+  $('clk').innerHTML=(G.paused?'II':s>=60?Math.floor(s/60)+':'+(s%60<10?'0':'')+s%60:s)+'<small>'+(G.paused?'paused':q.k==='go'?'to go':q.k==='rest'?'next up':q.k==='swap'?'swap':'starting')+'</small>';
+  for(i=0;i<G.p.length;i++){t+=G.p[i].s;if(i<G.i)d+=G.p[i].s}d+=q.s-G.left/1000;$('pbar').style.width=(100*d/t).toFixed(1)+'%';
+  $('pz').innerHTML=G.paused?'Carry on':'Pause';
+}
+setInterval(function(){
+  var n,s,q,b;if(!G||G.paused)return;n=now();
+  /* a long gap means the screen slept: wait for a tap rather than race on */
+  if(n-G.at>4000){pause(true);return}
+  G.left-=n-G.at;G.at=n;s=Math.ceil(G.left/1000);q=G.p[G.i];
+  if(G.left<=0){part(G.i+1);return}
+  if(s<=3&&s<G.beep){G.beep=s;tone(q.k==='go'?587:440,0.12,0.25)}
+  if(q.k==='go'&&q.s>=20&&!G.said&&G.left<q.s*500){G.said=1;b=$('bub');b.innerHTML=pick(CHEER);b.hidden=false;setTimeout(function(){if(G&&G.p[G.i]===q)b.hidden=true},4500)}
+  if(q.k!=='go')G.said=0;
+  clock();
+},200);
+function pause(v){G.paused=v;G.at=now();if(v){AW.letGo();if(pf)pf.stop()}else{AW.hold();if(pf)pf.play()}clock()}
+function hop(d){var i=G.i+d;while(i>0&&i<G.p.length&&G.p[i].k!=='go')i+=d;if(i<0)i=0;G.paused=false;part(i)}
+function finish(all){
+  var r=G.r,one=G.one,did=G.did,t=0,i,h;for(i=0;i<G.p.length&&i<=G.i;i++)t+=G.p[i].s;
+  AW.letGo();if(pf)pf.stop();G=null;
+  if(one){lib();return}
+  if(all){S.n++;keepS();tune([523,659,784,1047])}
+  h='<div class="card" style="text-align:center"><div class="stage" id="dfig" style="max-width:520px;margin:0 auto 14px"></div><h2>'+(all?pick(['Well done, everyone!','Ka pai! You did it.','That was a good one!']):did>1?'Good on you for moving!':'No worries. Any time.')+'</h2>'
+    +'<p>'+(all?'That\u2019s about '+Math.max(1,Math.round(t/60))+' minutes of moving together.':'Every bit counts, and stopping when you need to is smart.')+' Have a drink of water.</p>'
+    +(all&&S.count?'<p class="hint">This family has now finished '+S.n+(S.n===1?' routine':' routines')+' here.</p>':'')
+    +(r.id==='puff'||r.id==='strong'||r.id==='animals'?'<p>Your muscles are warm now, so it\u2019s a great time to stretch.</p><button type="button" class="big" data-r2="stretch">Stretch and unwind</button>':'')
+    +(r.id==='warm'?'<p>You\u2019re warm. Go and play!</p><button type="button" class="big" data-r2="strong">Get strong</button>':'')
+    +'<button type="button" class="big alt" data-go="menu">All routines</button></div>';
+  $('done').innerHTML=h;show('done');hf=new Fig($('dfig'),'star',-1).play();
+}
+on($('play'),'click',function(e){
+  var b=up(e.target,'data-p',$('play')),a;if(!G)return;
+  if(b){a=b.getAttribute('data-p');if(a==='pause')pause(!G.paused);else if(a==='back'){if(G.p[G.i].k==='go'&&G.p[G.i].s*1000-G.left>4000)hop(0);else hop(-1)}else if(a==='skip')hop(1);else if(a==='stop')finish(false);return}
+  b=up(e.target,'data-l',$('play'));if(b&&b.nodeName==='BUTTON'){G.lvl=+b.getAttribute('data-l');drawPart()}
+});
+
+/* =====================================================================
+   LIBRARY: every move, to learn one at a time.
+   ===================================================================== */
+var KINDS=[['warm','Warm-ups'],['puff','Moves that make you puff'],['strong','Strength'],['steady','Balance'],['stretch','Stretches']];
+function lib(){
+  var h='',i,k;if(hf)hf.stop();
+  for(i=0;i<KINDS.length;i++){h+='<div class="card"><h2>'+KINDS[i][1]+'</h2><div class="lib">';
+    for(k in MOVES)if(MOVES[k].kind===KINDS[i][0])h+='<button type="button" data-one="'+k+'"><div class="stage" data-pic="'+k+'"></div><span>'+esc(MOVES[k].n)+'</span></button>';
+    h+='</div></div>'}
+  $('lib').innerHTML=h;pics($('lib'));show('lib');
+}
+on(document,'click',function(e){
+  var b=up(e.target,'data-one',document.body),a,r;
+  if(b){a=b.getAttribute('data-one');start({id:'one',n:'Learn a move',soft:1},[a],1);return}
+  b=up(e.target,'data-r2',document.body);if(b){intro(routine(b.getAttribute('data-r2')));return}
+  b=up(e.target,'data-go',document.body);if(!b)return;a=b.getAttribute('data-go');
+  if(a==='menu'){drawMenu();show('menu')}
+  else if(a==='surprise')intro(surprise());
+  else if(a==='lib')lib();
+  else if(a==='start'&&CUR)start(CUR.r,CUR.L);
+});
+drawSets();drawMenu();show('menu');
+/* move.html#warm opens a routine; ?test opens a door for our own checks */
+var a0=location.hash.slice(1);if(a0&&routine(a0))intro(routine(a0));
+if(/[?&]test/.test(location.search))window.MoveTest={Fig:Fig,state:function(){return G},go:function(i){part(i)},joints:joints,full:full};
+})();
+</script>
+<script>
+/* =====================================================================
+   TAP SCROLL: the fridge doesn't pass on swipes, so two round buttons at
+   the bottom right move the page when it is taller than the screen.
+   Remove this script block and the TAP SCROLL CSS block to take it away.
+   ===================================================================== */
+(function(){
+  'use strict';
+  var pb=null;
+  function top(){return window.pageYOffset||document.documentElement.scrollTop||document.body.scrollTop||0}
+  function check(){
+    var h=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight),v=window.innerHeight,t=top(),j;
+    if(!pb){pb=document.createElement('div');pb.id='tspage';pb.innerHTML='<button type="button" data-tp="-1" aria-label="Page up">&#9650;</button><button type="button" data-tp="1" aria-label="Page down">&#9660;</button>';document.body.appendChild(pb)}
+    pb.hidden=!(h>v+8);j=pb.getElementsByTagName('button');j[0].disabled=t<4;j[1].disabled=t+v>=h-4;
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target;while(b&&b.nodeType===1&&!b.getAttribute('data-tp'))b=b.parentNode;
+    if(!b||b.nodeType!==1)return;window.scrollBy(0,Math.round(window.innerHeight*0.7)*(+b.getAttribute('data-tp')));setTimeout(check,350);
+  },false);
+  window.addEventListener('resize',check,false);window.addEventListener('scroll',check,false);
+  setInterval(check,1500);setTimeout(check,300);
+})();
+</script>
+<script src="pad.js?v=2"></script>
+</body>
+</html>
