@@ -81,7 +81,7 @@ button{-webkit-tap-highlight-color:transparent}
 .saybub{position:absolute;left:4%;top:5%;max-width:46%;background:#ffffff;border-radius:18px;padding:8px 16px;font-size:20px;font-weight:800;color:#0f4c4a;box-shadow:0 3px 10px rgba(0,0,0,.15)}
 .clk{position:absolute;right:4%;top:5%;min-width:2.3em;text-align:center;background:#0f4c4a;color:#ffffff;border-radius:24px;padding:6px 16px;font-size:58px;font-weight:900;line-height:1.1}
 .clk.rest{background:#1565c0}
-.clk small{display:block;font-size:17px;font-weight:800}
+.clk small{display:block;font-size:.3em;font-weight:800}
 /* the player */
 #play .card{padding:16px 22px}
 .ph{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;color:#ffffff;font-size:22px;font-weight:900;margin:0 4px 8px}
@@ -112,12 +112,12 @@ html.fit .btn{font-size:30px;min-height:84px}html.fit .big{min-height:120px;font
 html.fit .len button{min-height:92px;font-size:30px}
 html.fit .rt .pic{height:210px}html.fit .rt b{font-size:36px}html.fit .rt span{font-size:23px}html.fit .rt em{font-size:23px}
 html.fit .ph{font-size:28px}html.fit .mv{font-size:54px}html.fit .side{font-size:28px}html.fit .how li{font-size:32px}html.fit .tipb{font-size:29px}
-html.fit .row button{min-height:108px;font-size:32px;padding:6px}html.fit .stopif{font-size:25px}html.fit .clk{font-size:88px}html.fit .clk small{font-size:23px}html.fit .saybub{font-size:27px}
+html.fit .row button{min-height:108px;font-size:32px;padding:6px}html.fit .stopif{font-size:25px}html.fit .saybub{font-size:27px}
 html.fit .lib button{font-size:25px}
 #play .stage{margin:0 auto}
 #ptx .how{padding:0}
-#ptx{min-height:210px}html.fit #ptx{min-height:268px}
-@media (max-width:640px){.rt{width:-webkit-calc(100% - 14px);width:calc(100% - 14px)}.lib button{width:-webkit-calc(50% - 12px);width:calc(50% - 12px)}.clk{font-size:38px}.mv{font-size:30px}.how li{font-size:20px}.row button{font-size:18px;min-height:70px}.len button{font-size:18px;padding:4px}#top h1{font-size:28px}.saybub{font-size:15px}}
+#ptx{min-height:210px}html.fit #ptx{min-height:240px}
+@media (max-width:640px){.rt{width:-webkit-calc(100% - 14px);width:calc(100% - 14px)}.lib button{width:-webkit-calc(50% - 12px);width:calc(50% - 12px)}.mv{font-size:30px}.how li{font-size:20px}.row button{font-size:18px;min-height:70px}.len button{font-size:18px;padding:4px}#top h1{font-size:28px}.saybub{font-size:15px}}
 /* ===== TAP SCROLL: arrow buttons for a page taller than the screen (the fridge doesn't pass on swipes). Remove with its script block. ===== */
 #tspage{position:fixed;right:.4em;bottom:.6em;z-index:15;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
 #tspage button{width:2.9em;height:2.9em;margin-top:.35em;border-radius:50%;background:#233142;background:rgba(35,49,66,.82);color:#ffffff;font-size:1.15em;border:2px solid #ffffff;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25)}
@@ -213,7 +213,8 @@ function fit(){
   var w=window.innerWidth,h=window.innerHeight,f=h>w*1.2&&w>=700,z=f?Math.max(0.8,Math.min(2.4,w/1080)):1;
   document.documentElement.className=f?'fit':'';document.body.style.zoom=f?String(z):'';
   /* the drawing shrinks on a shorter screen, so the buttons stay in view */
-  $('st').style.maxWidth=Math.max(f?480:300,Math.min(1000,(h/z-(f?730:600))*1.2))+'px';
+  var sw=Math.max(f?440:300,Math.min(w/z-30,1000,(h/z-(f?770:600))*1.2));
+  $('st').style.maxWidth=sw+'px';$('clk').style.fontSize=Math.round(sw*0.088)+'px';
 }
 fit();on(window,'resize',fit);
 function show(v){for(var i=0;i<VIEWS.length;i++)$(VIEWS[i]).hidden=VIEWS[i]!==v;$('bk').hidden=v==='menu'||v==='play';window.scrollTo(0,0)}
