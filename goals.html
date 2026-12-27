@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Reach for the stars</title>
+<!--
+  REACH FOR THE STARS (Dad's ask, 28 December 2026: goals for the kids to
+  aim for, so they can see what they are working towards).
+
+  Each person makes a goal and picks a star picture for it. Every step they
+  take lights the next star, until the goal star at the end lights up and
+  the picture moves into "Our sky" for keeps.
+
+  RULES BUILT IN:
+  - Nobody's goal is written for them. The ideas are only there to tap.
+  - Only that person, signed in with their own PIN, can make, change, light
+    or let go of their goals. Grown-ups can read them, cheer, and keep the
+    words off the front, but can't change them.
+  - They choose whether everyone sees the words, or only them and the
+    grown-ups.
+  - No money, prizes or race. It never touches the Family bank, and it
+    never says who is ahead.
+  - All of it stays on this screen ('family-goals'), never on the website
+    and not in Copy backup.
+
+  WHY IT WORKS THIS WAY (read 28 December 2026):
+  - Small steps you can see: Bandura and Schunk (1981), a study of children
+    learning maths.
+  - Keeping track, written down and shared: Harkin and colleagues (2016),
+    138 experiments.
+  - Choosing when you'll do it: Gollwitzer and Sheeran (2006), described in
+    a 2021 review of goal plans.
+  - No prizes: Lepper, Greene and Nisbett (1973).
+  - Sayings: Te Ara, Massey University's whakatauki page, Seneca's Letter
+    71 (tr. Gummere) and Lao Tzu 64 (tr. Legge).
+
+  Taps only, ES5 for the 2016 fridge. The only typing is one optional box
+  for a goal in your own words, and optional names for the steps.
+  Blocks: HELPERS, WORDS TO TAP, OUR SKY (front), ONE STAR, MAKE OR CHANGE,
+  REACHED, SETTINGS, SOUND, TAPS, TYPING PREVIEW, TAP SCROLL.
+  To remove: delete this page and goals-data.js, and the GOALS lines in
+  index.html.
+-->
+<style>
+[hidden]{display:none!important}
+*{-webkit-box-sizing:border-box;box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{background-color:#141b4d}
+body{background:#0b1030;background:-webkit-linear-gradient(180deg,#0b1030 0%,#141b4d 60%,#1d2a6b 100%);background:linear-gradient(180deg,#0b1030 0%,#141b4d 60%,#1d2a6b 100%);color:#ffffff;font-family:"SamsungOne","Samsung Sans",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:22px;font-weight:600;min-height:100vh}
+button,a,input{font-family:inherit;color:inherit}button,a{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:1000px;margin:0 auto;padding:16px 16px 40px}
+#top{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:12px}
+#top h1{margin:0 0 0 14px;font-size:36px;font-weight:900;-webkit-flex:1;flex:1;line-height:1.1}
+.hb{display:inline-block;display:-webkit-inline-flex;display:inline-flex;-webkit-align-items:center;align-items:center;background:#ffffff;border:0;color:#141b4d;border-radius:16px;min-height:60px;padding:14px 20px;font-weight:900;font-size:22px;text-decoration:none;margin-right:8px}
+.card{background:#ffffff;color:#1d2633;border-radius:28px;box-shadow:0 10px 28px rgba(0,0,0,.3);padding:18px 22px;margin:0 0 16px}
+.card h2{margin:0 0 8px;font-size:30px;font-weight:900;color:#141b4d}.card h3{margin:16px 0 4px;font-size:24px;font-weight:900;color:#141b4d}
+.card p{margin:6px 0;line-height:1.38}.card li{margin:6px 0;line-height:1.35}.card ul{margin:6px 0;padding-left:1.3em}
+.hint{font-size:18px;color:#56616d;line-height:1.35}.src{font-size:16px;color:#56616d}
+.btn{display:inline-block;border:3px solid #cdd4f2;border-radius:18px;min-height:64px;padding:10px 20px;margin:6px 8px 6px 0;font-size:24px;font-weight:900;line-height:1.2;background:#eef0fc;color:#141b4d;text-align:center}
+.btn:active,.big:active,.star:active{-webkit-transform:scale(.97);transform:scale(.97)}
+.btn.sel{background:#141b4d;border-color:#141b4d;color:#ffe9a8}
+.btn.warn{background:#fff3e0;border-color:#ef6c00;color:#a33c00}
+.btn[disabled],.big[disabled]{opacity:.4}
+.big{display:block;width:100%;min-height:90px;margin:12px 0 0;border:0;border-radius:24px;background:#ffd54f;color:#141b4d;font-size:32px;font-weight:900;line-height:1.2;padding:10px 20px;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.big small{display:block;font-size:.62em;font-weight:800;margin-top:2px}
+.pill{display:inline-block;padding:2px 20px;border-radius:999px;border:3px solid rgba(255,255,255,.9);color:#ffffff;font-size:26px;font-weight:900}
+.srow{margin:12px 0}.srow .lbl{display:block;font-weight:900;margin-bottom:2px}
+.gsv{display:block;margin:0 auto}
+/* ===== THE SKY ===== */
+.sky{position:relative;overflow:hidden;border-radius:34px;margin:0 0 16px;box-shadow:0 10px 28px rgba(0,0,0,.4);background:#141b4d;background:-webkit-linear-gradient(180deg,#0a0e2c 0%,#18215c 42%,#4a3a86 72%,#a9577f 90%,#e58f6b 100%);background:linear-gradient(180deg,#0a0e2c 0%,#18215c 42%,#4a3a86 72%,#a9577f 90%,#e58f6b 100%)}
+.bg{pointer-events:none}.one{position:relative}
+.sky .bg,.panel .bg,#win .bg{position:absolute;left:0;top:0;width:100%;height:100%}
+.sky .land{position:absolute;left:0;right:0;bottom:-2px;width:100%;height:auto;display:block}
+.stars{position:relative;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-justify-content:center;justify-content:center;padding:14px 10px 0}
+.star{display:block;width:47%;margin:4px 1%;padding:6px 6px 14px;border:0;background:transparent;color:#ffffff;text-align:center;border-radius:28px}
+.star .gsv{width:82%}
+.star .w{display:block;font-size:26px;font-weight:900;line-height:1.22;margin-top:8px;text-shadow:0 2px 6px rgba(0,0,0,.6);word-wrap:break-word;overflow-wrap:break-word}
+.star .c{display:block;font-size:20px;font-weight:800;color:#ffe9a8;margin-top:4px;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.star.me{background:rgba(255,255,255,.09)}
+.sky .ground{position:relative;height:0;padding-bottom:27%}
+#pets{position:absolute;right:4%;bottom:0;width:46%;height:80%;border:0;background:transparent;z-index:2}
+#say{position:absolute;z-index:3;right:6%;bottom:22%;max-width:62%;background:#ffffff;color:#141b4d;border-radius:20px;padding:10px 18px;font-size:22px;font-weight:900;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.wise{position:relative;text-align:center;padding:10px 24px 0;font-size:20px;line-height:1.35;text-shadow:0 2px 6px rgba(0,0,0,.6)}.wise b{display:block;font-size:22px}.wise span{opacity:.85}
+/* one goal, big */
+.one{text-align:center;padding:16px 18px 24px}
+.one .gsv{width:76%;max-width:620px;position:relative}
+.one h2{position:relative;margin:4px 0 4px;font-size:38px;font-weight:900;line-height:1.18;word-wrap:break-word;overflow-wrap:break-word;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.one .c{position:relative;font-size:24px;font-weight:800;color:#ffe9a8;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.one .pill,.one .tabs{position:relative}
+.step{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;border-top:2px solid #e6e8f6;padding:10px 2px;min-height:60px;line-height:1.3}
+.step i{font-style:normal;-webkit-flex:none;flex:none;width:46px;height:46px;line-height:42px;border-radius:50%;border:2px solid #cdd4f2;margin-right:14px;text-align:center;font-weight:900;font-size:22px;color:#56616d;background:#ffffff}
+.step.on i{background:#141b4d;border-color:#141b4d;color:#ffd54f}.step.nx{background:#fff8e1;border-radius:16px;padding-left:10px}.step.nx i{border-color:#ffb300;color:#a15c00}
+.cheer{display:inline-block;margin:4px 8px 4px 0;padding:6px 18px;border-radius:999px;color:#ffffff;font-weight:900}
+.pics{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:6px -5px}
+.pc{width:23%;width:calc(25% - 10px);margin:5px;border:4px solid transparent;border-radius:22px;background:#141b4d;color:#ffffff;padding:6px 2px 10px;font-size:18px;font-weight:900}
+.pc .gsv{width:88%}.pc.sel{border-color:#ffb300;background:#2b3a8c}
+.num{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center}
+.num .btn{min-width:92px;font-size:38px;margin:6px 14px}.num em{font-style:normal;font-size:64px;font-weight:900;min-width:120px;text-align:center;color:#141b4d}
+.inp{display:block;width:100%;border:3px solid #cdd4f2;border-radius:18px;padding:14px 18px;font-size:26px;font-weight:800;color:#1d2633;background:#ffffff;margin:8px 0}
+.say{background:#141b4d;color:#ffffff;border-radius:22px;padding:14px 20px;font-size:28px;font-weight:900;line-height:1.25;margin:10px 0}.say small{display:block;font-size:.62em;color:#ffe9a8}
+.half{display:-webkit-flex;display:flex;margin:0 -6px}.half .btn{-webkit-flex:1 1 0;flex:1 1 0;margin:6px}
+.half .btn small{display:block;font-size:.72em;font-weight:700;margin-top:4px}
+.dots{text-align:center;margin:0 0 8px}.dots i{display:inline-block;width:14px;height:14px;border-radius:50%;margin:0 6px;background:#cdd4f2}.dots i.on{background:#ffb300}
+/* our sky */
+.got{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-justify-content:center;justify-content:center;position:relative;padding:4px 8px 14px}
+.gt{width:31%;margin:6px 1%;text-align:center;border:0;background:transparent;color:#ffffff;padding:0}.gt .gsv{width:74%}.gt b{display:block;font-size:20px;line-height:1.2}.gt span{font-size:17px;color:#ffe9a8;font-weight:800}
+.panel{position:relative;overflow:hidden;border-radius:34px;margin:0 0 16px;background:#0d1338;box-shadow:0 10px 28px rgba(0,0,0,.4)}.panel h2{position:relative;margin:14px 20px 0;font-size:28px;font-weight:900;color:#ffe9a8;text-align:center}.panel p{position:relative;text-align:center;margin:6px 24px 18px;line-height:1.35}
+/* reached */
+#win{position:fixed;left:0;top:0;right:0;bottom:0;z-index:70;overflow:auto;background:#0b1030;background:-webkit-linear-gradient(180deg,#0a0e2c 0%,#2b2f7a 55%,#8a4c86 100%);background:linear-gradient(180deg,#0a0e2c 0%,#2b2f7a 55%,#8a4c86 100%);text-align:center;padding:24px 16px 40px}
+#win .in{position:relative;max-width:860px;margin:0 auto}#win .gsv{width:70%;max-width:560px}#win h2{font-size:46px;margin:6px 0;line-height:1.15}#win p{font-size:24px;line-height:1.35;margin:8px 0}
+#toast{position:fixed;left:50%;bottom:30px;z-index:80;width:640px;max-width:92%;background:#ffffff;color:#141b4d;border-radius:22px;padding:14px 20px;font-size:22px;font-weight:800;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.45);-webkit-transform:translateX(-50%);transform:translateX(-50%)}
+#toast .btn{margin:6px 0 0 12px;min-height:54px;font-size:20px}
+/* movement: opacity and transform only, and only a few things at once */
+.mv .gnext{-webkit-animation:pulse 1.8s ease-in-out infinite;animation:pulse 1.8s ease-in-out infinite}
+.mv .gjust{-webkit-animation:born 1.1s ease-out both;animation:born 1.1s ease-out both}
+.mv .shoot{-webkit-animation:shoot 17s linear infinite;animation:shoot 17s linear infinite}
+@-webkit-keyframes pulse{0%,100%{opacity:.25}50%{opacity:1}}@keyframes pulse{0%,100%{opacity:.25}50%{opacity:1}}
+@-webkit-keyframes born{0%{opacity:0}40%{opacity:1}60%{opacity:.3}100%{opacity:1}}@keyframes born{0%{opacity:0}40%{opacity:1}60%{opacity:.3}100%{opacity:1}}
+.shoot{position:absolute;left:6%;top:9%;width:120px;height:3px;border-radius:3px;opacity:0;background:-webkit-linear-gradient(left,rgba(255,255,255,0),#ffffff);background:linear-gradient(to right,rgba(255,255,255,0),#ffffff)}
+@-webkit-keyframes shoot{0%,90%{opacity:0;-webkit-transform:rotate(18deg) translateX(0)}92%{opacity:1}97%{opacity:0;-webkit-transform:rotate(18deg) translateX(560px)}100%{opacity:0}}
+@keyframes shoot{0%,90%{opacity:0;transform:rotate(18deg) translateX(0)}92%{opacity:1}97%{opacity:0;transform:rotate(18deg) translateX(560px)}100%{opacity:0}}
+.burst{position:absolute;left:50%;top:38%;width:0;height:0;z-index:5;pointer-events:none}
+.burst i{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;opacity:1;-webkit-transition:-webkit-transform 1.1s ease-out,opacity 1.1s ease-in;transition:transform 1.1s ease-out,opacity 1.1s ease-in}
+/* ===== THE FRIDGE (1080 x 1920) ===== */
+html.fit body{font-size:28px}html.fit #top h1{font-size:50px}html.fit .hb{font-size:28px;min-height:76px}
+html.fit .card{padding:24px 28px}html.fit .card h2{font-size:42px}html.fit .card h3{font-size:32px}html.fit .hint{font-size:24px}html.fit .src{font-size:21px}
+html.fit .btn{font-size:30px;min-height:84px}html.fit .big{min-height:116px;font-size:42px}
+html.fit .pill{font-size:34px;padding:4px 28px}html.fit .star .w{font-size:33px}html.fit .star .c{font-size:26px}html.fit .star{padding-bottom:20px}
+html.fit .stars{padding-top:26px}html.fit .wise{font-size:25px}html.fit .wise b{font-size:29px}
+html.fit #say{font-size:30px}html.fit .one h2{font-size:52px}html.fit .one .c{font-size:32px}
+html.fit .step{min-height:78px}html.fit .step i{width:62px;height:62px;line-height:58px;font-size:28px}
+html.fit .inp{font-size:34px;padding:20px 24px}html.fit .say{font-size:38px}html.fit .num em{font-size:92px;min-width:170px}html.fit .num .btn{font-size:52px;min-width:120px}
+html.fit .pc{font-size:23px}html.fit .gt b{font-size:26px}html.fit .gt span{font-size:22px}html.fit .panel h2{font-size:38px}
+html.fit #win h2{font-size:64px}html.fit #win p{font-size:32px}html.fit #toast{font-size:28px}html.fit #toast .btn{font-size:26px}
+/* a phone or narrow screen: the shared Fit screen button would sit on top of the settings button */
+@media (max-width:900px){#fsfitb{display:none!important}}
+@media (max-width:620px){.star{width:98%}.star .gsv{width:64%}.pc{width:47%;width:calc(50% - 10px)}.gt{width:46%}#top h1{font-size:26px}.one h2{font-size:30px}.half{display:block}.half .btn{display:block;width:96%}}
+/* a wide TV or computer */
+@media (min-width:1200px) and (min-aspect-ratio:13/10){.wrap{max-width:1500px}.star{width:31%}.star .gsv{width:74%}.sky .ground{padding-bottom:15%}#pets{width:30%}.one .gsv{max-width:460px}.pc{width:calc(12.5% - 10px)}}
+/* ===== TYPING PREVIEW (a big copy of what you type, pinned to the top, above the on-screen keyboard) ===== */
+#tp{position:fixed;top:0;left:0;right:0;z-index:90;background:#1f2a3a;color:#ffffff;padding:12px 16px 14px;box-shadow:0 6px 18px rgba(0,0,0,.4);border-bottom:4px solid #ffb300}
+#tp .tph{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:8px}
+#tpl{-webkit-flex:1;flex:1;font-size:18px;font-weight:800;color:#ffe9a8;text-transform:uppercase;letter-spacing:.04em}
+#tpdone{background:#ffb300;color:#141b4d;border:0;border-radius:10px;font-size:20px;font-weight:800;padding:8px 22px;min-height:48px}
+#tpt{position:relative;background:#ffffff;color:#1f2a3a;border-radius:12px;padding:10px 14px;font-size:30px;line-height:1.3;min-height:56px;max-height:300px;overflow:hidden;white-space:pre-wrap;word-wrap:break-word}
+#tpt i{display:inline-block;width:3px;height:1.1em;vertical-align:-.15em;background:#ff5a36;margin-left:2px}
+#tpt.empty{color:#8a94a3}
+html.fit #tpt{font-size:40px}html.fit #tpl,html.fit #tpdone{font-size:26px}
+/* ===== TAP SCROLL: arrow buttons for a page taller than the screen (the fridge doesn't pass on swipes). Remove with its script block. ===== */
+#tspage{position:fixed;right:.4em;bottom:.6em;z-index:15;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
+#tspage button{width:2.9em;height:2.9em;margin-top:.35em;border-radius:50%;background:#233142;background:rgba(35,49,66,.82);color:#ffffff;font-size:1.15em;border:2px solid #ffffff;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#tspage button[disabled]{opacity:.3}
+</style>
+</head>
+<body>
+<!-- ===== TYPING PREVIEW (shows what you type, above the keyboard) ===== -->
+<div id="tp" hidden aria-hidden="true"><div class="tph"><span id="tpl"></span><button type="button" id="tpdone">Done</button></div><div id="tpt"></div></div>
+<div class="wrap">
+  <div id="top"><a class="hb" href="./">Home</a><button type="button" class="hb" id="back" hidden>Our sky</button><h1 id="ttl">Reach for the stars</h1></div>
+  <div id="main"></div>
+</div>
+<div id="win" hidden role="dialog" aria-modal="true"></div>
+<div id="toast" hidden></div>
+<script src="family.js?v=8"></script>
+<script src="hub.js?v=2"></script>
+<script>window.EventIdeas=["Take Ted for a walk","Throw the ball for Ted"];</script>
+<script src="event.js?v=2"></script>
+<script src="fit.js?v=3"></script>
+<script src="goals-data.js?v=1"></script>
+<script>
+(function(){
+'use strict';
+var IDLE_MIN=10,NAMES_MAX=12;   /* goals with more stars than this don't offer a name for each one */
+/* =====================================================================
+   HELPERS
+   ===================================================================== */
+function $(id){return document.getElementById(id)}
+function on(el,ev,fn){if(el)el.addEventListener(ev,fn,false)}
+function up(el,attr,stop){while(el&&el!==stop&&el.nodeType===1){if(el.getAttribute(attr)!==null)return el;el=el.parentNode}return null}
+function now(){return new Date().getTime()}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function trim(s){return String(s||'').replace(/\s+/g,' ').replace(/^ | $/g,'')}
+var G=window.Goals;
+if(!G){$('main').innerHTML='<div class="card"><h2>The stars didn&#8217;t load</h2><p>Check the internet, then tap Home and try again.</p></div>';return}
+var esc=G.esc;
+function fit(){
+  var w=window.innerWidth,h=window.innerHeight,f=h>w*1.2&&w>=700,z=f?Math.max(0.8,Math.min(2.4,w/1080)):1;
+  document.documentElement.className=(f?'fit':'')+(G.sets().move?' mv':'');document.body.style.zoom=f?String(z):'';
+}
+fit();on(window,'resize',fit);
+var MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function asDate(s){var a=String(s||'').split('-');return new Date(+a[0],a[1]-1,+a[2])}
+function said(s){var d;if(!s)return '';if(s===today())return 'today';d=asDate(s);return isNaN(d.getTime())?'':d.getDate()+' '+MN[d.getMonth()]}
+function daysAgo(s){return Math.round((asDate(today())-asDate(s))/864e5)}
+function starsWord(n){return n+(n===1?' star':' stars')}
+/* nobody has touched the screen for a while: go back to Home */
+var lastT=now();
+(function(){var ev=['touchstart','mousedown','keydown'],i;for(i=0;i<ev.length;i++)document.addEventListener(ev[i],function(){lastT=now()},true)})();
+setInterval(function(){if(now()-lastT>=IDLE_MIN*60000)location.href='./'},15000);
+
+/* =====================================================================
+   WORDS TO TAP. Ideas only: nobody's goal is set until they pick or type
+   it. Add a row or a word to add a choice.
+   ===================================================================== */
+var IDEAS=[
+  ['Learn',['to play a song','to cook a whole dinner','a new language','to draw people','a magic trick','to make a game']],
+  ['Make',['a comic','a video','a present for someone','a game to play together','something out of wood','a song']],
+  ['Get better at',['drawing','maths','writing','spelling','swimming','my sport','my instrument']],
+  ['Finish',['a whole book','a series of books','a project I started','a huge puzzle','a painting']],
+  ['Be braver about',['trying new food','talking to new people','putting my hand up','having a go at hard things']],
+  ['Look after',['Ted','the cats','the garden','my room','someone who needs it']],
+  ['Teach',['Ted a new trick','someone something I know']]
+];
+var WHEN=['Before school','After school','After dinner','Before bed','On weekends','Whenever I can'];
+var CHEERS=['You&#8217;ve got this!','Keep going!','I&#8217;m proud of you!','Wow, look at you go!','High five!','Ted says woof!'];
+var HELPED=['I kept going','I practised','I asked for help','I took it one step at a time','I changed my plan','Someone believed in me'];
+var PETS=['Woof! Aim high.','Teddle says: one star at a time.','Meow. That one&#8217;s a good star.','Buck is guarding the sky tonight.','Bandy tried to catch a star. Nearly!','Toons says: start small, then pounce.','Woggly Boy would like a star made of cheese.'];
+var WISE=[
+  ['Wh&#257;ia e koe te iti kahurangi: ki te tuohu koe, me he maunga teitei.','Seek the treasure you value most dearly: if you bow your head, let it be to a lofty mountain. (M&#257;ori proverb)'],
+  ['The journey of a thousand li commenced with a single step.','Lao Tzu, Tao Te Ching 64. A li is about half a kilometre.'],
+  ['Itiiti rearea, teitei kahikatea ka taea.','Although the rearea is small, it can ascend the lofty heights of the kahikatea tree. (M&#257;ori proverb)'],
+  ['When a man does not know what harbour he is making for, no wind is the right wind.','Seneca, Letter 71, about AD 64.'],
+  ['He pai ake te iti i te kore.','A little is better than none. (M&#257;ori proverb)']
+];
+
+/* =====================================================================
+   THE SCENE: a dusk sky, hills, our house, and the pets looking up
+   ===================================================================== */
+function specks(n,seed){
+  var h='<svg class="bg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">',i,s=seed||7,x,y;
+  function r(){s=(s*16807)%2147483647;return s/2147483647}
+  for(i=0;i<n;i++){x=r()*100;y=Math.pow(r(),1.3)*82;h+='<ellipse cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" rx="'+(.1+r()*.13).toFixed(2)+'" ry="'+(.08+r()*.1).toFixed(2)+'" fill="#ffffff" fill-opacity="'+(.25+r()*.6).toFixed(2)+'"/>'}
+  return h+'</svg>';
+}
+function catShape(x,y,s,f){   /* a sitting cat from behind, looking up */
+  return '<g transform="translate('+x+' '+y+') scale('+(f?-s:s)+' '+s+')"><path d="M-9 0c-3-14 0-22 5-26-3-3-4-7-3-14l5 5h5l5-5c1 6 0 11-3 14 6 5 8 14 5 26z"/><path d="M9-3c9 1 12-5 9-12" fill="none" stroke="#0d0b22" stroke-width="3.6" stroke-linecap="round"/></g>';
+}
+function land(){
+  return '<svg class="land" viewBox="0 0 1000 270" aria-hidden="true">'
+  +'<path d="M0 270V150c60-8 120-40 190-46l26 8 28-9c80 14 130 52 210 58 90 4 150-40 240-44 110-4 200 36 306 30v123z" fill="#3a2a66"/>'
+  +'<path d="M0 270v-62c120-34 250-30 380-6 140 26 260 10 380-14 90-18 170-10 240 6v76z" fill="#0d0b22"/>'
+  /* the house */
+  +'<g><path d="M96 206v-58h112v58z" fill="#0d0b22"/><path d="M82 152l70-48 70 48z" fill="#0d0b22"/><path d="M186 132v-30h14v40z" fill="#0d0b22"/><rect x="112" y="162" width="24" height="24" rx="2" fill="#ffcf6b"/><rect x="168" y="162" width="24" height="24" rx="2" fill="#ffcf6b"/><path d="M124 162v24M112 174h24M180 162v24M168 174h24" stroke="#0d0b22" stroke-width="2.5"/><circle cx="152" cy="134" r="7" fill="#ffcf6b"/></g>'
+  /* Ted, nose up */
+  +'<g fill="#0d0b22" transform="translate(690 208)"><path d="M-30 4c-6-20 0-36 10-42 0-6 2-10 6-14l-2-14 9 6c5-3 11-3 15-1l9-7 1 12 12 0c3 3 1 7-3 8l-9 4c1 6 6 9 8 16l4 32z"/><path d="M-26-8c-18-2-26-16-18-28 4 4 7 3 8-2 5 6 12 8 16 16z"/></g>'
+  /* the three cats */
+  +'<g fill="#0d0b22">'+catShape(790,196,1.25)+catShape(846,188,1.05,1)+catShape(900,190,1.35)+'</g>'
+  +'</svg>';
+}
+function sky(inner,cls){return '<div class="sky '+(cls||'')+'">'+specks(90,11)+'<span class="shoot"></span>'+inner+'</div>'}
+function wise(){var d=new Date(),n=Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()/864e5),w=WISE[((n%WISE.length)+WISE.length)%WISE.length];return '<div class="wise"><b>'+w[0]+'</b><span>'+w[1]+'</span></div>'}
+
+/* =====================================================================
+   OUR SKY (front): a star picture each, then the stars we've reached
+   ===================================================================== */
+var V={v:'sky',id:'',gi:0,just:0,arm:''},D=null;
+function person(id){var f=G.family(),i;for(i=0;i<f.length;i++)if(f[i].id===id)return f[i];return null}
+function pill(p){return '<span class="pill" style="background:'+esc(p.color)+'">'+esc(p.name)+'</span>'}
+function words(id,g){return G.canRead(id,g)?esc(g.t):'A secret star'}
+/* the front never shows private words, even to the person signed in: others may be standing there too */
+function pub(g){return g.see==='all'&&!g.hid?esc(g.t):'A secret star'}
+function frontPage(){
+  var ps=G.people(),o=G.data(),me=G.who(),h='',i,p,r,g,got=[],j;
+  $('ttl').innerHTML='Reach for the stars';$('back').hidden=true;
+  if(!ps.length){$('main').innerHTML='<div class="card"><h2>Nobody has a star yet</h2><p>'+(G.family().length?'Everyone is switched off in Settings below.':'Open Home once, so this page knows the family, then come back.')+'</p></div>'+settings();return}
+  for(i=0;i<ps.length;i++){p=ps[i];r=G.rec(o,p.id);g=G.front(r);
+    h+='<button type="button" class="star'+(me&&me.id===p.id?' me':'')+'" data-open="'+esc(p.id)+'">'
+      +(g?G.draw(g,p.color,{next:1}):G.draw({pic:G.PICS[(i*2+2)%G.PICS.length].k,n:1,done:0},p.color,{next:1}))+pill(p)
+      +(g?'<span class="w">'+pub(g)+'</span><span class="c">'+(g.done>=g.n?'Reached!':(g.done||0)+' of '+starsWord(g.n)+' lit')+(r.goals.length>1?', and '+(r.goals.length-1)+' more to reach for':'')+'</span>'
+         :'<span class="w">'+(me&&me.id===p.id?'What will you aim for?':'Your star is waiting')+'</span><span class="c">Tap to aim</span>')+'</button>';
+    for(j=0;j<r.sky.length;j++)got.push({p:p,g:r.sky[j],i:j});
+  }
+  h=sky('<div class="stars">'+h+'</div>'+wise()+'<div class="ground">'+land()+'<button type="button" id="pets" aria-label="Ted and the cats"></button></div><div id="say" hidden></div>');
+  got.sort(function(a,b){return a.g.got<b.g.got?1:a.g.got>b.g.got?-1:0});
+  h+='<div class="panel">'+specks(40,23)+'<h2>Stars we&#8217;ve reached</h2>';
+  if(!got.length)h+='<p>Every star you reach moves up here to stay. The first one is waiting for somebody.</p>';
+  else{h+='<div class="got">';for(i=0;i<got.length;i++){g=got[i].g;h+='<div class="gt">'+G.draw({pic:g.pic,n:g.n,done:g.n},got[i].p.color,{})+'<b>'+pub(g)+'</b><span>'+esc(got[i].p.name)+', '+said(g.got)+(g.help!==undefined&&HELPED[g.help]?'<br>&#8220;'+HELPED[g.help]+'&#8221;':'')+'</span></div>'}h+='</div>'}
+  h+='</div>'+settings()+about();
+  $('main').innerHTML=h;
+}
+
+/* =====================================================================
+   ONE STAR: a person's goal, big, with its steps
+   ===================================================================== */
+function cur(o){var r=G.rec(o,V.id);if(V.gi>=r.goals.length)V.gi=0;return r.goals[V.gi]||null}
+function onePage(){
+  var p=person(V.id),o=G.data(),r,g,me=G.who(),mine,grown,read,h='',i,n,st,last,s=G.sets();
+  if(!p){go('sky');return}
+  r=G.rec(o,p.id);g=cur(o);mine=!!(me&&me.id===p.id);grown=!!(me&&me.grown);
+  $('ttl').innerHTML=esc(p.name)+'&#8217;s '+(r.goals.length>1?'stars':'star');$('back').hidden=false;
+  if(!g){
+    h='<div class="one">'+G.draw({pic:'mount',n:7,done:0},p.color,{next:1})+pill(p)+'<h2>What are you aiming for?</h2><div class="c">'+(mine?'Pick a goal and a star picture to go with it.':'This star is waiting for '+esc(p.name)+'.')+'</div>'
+      +(mine?'<button type="button" class="big" data-a="new">Choose my goal</button>':'<button type="button" class="big" data-a="signin">I&#8217;m '+esc(p.name)+'<small>Sign in with your PIN to choose a goal</small></button>')+'</div>';
+    $('main').innerHTML=sky(h);return}
+  read=G.canRead(p.id,g);n=g.n;st=g.done||0;last=(g.log||[])[(g.log||[]).length-1];
+  if(r.goals.length>1){h+='<div class="tabs">';for(i=0;i<r.goals.length;i++)h+='<button type="button" class="btn'+(i===V.gi?' sel':'')+'" data-tab="'+i+'">Star '+(i+1)+'</button>';h+='</div>'}
+  h='<div class="one" id="one">'+h+G.draw(g,p.color,{next:1,just:V.just})+pill(p)+'<h2>'+words(p.id,g)+'</h2><div class="c">'
+    +(st>=n?'You reached it!':st?starsWord(st)+' lit, '+(n-st)+' to go':starsWord(n)+' to light')
+    +(read&&g.when!==undefined&&WHEN[g.when]&&st<n?'<br>'+WHEN[g.when]:'')+(last?'<br>Last star: '+said(last):'')+'</div>';
+  if(mine){
+    if(st>=n)h+='<button type="button" class="big" data-a="win">Put it in our sky</button>';
+    else h+='<button type="button" class="big" data-a="light">I lit '+(st===n-1?'my goal star!':'a star!')+'<small>'+(g.names&&g.names[st]?'Next: '+esc(g.names[st]):st===n-1?'This is the big one':'Tap when you&#8217;ve done the next step')+'</small></button>';
+  }else if(!me)h+='<button type="button" class="big" data-a="signin">I&#8217;m '+esc(p.name)+'<small>Sign in with your PIN to light a star</small></button>';
+  h=sky(h+'</div>');
+  if(mine&&st<n&&daysAgo(last||g.made)>=s.nudge)h+='<div class="card"><h2>This star is still waiting for you</h2><p>That happens to everyone. It often helps to make the next step smaller, or to pick a better time for it.</p><button type="button" class="btn" data-a="edit">Change my plan</button></div>';
+  if(g.cheers&&g.cheers.length||(me&&!mine)){
+    h+='<div class="card"><h2>Cheers</h2>';
+    for(i=0;i<(g.cheers||[]).length;i++){var c=g.cheers[i],w=person(c.w);if(w&&CHEERS[c.c])h+='<span class="cheer" style="background:'+esc(w.color)+'">'+esc(w.name)+': '+CHEERS[c.c]+'</span>'}
+    if(me&&!mine){h+='<p>Cheer '+esc(p.name)+' on:</p>';for(i=0;i<CHEERS.length;i++)h+='<button type="button" class="btn" data-cheer="'+i+'">'+CHEERS[i]+'</button>'}
+    h+='</div>'}
+  if(read&&n<=NAMES_MAX&&(hasNames(g)||mine)){
+    h+='<div class="card"><h2>Steps to get there</h2>';
+    if(hasNames(g))for(i=0;i<n;i++)h+='<div class="step'+(i<st?' on':i===st?' nx':'')+'"><i>'+(i<st?'&#9733;':i+1)+'</i><span>'+(g.names[i]?esc(g.names[i]):i===n-1?'My goal star':'Star '+(i+1))+(i<st&&g.log&&g.log[i]?' <span class="hint">('+said(g.log[i])+')</span>':'')+'</span></div>';
+    else h+='<p>Each star is one step, or one go at it. You can give them names if that helps.</p>';
+    if(mine)h+='<button type="button" class="btn" data-a="names">'+(hasNames(g)?'Change the steps':'Name my steps')+'</button>';
+    h+='</div>'}
+  if(mine){
+    h+='<div class="card"><h2>My plan</h2>'
+      +'<button type="button" class="btn" data-a="edit">Change my goal</button>'
+      +(st?'<button type="button" class="btn" data-a="undo">Oops, take one star back</button>':'')
+      +(V.gi>0?'<button type="button" class="btn" data-a="first">Show this one on the front</button>':'')
+      +(r.goals.length<s.max?'<button type="button" class="btn" data-a="new">Add another goal</button>':'')
+      +'<button type="button" class="btn'+(V.arm==='drop'?' warn':'')+'" data-a="drop">'+(V.arm==='drop'?'Tap again to let it go':'Let this goal go')+'</button>'
+      +'<p class="hint">'+(g.see==='all'?(g.hid?'Dad or Mum is keeping the words off the front for now.':'Everyone can read your goal.'):'Only you, Dad and Mum can read your goal. Everyone else sees &#8220;A secret star&#8221;.')+'</p></div>';
+  }else if(grown){
+    h+='<div class="card"><h2>For grown-ups</h2><p>This goal is '+esc(p.name)+'&#8217;s to change. You can cheer them on'+(g.see==='all'?', and you can keep the words off the front.</p><button type="button" class="btn" data-a="hide">'+(g.hid?'Show the words again':'Keep the words off the front')+'</button>':'. '+esc(p.name)+' chose to show the words only to you, so they stay off the front.</p>')+'</div>';
+  }
+  $('main').innerHTML=h;V.just=0;
+}
+function hasNames(g){var i;if(g.names)for(i=0;i<g.n;i++)if(g.names[i])return true;return false}
+
+/* =====================================================================
+   MAKE OR CHANGE: one question at a time when it's new, all on one page
+   when it's being changed
+   ===================================================================== */
+var Q=['words','count','when','pic','see'];
+function qWords(){
+  var h='<h2>What are you aiming for?</h2><p class="hint">Tap a start, then an ending. Or say it your own way in the box.</p><div>',i,v=D.vb;
+  for(i=0;i<IDEAS.length;i++)h+='<button type="button" class="btn'+(v===i?' sel':'')+'" data-vb="'+i+'">'+IDEAS[i][0]+'</button>';
+  h+='</div>';
+  if(v>-1){h+='<h3>'+IDEAS[v][0]+'&#8230;</h3><div>';for(i=0;i<IDEAS[v][1].length;i++)h+='<button type="button" class="btn'+(D.t===IDEAS[v][0]+' '+IDEAS[v][1][i]?' sel':'')+'" data-th="'+i+'">'+IDEAS[v][1][i]+'</button>';h+='</div>'}
+  return h+'<input class="inp" id="gt" type="text" maxlength="60" autocomplete="off" aria-label="My goal" placeholder="Or type your own" value="'+esc(D.t)+'">';
+}
+function qCount(){
+  var h='<h2>How many stars to get there?</h2><p class="hint">One star is one step, or one go at it. Small steps you can finish this week work best, and you can add more later.</p>'
+    +'<div class="num"><button type="button" class="btn" data-n="-1" aria-label="Fewer">&#8722;</button><em>'+D.n+'</em><button type="button" class="btn" data-n="1" aria-label="More">+</button></div><div style="text-align:center">',A=[5,8,10,15,20,30],i;
+  for(i=0;i<A.length;i++)if(A[i]>=Math.max(3,D.done+1))h+='<button type="button" class="btn'+(D.n===A[i]?' sel':'')+'" data-ns="'+A[i]+'">'+A[i]+'</button>';
+  return h+'</div>';
+}
+function qWhen(){
+  var h='<h2>When will you work on it?</h2><p class="hint">Picking a time makes it much more likely to happen.</p><div>',i;
+  for(i=0;i<WHEN.length;i++)h+='<button type="button" class="btn'+(D.when===i?' sel':'')+'" data-wh="'+i+'">'+WHEN[i]+'</button>';
+  return h+'</div>';
+}
+function qPic(){
+  var h='<h2>Pick your star picture</h2><p class="hint">Your stars will draw it, one step at a time.</p><div class="pics">',i,P=G.PICS,p=person(V.id);
+  for(i=0;i<P.length;i++)h+='<button type="button" class="pc'+(D.pic===P[i].k?' sel':'')+'" data-pc="'+P[i].k+'">'+G.draw({pic:P[i].k,n:D.n,done:D.pic===P[i].k?D.n:Math.round(D.n*.4)},p.color,{mini:1})+P[i].n+'</button>';
+  return h+'</div>';
+}
+function qSee(){
+  function b(v,t,s){return '<button type="button" class="btn'+(D.see===v?' sel':'')+'" data-see="'+v+'">'+t+'<small>'+s+'</small></button>'}
+  return '<h2>Who can read your goal?</h2><p class="hint">Your name and your star picture always show. This is about the words.</p><div class="half">'+b('all','Everyone','The words show on the fridge')+b('me','Me, Dad and Mum','Everyone else sees &#8220;A secret star&#8221;')+'</div>';
+}
+var QF={words:qWords,count:qCount,when:qWhen,pic:qPic,see:qSee};
+function ready(k){return k==='words'?!!trim(D.t):k==='pic'?!!D.pic:k==='see'?!!D.see:true}
+function makePage(){
+  var h='',i,k=Q[D.q],mine=G.who();
+  if(!mine||mine.id!==V.id){V.v='one';paint();return}
+  $('back').hidden=false;
+  if(D.names){
+    $('ttl').innerHTML='My steps';
+    h='<div class="card"><h2>Name your steps</h2><p class="hint">Leave any of them blank. Your goal star is the last one.</p>';
+    for(i=0;i<D.n;i++)h+='<input class="inp" type="text" maxlength="50" autocomplete="off" data-nm="'+i+'" aria-label="'+(i===D.n-1?'My goal star':'Star '+(i+1))+'" placeholder="'+(i===D.n-1?'My goal star':'Star '+(i+1))+'" value="'+esc(D.names[i]||'')+'">';
+    h+='<button type="button" class="big" data-a="savenames">Save my steps</button><button type="button" class="btn" data-a="cancel">Cancel</button></div>';
+  }else if(D.edit){
+    $('ttl').innerHTML='Change my goal';
+    for(i=0;i<Q.length;i++)h+='<div class="card">'+QF[Q[i]]()+'</div>';
+    h+='<button type="button" class="big" data-a="save"'+(ready('words')?'':' disabled')+'>Save</button><p><button type="button" class="btn" data-a="cancel">Cancel</button></p>';
+  }else{
+    $('ttl').innerHTML='My new star';
+    h='<div class="card"><div class="dots">';for(i=0;i<Q.length;i++)h+='<i'+(i<=D.q?' class="on"':'')+'></i>';h+='</div>';
+    if(D.q>0)h+='<div class="say"><small>My goal</small>'+esc(tidy(D.t))+'</div>';
+    h+=QF[k]()+'<button type="button" class="big" data-a="next"'+(ready(k)?'':' disabled')+'>'+(D.q===Q.length-1?'Put my star in the sky':'Next')+'</button>'
+      +'<button type="button" class="btn" data-a="'+(D.q?'prev':'cancel')+'">'+(D.q?'Back':'Cancel')+'</button></div>';
+  }
+  $('main').innerHTML=h;
+}
+function tidy(t){t=trim(t).slice(0,60);return t.charAt(0).toUpperCase()+t.slice(1)}
+function startNew(){D={q:0,t:'',vb:-1,n:8,done:0,when:5,pic:'',see:'',edit:0};V.v='make';paint(1)}
+function startEdit(){var g=cur(G.data());if(!g)return;D={edit:1,t:g.t,vb:-1,n:g.n,done:g.done||0,when:g.when===undefined?5:g.when,pic:g.pic,see:g.see};V.v='make';paint(1)}
+function startNames(){var g=cur(G.data()),i;if(!g)return;D={names:[],n:g.n};for(i=0;i<g.n;i++)D.names[i]=(g.names&&g.names[i])||'';V.v='make';paint(1)}
+function saved(ok){if(!ok)toast('This screen couldn&#8217;t save that. It may be out of space.')}
+function mineNow(){var w=G.who();return !!(w&&w.id===V.id)}
+function finishMake(){
+  var o=G.data(),r=G.rec(o,V.id),g;
+  if(!mineNow()){go('one',V.id);toast('You were signed out. Sign in and try again.');return}
+  if(D.edit){g=cur(o);if(!g){go('one',V.id);return}g.t=tidy(D.t);g.n=D.n;g.when=D.when;g.pic=D.pic;g.see=D.see}
+  else{r.goals.push({t:tidy(D.t),n:D.n,done:0,when:D.when,pic:D.pic,see:D.see,made:today(),log:[],names:[],cheers:[]});V.gi=r.goals.length-1}
+  saved(G.keep(o));var isNew=!D.edit;D=null;V.v='one';paint(1);
+  if(isNew){chime(0,3);toast('Your star is in the sky. Go and get it!')}
+}
+
+/* =====================================================================
+   REACHED: the goal star is lit
+   ===================================================================== */
+function winPage(){
+  var p=person(V.id),g=cur(G.data()),h='',i;if(!p||!g||(g.done||0)<g.n||!mineNow())return;
+  h='<div class="in" id="wi"><h2>You reached your star, '+esc(p.name)+'!</h2>'+G.draw(g,p.color,{just:g.n})+'<p style="font-size:1.4em;font-weight:900">'+esc(g.t)+'</p><p>'+starsWord(g.n)+', one step at a time.'+(g.made?' You started '+(said(g.made)==='today'?'today':'on '+said(g.made))+'.':'')+'</p><h2 style="font-size:1.4em;margin-top:18px">What helped you get there?</h2>';
+  for(i=0;i<HELPED.length;i++)h+='<button type="button" class="btn" data-help="'+i+'">'+HELPED[i]+'</button>';
+  h+='<br><button type="button" class="btn" data-help="-1">Skip</button><button type="button" class="btn" data-help="back">Not yet, take that star back</button></div>';
+  $('win').innerHTML=specks(120,31)+h;$('win').hidden=false;$('win').scrollTop=0;
+  burst($('wi'),26);setTimeout(function(){burst($('wi'),18)},700);chime(0,8);
+}
+function closeWin(v){
+  var o=G.data(),r=G.rec(o,V.id),g=cur(o);$('win').hidden=true;$('win').innerHTML='';
+  if(!g||!mineNow()){paint();return}
+  if(v==='back'){g.done=g.n-1;(g.log||[]).pop();saved(G.keep(o));paint();return}
+  r.goals.splice(V.gi,1);r.sky.push({t:g.t,pic:g.pic,n:g.n,see:g.see,hid:g.hid,made:g.made,got:today(),help:+v<0?undefined:+v});saved(G.keep(o));
+  V.gi=0;go('sky');toast('It&#8217;s in our sky now. What will you reach for next?');
+}
+
+/* =====================================================================
+   SETTINGS ('family-goals-set' on this screen)
+     home   the strip on Home                 move   things that move
+     max    goals each at once                nudge  days before the gentle nudge
+     who    who has a star (grown-ups only)
+   ===================================================================== */
+function settings(){
+  var s=G.sets(),me=G.who(),f=G.family(),h,i,o,b='<button type="button" class="btn" data-a="sets">'+(V.sets?'Hide settings':'Settings')+'</button>';
+  if(!V.sets)return b;
+  function row(t,k,v,hint){var x='<div class="srow"><span class="lbl">'+t+'</span>',j;for(j=0;j<v.length;j++)x+='<button type="button" class="btn'+(s[k]===v[j][0]?' sel':'')+'" data-set="'+k+'" data-v="'+v[j][0]+'">'+v[j][1]+'</button>';return x+(hint?'<div class="hint">'+hint+'</div>':'')+'</div>'}
+  h=b+'<div class="card"><h2>Settings</h2>'+row('Show on Home','home',[[1,'On'],[0,'Off']])+row('Moving stars','move',[[1,'On'],[0,'Off']])
+    +row('Goals each at one time','max',[[1,'1'],[2,'2'],[3,'3']])+row('Gentle nudge after','nudge',[[5,'5 days'],[10,'10 days'],[21,'3 weeks'],[9999,'Never']],'Only the person whose star it is sees the nudge.');
+  if(me&&me.grown){h+='<div class="srow"><span class="lbl">Who has a star?</span>';for(i=0;i<f.length;i++){o=s.who[f[i].id]===undefined?!f[i].grown:!!s.who[f[i].id];h+='<button type="button" class="btn'+(o?' sel':'')+'" data-wst="'+esc(f[i].id)+'">'+esc(f[i].name)+'</button>'}h+='<div class="hint">Grown-ups can have one too. Switching someone off keeps their goals.</div></div>'}
+  else h+='<p class="hint">A grown-up who is signed in can also choose who has a star.</p>';
+  return h+'<p class="hint">Goals are kept on this screen only. If this browser&#8217;s saved data is cleared, they go too.</p></div>';
+}
+function about(){
+  return V.about?'<div class="card"><h2>Why it works this way</h2><ul>'
+    +'<li><b>Small steps you can see.</b> In a study of children who were struggling with maths, the ones working towards small goals close by learned faster and came to like it more. A single far-off goal made no difference. (Bandura and Schunk, 1981)</li>'
+    +'<li><b>Keeping track.</b> Across 138 experiments, checking progress helped people reach their goals, more so when it was written down or shared. (Harkin and colleagues, 2016)</li>'
+    +'<li><b>Choosing a time.</b> Deciding when and where you&#8217;ll do something makes it more likely to happen. (Gollwitzer and Sheeran, 2006)</li>'
+    +'<li><b>No prizes.</b> Preschoolers who were promised an award for drawing drew less in their own time afterwards. (Lepper, Greene and Nisbett, 1973) So the star is the reward.</li></ul>'
+    +'<p class="src">Sayings: Te Ara, Massey University&#8217;s whakatauk&#299; page, Seneca&#8217;s Letters (translated by Richard Gummere) and the Tao Te Ching (translated by James Legge).</p></div>'
+    :'<button type="button" class="btn" data-a="about">Why it works this way</button>';
+}
+
+/* =====================================================================
+   SOUND: each star plays the next note up. Uses the one family volume.
+   ===================================================================== */
+var AC=null,NOTE=[523,587,659,784,880,1047,1175,1319,1568];
+function chime(from,n){
+  var v=70,A=window.AudioContext||window.webkitAudioContext,i,s;try{s=localStorage.getItem('family-volume');if(s!==null&&s!==''&&!isNaN(+s))v=+s}catch(e){}
+  if(!v||!A)return;try{AC=AC||new A();if(AC.resume)AC.resume();for(i=0;i<n;i++)note(NOTE[(from+i)%NOTE.length],i*.13,v*v/10000)}catch(e){}
+}
+function note(f,at,v){var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+at+.02;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,.4*v),t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.9);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+1)}
+function burst(box,n){
+  if(!box||!G.sets().move)return;
+  var b=document.createElement('span'),i,x,a,d,C=['#ffd54f','#ffffff','#80deea','#ce93d8','#ffab91'];b.className='burst';
+  for(i=0;i<n;i++){x=document.createElement('i');x.style.background=C[i%C.length];b.appendChild(x)}
+  box.appendChild(b);void b.offsetWidth;
+  for(i=0;i<n;i++){a=i/n*6.283+Math.random()*.3;d=140+Math.random()*220;x=b.childNodes[i];x.style.webkitTransform=x.style.transform='translate('+Math.round(Math.cos(a)*d)+'px,'+Math.round(Math.sin(a)*d)+'px) scale(.3)';x.style.opacity='0'}
+  setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b)},1300);
+}
+
+/* =====================================================================
+   TAPS AND MOVING ABOUT. The address keeps the place (goals.html#p3), so
+   signing in comes back to the same star.
+   ===================================================================== */
+var tt=null,undoFn=null;
+function toast(m,fn){var t=$('toast');undoFn=fn||null;t.innerHTML=m+(fn?'<button type="button" class="btn" id="tu">Undo</button>':'');t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},fn?8000:3800)}
+on($('toast'),'click',function(e){if(e.target&&e.target.id==='tu'&&undoFn){undoFn();undoFn=null}$('toast').hidden=true});
+function paint(top){if(V.v==='make'&&D)makePage();else if(V.v==='one')onePage();else frontPage();if(top)window.scrollTo(0,0)}
+function keepPlace(){var y=window.pageYOffset;paint();window.scrollTo(0,y)}
+function go(v,id){V.v=v;V.arm='';D=null;if(v==='one'&&id!==V.id){V.id=id;V.gi=0}var h=v==='one'?'#'+V.id:'#';if(location.hash!==h&&(location.hash||h!=='#'))location.hash=h;paint(1)}
+function route(){var id=location.hash.slice(1);if(id&&person(id)){if(V.v==='sky'||V.id!==id){V.v='one';if(V.id!==id){V.id=id;V.gi=0}D=null;paint(1)}}else if(V.v!=='sky'){V.v='sky';D=null;paint(1)}}
+on(window,'hashchange',route);
+function light(){
+  var o=G.data(),g=cur(o);if(!g||g.done>=g.n||!mineNow()){paint();return}
+  g.done=(g.done||0)+1;(g.log=g.log||[]).push(today());saved(G.keep(o));V.just=g.done;V.arm='';
+  chime(Math.max(0,(g.done-1)%6),g.done>=g.n?1:3);paint(1);
+  if(g.done>=g.n){$('toast').hidden=true;setTimeout(winPage,900);return}
+  burst($('one'),12);
+  toast(g.done===g.n-1?'Only your goal star left now!':g.done===Math.ceil(g.n/2)?'Halfway there. Look how far you&#8217;ve come!':pick(['One star closer!','Lovely. That&#8217;s another one lit.','Nice work. Keep your eyes on that star.','Ted is wagging his whole tail.']));
+}
+var ACT={
+  signin:function(){if(window.FamBar&&FamBar.pin)FamBar.pin(V.id);else toast('Tap &#8220;Who&#8217;s playing?&#8221; at the top to sign in.')},
+  'new':startNew,edit:startEdit,names:startNames,light:light,win:winPage,
+  next:function(){if(D.q===Q.length-1)finishMake();else{D.q++;paint(1)}},
+  prev:function(){D.q--;paint(1)},cancel:function(){D=null;V.v='one';paint(1)},save:finishMake,
+  savenames:function(){var o=G.data(),g=cur(o),i;if(!mineNow()){go('one',V.id);toast('You were signed out. Sign in and try again.');return}if(g){g.names=[];for(i=0;i<D.names.length;i++)g.names[i]=trim(D.names[i]).slice(0,50);saved(G.keep(o))}D=null;V.v='one';paint(1)},
+  undo:function(){var o=G.data(),g=cur(o);if(g&&g.done&&mineNow()){g.done--;(g.log||[]).pop();saved(G.keep(o))}paint()},
+  first:function(){var o=G.data(),r=G.rec(o,V.id),g;if(mineNow()){g=r.goals.splice(V.gi,1)[0];r.goals.unshift(g);V.gi=0;saved(G.keep(o));toast('This one shows on the front now.')}paint(1)},
+  drop:function(){var o,r,g,at=V.gi,id=V.id;if(!mineNow()){paint();return}if(V.arm!=='drop'){V.arm='drop';paint();return}
+    V.arm='';o=G.data();r=G.rec(o,id);g=r.goals.splice(at,1)[0];saved(G.keep(o));V.gi=0;paint(1);
+    toast('Let go. Changing your mind is fine, and it makes room for another star.',function(){var o2=G.data(),r2=G.rec(o2,id);r2.goals.splice(at,0,g);G.keep(o2);paint()})},
+  hide:function(){var o=G.data(),g=cur(o),w=G.who();if(g&&w&&w.grown&&g.see==='all'){g.hid=g.hid?0:1;saved(G.keep(o))}paint()},
+  about:function(){V.about=1;keepPlace()},sets:function(){V.sets=!V.sets;keepPlace()}
+};
+on($('back'),'click',function(){go('sky')});
+on($('main'),'input',function(e){var t=e.target,b;if(!D)return;if(t.id==='gt'){D.t=t.value;b=$('main').querySelector('[data-a="next"],[data-a="save"]');if(b)b.disabled=!trim(D.t)}else if(t.getAttribute('data-nm')!==null)D.names[+t.getAttribute('data-nm')]=t.value});
+on($('main'),'click',function(e){
+  var r=$('main'),b,k,s,o,g,w,i;
+  if(e.target.tagName==='INPUT')return;
+  if((b=up(e.target,'data-open',r))){go('one',b.getAttribute('data-open'));return}
+  if(up(e.target,'id',r)&&e.target.id==='pets'){b=$('say');b.innerHTML=pick(PETS);b.hidden=false;clearTimeout(r.st);r.st=setTimeout(function(){if($('say'))$('say').hidden=true},3500);return}
+  if((b=up(e.target,'data-tab',r))){V.gi=+b.getAttribute('data-tab');V.arm='';paint();return}
+  if((b=up(e.target,'data-cheer',r))){
+    o=G.data();g=cur(o);w=G.who();if(!g||!w){paint();return}g.cheers=g.cheers||[];
+    /* one cheer a day from each person; a new one takes its place. The newest eight stay. */
+    for(i=g.cheers.length-1;i>=0;i--)if(g.cheers[i].w===w.id&&g.cheers[i].d===today())g.cheers.splice(i,1);
+    g.cheers.push({w:w.id,c:+b.getAttribute('data-cheer'),d:today()});while(g.cheers.length>8)g.cheers.shift();
+    saved(G.keep(o));paint();toast('Cheer sent. It&#8217;s on the star now.');return}
+  if((b=up(e.target,'data-set',r))){s=G.sets();s[b.getAttribute('data-set')]=+b.getAttribute('data-v');G.keepSets(s);fit();keepPlace();return}
+  if((b=up(e.target,'data-wst',r))){w=G.who();if(!w||!w.grown)return;s=G.sets();k=b.getAttribute('data-wst');s.who[k]=/ sel/.test(b.className)?0:1;G.keepSets(s);keepPlace();return}
+  if(D){
+    if((b=up(e.target,'data-vb',r))){D.vb=+b.getAttribute('data-vb');paint();return}
+    if((b=up(e.target,'data-th',r))){D.t=IDEAS[D.vb][0]+' '+IDEAS[D.vb][1][+b.getAttribute('data-th')];paint();return}
+    if((b=up(e.target,'data-n',r))){D.n=Math.max(Math.max(3,D.done+1),Math.min(30,D.n+(+b.getAttribute('data-n'))));paint();return}
+    if((b=up(e.target,'data-ns',r))){D.n=+b.getAttribute('data-ns');paint();return}
+    if((b=up(e.target,'data-wh',r))){D.when=+b.getAttribute('data-wh');paint();return}
+    if((b=up(e.target,'data-pc',r))){D.pic=b.getAttribute('data-pc');paint();return}
+    if((b=up(e.target,'data-see',r))){D.see=b.getAttribute('data-see');paint();return}
+  }
+  if((b=up(e.target,'data-a',r))){k=b.getAttribute('data-a');if(!b.disabled&&ACT[k])ACT[k]();return}
+});
+on($('win'),'click',function(e){var b=up(e.target,'data-help',$('win'));if(b)closeWin(b.getAttribute('data-help'))});
+
+if(location.hash.slice(1)&&person(location.hash.slice(1))){V.v='one';V.id=location.hash.slice(1)}
+paint();
+/* someone signed out by themselves (10 quiet minutes): stop showing their page as theirs */
+var lastWho=(G.who()||{}).id;setInterval(function(){var w=(G.who()||{}).id;if(w!==lastWho){lastWho=w;if(V.v!=='make')paint()}},5000);
+if(/[?&]test/.test(location.search))window.GoalsTest={V:V,paint:paint,win:winPage};
+})();
+</script>
+<script>
+/* =====================================================================
+   TYPING PREVIEW: when a text box is in use, a big copy of what you type
+   sits at the top of the screen, so the fridge keyboard can't hide it.
+   The same as the other pages'. Remove this block, its CSS and the #tp HTML.
+   ===================================================================== */
+(function(){
+  var el=null,timer=null,d=document;
+  function $(id){return d.getElementById(id)}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+  function wants(t){if(!t||!t.tagName)return false;var g=t.tagName,ty=(t.getAttribute('type')||'text').toLowerCase();if(g==='TEXTAREA')return true;return g==='INPUT'&&(ty==='text'||ty==='search'||ty==='')}
+  function draw(){
+    var box=$('tpt'),v,at,c=d.createElement('i');if(!el)return;v=el.value||'';
+    at=typeof el.selectionStart==='number'?el.selectionStart:v.length;if(at>v.length)at=v.length;
+    box.innerHTML='';
+    if(v){box.appendChild(d.createTextNode(v.slice(0,at)));box.appendChild(c);box.appendChild(d.createTextNode(v.slice(at)));box.className=''}
+    else{box.appendChild(c);box.appendChild(d.createTextNode(el.getAttribute('placeholder')||'Start typing'));box.className='empty'}
+  }
+  function show(t){el=t;$('tpl').innerHTML=esc(t.getAttribute('aria-label')||t.getAttribute('placeholder')||'Typing').replace(/&amp;#8217;/g,'&#8217;');draw();$('tp').hidden=false;
+    clearInterval(timer);timer=setInterval(function(){if(d.activeElement!==el)hide();else draw()},400)}
+  function hide(){clearInterval(timer);timer=null;el=null;$('tp').hidden=true}
+  function inn(e){var t=e.target;if(wants(t)&&el!==t)show(t)}
+  function out(e){if(e.target===el)setTimeout(function(){if(d.activeElement!==el)hide()},50)}
+  d.addEventListener('focus',inn,true);d.addEventListener('focusin',inn,false);
+  d.addEventListener('blur',out,true);d.addEventListener('focusout',out,false);
+  function typed(e){if(e.target===el)draw()}
+  d.addEventListener('input',typed,false);d.addEventListener('keyup',typed,false);
+  $('tp').addEventListener('mousedown',function(e){e.preventDefault()},false);
+  $('tp').addEventListener('click',function(){var t=el;hide();if(t&&t.blur)t.blur()},false);
+})();
+</script>
+<script>
+/* =====================================================================
+   TAP SCROLL: the fridge doesn't pass on swipes, so two round buttons at
+   the bottom right move the page when it is taller than the screen.
+   Remove this script block and the TAP SCROLL CSS block to take it away.
+   ===================================================================== */
+(function(){
+  'use strict';
+  var pb=null;
+  function top(){return window.pageYOffset||document.documentElement.scrollTop||document.body.scrollTop||0}
+  function check(){
+    var h=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight),v=window.innerHeight,t=top(),j;
+    if(!pb){pb=document.createElement('div');pb.id='tspage';pb.innerHTML='<button type="button" data-tp="-1" aria-label="Page up">&#9650;</button><button type="button" data-tp="1" aria-label="Page down">&#9660;</button>';document.body.appendChild(pb)}
+    pb.hidden=!(h>v+8);j=pb.getElementsByTagName('button');j[0].disabled=t<4;j[1].disabled=t+v>=h-4;
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target;while(b&&b.nodeType===1&&!b.getAttribute('data-tp'))b=b.parentNode;
+    if(!b||b.nodeType!==1)return;window.scrollBy(0,Math.round(window.innerHeight*0.7)*(+b.getAttribute('data-tp')));setTimeout(check,350);
+  },false);
+  window.addEventListener('resize',check,false);window.addEventListener('scroll',check,false);
+  setInterval(check,1500);setTimeout(check,300);
+})();
+</script>
+<script src="pad.js?v=2"></script>
+</body>
+</html>
