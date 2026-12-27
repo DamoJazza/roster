@@ -34,6 +34,8 @@
 [hidden]{display:none!important}
 *{-webkit-box-sizing:border-box;box-sizing:border-box}
 html,body{margin:0;padding:0}
+html{background-color:#b8763a}
+.art{width:46%;margin:0 auto 16px}
 body{background:#4a2311;background:-webkit-linear-gradient(160deg,#4a2311 0%,#8a4b22 60%,#b8763a 100%);background:linear-gradient(160deg,#4a2311 0%,#8a4b22 60%,#b8763a 100%);color:#1d2633;font-family:"SamsungOne","Samsung Sans",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:22px;font-weight:600;min-height:100vh}
 button,a{font-family:inherit;color:inherit;cursor:pointer}
 .wrap{max-width:1000px;margin:0 auto;padding:16px}
@@ -101,6 +103,7 @@ html.fit .bd{max-width:760px}
   <div id="top"><a class="hb" href="./">Home</a><a class="hb" href="games.html">Games</a><h1>Lost Roman game</h1></div>
 
   <div id="menu">
+    <div class="stonebox art" id="art" aria-hidden="true"></div>
     <button type="button" class="mode" data-go="two"><b>Two players</b><span>One of you hunts with four pieces, the other hides with two. Then swap.</span></button>
     <button type="button" class="mode" data-go="one"><b>Play the fridge</b><span>You hunt first, then the fridge hunts you.</span></button>
     <button type="button" class="mode" data-go="how"><b>How to play</b><span>The rules in five short steps.</span></button>
@@ -434,6 +437,8 @@ on(document,'click',function(e){
   else if(b.getAttribute('data-go'))show(a);
 });
 drawSets();
+/* the picture at the top of the menu */
+$('art').innerHTML=svg({h:[8,11,7,13],p:[2,4],t:0}).replace(/<circle class="hit"[^>]*>/g,'');
 /* ?test opens a door for our own checks; nothing on the page uses it */
 if(/[?&]test/.test(location.search))window.LudusTest={value:value,best:best,moved:moved,trapped:trapped,state:function(){return g},need:needTable};
 })();

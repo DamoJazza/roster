@@ -30,6 +30,8 @@
 [hidden]{display:none!important}
 *{-webkit-box-sizing:border-box;box-sizing:border-box}
 html,body{margin:0;padding:0}
+html{background-color:#5a4a9c}
+.art{width:46%;margin:0 auto 16px}
 body{background:#1b1f4b;background:-webkit-linear-gradient(160deg,#1b1f4b 0%,#33397f 60%,#5a4a9c 100%);background:linear-gradient(160deg,#1b1f4b 0%,#33397f 60%,#5a4a9c 100%);color:#1d2633;font-family:"SamsungOne","Samsung Sans",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:22px;font-weight:600;min-height:100vh}
 button,a{font-family:inherit;color:inherit;cursor:pointer}
 .wrap{max-width:1000px;margin:0 auto;padding:16px}
@@ -83,6 +85,8 @@ html.fit .turn{font-size:42px}html.fit .turn span{font-size:27px}
 .eb{fill:none;stroke:#1565c0;stroke-width:22;stroke-linecap:round;stroke-linejoin:round}
 .gem{display:inline-block;width:.95em;height:.95em;border-radius:50%;vertical-align:-.1em;margin-right:.3em;border:3px solid #ffffff}
 .gem.o{background:#e65100}.gem.b{background:#1565c0}
+.art.wide{width:66%}
+.art .c{cursor:default}
 .mini{display:block;width:100%;max-width:460px;margin:8px auto}
 .know{border-left:10px solid #4b3fae;background:#f1f1fb;border-radius:14px;padding:8px 16px;margin:10px 0}
 </style>
@@ -92,6 +96,7 @@ html.fit .turn{font-size:42px}html.fit .turn span{font-size:27px}
   <div id="top"><a class="hb" href="./">Home</a><a class="hb" href="games.html">Games</a><h1>Hex</h1></div>
 
   <div id="menu">
+    <div class="hexbox art wide" id="art" aria-hidden="true"></div>
     <button type="button" class="mode" data-go="two"><b>Two players</b><span>Join your two sides before the other player joins theirs.</span></button>
     <button type="button" class="mode" data-go="one"><b>Play the fridge</b><span>Take on the fridge. It can play gently.</span></button>
     <button type="button" class="mode" data-go="how"><b>How to play</b><span>Four short rules, one clever trick and where Hex came from.</span></button>
@@ -446,6 +451,8 @@ on(document,'click',function(e){
   $('mini').innerHTML=s+'</svg>';
 })();
 drawSets();
+/* the picture at the top of the menu: a finished game */
+(function(){var b=[0,0,1,0,2, 0,2,1,0,0, 2,2,1,2,0, 0,1,2,0,0, 0,1,0,0,0];$('art').innerHTML=svg(b,5,{win:chain(b,5,1)}).replace(/ data-i="\d+"/g,'')})();
 /* ?test opens a door for our own checks; nothing on the page uses it */
 if(/[?&]test/.test(location.search))window.HexTest={chain:chain,think:think,near:near,mend:mend,ctr:ctr,state:function(){return g}};
 })();
