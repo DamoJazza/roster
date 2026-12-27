@@ -594,10 +594,10 @@ function drawPart(){
   for(i=0;i<m.how.length;i++)h+='<li>'+esc(m.how[i])+'</li>';h+='</ul>';
   if(G.lvl<0||(m.jump&&!S.jump))h+='<div class="tipb"><b>Easier:</b> '+esc(m.easy)+'</div>';
   if(G.lvl>0&&m.more)h+='<div class="tipb more"><b>A bit more:</b> '+esc(m.more)+'</div>';
-  $('ptx').innerHTML=h;Wide.words();
+  $('ptx').innerHTML=h;
   $('lvls').innerHTML='<button type="button" class="'+(G.lvl<0?'sel':'')+'" data-l="-1">Easier</button><button type="button" class="'+(G.lvl===0?'sel':'')+'" data-l="0">As shown</button><button type="button" class="'+(G.lvl>0?'sel':'')+'" data-l="1">A bit more</button>';
   b.innerHTML=q.k==='rest'?(MOVES[q.id].kind==='stretch'||G.r.soft?'Change over':'Breathe and shake it out'):q.k==='ready'?'Ready?':q.k==='swap'?'Swap!':'';b.hidden=!b.innerHTML;
-  $('clk').className='clk'+(q.k==='go'?'':' rest');clock();
+  $('clk').className='clk'+(q.k==='go'?'':' rest');clock();Wide.words();
 }
 function clock(){
   var s=Math.max(0,Math.ceil(G.left/1000)),q=G.p[G.i],t=0,d=0,i;
