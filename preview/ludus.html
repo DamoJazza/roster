@@ -76,10 +76,11 @@ html.fit .turn{font-size:42px}html.fit .turn span{font-size:27px}
 #tspage{position:fixed;right:.4em;bottom:.6em;z-index:15;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
 #tspage button{width:2.9em;height:2.9em;margin-top:.35em;border-radius:50%;background:#233142;background:rgba(35,49,66,.82);color:#ffffff;font-size:1.15em;border:2px solid #ffffff;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25)}
 #tspage button[disabled]{opacity:.3}
-.bd{display:block;width:100%;max-width:640px;margin:0 auto}
+.bd{display:block;width:100%}
+#bd{margin:0 auto}
 .stonebox{background:#e7dfd0;border-radius:28px;box-shadow:0 10px 28px rgba(0,0,0,.35);padding:10px;margin:0 0 12px}
 .ln{stroke:#5b4a3a;stroke-width:9;stroke-linecap:round}
-.lh{stroke:#fffaf0;stroke-width:3;stroke-linecap:round;opacity:.7}
+.lh{stroke:#fffdf7;stroke-width:8;stroke-linecap:round}
 .pt{fill:#7a6650}
 .hit{fill:#000000;fill-opacity:0;cursor:pointer}
 .ok{fill:#2e7d32;fill-opacity:.25;stroke:#2e7d32;stroke-width:7}
@@ -95,7 +96,6 @@ html.fit .turn{font-size:42px}html.fit .turn span{font-size:27px}
 .tbl{width:100%;border-collapse:collapse;font-size:1.1em}.tbl td{padding:10px 6px;border-top:2px solid #ecd9c3}.tbl td:last-child{text-align:right;font-weight:900}
 .know{border-left:10px solid #2e7d32;background:#eef6ee;border-radius:14px;padding:8px 16px;margin:10px 0}
 .know.g{border-left-color:#ef6c00;background:#fff4e6}
-html.fit .bd{max-width:760px}
 </style>
 </head>
 <body>
@@ -290,7 +290,7 @@ function piece(n,kind,x,y,stuck){
 /* slide: {from,to,f} draws that piece part way along its line */
 function svg(st,slide){
   var h='<svg class="bd" viewBox="0 0 620 880" xmlns="http://www.w3.org/2000/svg">',i,a,b,k,L,x,y,n,ok=sel>-1?steps(st,sel):[];
-  for(k=0;k<2;k++)for(i=0;i<E.length;i++){a=XY[E[i][0]];b=XY[E[i][1]];h+='<line class="'+(k?'lh':'ln')+'" x1="'+(a[0]+k*3)+'" y1="'+(a[1]+k*4)+'" x2="'+(b[0]+k*3)+'" y2="'+(b[1]+k*4)+'"/>'}
+  for(k=0;k<2;k++)for(i=0;i<E.length;i++){a=XY[E[i][0]];b=XY[E[i][1]];h+='<line class="'+(k?'ln':'lh')+'" x1="'+(a[0]+(k?0:4))+'" y1="'+(a[1]+(k?0:5))+'" x2="'+(b[0]+(k?0:4))+'" y2="'+(b[1]+(k?0:5))+'"/>'}
   for(i=0;i<14;i++)h+='<circle class="pt" cx="'+XY[i][0]+'" cy="'+XY[i][1]+'" r="15"/>';
   for(i=0;i<ok.length;i++)h+='<circle class="ok" cx="'+XY[ok[i]][0]+'" cy="'+XY[ok[i]][1]+'" r="38"/>';
   for(k=0;k<2;k++){L=k?st.p:st.h;for(i=0;i<L.length;i++){n=L[i];x=XY[n][0];y=XY[n][1];
@@ -343,10 +343,12 @@ function hunt(){
   g.c=0;g.past=[];sel=-1;hintM=null;busy=false;
   show('play');draw();next();
 }
-function draw(slide){$('bd').innerHTML=svg(g,slide)}
+/* the board is as big as fits above the buttons without scrolling */
+function size(){var z=parseFloat(document.body.style.zoom)||1,h=window.innerHeight/z-(z!==1||/fit/.test(document.documentElement.className)?500:430);$('bd').style.maxWidth=Math.round(Math.max(330,Math.min(760,h*620/880)))+'px'}
+function draw(slide){size();$('bd').innerHTML=svg(g,slide)}
 function info(){
   var m=mover(),hu=!g.t,left=S.lim?S.lim-g.c:0,mine=!(vs&&m===1);
-  $('turn').style.background=hu?'#17315c':'#a15c00';
+  $('turn').style.background=hu?'#2a4f8f':'#a15c00';
   $('turn').innerHTML='<i class="gem '+(hu?'h':'p')+'"></i>'+(mine?esc(nm(m))+(hu?', hunt!':', hide!'):'The fridge is thinking')
     +'<span>Hunt '+(M.n+1)+' of 2. '+esc(nm(hunter()))+' has made '+g.c+(g.c===1?' move':' moves')+(S.lim?', '+left+' left':'')+'.</span>';
   $('say').innerHTML=!mine?'Wait for the fridge.':sel>-1?'Now tap a green spot.':'Tap one of your '+(hu?'dark':'gold')+' pieces.';
