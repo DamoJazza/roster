@@ -71,7 +71,7 @@ body.still,body.still *{cursor:none!important}
 @keyframes glint{from{transform:translateX(-7%) scaleX(.72)}to{transform:translateX(7%) scaleX(1.1)}}
 .branch{right:-2vw;top:-34vh;width:36vw;opacity:0;transform:translateY(-6vh);transform-origin:100% 10%;transition:opacity 2.6s,transform 3.4s cubic-bezier(.2,.7,.2,1)}
 .shore{left:0;right:0;bottom:-26vh;height:9vh;background:var(--ink);border-radius:60% 40% 0 0/60% 46% 0 0}
-.dogw{left:0;bottom:-19.4vh;width:12.4rem}
+.dogw{left:0;bottom:-19.2vh;width:12.4rem}
 .dogw .dogp{width:100%;display:block}
 .dogw.go{animation:trot 45s linear forwards}
 .dogw.back{transform:translateX(105vw)}.dogw.back.go{animation-name:trotb}.dogw.back .dogp{transform:scaleX(-1)}
@@ -86,7 +86,8 @@ body.still,body.still *{cursor:none!important}
 .grain{inset:-30vh 0;pointer-events:none}
 /* resting: the whole picture sinks, so there is more sky, and the shore comes up */
 .skyb,#scene canvas,.sea,.land,.refl,.gl,.clouds,.shore,.dogw,.grain{translate:0 0;transition:translate 3.2s cubic-bezier(.3,.05,.2,1),opacity 4s}
-.resting .skyb,.resting canvas,.resting .sea,.resting .land,.resting .refl,.resting .gl,.resting .shore,.resting .dogw,.resting .clouds{translate:0 26vh}
+.resting .skyb,#scene.resting canvas,.resting .sea,.resting .land,.resting .refl,.resting .gl,.resting .clouds{translate:0 26vh}
+.resting .shore,.resting .dogw{translate:0 -26vh}
 .resting .lines{opacity:1!important}
 .resting .branch{opacity:1;transform:translateY(33vh)}
 
@@ -245,10 +246,10 @@ body.dark #scene *{animation-play-state:paused!important}
 <script src="calendar-data.js?v=2"></script>
 <script src="sky.js?v=1"></script>
 <script src="stars-data.js?v=1"></script>
-<script src="telly/data.js?v=1798428674"></script>
-<script src="telly/art.js?v=1798428674"></script>
-<script src="telly/scene.js?v=1798428674"></script>
-<script src="pad.js?v=1798428674"></script>
+<script src="telly/data.js?v=1798428820"></script>
+<script src="telly/art.js?v=1798428820"></script>
+<script src="telly/scene.js?v=1798428820"></script>
+<script src="pad.js?v=1798428820"></script>
 <script>
 (function(){
 'use strict';

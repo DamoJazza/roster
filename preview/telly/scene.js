@@ -63,14 +63,15 @@ var REFL='<svg class="refl" viewBox="0 0 1920 120" preserveAspectRatio="none" ar
 /* one pōhutukawa branch, top right, for the resting view. The flowers show in summer. */
 function branch(){
   var h='<svg class="branch" viewBox="0 0 620 420" aria-hidden="true"><path fill="none" stroke="var(--ink)" stroke-width="15" stroke-linecap="round" d="M640 30 Q500 52 410 122 Q340 176 236 190"/><path fill="none" stroke="var(--ink)" stroke-width="9" stroke-linecap="round" d="M500 66 Q470 150 392 214 M410 122 Q350 100 268 104 M560 46 Q566 120 520 196"/>',
-      P=[[236,190],[268,104],[330,168],[392,214],[338,112],[410,122],[452,150],[520,196],[486,84],[556,116],[590,40],[430,206],[300,196],[540,170]],i,j,a,x,y,s=11;
+      k,P=[[236,190],[268,104],[330,168],[392,214],[338,112],[410,122],[452,150],[520,196],[486,84],[556,116],[590,40],[430,206],[300,196],[540,170]],i,j,a,x,y,s=11;
   function rnd(){s=(s*16807)%2147483647;return s/2147483647}
   for(i=0;i<P.length;i++)for(j=0;j<13;j++){a=rnd()*360;x=P[i][0]+(rnd()-.5)*76;y=P[i][1]+(rnd()-.5)*54;
     h+='<ellipse cx="'+x.toFixed(0)+'" cy="'+y.toFixed(0)+'" rx="20" ry="7.5" fill="var(--'+(rnd()>.4?'ink':'ink2')+')" transform="rotate('+a.toFixed(0)+' '+x.toFixed(0)+' '+y.toFixed(0)+')"/>'}
   h+='<g class="flowers">';
-  for(i=0;i<P.length;i+=1){if(i%3===2)continue;x=P[i][0]+(rnd()-.5)*30;y=P[i][1]+(rnd()-.5)*20;
+  for(i=0;i<P.length;i+=1){if(i%5===4)continue;x=P[i][0]+(rnd()-.5)*34;y=P[i][1]+(rnd()-.5)*24;
     h+='<g transform="translate('+x.toFixed(0)+' '+y.toFixed(0)+')">';
-    for(j=0;j<22;j++){a=(j/22*360+rnd()*10)*Math.PI/180;h+='<path stroke="var(--'+(j%2?'red1':'red2')+')" stroke-width="3" stroke-linecap="round" d="M0 0L'+(Math.cos(a)*30).toFixed(1)+' '+(Math.sin(a)*25-4).toFixed(1)+'"/>'}
+    for(j=0;j<40;j++){a=(j/40*250-215+rnd()*8)*Math.PI/180;k=20+rnd()*15;x=Math.cos(a)*k;y=Math.sin(a)*k*.92;
+      h+='<path stroke="var(--'+(j%3?'red1':'red2')+')" stroke-width="2.4" stroke-linecap="round" d="M'+(x*.12).toFixed(1)+' '+(y*.12).toFixed(1)+'L'+x.toFixed(1)+' '+y.toFixed(1)+'"/>'+(j%2?'':'<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="1.9" fill="var(--gold)"/>')}
     h+='</g>'}
   return h+'</g></svg>';
 }
@@ -120,7 +121,7 @@ function draw(){
   for(i=0;i<names.length;i++)st.setProperty('--'+names[i],css(p[i]));
   st.setProperty('--far',css(mix(p[4],p[2],.45)));st.setProperty('--glint',css(mix(p[2],[255,255,255],alt>-3?.25:.05)));
   st.setProperty('--ink',css(mix(p[4],[4,8,14],.62)));st.setProperty('--ink2',css(mix(p[3],[4,8,14],.45)));
-  st.setProperty('--red1',css(mix([196,44,40],p[4],alt>0?.05:.45)));st.setProperty('--red2',css(mix([232,84,60],p[4],alt>0?.02:.5)));
+  st.setProperty('--gold',css(mix([240,190,84],p[4],alt>0?.05:.5)));st.setProperty('--red1',css(mix([196,44,40],p[4],alt>0?.05:.45)));st.setProperty('--red2',css(mix([232,84,60],p[4],alt>0?.02:.5)));
   cx.clearRect(0,0,W,SW);lx.clearRect(0,0,W,SW);
   if(vis>.02&&window.STARS){
     var S=STARS.S,mx=O.cloud>.5?3:4.7;
@@ -131,7 +132,7 @@ function draw(){
       cx.fillStyle='rgba('+STC[S[i+3]]+','+k.toFixed(3)+')';dot(cx,x,y,Math.max(.7,(3.5-s*.62))*u);
       if(s<.9){cx.fillStyle='rgba('+STC[S[i+3]]+','+(k*.13).toFixed(3)+')';dot(cx,x,y,(13-s*2)*u)}
     }
-    lx.strokeStyle='rgba(200,216,255,'+(vis*.24).toFixed(3)+')';lx.lineWidth=1.6*u;
+    lx.strokeStyle='rgba(200,216,255,'+(vis*.17).toFixed(3)+')';lx.lineWidth=1.6*u;
     if(STARS.L)lines(t);
   }
   ['venus','jupiter','saturn','mars','mercury'].forEach(function(n,j){
