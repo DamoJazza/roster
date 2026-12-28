@@ -38,7 +38,8 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 /* ------------------------------ VIRTUES ------------------------------
    The four cardinal virtues (Plato, Aristotle, the Stoics, the Church),
    then kindness and perseverance. Same six as Missions and marks.
-     n name   sub the everyday word   a fits "That was ..., Emi"
+     n name   sub the everyday word   a fits "That was brave and wise"
+     solo     said instead when it's the only one (optional)
      what     what it means           next  something to try
      who      the animal and why      q, b  old words and who said them
      ideas    quick picks for "What happened?" (general ones only)
@@ -50,7 +51,7 @@ var LIST=[
   who:'The lion has stood for courage for hundreds of years.',
   q:'We become just by doing just acts, temperate by doing temperate acts, brave by doing brave acts.',b:'Aristotle, Ethics II.1',
   ideas:['Did a hard thing','Asked for help','Spoke up','Stood up for someone','Had another go','Faced a fear']},
- {k:'control',n:'Self-control',sub:'Holding steady',a:'steady',c:'#1565c0',
+ {k:'control',n:'Self-control',sub:'Holding steady',a:'steady',solo:'You held steady',c:'#1565c0',
   what:'Being in charge of yourself. You stop, wait or keep your cool when it would be easier not to.',
   next:'When you feel yourself heating up, stop and take three slow breaths before you say or do anything.',
   who:'Cesare Ripa&#8217;s old Italian book of emblems gave this virtue an elephant. People believed an elephant never ate more than its usual share.',
@@ -74,7 +75,7 @@ var LIST=[
   who:'In Aesop&#8217;s fable, a lion spares a tiny mouse, and later the mouse gnaws through the ropes to set the lion free. &#8220;Little friends may prove great friends.&#8221;',
   q:'Be ye kind one to another.',b:'Ephesians 4:32',
   ideas:['Helped without being asked','Comforted someone','Included someone','Looked after a pet','Said something kind','Gave up a turn']},
- {k:'keep',n:'Perseverance',sub:'Keeping going',a:'determined',c:'#a84300',
+ {k:'keep',n:'Perseverance',sub:'Keeping going',a:'determined',solo:'You kept going',c:'#a84300',
   what:'Keeping going when it is hard, slow or boring. It is the part of courage that lasts.',
   next:'When something gets hard, give it ten more minutes before you stop. Then come back to it tomorrow.',
   who:'Aesop&#8217;s tortoise beat the hare by never stopping. &#8220;Plodding wins the race.&#8221;',

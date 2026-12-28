@@ -358,7 +358,7 @@ function showAward(p,r,at,mine){
   /* seen: write it back at once, so it never plays twice */
   a.seen=1;o=G.data();q=G.rec(o,p.id);for(i=0;i<q.log.length;i++)if(q.log[i].id===a.id)q.log[i].seen=1;G.keep(o);
   left=mine?G.unseen(r):-1;b=person(a.by);
-  $('win').innerHTML='<div class="in" id="wi">'+beams()+'<h2>That was '+join(adj)+', '+esc(p.name)+'!</h2>'
+  $('win').innerHTML='<div class="in" id="wi">'+beams()+'<h2>'+(a.v.length===1&&G.virtue(a.v[0]).solo||'That was '+join(adj))+', '+esc(p.name)+'!</h2>'
     +'<div class="ps'+(a.v.length>2?' many lots':a.v.length>1?' many':'')+'">'+h+'</div>'
     +(a.w||b?'<div class="why">'+(a.w?esc(a.w):'')+(b?'<small>'+(a.w?'':'With love, ')+esc(b.name)+(a.w?' saw it, '+(a.d===today()?'today':said(a.d)):'')+'</small>':'')+'</div>':'')
     +'<button type="button" class="big" data-win="'+(left>-1?'more':'x')+'">'+(left>-1?'There&#8217;s more!':'See '+(mine?'my':esc(p.name)+'&#8217;s')+' window')+'</button></div>';
