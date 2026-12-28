@@ -13,6 +13,9 @@
      Minds turns). Pad.keyPads(true) turns Q W E R and U I O P into two
      keyboard "controllers" for buzzer games.
    - Settings (adjustable from Couch mode) are kept in 'family-pad-set'.
+   - TV HOME: pages opened from the TV's own home screen (telly.html) get
+     arrows and Enter too, open bigger, and go back there. See that part
+     near the end. It lasts only while that browser tab is open.
    ===================================================================== */
 (function(){
 var doc=document,win=window,SK='family-pad-set',CK='family-couch';
@@ -30,7 +33,9 @@ var L=[],onlyPad=null,kp=false,seen=false,state={},cur=null;
 var BTN=['a','b','x','y','lb','rb','select','start','up','down','left','right'];
 var MAP={0:'a',1:'b',2:'x',3:'y',4:'lb',5:'rb',8:'select',9:'start',12:'up',13:'down',14:'left',15:'right'};
 function isDir(b){return b==='up'||b==='down'||b==='left'||b==='right'}
-function active(){return seen||couch()}
+function telly(){try{return sessionStorage.getItem('family-telly')||''}catch(e){return ''}}
+var PG=(location.pathname.split('/').pop()||'index.html').replace(/\.html$/,'')||'index',UP=/\/heroes\//.test(location.pathname)?'../':'';
+function active(){return seen||couch()||!!telly()}
 
 /* ------------------------------ STYLES ------------------------------ */
 function css(){
@@ -101,10 +106,13 @@ function back(){
   for(i=0;i<a.length;i++)if(a[i].getAttribute('data-back')!==null||a[i].getAttribute('data-wback')!==null){a[i].click();return}
   for(i=0;i<a.length;i++){txt=a[i].textContent||'';if(BACKW.test(txt)){a[i].click();return}}
   if(sc!==doc)return;
-  if(couch()){home();return}
+  if(couch()||telly()){home();return}
   for(i=0;i<a.length;i++){txt=a[i].textContent||'';if(/^\s*home\s*$/i.test(txt)){a[i].click();return}}
 }
-function home(){if(!couch())return;if(/tv\.html/.test(location.pathname))return;location.href='tv.html'}
+function home(){
+  var t=telly();
+  if(t){if(PG!=='telly')location.href=UP+(t==='couch'&&PG!=='tv'?'tv.html':'telly.html');return}
+  if(!couch())return;if(/tv\.html/.test(location.pathname))return;location.href=UP+'tv.html'}
 
 /* ------------------------------ EVENTS ------------------------------ */
 function wake(){
@@ -164,8 +172,38 @@ win.addEventListener('keydown',function(e){
 function calm(){ringOff()}
 doc.addEventListener('mousedown',calm,true);doc.addEventListener('touchstart',calm,true);
 
+/* ------------------------------ TV HOME ------------------------------
+   Only for pages opened from the TV's home screen (telly.html), in that
+   browser tab, on a wide screen that the browser fills. The fridge, phones
+   and an ordinary browser window never see any of this. It
+     - opens our pages bigger, so they read from the couch (the size is a
+       setting on the TV home screen; Couch mode and Get moving already have
+       their own big layouts),
+     - adds a "Back to the TV" button at the bottom left, and
+     - goes back to the TV home screen when the fridge's Home rests.
+   To remove: delete this part. */
+(function(){
+  if(!telly()||PG==='telly')return;
+  var b=null;
+  if(PG==='tv')try{sessionStorage.setItem('family-telly','couch')}catch(e){}
+  function big(){return win.innerWidth>=1100&&win.innerWidth>win.innerHeight*1.4&&win.innerHeight>=screen.height-40}
+  function fitTv(){
+    var z=1;try{z=+sessionStorage.getItem('family-telly-zoom')||1}catch(e){}
+    /* never so big that a page has less than 1200 across to lay itself out in */
+    z=Math.max(1,Math.min(z*win.innerWidth/1920,win.innerWidth/1200));
+    if(PG!=='tv'&&PG!=='move')doc.documentElement.style.zoom=big()&&z>1.02?z.toFixed(3):'';
+    if(!b){b=doc.createElement('button');b.type='button';b.id='tellyb';b.innerHTML='&#8962; Back to the TV';
+      b.setAttribute('style','position:fixed;left:16px;bottom:14px;z-index:8000;border:2px solid rgba(255,255,255,.6);background:rgba(10,16,40,.82);color:#fff;border-radius:999px;padding:10px 20px;font:700 18px/1.2 inherit;font-family:inherit;cursor:pointer');
+      b.addEventListener('click',function(){location.href=UP+'telly.html'},false);doc.body.appendChild(b)}
+    b.style.display=big()&&PG!=='move'?'':'none';
+  }
+  if(doc.body)fitTv();else doc.addEventListener('DOMContentLoaded',fitTv,false);
+  win.addEventListener('resize',fitTv,false);
+  if(PG==='index')setInterval(function(){var r=doc.getElementById('rest');if(big()&&r&&!r.hidden)location.href='telly.html'},10000);
+})();
+
 css();
-if(couch())setTimeout(function(){if(!current())first();ringOff()},400);
+if(couch()||telly())setTimeout(function(){if(!current())first();ringOff()},400);
 
 window.Pad={
   wake:function(){seen=true}, /* a page that wants arrow keys without Couch mode (Get moving on a wide screen) */

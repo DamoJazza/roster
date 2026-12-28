@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.open-meteo.com; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Our TV</title>
+<!--
+  OUR TV HOME SCREEN (telly.html): the first thing on the TV, run full
+  screen from the computer plugged into it.
+
+  Two rows of tiles over a living poster of the harbour. Arrows and Enter,
+  a mouse or air mouse, or a game controller. It loads nothing from anyone
+  else: no trackers, no outside scripts or fonts, and the rule at the top of
+  this file (Content-Security-Policy) stops any from being added by mistake.
+  The one outside thing it asks for is the forecast (Open-Meteo, no account),
+  which has a switch.
+
+  Films and music open as the services' own pages, because Netflix and the
+  rest don't let another page show them inside it. The browser's own
+  Alt + Home key brings you back from anywhere once this page is set as the
+  browser's home page (Settings, then "Set it up").
+
+  Blocks, each one removable:
+    telly/data.js   the tiles and settings it starts with
+    telly/art.js    the pictures on the tiles
+    telly/scene.js  the view behind (needs sky.js and stars-data.js)
+    in this file: LOOK, ART MOVES, STORE, HEADER, WEATHER, TILES, MOVING
+    ABOUT, OPENING A TILE, CHANGING TILES, SETTINGS, SET IT UP, RESTING,
+    TYPING PREVIEW, UPDATE CHECK
+  Arrow keys and controllers come from pad.js, whose TV HOME part also
+  makes our other pages bigger and brings people back here.
+  Kept in this browser only: 'family-telly' (tiles), 'family-telly-set'.
+  The town and forecast are shared with weather.html ('family-weather').
+  To remove: delete this file and the telly/ folder, and pad.js's TV HOME part.
+-->
+<style>
+/* ============================== LOOK ============================== */
+@font-face{font-family:Jost;src:url(telly/jost-latin-ext.woff2) format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+100-130,U+132-151,U+154-17E,U+192,U+1E80-1E89,U+1EF2-1EF3,U+2020,U+20BD}
+@font-face{font-family:Jost;src:url(telly/jost-latin.woff2) format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0,U+D,U+20-7E,U+A0-FF,U+131,U+152-153,U+2C6,U+2DA,U+2DC,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A,U+20AC,U+2122,U+2212}
+/* 1rem is 10 pixels on a 1920 x 1080 screen, and grows with the screen, so 4K and Windows display scaling both look the same */
+html{font-size:min(calc(100vw / 192),calc(100vh / 108))}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#050818;color:#fdf6e6}
+body{font:500 calc(2.8rem * var(--sz,1))/1.25 Jost,"Century Gothic","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+body.still,body.still *{cursor:none!important}
+
+/* the view behind */
+#scene{position:fixed;inset:0;overflow:hidden;background:#050818}
+#scene>*{position:absolute}
+.skyb{left:0;right:0;top:-30vh;height:78vh;background:linear-gradient(var(--top) 18%,var(--mid) 66%,var(--hor))}
+#scene canvas{left:0;top:-30vh;width:100vw;height:78vh}
+#scene .lines{opacity:0;transition:opacity 4s}
+.clouds{left:0;right:0;top:-6vh;height:50vh}
+.cl{position:absolute;left:0;height:auto;transform:translate3d(-45vw,0,0);animation:cloud linear infinite;transition:opacity 5s}
+.cl path{fill:var(--cloud)}
+@keyframes cloud{from{transform:translate3d(-45vw,0,0)}to{transform:translate3d(105vw,0,0)}}
+.rain{left:-10vw;right:-10vw;top:-30vh;height:140vh;opacity:0;transition:opacity 4s;background:repeating-linear-gradient(102deg,transparent 0 2.6rem,var(--cloud) 2.6rem 2.72rem,transparent 2.72rem 5.9rem);-webkit-mask:repeating-linear-gradient(12deg,#000 0 5rem,transparent 5rem 13rem);mask:repeating-linear-gradient(12deg,#000 0 5rem,transparent 5rem 13rem);animation:rain 1.1s linear infinite}
+@keyframes rain{to{transform:translate3d(-2.8rem,13.3rem,0)}}
+.sea{left:0;right:0;top:48vh;height:90vh;background:linear-gradient(var(--wn),var(--wf) 62%)}
+.land{left:0;width:100vw;height:20vh;top:calc(48vh - 17.15vh)}
+.refl{left:0;width:100vw;height:10vh;top:48vh;opacity:.42}
+.gl{width:26vw;height:46vh;top:48vh;margin-left:-13vw;transition:opacity 4s}
+.gl rect{fill:var(--glint);animation:glint 7s ease-in-out infinite alternate;transform-origin:center;transform-box:fill-box}
+.gl .g1{animation-delay:-2s;animation-duration:9s}.gl .g2{animation-delay:-4s;animation-duration:6s}.gl .g3{animation-delay:-5s;animation-duration:11s}
+@keyframes glint{from{transform:translateX(-7%) scaleX(.72)}to{transform:translateX(7%) scaleX(1.1)}}
+.branch{right:-2vw;top:-34vh;width:36vw;opacity:0;transform:translateY(-6vh);transform-origin:100% 10%;transition:opacity 2.6s,transform 3.4s cubic-bezier(.2,.7,.2,1)}
+.shore{left:0;right:0;bottom:-26vh;height:9vh;background:var(--ink);border-radius:60% 40% 0 0/60% 46% 0 0}
+.dogw{left:0;bottom:-19.4vh;width:12.4rem}
+.dogw .dogp{width:100%;display:block}
+.dogw.go{animation:trot 45s linear forwards}
+.dogw.back{transform:translateX(105vw)}.dogw.back.go{animation-name:trotb}.dogw.back .dogp{transform:scaleX(-1)}
+.dogw.go .a{animation:legs .42s ease-in-out infinite alternate}.dogw.go .b{animation:legs .42s ease-in-out infinite alternate-reverse}
+.dogw.go .dogp g .tl{animation:wag .5s ease-in-out infinite alternate;transform-origin:44px 52px}
+.dogw .lg rect{transform-origin:50% 0;transform-box:fill-box}
+.dogw.go .a rect{animation:leg .36s ease-in-out infinite alternate}.dogw.go .b rect{animation:leg .36s ease-in-out infinite alternate-reverse}
+@keyframes leg{from{transform:rotate(-26deg)}to{transform:rotate(26deg)}}
+@keyframes wag{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}
+@keyframes trot{from{transform:translateX(-14rem)}to{transform:translateX(104vw)}}
+@keyframes trotb{from{transform:translateX(104vw)}to{transform:translateX(-14rem)}}
+.grain{inset:-30vh 0;pointer-events:none}
+/* resting: the whole picture sinks, so there is more sky, and the shore comes up */
+.skyb,#scene canvas,.sea,.land,.refl,.gl,.clouds,.shore,.dogw,.grain{translate:0 0;transition:translate 3.2s cubic-bezier(.3,.05,.2,1),opacity 4s}
+.resting .skyb,.resting canvas,.resting .sea,.resting .land,.resting .refl,.resting .gl,.resting .shore,.resting .dogw,.resting .clouds{translate:0 26vh}
+.resting .lines{opacity:1!important}
+.resting .branch{opacity:1;transform:translateY(33vh)}
+
+/* everything in front of it */
+#front{position:fixed;inset:0;transition:opacity 1.2s,transform 60s linear}
+#head{position:absolute;left:9.6rem;right:9.6rem;top:5rem;display:flex;justify-content:space-between;align-items:flex-start;text-shadow:0 .1rem 2.4rem rgba(4,10,30,.45)}
+#clock{font-size:calc(17rem * var(--sz,1));line-height:.8;font-weight:500;letter-spacing:-.035em;font-variant-numeric:tabular-nums;margin:.9rem 0 0 -.06em;white-space:nowrap}
+#clock i{font-style:normal;font-size:.26em;letter-spacing:0;font-weight:500;margin-left:.28em}
+#greet{margin:2.6rem 0 0;font-size:calc(3.8rem * var(--sz,1));font-weight:500;line-height:1.1}
+#today{text-align:right;max-width:74rem}
+#today .date{font-size:calc(3.8rem * var(--sz,1));line-height:1.1}
+#today .who{font-size:calc(5.8rem * var(--sz,1));line-height:1.08;font-weight:600;margin-top:1.4rem;letter-spacing:-.01em}
+#today .who b{font-weight:600;border-bottom:.7rem solid var(--k);padding-bottom:.1rem}
+#today .walk{margin-top:2.1rem;font-size:calc(3.4rem * var(--sz,1));line-height:1.2}
+#today .wx{font-size:calc(3.4rem * var(--sz,1));line-height:1.2}
+
+#rows{position:absolute;left:0;right:0;bottom:4.8rem}
+.row{position:relative;margin-top:2.4rem}
+.rl{display:flex;align-items:baseline;gap:2.2rem;padding:0 9.6rem;height:4.4rem;white-space:nowrap}
+.rl h2{margin:0;font-size:calc(3rem * var(--sz,1));font-weight:600;line-height:1.2}
+.rl p{margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:calc(2.6rem * var(--sz,1));opacity:0;transition:opacity .25s}
+.row.here .rl p{opacity:.94}
+.track{display:flex;gap:2.4rem;padding:.6rem 9.6rem 1.4rem;transition:transform .38s cubic-bezier(.2,.8,.2,1);width:max-content}
+.tile{--i:#46525f;--d:color-mix(in oklab,var(--i),#04101f 38%);--dd:color-mix(in oklab,var(--i),#040a16 76%);--l:color-mix(in oklab,var(--i),#ffd9a0 32%);--ll:color-mix(in oklab,var(--i),#ffe9c4 68%);--p:#fdf0d5;
+  position:relative;display:block;flex:none;width:41.4rem;height:22.6rem;padding:0;border:0;border-radius:1.4rem;overflow:hidden;background:var(--i);text-align:left;color:#fdf6e6;box-shadow:0 1rem 2.4rem rgba(2,6,20,.36);transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s,filter .3s;filter:brightness(.8)}
+.row:nth-child(2) .tile{width:26.2rem;height:15.4rem;border-radius:1.2rem}
+.tile .art{position:absolute;inset:0;width:100%;height:100%}
+.tile .art *{animation-play-state:paused}
+.tile .nm{position:absolute;left:0;right:0;bottom:0;padding:5rem 2.2rem 1.5rem;font-size:calc(3.9rem * var(--sz,1));line-height:1.02;font-weight:600;letter-spacing:-.012em;background:linear-gradient(transparent,color-mix(in oklab,var(--dd),transparent 8%) 62%)}
+.row:nth-child(2) .nm{font-size:calc(2.9rem * var(--sz,1));padding:3.4rem 1.6rem 1.1rem}
+.tile.sel{transform:scale(1.075);filter:none;z-index:3;box-shadow:0 0 0 .6rem #fdf6e6,0 0 0 .9rem rgba(4,8,22,.55),0 2.4rem 5rem rgba(2,6,20,.6)}
+.tile.sel .art *{animation-play-state:running}
+.tile.add{background:rgba(6,14,34,.42);box-shadow:inset 0 0 0 .3rem rgba(253,246,230,.5);filter:none}
+.tile.add .mark{position:absolute;left:50%;top:36%;width:6rem;height:6rem;margin:-3rem;color:#fdf6e6}
+.tile.add .nm{background:none;text-align:center}
+.tile.add.sel{box-shadow:0 0 0 .6rem #fdf6e6,0 0 0 .9rem rgba(4,8,22,.55)}
+.tile.held{transform:scale(1.13) rotate(-1.6deg);box-shadow:0 0 0 .6rem #ffcf5a,0 3.4rem 6rem rgba(2,6,20,.7)}
+#tools{position:absolute;right:9.6rem;top:-7.2rem;display:flex;gap:1.4rem}
+.tool{display:flex;align-items:center;gap:1rem;height:5.4rem;padding:0 2.2rem 0 1.7rem;border:0;border-radius:2.7rem;background:rgba(6,14,34,.46);font-size:calc(2.5rem * var(--sz,1));font-weight:500}
+.tool .mark{width:2.9rem;height:2.9rem}
+.tool.sel{background:#fdf6e6;color:#101a38;box-shadow:0 0 0 .3rem rgba(4,8,22,.4)}
+#tip{position:fixed;left:50%;top:0;transform:translateX(-50%);background:#fdf6e6;color:#101a38;border-radius:0 0 1.4rem 1.4rem;padding:1.1rem 2.6rem 1.3rem;font-size:2.7rem;font-weight:500;z-index:5}
+kbd{display:inline-block;font:600 .92em/1 Jost,sans-serif;border:.22rem solid currentColor;border-radius:.7rem;padding:.24em .5em .26em;margin:0 .1em;white-space:nowrap}
+
+/* resting */
+#rest{position:fixed;left:0;top:0;opacity:0;pointer-events:none;transition:opacity 2s;text-shadow:0 .1rem 2.4rem rgba(4,10,30,.5)}
+#rest>div{transition:transform 58s linear;padding:7rem 9.6rem}
+#rest .rc{font-size:23rem;line-height:.8;font-weight:500;letter-spacing:-.035em;font-variant-numeric:tabular-nums;margin-left:-.06em}
+#rest .rc i{font-style:normal;font-size:.24em;letter-spacing:0;margin-left:.28em}
+#rest p{margin:2.8rem 0 0;font-size:3.7rem;line-height:1.28;max-width:92rem}
+#rest p+p{margin-top:.6rem;font-size:3rem;opacity:.86}
+body.resting #rest{opacity:1}body.resting #front{opacity:0;pointer-events:none}
+#night{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 8s}
+body.dark #night{opacity:1}
+#night div{position:absolute;font-size:9rem;line-height:1;color:#6b6250;font-weight:400;transition:opacity 2s}
+body.dark #scene *{animation-play-state:paused!important}
+
+/* ============================== ART MOVES ============================== */
+.tx{font-family:Jost,sans-serif;font-weight:600}.tx.big{letter-spacing:-.04em}
+.curL,.curR{transform:none;transition:transform 1.1s cubic-bezier(.3,.7,.2,1)}
+.curL{transform:translateX(-16px)}.curR{transform:translateX(16px)}
+.sel .curL{transform:translateX(-74px)}.sel .curR{transform:translateX(74px)}
+.sel .beam{animation:flick 2.6s steps(1) infinite}@keyframes flick{0%,100%{opacity:.1}18%{opacity:.5}30%{opacity:.2}52%{opacity:.7}70%{opacity:.35}84%{opacity:.6}}
+.beam{opacity:.1}
+.spin{animation:spin 5s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.arm{transition:transform .8s}.arm{transform:rotate(-14deg)}.sel .arm{transform:none}
+.wob{animation:wob 1.6s ease-in-out infinite alternate;transform-origin:205px 62px}@keyframes wob{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}
+.sunup{animation:sunup 5s ease-in-out infinite alternate}@keyframes sunup{from{transform:translateY(10px)}to{transform:translateY(-12px)}}
+.pop{animation:popc 1.3s ease-in-out infinite}.p1{animation-delay:-.35s}.p2{animation-delay:-.7s}.p3{animation-delay:-1s}@keyframes popc{0%,55%,100%{transform:none}78%{transform:translateY(-22px)}}
+.armL{animation:armL 1.5s ease-in-out infinite alternate}@keyframes armL{to{transform:rotate(26deg)}}
+.armR{animation:armR 1.5s ease-in-out infinite alternate}@keyframes armR{to{transform:rotate(-26deg)}}
+.rollA{animation:roll 2.6s cubic-bezier(.3,.7,.3,1) infinite}.rollB{animation:roll 2.6s .15s cubic-bezier(.3,.7,.3,1) infinite reverse}@keyframes roll{0%{transform:none}45%,100%{transform:rotate(360deg)}}
+.lamp{animation:lamp 2.4s ease-in-out infinite alternate}@keyframes lamp{from{opacity:.82}to{opacity:1}}
+.bob{animation:bob 1.4s ease-in-out infinite alternate}@keyframes bob{from{transform:translateY(3px)}to{transform:translateY(-6px)}}
+.tw{animation:tw 1.7s ease-in-out infinite alternate}.t1{animation-delay:-.6s}.t2{animation-delay:-1.1s}.t3{animation-delay:-1.5s}@keyframes tw{from{transform:scale(.8)}to{transform:scale(1.18)}}
+.ray{animation:spin 26s linear infinite}.drift{animation:drift 4s ease-in-out infinite alternate}@keyframes drift{from{transform:translateX(-9px)}to{transform:translateX(12px)}}
+.drop{animation:drop 1s linear infinite}@keyframes drop{0%{translate:0 -10px;opacity:0}35%{opacity:1}100%{translate:-6px 26px;opacity:0}}
+.steam{animation:steam 2.2s ease-in-out infinite}@keyframes steam{0%{transform:translateY(12px);opacity:.15}50%{opacity:1}100%{transform:translateY(-14px);opacity:0}}
+.lid{animation:lid .5s ease-in-out infinite alternate}@keyframes lid{to{transform:translateY(-4px)}}
+.kick{animation:kick 2.4s cubic-bezier(.2,.6,.4,1) infinite}@keyframes kick{0%{transform:translate(-134px,116px)}60%,100%{transform:none}}
+.ring{animation:ring 1.8s ease-out infinite}@keyframes ring{0%{opacity:.1}40%{opacity:1}100%{opacity:.1}}
+.dial{animation:dial 4s ease-in-out infinite alternate}@keyframes dial{to{transform:translateX(44px)}}
+.bird{animation:bird 5s ease-in-out infinite alternate}@keyframes bird{from{transform:translate(-12px,10px)}to{transform:translate(26px,-14px)}}
+.turn{animation:turn 3s ease-in-out infinite alternate}@keyframes turn{to{transform:scaleX(.15)}}
+
+/* ============================== THE "OPENING" CARD ============================== */
+#go{position:fixed;z-index:30;overflow:hidden;border-radius:1.4rem;background:var(--dd);transition:all .5s cubic-bezier(.3,.8,.2,1)}
+#go .art{position:absolute;inset:0;width:100%;height:100%;opacity:.5}
+#go.full{left:0!important;top:0!important;width:100vw!important;height:100vh!important;border-radius:0}
+#go .gt{position:absolute;left:9.6rem;bottom:9rem;right:9.6rem;opacity:0;transition:opacity .3s .25s;text-shadow:0 .2rem 3rem var(--dd)}
+#go.full .gt{opacity:1}
+#go h2{margin:0;font-size:15rem;line-height:.95;font-weight:600;letter-spacing:-.03em}
+#go p{margin:3.4rem 0 0;font-size:4.2rem;line-height:1.5}
+#go .bar{position:absolute;left:0;bottom:0;height:1.2rem;width:100%;background:var(--p);transform-origin:0 50%;transform:scaleX(0)}
+#go.full .bar{transition:transform linear;transform:none}
+
+/* ============================== PANELS ============================== */
+#dlg{position:fixed;inset:0;z-index:20;background:rgba(3,8,24,.72);display:flex;justify-content:flex-end}
+.box{width:112rem;max-width:100vw;height:100vh;overflow-y:auto;background:#f7ecd4;color:#142042;padding:5.4rem 7rem 7rem;font-size:calc(2.8rem * var(--sz,1));scrollbar-width:thin;scrollbar-color:#142042 transparent}
+.box h2{margin:0 0 1.4rem;font-size:5.8rem;line-height:1.05;font-weight:600;letter-spacing:-.02em}
+.box h3{margin:4rem 0 1.2rem;font-size:3.4rem;font-weight:600;line-height:1.15}
+.box p{margin:.6rem 0 1.4rem;line-height:1.38;max-width:90rem}
+.box .small{font-size:.88em;color:#46506e}
+.box button{border:.3rem solid #142042;background:none;border-radius:1.1rem;padding:.9rem 2rem 1rem;margin:0 1.2rem 1.2rem 0;font-weight:500;min-height:6rem;line-height:1.15}
+.box button.on{background:#142042;color:#f7ecd4}
+.box button.main{background:#a93a2f;border-color:#a93a2f;color:#fff8e8}
+.box .pics{display:grid;grid-template-columns:repeat(6,1fr);gap:1.2rem;margin-bottom:1rem}
+.box .pics button,.box .shelf button{--d:color-mix(in oklab,var(--i),#04101f 38%);--dd:color-mix(in oklab,var(--i),#040a16 76%);--l:color-mix(in oklab,var(--i),#ffd9a0 32%);--ll:color-mix(in oklab,var(--i),#ffe9c4 68%);--p:#fdf0d5}
+.box .pics button{margin:0;padding:0;border:0;aspect-ratio:16/9;min-height:0;overflow:hidden;position:relative;background:var(--i)}
+.box .pics button .art,.box .shelf .art{position:absolute;inset:0;width:100%;height:100%}
+.box .art *{animation:none!important}
+.box .pics button.on{box-shadow:0 0 0 .5rem #f7ecd4,0 0 0 .9rem #142042}
+.box .shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem}
+.box .shelf button{margin:0;padding:0 1.6rem 1.1rem;border:0;height:14.6rem;overflow:hidden;position:relative;background:var(--i);color:#fdf6e6;text-align:left;display:flex;align-items:flex-end;font-weight:600;font-size:1.06em}
+.box .shelf button span{position:relative;text-shadow:0 0 1.4rem var(--dd),0 0 .5rem var(--dd)}
+.box .shelf button .art{opacity:.62}
+.box .shelf button[disabled]{opacity:.42}
+.box .inks button{width:8rem;height:6rem;border:0;background:var(--i);margin-right:1rem;padding:0}
+.box .inks button.on{box-shadow:0 0 0 .4rem #f7ecd4,0 0 0 .8rem #142042}
+.box label{display:block;font-weight:600;margin:2.2rem 0 .6rem}
+.box input{display:block;width:100%;border:.3rem solid #142042;border-radius:1.1rem;background:#fffaf0;padding:1.1rem 1.6rem;font-size:3.2rem}
+.box ol{margin:.6rem 0 1.4rem;padding-left:1.4em;max-width:92rem}.box li{margin:.9rem 0;line-height:1.36;padding-left:.3em}
+.box code{font:500 .86em/1.4 Consolas,"Courier New",monospace;background:#fffaf0;border:.2rem solid #cdbf9c;border-radius:.8rem;padding:1rem 1.4rem;display:block;overflow-wrap:anywhere;margin:.8rem 0;user-select:all}
+.box :focus{outline:none}
+.box :is(button,input):focus-visible,html.padnav .box .padf{outline:.6rem solid #e08a1e!important;outline-offset:.4rem!important;box-shadow:none!important;position:relative;z-index:2}
+#toast{position:fixed;left:50%;bottom:5rem;transform:translateX(-50%);z-index:40;background:#fdf6e6;color:#101a38;border-radius:1.4rem;padding:1.4rem 2.8rem;font-size:3rem;font-weight:500;box-shadow:0 1.4rem 4rem rgba(0,0,0,.4)}
+#toast button{border:.3rem solid #101a38;background:none;border-radius:1rem;padding:.5rem 1.6rem;margin-left:1.8rem;font-weight:600}
+#toast button.padf{outline:.5rem solid #e08a1e!important}
+/* TYPING PREVIEW */
+#tp{position:fixed;top:0;left:0;right:0;z-index:90;background:#142042;color:#fff;padding:2rem 9.6rem 2.4rem;border-bottom:.6rem solid #e0a02e;font-size:2.6rem}
+#tp .tph{display:flex;align-items:center;margin-bottom:1.2rem}#tpl{flex:1;font-weight:600;color:#ffe0a0}
+#tpdone{background:#e0a02e;color:#142042;border:0;border-radius:1rem;font-weight:600;padding:.8rem 2.6rem}
+#tpt{background:#fffaf0;color:#142042;border-radius:1.2rem;padding:1.4rem 2rem;font-size:5rem;line-height:1.25;min-height:9rem;max-height:32rem;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere}
+#tpt i{display:inline-block;width:.4rem;height:1.1em;vertical-align:-.15em;background:#a93a2f;margin-left:.2rem}#tpt.empty{color:#7a8094}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.cl{display:none}}
+/* a phone or an upright screen: it isn't for these, but it stays usable */
+@media (max-aspect-ratio:1/1){html{font-size:max(calc(100vw / 108),4.6px)}#today .walk,#today .wx{display:none}#rows{position:absolute;top:44vh;bottom:auto}}
+</style>
+</head>
+<body>
+<div id="scene" aria-hidden="true"></div>
+<main id="front">
+  <div id="head">
+    <div><div id="clock"></div><h1 id="greet"></h1></div>
+    <div id="today"></div>
+  </div>
+  <div id="rows"></div>
+</main>
+<div id="rest" aria-hidden="true"><div></div></div>
+<div id="night" aria-hidden="true"><div></div></div>
+<div id="tip" hidden></div>
+<div id="dlg" hidden role="dialog" aria-modal="true" aria-label="Our TV"><div class="box"></div></div>
+<div id="toast" hidden role="status"></div>
+<div id="tp" hidden aria-hidden="true"><div class="tph"><span id="tpl"></span><button type="button" id="tpdone" tabindex="-1">Done</button></div><div id="tpt"></div></div>
+
+<script src="calendar-data.js?v=2"></script>
+<script src="sky.js?v=1"></script>
+<script src="stars-data.js?v=1"></script>
+<script src="telly/data.js?v=1"></script>
+<script src="telly/art.js?v=1"></script>
+<script src="telly/scene.js?v=1"></script>
+<script src="pad.js?v=4"></script>
+<script>
+(function(){
+'use strict';
+var doc=document,D=TellyData,A=TellyArt,Sc=window.TellyScene,C=window.Cal,P=window.Pad;
+function $(id){return doc.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function lsg(k,d){try{var o=JSON.parse(localStorage.getItem(k)||'null');return o===null?d:o}catch(e){return d}}
+function lss(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+
+/* ============================== STORE ==============================
+   Tiles: {rows:[{name,L:[tile,...]},...]}, saved whole the first time
+   something is changed, so what the family sets up never shifts. */
+var TK='family-telly',SK='family-telly-set';
+function find(id){var i,j;for(i=0;i<D.SHELF.length;i++)for(j=0;j<D.SHELF[i].L.length;j++)if(D.SHELF[i].L[j].id===id)return D.SHELF[i].L[j];return null}
+function copy(o){return JSON.parse(JSON.stringify(o))}
+function start(){return D.ROWS.map(function(r){return {name:r.name,L:r.L.map(find).filter(Boolean).map(copy)}})}
+function load(){var o=lsg(TK,null),r=o&&o.rows;if(!r||r.length!==2||!r[0].L||!r[1].L)return start();return r}
+var R=load();
+function keep(){if(!lss(TK,{v:1,rows:R}))toast('This browser wouldn’t save that. Is it a private window?')}
+function sets(){var o=lsg(SK,{})||{},r={},k;for(k in D.SET)r[k]=typeof o[k]===typeof D.SET[k]?o[k]:D.SET[k];return r}
+var S=sets();
+function setSet(k,v){var o=lsg(SK,{})||{};o[k]=v;lss(SK,o);S=sets();apply()}
+
+/* ============================== HEADER ============================== */
+function clockHtml(d){var h=d.getHours(),m=d.getMinutes(),c24=C&&C.sets&&C.sets().clock===24;m=(m<10?'0':'')+m;return c24?(h<10?'0':'')+h+':'+m:(h%12||12)+':'+m+'<i>'+(h<12?'am':'pm')+'</i>'}
+function dogName(d){var n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5),L=D.DOG;return L[(n*7)%L.length]}
+function poss(n){return n+(/s$/.test(n)?'’':'’s')}
+function turns(){
+  if(!C||!C.rot)return null;
+  var d=C.today(),r=C.rot(d),h=C.person(r.holder),w=C.person(r.holder===D.NOWALK?r.poo:r.holder);
+  return h&&w?{h:h,w:w,dog:dogName(d),hol:C.holiday?C.holiday(d):''}:null;
+}
+function head(){
+  var d=new Date(),h=d.getHours(),t=S.today?turns():null,w=wxNow(),o='';
+  $('clock').innerHTML=clockHtml(d);
+  $('greet').textContent=(h<12?'Mōrena':h<18?'Kia ora':'Pō mārie')+', whānau';
+  if(C)o='<div class="date">'+esc(C.DAYS[d.getDay()]+' '+d.getDate()+' '+C.MONTHS[d.getMonth()])+(t&&t.hol?', '+esc(t.hol):'')+'</div>';
+  if(t)o+='<div class="who"><b style="--k:'+esc(t.h.color)+'">'+esc(poss(t.h.name))+'</b> day</div><div class="walk">'+esc(t.w.name)+' walks '+esc(t.dog)+'</div>';
+  if(w)o+='<div class="wx"'+(t?'':' style="margin-top:1.2rem"')+'>'+w+'</div>';
+  $('today').innerHTML=o;
+}
+
+/* ============================== WEATHER ==============================
+   Open-Meteo, for the middle of the chosen town, every 30 minutes. The
+   same request and the same saved answer as weather.html. */
+var TOWNS=[['Whangārei',-35.73,174.32],['Auckland',-36.85,174.76],['Pukekohe',-37.20,174.90],['Hamilton',-37.79,175.28],['Tauranga',-37.69,176.17],['Rotorua',-38.14,176.25],['Taupō',-38.69,176.07],['Gisborne',-38.66,178.02],['Napier',-39.49,176.91],['Hastings',-39.64,176.84],['New Plymouth',-39.06,174.08],['Whanganui',-39.93,175.05],['Palmerston North',-40.35,175.61],['Masterton',-40.95,175.66],['Wellington',-41.29,174.78],['Nelson',-41.27,173.28],['Blenheim',-41.51,173.96],['Greymouth',-42.45,171.21],['Christchurch',-43.53,172.64],['Timaru',-44.40,171.25],['Queenstown',-45.03,168.66],['Dunedin',-45.87,170.50],['Invercargill',-46.41,168.35]];
+var WK='family-weather';
+function wx(){return lsg(WK,{})||{}}
+function town(){var i=wx().town;return typeof i==='number'&&TOWNS[i]?i:1}
+function fresh(){var s=wx();return S.wx&&s.data&&s.data.current&&new Date().getTime()-s.at<3*3600000?s.data:null}
+function wxNow(){
+  var d=fresh(),c,n;if(!d)return '';c=d.current.weather_code;
+  n=c===0||c===1?'clear':c===2?'some cloud':c===3?'cloudy':c===45||c===48?'foggy':c<=57?'drizzle':c<=67?'rain':c<=77?'snow':c<=82?'showers':c<=86?'snow':'thunder';
+  return Math.round(d.current.temperature_2m)+'° and '+n;
+}
+function wxScene(){
+  var d=fresh(),c=d?d.current.weather_code:1,cl=c===0?.02:c===1?.2:c===2?.5:c===3?.88:1;
+  if(Sc)Sc.set({lat:TOWNS[town()][1],lon:TOWNS[town()][2],cloud:cl,rain:d&&c>=51&&!(c>=71&&c<=77)?1:0,night:S.sky==='night',dog:!!S.dog});
+}
+function wxGet(force){
+  var s=wx(),t=TOWNS[town()];wxScene();
+  if(!S.wx||(!force&&s.data&&new Date().getTime()-s.at<30*60000))return;
+  var x=new XMLHttpRequest();
+  x.open('GET','https://api.open-meteo.com/v1/forecast?latitude='+t[1]+'&longitude='+t[2]+'&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day&hourly=temperature_2m,precipitation_probability,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max,wind_speed_10m_max&timezone=Pacific%2FAuckland&forecast_days=3',true);
+  x.timeout=15000;
+  x.onload=function(){var d=null,q;try{if(x.status===200)d=JSON.parse(x.responseText)}catch(e){}if(!d||!d.daily||!d.current)return;q=wx();if(typeof q.town!=='number')q.town=town();q.data=d;q.at=new Date().getTime();lss(WK,q);head();wxScene()};
+  x.send();
+}
+
+/* ============================== TILES ============================== */
+var sel={z:'row',r:0,i:0},held=null;
+function ctx(){
+  var d=new Date(),t=turns(),K=[],i,p;
+  if(t)for(i=0;i<3;i++){p=C.person(C.rot(C.add(C.today(),i)).holder);if(p)K.push({id:p.id,c:p.color,on:t.h.id===p.id})}
+  K.sort(function(a,b){return a.id<b.id?-1:1});
+  return {day:d.getDate(),month:C?C.MONTHS[d.getMonth()].toUpperCase().slice(0,3):'',kids:K};
+}
+function ink(c){return D.INKS[c]||D.INKS.slate}
+function tileHtml(t,r,i,x){return '<button type="button" class="tile" data-r="'+r+'" data-i="'+i+'" tabindex="-1" style="--i:'+ink(t.col)+'">'+A.svg(t.pic,x)+'<span class="nm">'+esc(t.name)+'</span></button>'}
+var dayDrawn=0;
+function draw(){
+  var x=ctx();dayDrawn=x.day;
+  $('rows').innerHTML=R.map(function(row,r){return '<section class="row" data-row="'+r+'"><div class="rl"><h2>'+esc(row.name)+'</h2><p></p></div>'
+    +(r===0?'<div id="tools"><button type="button" class="tool" data-t="0" tabindex="-1">'+A.mark('pen')+'Change tiles</button><button type="button" class="tool" data-t="1" tabindex="-1">'+A.mark('cog')+'Settings</button></div>':'')
+    +'<div class="track">'+row.L.map(function(t,i){return tileHtml(t,r,i,x)}).join('')
+    +'<button type="button" class="tile add" data-r="'+r+'" data-i="'+row.L.length+'" tabindex="-1">'+A.mark('plus')+'<span class="nm">Add a tile</span></button></div></section>'}).join('');
+  mark(true);
+}
+function say(t){
+  if(!t)return 'Something to watch, a page of ours, or any website.';
+  if(held)return 'Arrows move it. Enter puts it down.';
+  var own=!/^[a-z][a-z0-9+.-]*:/i.test(t.go);
+  if(t.say)return t.say;
+  if(own)return '';
+  if(!/^https?:/i.test(t.go))return 'Opens an app on this computer. Alt + Tab brings you back.';
+  return t.tab?'Opens beside this screen and carries on playing. Ctrl + 1 brings you back.':'Alt + Home brings you back here.';
+}
+function mark(jump){
+  var a=doc.querySelectorAll('.sel,.held'),i,el,row,L;
+  for(i=0;i<a.length;i++)a[i].className=a[i].className.replace(/\s*\b(sel|held)\b/g,'');
+  a=doc.querySelectorAll('.row');for(i=0;i<a.length;i++)a[i].className='row'+(sel.z==='row'&&sel.r===i?' here':'');
+  if(sel.z==='tool'){el=doc.querySelector('.tool[data-t="'+sel.i+'"]')}
+  else{L=R[sel.r].L;if(sel.i>L.length)sel.i=L.length;if(sel.i<0)sel.i=0;
+    el=doc.querySelector('.tile[data-r="'+sel.r+'"][data-i="'+sel.i+'"]');row=doc.querySelectorAll('.row')[sel.r];
+    if(row)row.querySelector('.rl p').textContent=say(L[sel.i]);
+    if(row&&el)slide(row.querySelector('.track'),el,jump)}
+  if(el){el.className+=' sel'+(held&&sel.z==='row'?' held':'');if($('dlg').hidden)try{el.focus({preventScroll:true})}catch(e){}}
+}
+function slide(tr,el,jump){
+  var u=parseFloat(getComputedStyle(doc.documentElement).fontSize),pad=9.6*u,w=window.innerWidth,cur=+tr.getAttribute('data-x')||0,l=el.offsetLeft,r=l+el.offsetWidth,x=cur,max=Math.max(0,tr.scrollWidth-w);
+  if(r-x>w-pad)x=r-w+pad;if(l-x<pad)x=l-pad;if(x>max)x=max;if(x<0)x=0;
+  tr.setAttribute('data-x',x);if(jump)tr.style.transition='none';tr.style.transform='translate3d('+(-x)+'px,0,0)';if(jump){void tr.offsetWidth;tr.style.transition=''}
+}
+
+/* ============================== MOVING ABOUT ============================== */
+function midOf(r,i){var e=doc.querySelector('.tile[data-r="'+r+'"][data-i="'+i+'"]');if(!e)return 0;var b=e.getBoundingClientRect();return (b.left+b.right)/2}
+function near(r,x){var n=R[r].L.length+1,i,b=0,bd=1e9,d;for(i=0;i<n;i++){d=Math.abs(midOf(r,i)-x);if(d<bd){bd=d;b=i}}return b}
+function move(dir){
+  var L,t,x;
+  if(held){
+    L=R[sel.r].L;t=L[sel.i];
+    if(dir==='left'&&sel.i>0){L.splice(sel.i,1);L.splice(--sel.i,0,t)}
+    else if(dir==='right'&&sel.i<L.length-1){L.splice(sel.i,1);L.splice(++sel.i,0,t)}
+    else if((dir==='up'&&sel.r===1)||(dir==='down'&&sel.r===0)){x=midOf(sel.r,sel.i);L.splice(sel.i,1);sel.r=1-sel.r;sel.i=Math.min(near(sel.r,x),R[sel.r].L.length);R[sel.r].L.splice(sel.i,0,t)}
+    else return;
+    draw();return;
+  }
+  if(sel.z==='tool'){
+    if(dir==='left')sel.i=0;else if(dir==='right')sel.i=1;else if(dir==='down')sel={z:'row',r:0,i:lastTop};else return;
+  }else if(dir==='left'){if(sel.i>0)sel.i--}
+  else if(dir==='right'){if(sel.i<R[sel.r].L.length)sel.i++}
+  else if(dir==='down'){if(sel.r<1){x=midOf(sel.r,sel.i);sel={z:'row',r:1,i:near(1,x)}}}
+  else if(sel.r>0){x=midOf(sel.r,sel.i);sel={z:'row',r:0,i:near(0,x)}}
+  else{lastTop=sel.i;sel={z:'tool',i:1}}
+  mark();
+}
+var lastTop=0;
+function press(){
+  if(held){held=null;keep();tip('');mark();toast('Done. It’s saved on this screen.');return}
+  if(sel.z==='tool'){if(sel.i)settings();else changer();return}
+  var t=R[sel.r].L[sel.i];if(!t)shelf(sel.r);else if(changing)editor(sel.r,sel.i);else open(t);
+}
+function back(){
+  if(held){R=held;held=null;tip('');draw();return}
+  if(changing){changing=false;tip('');mark();return}
+}
+if(P){P.wake();P.on(function(e){
+  if(poke())return true;                      /* the first press only wakes the screen */
+  if(!$('go')&&!$('dlg').hidden){if(e.btn==='b'){close();return true}return false}
+  if($('go')){if(e.btn==='a')goNow();else if(e.btn==='b')goStop();return true}
+  if(!$('toast').hidden&&$('toast').querySelector('button')&&e.btn==='x'){$('toast').querySelector('button').click();return true}
+  if(e.btn==='a')press();else if(e.btn==='b')back();else if(e.btn==='up'||e.btn==='down'||e.btn==='left'||e.btn==='right')move(e.btn);
+  return true;
+})}
+/* a mouse or an air mouse: pointing chooses, clicking opens. Only a pointer that really moved counts. */
+var mx=-1,my=-1,stillT=0;
+doc.addEventListener('mousemove',function(e){
+  if(Math.abs(e.clientX-mx)+Math.abs(e.clientY-my)<3)return;mx=e.clientX;my=e.clientY;
+  if(poke())return;
+  doc.body.classList.remove('still');clearTimeout(stillT);stillT=setTimeout(function(){doc.body.classList.add('still')},4000);
+  if(held||!$('dlg').hidden)return;point(e.target);
+},false);
+function point(t){
+  var b=t&&t.closest?t.closest('.tile,.tool'):null;if(!b)return false;
+  var n=b.classList.contains('tool')?{z:'tool',i:+b.dataset.t}:{z:'row',r:+b.dataset.r,i:+b.dataset.i};
+  if(n.z!==sel.z||n.r!==sel.r||n.i!==sel.i){sel=n;mark()}return true;
+}
+$('rows').addEventListener('click',function(e){if(held){press();return}if(point(e.target))press()},false);
+/* the wheel moves along the row */
+var wh=0;$('rows').addEventListener('wheel',function(e){var n=new Date().getTime();if(n-wh<140||held)return;wh=n;poke();move((e.deltaY||e.deltaX)>0?'right':'left')},{passive:true});
+
+/* ============================== OPENING A TILE ============================== */
+var goT=null,goTile=null,tabs={};
+function safe(u){
+  u=String(u||'').trim();if(!u)return '';
+  if(/^(javascript|data|vbscript|file|blob|about):/i.test(u.replace(/[\s\u0000-\u001f]/g,'')))return '';
+  if(/^[a-z][a-z0-9+.-]*:/i.test(u)&&!/^[\w.-]+:\d+(\/|$)/.test(u))return u;
+  if(/^(\.\/|#|[\w-]+\.html|heroes\/)/.test(u))return u;
+  return 'https://'+u.replace(/^\/+/,'');
+}
+function own(u){return !/^[a-z][a-z0-9+.-]*:/i.test(u)}
+function backWords(t){
+  if(!/^https?:/i.test(t.go))return 'To come back, press <kbd>Alt</kbd> + <kbd>Tab</kbd>';
+  return t.tab?'To come back and leave it playing, press <kbd>Ctrl</kbd> + <kbd>1</kbd>':'To come back, press <kbd>Alt</kbd> + <kbd>Home</kbd>';
+}
+function open(t){
+  if(own(t.go)||!S.card){leave(t);return}
+  var e=doc.querySelector('.tile.sel'),b=e?e.getBoundingClientRect():{left:0,top:0,width:400,height:225},g=doc.createElement('div'),cs=e?getComputedStyle(e):null;
+  goTile=t;g.id='go';g.className='tile';g.style.cssText='left:'+b.left+'px;top:'+b.top+'px;width:'+b.width+'px;height:'+b.height+'px;filter:none;--i:'+ink(t.col);
+  g.innerHTML=A.svg(t.pic,ctx())+'<div class="gt"><h2>'+esc(t.name)+'</h2><p>'+backWords(t)+'</p></div><div class="bar" style="transition-duration:'+S.card+'s"></div>';
+  doc.body.appendChild(g);void g.offsetWidth;g.className+=' sel full';
+  g.onclick=goNow;clearTimeout(goT);goT=setTimeout(goNow,S.card*1000);
+}
+function goStop(){clearTimeout(goT);var g=$('go');if(g)g.parentNode.removeChild(g);goTile=null}
+function goNow(){var t=goTile;clearTimeout(goT);if(!t)return;goTile=null;leave(t);setTimeout(goStop,t.tab?200:6000)}
+function leave(t){
+  var u=safe(t.go),w;if(!u){toast('That tile’s address doesn’t look right. Choose Change tiles to fix it.');return}
+  try{sessionStorage.setItem('family-telly-at',JSON.stringify(sel))}catch(e){}
+  if(t.tab&&/^https?:/i.test(u)){
+    w=tabs[t.id];if(w&&!w.closed){try{w.focus();return}catch(e){}}
+    /* the new tab gets no line back to this page */
+    w=window.open('about:blank','_blank');if(w){try{w.opener=null;w.location.replace(u)}catch(e){}tabs[t.id]=w}else location.href=u;
+    return;
+  }
+  location.href=u;
+}
+/* coming back with the browser's own Back button can bring this page out of memory just as it was left */
+window.addEventListener('pageshow',function(e){if(e.persisted){goStop();poke();draw();tick()}},false);
+
+/* ============================== PANELS ============================== */
+var after=null;
+function panel(h,label){var d=$('dlg'),b=d.querySelector('.box');b.innerHTML=h;b.scrollTop=0;d.setAttribute('aria-label',label);d.hidden=false;setTimeout(function(){var f=b.querySelector('[data-first]')||b.querySelector('button,input');if(f&&P)P.focus(f)},30)}
+function close(){var a=after;after=null;$('dlg').hidden=true;if(a){a();return}draw()}
+$('dlg').addEventListener('mousedown',function(e){if(e.target===this)close()},false);
+var acts={};
+$('dlg').addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-a]');if(b&&acts[b.dataset.a])acts[b.dataset.a](b.dataset.v,b)},false);
+acts.close=close;
+var toastT=null;
+function toast(m,undo){
+  var t=$('toast');clearTimeout(toastT);t.innerHTML=esc(m);
+  if(undo){var b=doc.createElement('button');b.type='button';b.textContent='Undo';b.onclick=function(){t.hidden=true;undo()};t.appendChild(b)}
+  t.hidden=false;toastT=setTimeout(function(){t.hidden=true},undo?9000:3600);
+}
+function tip(h){var t=$('tip');t.innerHTML=h;t.hidden=!h}
+
+/* ============================== CHANGING TILES ============================== */
+var changing=false,ed=null;
+function changer(){changing=true;sel={z:'row',r:0,i:0};mark();tip('Choose the tile to change, then press Enter. <kbd>Esc</kbd> when you’ve finished.')}
+function redraw(which){editor(ed.r,ed.i,which)}
+function editor(r,i,first){
+  var t=R[r].L[i],h;if(!t){draw();return}ed={r:r,i:i};
+  h='<h2>'+esc(t.name)+'</h2><button type="button" data-a="lift"'+(first?'':' data-first')+'>Move it</button><button type="button" data-a="off">Take it off</button><button type="button" class="main" data-a="done">Done</button>'
+    +'<label for="tname">Name</label><input id="tname" type="text" maxlength="26" autocomplete="off" spellcheck="false" aria-label="The tile’s name" value="'+esc(t.name)+'">'
+    +'<label for="tgo">Address</label><input id="tgo" type="text" maxlength="400" autocomplete="off" spellcheck="false" aria-label="The tile’s address" placeholder="www.example.co.nz" value="'+esc(t.go)+'">'
+    +(own(t.go)?'<p class="small">This one is a page of ours, so it’s best left as it is.</p>':'<h3>When it opens</h3><button type="button" data-a="tab" data-v="0"'+(t.tab?'':' class="on"')+'>In place of this screen</button><button type="button" data-a="tab" data-v="1"'+(t.tab?' class="on"':'')+'>Beside it, and keeps playing</button><p class="small">Choose the second for music, so it carries on when you come back here.</p>')
+    +'<h3>Colour</h3><div class="inks">'+Object.keys(D.INKS).map(function(k){return '<button type="button" data-a="col" data-v="'+k+'" aria-label="'+k+'" style="--i:'+D.INKS[k]+'"'+(t.col===k?' class="on"':'')+'></button>'}).join('')+'</div>'
+    +'<h3>Picture</h3><div class="pics">'+Object.keys(A.PICS).map(function(k){return '<button type="button" data-a="pic" data-v="'+k+'" aria-label="'+A.PICS[k][0]+'" style="--i:'+ink(t.col)+'"'+(t.pic===k?' class="on"':'')+'>'+A.svg(k,ctx())+'</button>'}).join('')+'</div>';
+  if(first)h=h.replace('data-a="'+first[0]+'" data-v="'+first[1]+'"','data-first data-a="'+first[0]+'" data-v="'+first[1]+'"');
+  var sc=first?$('dlg').querySelector('.box').scrollTop:0;panel(h,'Change '+t.name);if(first)$('dlg').querySelector('.box').scrollTop=sc;
+  after=function(){read();changing=false;tip('');sel={z:'row',r:r,i:i};draw()};
+}
+function read(){
+  var t=ed&&R[ed.r].L[ed.i],n=$('tname'),g=$('tgo'),u;if(!t||!n)return;
+  if(n.value.trim())t.name=n.value.trim();u=safe(g.value);
+  if(u&&u!==t.go){t.go=u;if(!t.mine)delete t.say}else if(!u&&g.value.trim())toast('That address can’t be opened from here, so the old one is still in place.');
+  keep();
+}
+acts.done=function(){close()};
+acts.tab=function(v){read();R[ed.r].L[ed.i].tab=+v;keep();redraw(['tab',v])};
+acts.col=function(v){read();R[ed.r].L[ed.i].col=v;keep();redraw(['col',v])};
+acts.pic=function(v){read();R[ed.r].L[ed.i].pic=v;keep();redraw(['pic',v])};
+acts.lift=function(){read();var o=ed;after=null;$('dlg').hidden=true;changing=false;held=copy(R);sel={z:'row',r:o.r,i:o.i};draw();tip('Arrows move it. <kbd>Enter</kbd> puts it down.')};
+acts.off=function(){var o=ed,was=copy(R),t=R[o.r].L.splice(o.i,1)[0];keep();after=null;$('dlg').hidden=true;changing=false;tip('');sel={z:'row',r:o.r,i:Math.max(0,o.i-1)};draw();
+  toast(t.name+' is off the screen.',function(){R=was;keep();draw()})};
+/* the shelf: everything that can be added */
+var addTo=0;
+function shelf(r){
+  addTo=r;var on={},h;R.forEach(function(w){w.L.forEach(function(t){on[t.id]=1})});
+  h='<h2>Add a tile</h2><p>It goes at the end of '+esc(R[r].name)+'. You can move it afterwards.</p>'
+    +'<button type="button" data-a="blank"'+(r?'':'')+'>Any other website</button><button type="button" data-a="close">Never mind</button>'
+    +D.SHELF.map(function(g,gi){return '<h3>'+esc(g.g)+'</h3><div class="shelf">'+g.L.map(function(t,i){return '<button type="button" data-a="add" data-v="'+t.id+'" style="--i:'+ink(t.col)+'"'+(on[t.id]?' disabled':(gi===(r?3:0)&&!on['f'+r]?(on['f'+r]=1,' data-first'):''))+'>'+A.svg(t.pic,ctx())+'<span>'+esc(t.name)+(on[t.id]?' (on)':'')+'</span></button>'}).join('')+'</div>'}).join('')
+    +'<p class="small" style="margin-top:3rem">We don’t run the services here, and most need your own account.</p>';
+  panel(h,'Add a tile');
+}
+acts.add=function(v){var t=find(v);if(!t)return;t=copy(t);R[addTo].L.push(t);keep();after=null;$('dlg').hidden=true;sel={z:'row',r:addTo,i:R[addTo].L.length-1};draw();toast(t.name+' is on the screen.')};
+acts.blank=function(){R[addTo].L.push({id:'x'+new Date().getTime(),name:'New tile',go:'',pic:'globe',col:'sea',mine:1});sel={z:'row',r:addTo,i:R[addTo].L.length-1};editor(addTo,sel.i);
+  var r=addTo,i=sel.i;after=function(){read();var t=R[r].L[i];changing=false;tip('');if(t&&!t.go){R[r].L.splice(i,1);keep();toast('No address, so nothing was added.')}draw()};
+  setTimeout(function(){var n=$('tname');if(n){n.focus();n.select()}},60)};
+
+/* ============================== SETTINGS ============================== */
+var ROWS=[
+  ['rest','Rest after a quiet spell',[[1,'1 minute'],[3,'3 minutes'],[5,'5 minutes'],[10,'10 minutes'],[0,'Never']],'This TV’s kind of screen can keep a ghost of a picture that stays still for hours. Resting takes the tiles away and keeps the picture moving. “Never” is not kind to it.'],
+  ['dark','Then go nearly black',[[10,'After 10 minutes'],[20,'20'],[45,'45'],[0,'Never']],''],
+  ['sky','The view',[['real','The real sky, right now'],['night','Always night']],'Always night is the gentlest on the screen.'],
+  ['wx','Weather in the sky',[[1,'On'],[0,'Off']],'The forecast comes from Open-Meteo, which needs no account. It’s the only thing this screen asks anyone else for.'],
+  ['today','Whose day it is',[[1,'Show'],[0,'Hide']],'Worked out from the date. Swaps made on the fridge don’t reach this screen.'],
+  ['dog','Ted’s stroll',[[1,'On'],[0,'Off']],'He trots along the shore now and then while the screen rests.'],
+  ['card','How long the “to come back” card shows',[[1.5,'Quick'],[2.5,'Normal'],[4,'Long'],[0,'Off']],''],
+  ['size','Words on this screen',[[1,'Normal'],[1.12,'Bigger']],''],
+  ['pages','Our other pages on the TV',[[1,'Normal'],[1.25,'Bigger'],[1.5,'Biggest']],'Only when they’re opened from here with the browser filling the screen.'],
+  ['lapse','Sky races round to now when it opens',[[1,'On'],[0,'Off']],'']
+];
+function settings(first){
+  var h='<h2>Settings</h2><button type="button" class="main" data-a="close"'+(first?'':' data-first')+'>Done</button><button type="button" data-a="setup">Set it up</button>'
+    +ROWS.map(function(r){return '<h3>'+r[1]+'</h3>'+r[2].map(function(o){var me=first&&first[0]===r[0]&&String(first[1])===String(o[0]);return '<button type="button" data-a="set" data-v="'+r[0]+'|'+o[0]+'"'+(S[r[0]]===o[0]?' class="on"':'')+(me?' data-first':'')+'>'+o[1]+'</button>'}).join('')+(r[3]?'<p class="small">'+r[3]+'</p>':'')}).join('')
+    +'<h3>Town, for the sky and the weather</h3>'+TOWNS.map(function(t,i){return '<button type="button" data-a="town" data-v="'+i+'"'+(i===town()?' class="on"':'')+(first&&first[0]==='town'&&+first[1]===i?' data-first':'')+'>'+t[0]+'</button>'}).join('')
+    +'<h3>Row names</h3><label for="rn0">Top row</label><input id="rn0" type="text" maxlength="28" autocomplete="off" aria-label="Top row’s name" value="'+esc(R[0].name)+'"><label for="rn1">Bottom row</label><input id="rn1" type="text" maxlength="28" autocomplete="off" aria-label="Bottom row’s name" value="'+esc(R[1].name)+'">'
+    +'<h3>Start again</h3><button type="button" data-a="reset">Put the tiles back as they came</button><p class="small">Tiles and settings are kept in this browser only. The picture and the sky are worked out on this computer. Stars: d3-celestial, from the Hipparcos catalogue. Lettering: Jost, by indestructible type.</p>';
+  var sc=first?$('dlg').querySelector('.box').scrollTop:0;panel(h,'Settings');if(first)$('dlg').querySelector('.box').scrollTop=sc;
+  after=function(){names();draw()};
+}
+function names(){[0,1].forEach(function(i){var e=$('rn'+i),v=e?e.value.trim():'';if(v&&v!==R[i].name){R[i].name=v;keep()}})}
+acts.set=function(v){var a=v.split('|'),o=a[1];names();setSet(a[0],isNaN(+o)?o:+o);settings(a);if(a[0]==='wx')wxGet(true)};
+acts.town=function(v){names();var s=wx();s.town=+v;s.data=null;s.at=0;lss(WK,s);settings(['town',v]);wxGet(true);head()};
+acts.reset=function(){var was=copy(R);R=start();keep();after=null;$('dlg').hidden=true;sel={z:'row',r:0,i:0};draw();toast('The tiles are back as they came.',function(){R=was;keep();draw()})};
+
+/* ============================== SET IT UP ============================== */
+acts.setup=function(){
+  names();var u=location.href.replace(/[?#].*$/,'');
+  panel('<h2>Set it up</h2><button type="button" class="main" data-a="close" data-first>Done</button><p>Do this once, at the computer plugged into the TV, with a mouse and keyboard. It works the same in Chrome and Edge.</p>'
+   +'<h3>1. Make it the browser’s home page</h3><p>This is what makes <kbd>Alt</kbd> + <kbd>Home</kbd> bring you back from Netflix, or from anywhere.</p><ol><li>In the browser’s menu, open <b>Settings</b>, then <b>Appearance</b>.</li><li>Switch on <b>Show home button</b>, and put this address in the box under it:</li></ol><code>'+esc(u)+'</code>'
+   +'<h3>2. Fill the screen</h3><p>Come back here and press <kbd>F11</kbd>. It stays full while you go to Netflix and back. <kbd>F11</kbd> again brings the edges back.</p>'
+   +'<h3>3. Open it when the computer starts</h3><ol><li>Press the Windows key and <kbd>R</kbd>, type <b>shell:startup</b> and press Enter. A folder opens.</li><li>Right-click in it and choose <b>New</b>, then <b>Shortcut</b>.</li><li>Paste one of these, press <b>Next</b>, and call it Our TV.</li></ol><p>Chrome:</p><code>"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe" --start-fullscreen '+esc(u)+'</code><p>Edge:</p><code>"C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe" --start-fullscreen '+esc(u)+'</code><p>To undo it, delete that shortcut.</p>'
+   +'<h3>If someone also works on that computer</h3><p>Skip step 3 and keep a shortcut on the desktop instead. It also helps to add a browser profile called TV, so everyone’s watching stays out of the work one.</p>'
+   +'<h3>The keys</h3><p><kbd>Arrows</kbd> choose, <kbd>Enter</kbd> opens, <kbd>Esc</kbd> goes back. <kbd>Alt</kbd> + <kbd>Home</kbd> comes back here. <kbd>Ctrl</kbd> + <kbd>1</kbd> comes back and leaves music playing. A game controller works on this screen and on our own pages, but not inside Netflix and the others.</p>','Set it up');
+  after=function(){settings()};
+};
+
+/* ============================== RESTING ============================== */
+var last=new Date().getTime(),mode='',spotAt=0;
+function poke(){last=new Date().getTime();if(!mode)return false;mode='';doc.body.classList.remove('resting','dark');if(Sc)Sc.rest(false);head();mark();return true}
+function restHtml(){
+  var t=S.today?turns():null,w=wxNow(),n=Sc?Sc.notes():[],o='<div class="rc">'+clockHtml(new Date())+'</div><p>',d=new Date();
+  if(C)o+=esc(C.DAYS[d.getDay()]+' '+d.getDate()+' '+C.MONTHS[d.getMonth()])+(w?', '+w:'')+'.';
+  if(t)o+=' '+esc(poss(t.h.name))+' day, and '+esc(t.w.name)+' walks '+esc(t.dog)+'.';
+  o+='</p>';
+  if(n.length)o+='<p>In the real sky now: '+n.slice(0,3).map(function(x){return esc(x.n)+(x.alt>62?', nearly overhead':' in the '+x.dir)}).join('; ')+'.</p>';
+  return o;
+}
+function spot(){   /* the words keep wandering, so nothing sits in one place */
+  var b=$('rest').firstChild,n=new Date().getTime();b.innerHTML=restHtml();
+  if(n-spotAt>57000){spotAt=n;b.style.transform='translate('+(Math.random()*46).toFixed(1)+'rem,'+(Math.random()*15).toFixed(1)+'rem)'}
+}
+function nightSpot(){var b=$('night').firstChild;b.style.opacity=0;setTimeout(function(){b.innerHTML=clockHtml(new Date()).replace(/<i>.*/,'');b.style.left=(6+Math.random()*68)+'vw';b.style.top=(8+Math.random()*72)+'vh';b.style.opacity=1},mode==='dark'?2100:0)}
+function shift(){$('front').style.transform='translate('+((Math.random()-.5)*1.4).toFixed(2)+'rem,'+((Math.random()-.5)*1).toFixed(2)+'rem)'}
+var minute=-1;
+function tick(){
+  var d=new Date(),q=(d.getTime()-last)/60000,m=d.getMinutes();
+  if(!mode&&S.rest&&q>=S.rest&&!$('go')){if(!$('dlg').hidden){after&&after();after=null;$('dlg').hidden=true}if(held){held=null;keep()}changing=false;tip('');mode='rest';doc.body.classList.add('resting');if(Sc)Sc.rest(true);spotAt=0;spot()}
+  else if(mode==='rest'&&S.dark&&q>=S.rest+S.dark){mode='dark';doc.body.classList.add('dark');nightSpot()}
+  if(m!==minute){minute=m;if(mode==='rest')spot();else if(mode==='dark')nightSpot();else{head();shift()}
+    if(d.getDate()!==dayDrawn&&!held)draw();if(m%10===0)wxGet()}
+}
+['mousedown','touchstart','keydown'].forEach(function(n){doc.addEventListener(n,function(e){if(e.padWake)return;if(poke()&&n!=='keydown'){e.preventDefault();e.stopPropagation()}},true)});
+
+/* a nudge to fill the screen, for a moment, when the browser's edges are showing */
+function edges(){return window.innerHeight<screen.height-40&&screen.width>1000}
+function nudge(){if(!edges()||changing||held)return;tip('Press <kbd>F11</kbd> to fill the screen');setTimeout(function(){if(!changing&&!held)tip('')},9000)}
+window.addEventListener('resize',function(){mark(true);if(!edges()&&!changing&&!held)tip('')},false);
+
+function apply(){doc.documentElement.style.setProperty('--sz',S.size);doc.title=S.title;head();wxScene();try{sessionStorage.setItem('family-telly','home');sessionStorage.setItem('family-telly-zoom',S.pages)}catch(e){}}
+
+/* ============================== START ============================== */
+var first=false;try{first=!sessionStorage.getItem('family-telly');var at=JSON.parse(sessionStorage.getItem('family-telly-at')||'null');if(at&&at.z)sel=at}catch(e){}
+var Q=/[?&]at=([\d-]+T[\d:]+)/.exec(location.search);   /* ?at=2026-12-28T21:30 shows the view at another time */
+if(Sc)Sc.start($('scene'));
+apply();draw();wxGet();
+if(Sc&&Q)Sc.at(new Date(Q[1]).getTime());
+else if(Sc&&first&&S.lapse&&!window.matchMedia('(prefers-reduced-motion:reduce)').matches)Sc.lapse(3200);
+setInterval(tick,1000);tick();setTimeout(nudge,1500);
+window.addEventListener('storage',function(e){if(e.key===TK&&!held){R=load();draw()}else if(e.key===SK){S=sets();apply()}},false);
+window.Telly={rest:function(k){last=0;tick();if(k==='dark')tick()},wake:poke};
+})();
+</script>
+<script>
+/* =====================================================================
+   TYPING PREVIEW: when a text box is in use, a big copy of what you type
+   sits at the top of the screen. The same as the other pages'. Remove this
+   block, its CSS and the #tp HTML.
+   ===================================================================== */
+(function(){
+  var el=null,timer=null,d=document;
+  function $(id){return d.getElementById(id)}
+  function wants(t){if(!t||!t.tagName)return false;var ty=(t.getAttribute('type')||'text').toLowerCase();return t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&(ty==='text'||ty==='search'||ty===''))}
+  function draw(){
+    var box=$('tpt'),v,at,c=d.createElement('i');if(!el)return;v=el.value||'';
+    at=typeof el.selectionStart==='number'?el.selectionStart:v.length;if(at>v.length)at=v.length;
+    box.innerHTML='';
+    if(v){box.appendChild(d.createTextNode(v.slice(0,at)));box.appendChild(c);box.appendChild(d.createTextNode(v.slice(at)));box.className=''}
+    else{box.appendChild(c);box.appendChild(d.createTextNode(el.getAttribute('placeholder')||'Start typing'));box.className='empty'}
+  }
+  function show(t){el=t;$('tpl').textContent=t.getAttribute('aria-label')||'Typing';draw();$('tp').hidden=false;
+    clearInterval(timer);timer=setInterval(function(){if(d.activeElement!==el)hide();else draw()},400)}
+  function hide(){clearInterval(timer);timer=null;el=null;$('tp').hidden=true}
+  d.addEventListener('focusin',function(e){if(wants(e.target)&&el!==e.target)show(e.target)},false);
+  d.addEventListener('focusout',function(e){if(e.target===el)setTimeout(function(){if(d.activeElement!==el)hide()},50)},false);
+  d.addEventListener('input',function(e){if(e.target===el)draw()},false);d.addEventListener('keyup',function(e){if(e.target===el)draw()},false);
+  $('tp').addEventListener('mousedown',function(e){e.preventDefault()},false);
+  $('tpdone').addEventListener('click',function(){var t=el;hide();if(t&&t.blur)t.blur()},false);
+})();
+</script>
+<script>
+/* UPDATE CHECK: this screen can stay open for days, so every 20 minutes it
+   reads version.txt, and loads itself again while resting if that changed.
+   To remove: delete this script block. */
+(function(){
+  var first=null,want=false;
+  function look(){var x=new XMLHttpRequest();x.open('GET','version.txt?t='+new Date().getTime(),true);x.onload=function(){if(x.status!==200)return;var v=x.responseText.replace(/\s+/g,'');if(!v)return;if(first===null)first=v;else if(v!==first)want=true};x.send()}
+  look();setInterval(look,20*60000);
+  setInterval(function(){if(want&&document.body.classList.contains('resting'))location.reload()},30000);
+})();
+</script>
+</body>
+</html>
