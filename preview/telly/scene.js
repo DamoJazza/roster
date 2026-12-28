@@ -9,7 +9,7 @@
    Yardstick: New Zealand's own railway and tourist posters of the 1930s
    (flat ink colours, one big shape, very few words).
 
-   Good for an OLED screen: the bright parts (sky, clouds, stars, glints)
+   Kind to the screen: the bright parts (sky, clouds, stars, glints)
    are always moving, and the parts that stay still are dark.
 
    Uses sky.js and stars-data.js (see stars.html for their sources).
