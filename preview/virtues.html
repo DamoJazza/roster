@@ -17,7 +17,7 @@
   RULES BUILT IN:
   - Only a grown-up, with their own PIN, can give a point, and never to
     themselves. One moment can light more than one virtue.
-  - Points never drop. "Added by mistake" is only for a wrong tap.
+  - Points never drop. "Fix a mistake" is only for a wrong tap.
   - No totals, no order and nobody compared. The front shows each person's
     last pane, with no numbers. Levels and reasons show to that person and
     the grown-ups, or to everyone if that person says so.
@@ -98,8 +98,8 @@ button,a,input{font-family:inherit;color:inherit}button,a{cursor:pointer;-webkit
 .inp{display:block;width:100%;border:3px solid #ddcfe6;border-radius:18px;padding:14px 18px;font-size:26px;font-weight:800;color:#2a2233;background:#ffffff;margin:8px 0}
 .half{display:-webkit-flex;display:flex;margin:0 -6px}.half .btn{-webkit-flex:1 1 0;flex:1 1 0;margin:6px}.half .btn small{display:block;font-size:.72em;font-weight:700;margin-top:4px}
 /* the moment it lands */
-#win{position:fixed;left:0;top:0;right:0;bottom:0;z-index:70;overflow:auto;background:#120d1c;background:-webkit-radial-gradient(50% 36%,circle,#6b3a5e 0%,#2b1b3d 45%,#0f0a18 100%);background:radial-gradient(circle at 50% 36%,#6b3a5e 0%,#2b1b3d 45%,#0f0a18 100%);text-align:center;padding:30px 16px 40px}
-#win .in{position:relative;max-width:940px;margin:0 auto}#win h2{font-size:48px;margin:6px 0 18px;line-height:1.15}
+#win{position:fixed;left:0;top:0;right:0;bottom:0;z-index:70;overflow-x:hidden;overflow-y:auto;background:#120d1c;background:-webkit-radial-gradient(50% 36%,circle,#6b3a5e 0%,#2b1b3d 45%,#0f0a18 100%);background:radial-gradient(circle at 50% 36%,#6b3a5e 0%,#2b1b3d 45%,#0f0a18 100%);text-align:center;padding:30px 16px 40px}
+#win .in{position:relative;max-width:940px;margin:0 auto}#win h2,#win .why,#win .big{position:relative}#win h2{font-size:48px;margin:6px 0 18px;line-height:1.15}
 #win .ps{position:relative;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-justify-content:center;justify-content:center}
 #win .p1{width:62%;max-width:480px;margin:0 2% 16px}#win .ps.many .p1{width:42%;max-width:400px}#win .ps.lots .p1{width:29%}
 #win .p1 b{display:block;font-size:32px;font-weight:900;margin-top:14px}#win .p1 span{display:block;font-size:24px;font-weight:800;color:#ffe9a8;line-height:1.3}
@@ -237,7 +237,7 @@ function frontPage(){
       +'<span class="t">'+(nw?'New light!':a?G.virtue(k).n:'Ready to light')+'</span><span class="c">'+(nw?'Waiting for '+esc(p.name):a?'Last pane lit':'Tap to look')+'</span></button>';
   }
   h='<div class="room">'+stone()+'<div class="wins">'+h+'</div>'+floor(cols)+'</div>'
-    +'<div class="room">'+stone()+'<div style="height:16px"></div>'+wise()+'</div>'
+    +'<div class="room" style="padding-top:14px">'+wise()+'</div>'
     +'<button type="button" class="big" data-a="give">Give a point<small>For grown-ups, when you see something good</small></button>'
     +'<div class="card" style="margin-top:16px"><h2>How it works</h2><p>There are six virtues, and everyone has a window with a pane for each. When Dad or Mum sees one in action, they give a point and a piece of glass lights up.</p><p>Points add up to levels: <b>'+G.LEVELS.join(', ')+'</b>. Your light never goes out, and it&#8217;s never a race. You&#8217;re only growing from where you were.</p></div>'
     +settings()+about();
@@ -253,11 +253,12 @@ function lvText(n){var l=G.level(n),x=G.toNext(n);
 function tags(a){var h='',i,v;for(i=0;i<a.v.length;i++){v=G.virtue(a.v[i]);h+='<span class="tg" style="background:'+v.c+'">'+v.n+(a.p>1?' +'+a.p:'')+'</span>'}return h}
 function gotRow(a,i,grown){var b=person(a.by);
   return '<div class="got">'+tags(a)+'<br>'+(a.w?'<b>'+esc(a.w)+'</b><br>':'')+'<span class="hint">'+said(a.d)+(b?', from '+esc(b.name):'')+(a.seen?'':'. Not seen yet')+'</span>'
-    +(grown?'<br><button type="button" class="btn'+(V.arm===a.id?' warn':'')+'" data-back="'+a.id+'">'+(V.arm===a.id?'Tap again to take it out':'Added by mistake')+'</button>':'')+'</div>'}
+    +(grown&&V.fix?'<br><button type="button" class="btn'+(V.arm===a.id?' warn':'')+'" data-back="'+a.id+'">'+(V.arm===a.id?'Tap again to take it out':'Take this one out')+'</button>':'')+'</div>'}
 function gotCard(r,k,grown){
   var h='',i,n=0,max=V.all?999:6,t=0;
   for(i=r.log.length-1;i>=0;i--){if(k&&r.log[i].v.indexOf(k)<0)continue;t++;if(n<max){n++;h+=gotRow(r.log[i],i,grown)}}
-  return '<div class="card"><h2>What the points were for</h2>'+(h||'<p>Nothing here yet.</p>')+(t>n?'<button type="button" class="btn" data-a="all">Show all '+t+'</button>':'')+'</div>';
+  return '<div class="card"><h2>What the points were for</h2>'+(h||'<p>Nothing here yet.</p>')+(t>n?'<button type="button" class="btn" data-a="all">Show all '+t+'</button>':'')
+    +(grown&&t?(V.fix?'<p class="hint">Points are for good moments only, so don&#8217;t take one away for a bad day. This is for a wrong tap.</p>':'')+'<button type="button" class="btn" data-a="fix">'+(V.fix?'Done fixing':'Fix a mistake')+'</button>':'')+'</div>';
 }
 function personPage(){
   var p=person(V.id),o=G.data(),me=G.who(),r,h='',i,v,n,cols=[],read,mine,grown,nw;
@@ -274,7 +275,6 @@ function personPage(){
   if(grown)h+='<button type="button" class="big" data-a="give">Give '+esc(p.name)+' a point</button><br>';
   if(read)h+=upto===undefined?gotCard(r,'',grown):gotCard({log:r.log.slice(0,upto)},'',false);
   if(mine)h+='<div class="card"><h2>Who can see your levels?</h2><p class="hint">Everyone can see your glass. This is about your levels and what your points were for.</p><div class="half"><button type="button" class="btn'+(r.see==='me'?' sel':'')+'" data-see="me">'+(p.name==='Dad'||p.name==='Mum'?'Only grown-ups':'Me, Dad and Mum')+'</button><button type="button" class="btn'+(r.see==='all'?' sel':'')+'" data-see="all">Everyone</button></div></div>';
-  if(grown)h+='<p class="hint" style="color:#e6dcec">Points are for good moments only, so don&#8217;t take one away for a bad day. &#8220;Added by mistake&#8221; is there for a wrong tap.</p>';
   $('main').innerHTML=h;
 }
 
@@ -319,7 +319,7 @@ function givePage(){
   h+='</div></div>';
   if(F.v.length){
     h+='<div class="card"><h2>What happened?</h2><p class="hint">You can skip this, but it&#8217;s the part they&#8217;ll remember. Say what they did.</p>';
-    for(i=0;i<F.v.length;i++){v=G.virtue(F.v[i]);for(j=0;j<v.ideas.length&&j<(F.v.length>2?3:6);j++)h+='<button type="button" class="btn'+(F.w===v.ideas[j]?' sel':'')+'" data-w="'+esc(v.ideas[j])+'">'+v.ideas[j]+'</button>'}
+    for(i=0;i<F.v.length;i++){v=G.virtue(F.v[i]);for(j=0;j<v.ideas.length&&j<(F.v.length>2?3:F.v.length>1?4:6);j++)h+='<button type="button" class="btn'+(F.w===v.ideas[j]?' sel':'')+'" data-w="'+esc(v.ideas[j])+'">'+v.ideas[j]+'</button>'}
     h+='<input class="inp" id="gw" type="text" maxlength="90" autocomplete="off" aria-label="What happened" placeholder="Or type your own" value="'+esc(F.w)+'">';
     if(s.big>1){h+='<h3>How big was it?</h3>';b=['A good step','A big one','A mountain'];for(i=0;i<Math.min(3,s.big);i++)h+='<button type="button" class="btn'+(F.p===i+1?' sel':'')+'" data-p="'+(i+1)+'">'+b[i]+' (+'+(i+1)+')</button>'}
     h+='</div>';
@@ -425,7 +425,7 @@ on($('toast'),'click',function(e){if(e.target&&e.target.id==='tu'&&undoFn){undoF
 function paint(top){if(V.v==='give')givePage();else if(V.v==='virtue')virtuePage();else if(V.v==='person')personPage();else frontPage();if(top)window.scrollTo(0,0)}
 function keepPlace(){var y=window.pageYOffset;paint();window.scrollTo(0,y)}
 function read(){
-  var a=location.hash.replace(/^#/,'').split('.');V.arm=0;V.all=0;
+  var a=location.hash.replace(/^#/,'').split('.');V.arm=0;V.all=0;V.fix=0;
   if(a[0]==='give'){V.v='give';V.id=a[1]&&person(a[1])?a[1]:'';V.k=G.virtue(a[2])?a[2]:'';return}
   F=null;V.id=a[0]&&person(a[0])?a[0]:'';V.k=V.id&&G.virtue(a[1])?a[1]:'';V.v=V.k?'virtue':V.id?'person':'front';
 }
@@ -436,7 +436,7 @@ var ACT={
   signin:function(){if(window.FamBar&&FamBar.pin)FamBar.pin(V.id);else toast('Tap &#8220;Who&#8217;s playing?&#8221; at the top to sign in.')},
   give:function(){F=null;go('give'+(V.id?'.'+V.id:'')+(V.k?'.'+V.k:''))},
   now:function(){give(1)},later:function(){give(0)},cancel:function(){var id=F&&V.id;F=null;go(id||'')},
-  all:function(){V.all=1;keepPlace()},about:function(){V.about=1;keepPlace()},sets:function(){V.sets=!V.sets;keepPlace()}
+  all:function(){V.all=1;keepPlace()},fix:function(){V.fix=!V.fix;V.arm=0;keepPlace()},about:function(){V.about=1;keepPlace()},sets:function(){V.sets=!V.sets;keepPlace()}
 };
 on($('back'),'click',function(){go(V.v==='virtue'?V.id:'')});
 on($('main'),'input',function(e){if(F&&e.target.id==='gw')F.w=e.target.value});
