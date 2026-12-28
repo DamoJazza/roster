@@ -193,7 +193,7 @@ doc.addEventListener('mousedown',calm,true);doc.addEventListener('touchstart',ca
     z=Math.max(1,Math.min(z*win.innerWidth/1920,win.innerWidth/1200));
     if(PG!=='tv'&&PG!=='move')doc.documentElement.style.zoom=big()&&z>1.02?z.toFixed(3):'';
     if(!b){b=doc.createElement('button');b.type='button';b.id='tellyb';b.innerHTML='&#8962; Back to the TV';
-      b.setAttribute('style','position:fixed;left:16px;bottom:14px;z-index:8000;border:2px solid rgba(255,255,255,.6);background:rgba(10,16,40,.82);color:#fff;border-radius:999px;padding:10px 20px;font:700 18px/1.2 inherit;font-family:inherit;cursor:pointer');
+      b.setAttribute('style','position:fixed;'+(PG==='tv'?'left:50%;transform:translateX(-50%);':'left:16px;')+'bottom:14px;visibility:visible;z-index:8000;border:2px solid rgba(255,255,255,.6);background:rgba(10,16,40,.82);color:#fff;border-radius:999px;padding:10px 20px;font-family:inherit;font-weight:700;font-size:18px;line-height:1.2;cursor:pointer');
       b.addEventListener('click',function(){location.href=UP+'telly.html'},false);doc.body.appendChild(b)}
     b.style.display=big()&&PG!=='move'?'':'none';
   }
