@@ -66,12 +66,13 @@ body.still,body.still *{cursor:none!important}
 .land{left:0;width:100vw;height:20vh;top:calc(48vh - 17.15vh)}
 .refl{left:0;width:100vw;height:10vh;top:48vh;opacity:.42}
 .gl{width:26vw;height:46vh;top:48vh;margin-left:-13vw;transition:opacity 4s}
+#scene:not(.resting) .gl{filter:opacity(.45)}
 .gl rect{fill:var(--glint);animation:glint 7s ease-in-out infinite alternate;transform-origin:center;transform-box:fill-box}
 .gl .g1{animation-delay:-2s;animation-duration:9s}.gl .g2{animation-delay:-4s;animation-duration:6s}.gl .g3{animation-delay:-5s;animation-duration:11s}
 @keyframes glint{from{transform:translateX(-7%) scaleX(.72)}to{transform:translateX(7%) scaleX(1.1)}}
 .branch{right:-2vw;top:-34vh;width:36vw;opacity:0;transform:translateY(-6vh);transform-origin:100% 10%;transition:opacity 2.6s,transform 3.4s cubic-bezier(.2,.7,.2,1)}
-.shore{left:0;right:0;bottom:-26vh;height:9vh;background:var(--ink);border-radius:60% 40% 0 0/60% 46% 0 0}
-.dogw{left:0;bottom:-19.2vh;width:12.4rem}
+.shore{left:-9vw;right:-9vw;bottom:-26vh;height:9vh;background:var(--ink);border-radius:60% 40% 0 0/60% 46% 0 0}
+.dogw{left:0;bottom:-18.6vh;width:12.4rem}
 .dogw .dogp{width:100%;display:block}
 .dogw.go{animation:trot 45s linear forwards}
 .dogw.back{transform:translateX(105vw)}.dogw.back.go{animation-name:trotb}.dogw.back .dogp{transform:scaleX(-1)}
@@ -106,7 +107,7 @@ body.still,body.still *{cursor:none!important}
 
 #rows{position:absolute;left:0;right:0;bottom:4.8rem}
 .row{position:relative;margin-top:2rem}
-.rl{display:flex;align-items:baseline;gap:2.2rem;padding:0 9.6rem;height:4.4rem;white-space:nowrap}
+.rl{display:flex;align-items:baseline;gap:2.2rem;padding:0 9.6rem;height:4.4rem;white-space:nowrap;text-shadow:0 0 1.6rem rgba(4,10,30,.55)}
 .rl h2{margin:0;font-size:calc(3rem * var(--sz,1));font-weight:600;line-height:1.2}
 .rl p{margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:calc(2.6rem * var(--sz,1));opacity:0;transition:opacity .25s}
 .row.here .rl p{opacity:.94}
@@ -246,10 +247,10 @@ body.dark #scene *{animation-play-state:paused!important}
 <script src="calendar-data.js?v=2"></script>
 <script src="sky.js?v=1"></script>
 <script src="stars-data.js?v=1"></script>
-<script src="telly/data.js?v=1798428841"></script>
-<script src="telly/art.js?v=1798428841"></script>
-<script src="telly/scene.js?v=1798428841"></script>
-<script src="pad.js?v=1798428841"></script>
+<script src="telly/data.js?v=1798428976"></script>
+<script src="telly/art.js?v=1798428976"></script>
+<script src="telly/scene.js?v=1798428976"></script>
+<script src="pad.js?v=1798428976"></script>
 <script>
 (function(){
 'use strict';
