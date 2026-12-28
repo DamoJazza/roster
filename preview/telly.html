@@ -99,25 +99,25 @@ body.still,body.still *{cursor:none!important}
 #today{text-align:right;max-width:74rem}
 #today .date{font-size:calc(3.8rem * var(--sz,1));line-height:1.1}
 #today .who{font-size:calc(5.8rem * var(--sz,1));line-height:1.08;font-weight:600;margin-top:1.4rem;letter-spacing:-.01em}
-#today .who b{font-weight:600;border-bottom:.7rem solid var(--k);padding-bottom:.1rem}
-#today .walk{margin-top:2.1rem;font-size:calc(3.4rem * var(--sz,1));line-height:1.2}
-#today .wx{font-size:calc(3.4rem * var(--sz,1));line-height:1.2}
+#today .who b{font-weight:600;text-decoration:underline;text-decoration-color:var(--k);text-decoration-thickness:.7rem;text-underline-offset:.16em;text-decoration-skip-ink:none}
+#today .hol,#today .walk,#wx{font-size:calc(3.4rem * var(--sz,1));line-height:1.2;margin-top:.4rem}
+#today .walk{margin-top:1.3rem}#wx{margin-top:.7rem}
 
 #rows{position:absolute;left:0;right:0;bottom:4.8rem}
-.row{position:relative;margin-top:2.4rem}
+.row{position:relative;margin-top:2rem}
 .rl{display:flex;align-items:baseline;gap:2.2rem;padding:0 9.6rem;height:4.4rem;white-space:nowrap}
 .rl h2{margin:0;font-size:calc(3rem * var(--sz,1));font-weight:600;line-height:1.2}
 .rl p{margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:calc(2.6rem * var(--sz,1));opacity:0;transition:opacity .25s}
 .row.here .rl p{opacity:.94}
-.track{display:flex;gap:2.4rem;padding:.6rem 9.6rem 1.4rem;transition:transform .38s cubic-bezier(.2,.8,.2,1);width:max-content}
+.track{display:flex;gap:3rem;padding:1.3rem 9.6rem 1.4rem;transition:transform .38s cubic-bezier(.2,.8,.2,1);width:max-content}
 .tile{--i:#46525f;--d:color-mix(in oklab,var(--i),#04101f 38%);--dd:color-mix(in oklab,var(--i),#040a16 76%);--l:color-mix(in oklab,var(--i),#ffd9a0 32%);--ll:color-mix(in oklab,var(--i),#ffe9c4 68%);--p:#fdf0d5;
-  position:relative;display:block;flex:none;width:41.4rem;height:22.6rem;padding:0;border:0;border-radius:1.4rem;overflow:hidden;background:var(--i);text-align:left;color:#fdf6e6;box-shadow:0 1rem 2.4rem rgba(2,6,20,.36);transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s,filter .3s;filter:brightness(.8)}
-.row:nth-child(2) .tile{width:26.2rem;height:15.4rem;border-radius:1.2rem}
+  position:relative;display:block;flex:none;width:40.95rem;height:22.4rem;padding:0;border:0;border-radius:1.4rem;overflow:hidden;background:var(--i);text-align:left;color:#fdf6e6;box-shadow:0 1rem 2.4rem rgba(2,6,20,.36);transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s,filter .3s;filter:brightness(.8)}
+.row:nth-child(2) .tile{width:26.3rem;height:15.4rem;border-radius:1.2rem}
 .tile .art{position:absolute;inset:0;width:100%;height:100%}
 .tile .art *{animation-play-state:paused}
-.tile .nm{position:absolute;left:0;right:0;bottom:0;padding:5rem 2.2rem 1.5rem;font-size:calc(3.9rem * var(--sz,1));line-height:1.02;font-weight:600;letter-spacing:-.012em;background:linear-gradient(transparent,color-mix(in oklab,var(--dd),transparent 8%) 62%)}
-.row:nth-child(2) .nm{font-size:calc(2.9rem * var(--sz,1));padding:3.4rem 1.6rem 1.1rem}
-.tile.sel{transform:scale(1.075);filter:none;z-index:3;box-shadow:0 0 0 .6rem #fdf6e6,0 0 0 .9rem rgba(4,8,22,.55),0 2.4rem 5rem rgba(2,6,20,.6)}
+.tile .nm{position:absolute;left:0;right:0;bottom:0;padding:.9rem 2rem 1.3rem;font-size:calc(3.9rem * var(--sz,1));line-height:1.02;font-weight:600;letter-spacing:-.012em;background:color-mix(in oklab,var(--dd),transparent 6%);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row:nth-child(2) .nm{font-size:calc(2.9rem * var(--sz,1));padding:.7rem 1.5rem .9rem}
+.tile.sel{transform:scale(1.06);filter:none;z-index:3;box-shadow:0 0 0 .6rem #fdf6e6,0 0 0 .9rem rgba(4,8,22,.55),0 2.4rem 5rem rgba(2,6,20,.6)}
 .tile.sel .art *{animation-play-state:running}
 .tile.add{background:rgba(6,14,34,.42);box-shadow:inset 0 0 0 .3rem rgba(253,246,230,.5);filter:none}
 .tile.add .mark{position:absolute;left:50%;top:36%;width:6rem;height:6rem;margin:-3rem;color:#fdf6e6}
@@ -230,7 +230,7 @@ body.dark #scene *{animation-play-state:paused!important}
 <div id="scene" aria-hidden="true"></div>
 <main id="front">
   <div id="head">
-    <div><div id="clock"></div><h1 id="greet"></h1></div>
+    <div><div id="clock"></div><h1 id="greet"></h1><div id="wx"></div></div>
     <div id="today"></div>
   </div>
   <div id="rows"></div>
@@ -285,10 +285,9 @@ function head(){
   var d=new Date(),h=d.getHours(),t=S.today?turns():null,w=wxNow(),o='';
   $('clock').innerHTML=clockHtml(d);
   $('greet').textContent=(h<12?'Mōrena':h<18?'Kia ora':'Pō mārie')+', whānau';
-  if(C)o='<div class="date">'+esc(C.DAYS[d.getDay()]+' '+d.getDate()+' '+C.MONTHS[d.getMonth()])+(t&&t.hol?', '+esc(t.hol):'')+'</div>';
+  if(C)o='<div class="date">'+esc(C.DAYS[d.getDay()]+' '+d.getDate()+' '+C.MONTHS[d.getMonth()])+'</div>'+(t&&t.hol?'<div class="hol">'+esc(t.hol)+'</div>':'');
   if(t)o+='<div class="who"><b style="--k:'+esc(t.h.color)+'">'+esc(poss(t.h.name))+'</b> day</div><div class="walk">'+esc(t.w.name)+' walks '+esc(t.dog)+'</div>';
-  if(w)o+='<div class="wx"'+(t?'':' style="margin-top:1.2rem"')+'>'+w+'</div>';
-  $('today').innerHTML=o;
+  $('today').innerHTML=o;$('wx').textContent=w;
 }
 
 /* ============================== WEATHER ==============================
@@ -600,6 +599,12 @@ if(Sc&&Q)Sc.at(new Date(Q[1]).getTime());
 else if(Sc&&first&&S.lapse&&!window.matchMedia('(prefers-reduced-motion:reduce)').matches)Sc.lapse(3200);
 setInterval(tick,1000);tick();setTimeout(nudge,1500);
 window.addEventListener('storage',function(e){if(e.key===TK&&!held){R=load();draw()}else if(e.key===SK){S=sets();apply()}},false);
+/* ?debug in the address shows any errors on the screen, as on the other pages */
+if(/[?&]debug/.test(location.search)){var dbg=doc.createElement('div'),dn=0;dbg.setAttribute('style','position:fixed;left:0;right:0;bottom:0;z-index:99;background:#1f2933;color:#ffeb3b;font:15px/1.4 monospace;padding:8px;white-space:pre-wrap');doc.body.appendChild(dbg);
+  var dsay=function(m){dbg.textContent+=(++dn)+'. '+m+'\n'};
+  window.addEventListener('error',function(e){dsay((e.message||('did not load: '+(e.target&&(e.target.src||e.target.href)||'?')))+' '+(e.lineno||''))},true);
+  doc.addEventListener('securitypolicyviolation',function(e){dsay('blocked '+e.violatedDirective+' '+e.blockedURI)});
+  setTimeout(function(){if(!dn)dsay('No errors so far. '+window.innerWidth+' x '+window.innerHeight+' at '+(window.devicePixelRatio||1)+', screen '+screen.width+' x '+screen.height)},2500)}
 window.Telly={rest:function(k){last=0;tick();if(k==='dark')tick()},wake:poke};
 })();
 </script>
