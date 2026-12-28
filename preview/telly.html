@@ -140,7 +140,7 @@ kbd{display:inline-block;font:600 .92em/1 Jost,sans-serif;border:.22rem solid cu
 #rest p+p{margin-top:.6rem;font-size:3rem;opacity:.86}
 body.resting #rest{opacity:1}body.resting #front{opacity:0;pointer-events:none}
 #night{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 8s}
-body.dark #night{opacity:1}
+body.dark #night{opacity:1}body.dark #rest{opacity:0}body.resting #tip{display:none}
 #night div{position:absolute;font-size:9rem;line-height:1;color:#6b6250;font-weight:400;transition:opacity 2s}
 body.dark #scene *{animation-play-state:paused!important}
 
@@ -245,10 +245,10 @@ body.dark #scene *{animation-play-state:paused!important}
 <script src="calendar-data.js?v=2"></script>
 <script src="sky.js?v=1"></script>
 <script src="stars-data.js?v=1"></script>
-<script src="telly/data.js?v=1798428545"></script>
-<script src="telly/art.js?v=1798428545"></script>
-<script src="telly/scene.js?v=1798428545"></script>
-<script src="pad.js?v=1798428545"></script>
+<script src="telly/data.js?v=1798428640"></script>
+<script src="telly/art.js?v=1798428640"></script>
+<script src="telly/scene.js?v=1798428640"></script>
+<script src="pad.js?v=1798428640"></script>
 <script>
 (function(){
 'use strict';
@@ -607,7 +607,7 @@ if(/[?&]debug/.test(location.search)){var dbg=doc.createElement('div'),dn=0;dbg.
   window.addEventListener('error',function(e){dsay((e.message||('did not load: '+(e.target&&(e.target.src||e.target.href)||'?')))+' '+(e.lineno||''))},true);
   doc.addEventListener('securitypolicyviolation',function(e){dsay('blocked '+e.violatedDirective+' '+e.blockedURI)});
   setTimeout(function(){if(!dn)dsay('No errors so far. '+window.innerWidth+' x '+window.innerHeight+' at '+(window.devicePixelRatio||1)+', screen '+screen.width+' x '+screen.height)},2500)}
-window.Telly={rest:function(k){last=0;tick();if(k==='dark')tick()},wake:poke};
+window.Telly={rest:function(k){last=new Date().getTime()-((S.rest||1)+(k==='dark'?(S.dark||1):0))*60000;tick();if(k==='dark')tick()},wake:poke};
 })();
 </script>
 <script>
