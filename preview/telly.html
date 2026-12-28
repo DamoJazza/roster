@@ -599,7 +599,8 @@ if(Sc&&Q)Sc.at(new Date(Q[1]).getTime());
 else if(Sc&&first&&S.lapse&&!window.matchMedia('(prefers-reduced-motion:reduce)').matches)Sc.lapse(3200);
 setInterval(tick,1000);tick();setTimeout(nudge,1500);
 window.addEventListener('storage',function(e){if(e.key===TK&&!held){R=load();draw()}else if(e.key===SK){S=sets();apply()}},false);
-/* ?debug in the address shows any errors on the screen, as on the other pages */
+/* ?debug in the address shows any errors on the screen, as on the other pages; ?rest and ?rest=dark start it resting */
+var RQ=/[?&]rest(=dark)?(&|$)/.exec(location.search);if(RQ)setTimeout(function(){Telly.rest(RQ[1]?'dark':'')},300);
 if(/[?&]debug/.test(location.search)){var dbg=doc.createElement('div'),dn=0;dbg.setAttribute('style','position:fixed;left:0;right:0;bottom:0;z-index:99;background:#1f2933;color:#ffeb3b;font:15px/1.4 monospace;padding:8px;white-space:pre-wrap');doc.body.appendChild(dbg);
   var dsay=function(m){dbg.textContent+=(++dn)+'. '+m+'\n'};
   window.addEventListener('error',function(e){dsay((e.message||('did not load: '+(e.target&&(e.target.src||e.target.href)||'?')))+' '+(e.lineno||''))},true);

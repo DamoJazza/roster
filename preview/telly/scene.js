@@ -81,8 +81,8 @@ var DOG='<svg class="dogp" viewBox="0 0 130 100" aria-hidden="true"><g fill="var
  +'<circle cx="96" cy="34" r="16"/><circle cx="86" cy="38" r="13"/><path d="M84 24L86 8L97 19ZM98 18L108 7L108 24Z"/><path d="M106 30Q118 32 121 38Q119 44 106 43Z"/></g></svg>';
 function clouds(){
   var S=['M10 70 Q4 46 34 44 Q44 16 84 22 Q112 -4 150 18 Q196 8 206 40 Q246 40 250 70 Z','M0 60 Q8 36 44 40 Q70 14 112 28 Q150 20 164 42 Q204 38 214 60 Z','M6 50 Q20 30 60 34 Q100 14 142 30 Q196 24 238 50 Z'],
-      L=[[0,4,30,300,0],[1,14,22,380,-120],[2,24,26,460,-300],[0,30,17,340,-210],[1,9,34,520,-420],[2,38,20,430,-60],[0,18,40,600,-500],[1,33,28,480,-260]],h='',i,c;
-  for(i=0;i<L.length;i++){c=L[i];h+='<svg class="cl" data-n="'+i+'" viewBox="0 0 250 72" style="top:'+c[1]+'vh;width:'+c[2]+'vw;animation-duration:'+c[3]+'s;animation-delay:'+c[4]+'s"><path d="'+S[c[0]]+'"/></svg>'}
+      L=[[0,29,24,380,-40],[2,35,30,460,-300],[1,25,20,340,-210],[2,40,22,430,-130],[1,3,34,560,-420],[0,33,30,600,-500],[2,13,30,640,-120],[1,38,28,480,-330]],h='',i,c;
+  for(i=0;i<L.length;i++){c=L[i];h+='<svg class="cl" data-hi="'+(c[1]<22?1:0)+'" viewBox="0 0 250 72" style="top:'+c[1]+'vh;width:'+c[2]+'vw;animation-duration:'+c[3]+'s;animation-delay:'+c[4]+'s"><path d="'+S[c[0]]+'"/></svg>'}
   return h;
 }
 function glints(){
@@ -102,7 +102,7 @@ function start(e){
 /* a little paper grain, made here, so a big dark sky doesn't show bands */
 function grain(){
   var c=doc.createElement('canvas'),x,d,i;c.width=c.height=160;x=c.getContext('2d');d=x.createImageData(160,160);
-  for(i=0;i<d.data.length;i+=4){var v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=16}
+  for(i=0;i<d.data.length;i+=4){var v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=9}
   x.putImageData(d,0,0);el.querySelector('.grain').style.backgroundImage='url('+c.toDataURL()+')';
 }
 function size(){
@@ -172,7 +172,7 @@ function drawMoon(x,y,r,t,alt){
 }
 function weather(){
   var n=Math.round(Math.max(0,Math.min(1,O.cloud))*8),c=el.querySelectorAll('.cl'),i;if(O.cloud>.02&&n<1)n=1;
-  for(i=0;i<c.length;i++)c[i].style.opacity=i<n?(O.cloud>.8?.8:.72):0;
+  for(i=0;i<c.length;i++)c[i].style.opacity=i<n?(+c[i].getAttribute('data-hi')?.2:O.cloud>.8?.8:.72):0;   /* the high ones stay faint, so the words over them read */
   el.querySelector('.rain').style.opacity=O.rain?.35:0;
   var d=new Date(now()),m=d.getMonth(),day=d.getDate(),bloom=(m===10&&day>14)||m===11||(m===0&&day<21);
   el.querySelector('.flowers').style.display=bloom?'':'none';
