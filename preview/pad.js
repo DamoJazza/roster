@@ -186,7 +186,7 @@ doc.addEventListener('mousedown',calm,true);doc.addEventListener('touchstart',ca
   if(!telly()||PG==='telly')return;
   var b=null;
   if(PG==='tv')try{sessionStorage.setItem('family-telly','couch')}catch(e){}
-  function big(){return win.innerWidth>=1100&&win.innerWidth>win.innerHeight*1.4&&win.innerHeight>=screen.height-40}
+  function big(){return win.innerWidth>=1100&&win.innerWidth>win.innerHeight*1.4&&win.innerHeight>=screen.height*.9}
   function fitTv(){
     var z=1;try{z=+sessionStorage.getItem('family-telly-zoom')||1}catch(e){}
     /* never so big that a page has less than 1200 across to lay itself out in */

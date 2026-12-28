@@ -245,10 +245,10 @@ body.dark #scene *{animation-play-state:paused!important}
 <script src="calendar-data.js?v=2"></script>
 <script src="sky.js?v=1"></script>
 <script src="stars-data.js?v=1"></script>
-<script src="telly/data.js?v=1798428640"></script>
-<script src="telly/art.js?v=1798428640"></script>
-<script src="telly/scene.js?v=1798428640"></script>
-<script src="pad.js?v=1798428640"></script>
+<script src="telly/data.js?v=1798428674"></script>
+<script src="telly/art.js?v=1798428674"></script>
+<script src="telly/scene.js?v=1798428674"></script>
+<script src="pad.js?v=1798428674"></script>
 <script>
 (function(){
 'use strict';
@@ -585,7 +585,7 @@ function tick(){
 ['mousedown','touchstart','keydown'].forEach(function(n){doc.addEventListener(n,function(e){if(e.padWake)return;if(poke()&&n!=='keydown'){e.preventDefault();e.stopPropagation()}},true)});
 
 /* a nudge to fill the screen, for a moment, when the browser's edges are showing */
-function edges(){return window.innerHeight<screen.height-40&&screen.width>1000}
+function edges(){return window.innerHeight<screen.height*.9&&screen.width>1000}
 function nudge(){if(!edges()||changing||held)return;tip('Press <kbd>F11</kbd> to fill the screen');setTimeout(function(){if(!changing&&!held)tip('')},9000)}
 window.addEventListener('resize',function(){mark(true);if(!edges()&&!changing&&!held)tip('')},false);
 
