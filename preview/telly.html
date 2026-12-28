@@ -99,7 +99,7 @@ body.still,body.still *{cursor:none!important}
 #today{text-align:right;max-width:74rem}
 #today .date{font-size:calc(3.8rem * var(--sz,1));line-height:1.1}
 #today .who{font-size:calc(5.8rem * var(--sz,1));line-height:1.08;font-weight:600;margin-top:1.4rem;letter-spacing:-.01em}
-#today .who b{font-weight:600;text-decoration:underline;text-decoration-color:var(--k);text-decoration-thickness:.7rem;text-underline-offset:.16em;text-decoration-skip-ink:none}
+#today .who b{font-weight:600;text-decoration:underline;text-decoration-color:color-mix(in oklab,var(--k),#fff 28%);text-decoration-thickness:.7rem;text-underline-offset:.16em;text-decoration-skip-ink:none}
 #today .hol,#today .walk,#wx{font-size:calc(3.4rem * var(--sz,1));line-height:1.2;margin-top:.4rem}
 #today .walk{margin-top:1.3rem}#wx{margin-top:.7rem}
 
@@ -174,7 +174,7 @@ body.dark #scene *{animation-play-state:paused!important}
 
 /* ============================== THE "OPENING" CARD ============================== */
 #go{position:fixed;z-index:30;overflow:hidden;border-radius:1.4rem;background:var(--dd);transition:all .5s cubic-bezier(.3,.8,.2,1)}
-#go .art{position:absolute;inset:0;width:100%;height:100%;opacity:.5}
+#go.tile{transform:none;box-shadow:none;height:auto}#go .art{position:absolute;inset:0;width:100%;height:100%;opacity:.42}
 #go.full{left:0!important;top:0!important;width:100vw!important;height:100vh!important;border-radius:0}
 #go .gt{position:absolute;left:9.6rem;bottom:9rem;right:9.6rem;opacity:0;transition:opacity .3s .25s;text-shadow:0 .2rem 3rem var(--dd)}
 #go.full .gt{opacity:1}
@@ -304,7 +304,8 @@ function wxNow(){
   return Math.round(d.current.temperature_2m)+'° and '+n;
 }
 function wxScene(){
-  var d=fresh(),c=d?d.current.weather_code:1,cl=c===0?.02:c===1?.2:c===2?.5:c===3?.88:1;
+  var d=fresh(),c=d?d.current.weather_code:1,cl=c===0?.02:c===1?.2:c===2?.5:c===3?.88:1,q=/[?&]cloud=([\d.]+)/.exec(location.search);   /* ?cloud=0 to 1 tries out a sky */
+  if(q){cl=+q[1];c=cl>.95?61:0;d={}}
   if(Sc)Sc.set({lat:TOWNS[town()][1],lon:TOWNS[town()][2],cloud:cl,rain:d&&c>=51&&!(c>=71&&c<=77)?1:0,night:S.sky==='night',dog:!!S.dog});
 }
 function wxGet(force){
