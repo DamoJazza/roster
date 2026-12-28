@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Our virtues</title>
+<!--
+  OUR VIRTUES (Dad's ask, 28 December 2026: a place on the fridge to level
+  up the kids' virtues).
+
+  Everyone has a stained glass window with six panes. A grown-up who sees
+  something good gives a point, with a few words on what happened, and the
+  next piece of glass lights up while the kid watches. Or it waits for them
+  as a surprise. Points add up to six levels in each virtue.
+
+  RULES BUILT IN:
+  - Only a grown-up, with their own PIN, can give a point, and never to
+    themselves. One moment can light more than one virtue.
+  - Points never drop. "Fix a mistake" is only for a wrong tap.
+  - No totals, no order and nobody compared. The front shows each person's
+    last pane, with no numbers. Levels and reasons show to that person and
+    the grown-ups, or to everyone if that person says so.
+  - No money or prizes. It never touches the Family bank.
+  - All of it stays on this screen ('family-virtues'), never on the website
+    and not in Copy backup.
+
+  SOURCES (read 28 December 2026, except Aristotle, the Bible and Confucius,
+  which come from Missions and marks):
+  - The six core virtues: Philosophy Now 156 on Dahlsgaard, Peterson and
+    Seligman (2005). Persistence sits under courage in the later list of
+    character strengths (PMC4404979).
+  - Praise: Dweck (2007) in Educational Leadership, on Mueller and Dweck
+    (1998). Rewards: Deci, Koestner and Ryan (2001).
+  - Emblems: Ripa's elephant, quoted by Andrea Vitali; the ostrich, from
+    Una Roman D'Elia's "Raphael's Ostrich" (publisher's page); Aesop's
+    morals in Joseph Jacobs's words.
+
+  Taps only, ES5 for the 2016 fridge. The only typing is one optional box.
+  Blocks: HELPERS, THE ROOM, THE FRONT, ONE PERSON'S WINDOW, ONE VIRTUE,
+  GIVE A POINT, THE MOMENT IT LANDS, SETTINGS, SOUND, TAPS, TYPING PREVIEW,
+  TAP SCROLL.
+  To remove: delete this page and virtues-data.js, and the VIRTUES lines in
+  index.html.
+-->
+<style>
+[hidden]{display:none!important}
+*{-webkit-box-sizing:border-box;box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{background-color:#241a33}
+body{background:#1b1428;background:-webkit-linear-gradient(180deg,#1b1428 0%,#2b1f3d 55%,#43293f 100%);background:linear-gradient(180deg,#1b1428 0%,#2b1f3d 55%,#43293f 100%);color:#ffffff;font-family:"SamsungOne","Samsung Sans",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:22px;font-weight:600;min-height:100vh}
+button,a,input{font-family:inherit;color:inherit}button,a{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:1000px;margin:0 auto;padding:16px 16px 40px}
+#top{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:12px}
+#top h1{margin:0 0 0 14px;font-size:36px;font-weight:900;-webkit-flex:1;flex:1;line-height:1.1}
+.hb{display:inline-block;display:-webkit-inline-flex;display:inline-flex;-webkit-align-items:center;align-items:center;background:#ffffff;border:0;color:#2b1f3d;border-radius:16px;min-height:60px;padding:14px 20px;font-weight:900;font-size:22px;text-decoration:none;margin-right:8px}
+.card{background:#fffaf2;color:#2a2233;border-radius:28px;box-shadow:0 10px 28px rgba(0,0,0,.35);padding:18px 22px;margin:0 0 16px}
+.card h2{margin:0 0 8px;font-size:30px;font-weight:900;color:#3a2350}.card h3{margin:16px 0 4px;font-size:24px;font-weight:900;color:#3a2350}
+.card p{margin:6px 0;line-height:1.38}.card li{margin:6px 0;line-height:1.35}.card ul{margin:6px 0;padding-left:1.3em}
+.hint{font-size:18px;color:#5f5668;line-height:1.35}.src{font-size:16px;color:#5f5668}
+.btn{display:inline-block;border:3px solid #ddcfe6;border-radius:18px;min-height:64px;padding:10px 20px;margin:6px 8px 6px 0;font-size:24px;font-weight:900;line-height:1.2;background:#f6effa;color:#3a2350;text-align:center;text-decoration:none}
+.btn:active,.big:active,.win:active,.pn:active,.vp:active{-webkit-transform:scale(.97);transform:scale(.97)}
+.btn.sel{background:#3a2350;border-color:#3a2350;color:#ffe9a8}
+.btn.warn{background:#fff3e0;border-color:#ef6c00;color:#a33c00}
+.btn.who{color:#ffffff;border-color:#ffffff;box-shadow:0 0 0 3px #ddcfe6;min-width:150px;margin:8px 14px 8px 4px}.btn.who.sel{box-shadow:0 0 0 7px #ffb300}
+a.btn{display:-webkit-inline-flex;display:inline-flex;-webkit-align-items:center;align-items:center}.btn[disabled],.big[disabled]{opacity:.4}
+.big{display:block;width:100%;min-height:90px;margin:12px 0 0;border:0;border-radius:24px;background:#ffd23f;color:#3a2350;font-size:32px;font-weight:900;line-height:1.2;padding:10px 20px;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.big.two{background:#e9dcf3;font-size:26px;min-height:76px}
+.big small{display:block;font-size:.62em;font-weight:800;margin-top:2px}
+.pill{display:inline-block;padding:2px 20px;border-radius:999px;border:3px solid rgba(255,255,255,.9);color:#ffffff;font-size:26px;font-weight:900}
+.srow{margin:12px 0}.srow .lbl{display:block;font-weight:900;margin-bottom:2px}
+.pane{display:block;width:100%;height:auto}
+/* ===== THE ROOM: a stone wall with windows, and their light on the floor ===== */
+.room{position:relative;overflow:hidden;border-radius:34px;margin:0 0 16px;box-shadow:0 10px 28px rgba(0,0,0,.45);background:#4d4153;background:-webkit-linear-gradient(180deg,#3a3044 0%,#5c4d60 70%,#6b5a66 100%);background:linear-gradient(180deg,#3a3044 0%,#5c4d60 70%,#6b5a66 100%)}
+.stone{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.wins{position:relative;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-justify-content:center;justify-content:center;padding:20px 12px 4px}
+.win,.pn{display:block;width:31.3%;margin:4px 1% 12px;padding:8px 8px 12px;border:0;background:transparent;color:#ffffff;text-align:center;border-radius:28px}
+.win .t,.pn .t{display:block;font-size:24px;font-weight:900;line-height:1.2;margin-top:10px;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.win .c,.pn .c{display:block;font-size:19px;font-weight:800;color:#ffe9a8;line-height:1.25;margin-top:2px;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.win .pill{margin-top:12px}.win.me{background:rgba(255,255,255,.1)}
+.win.new .pane,.pn.new .pane{-webkit-filter:drop-shadow(0 0 14px #ffd23f);filter:drop-shadow(0 0 14px #ffd23f)}
+.head{position:relative;text-align:center;padding:20px 20px 0}.head p{margin:8px 0 0;line-height:1.35;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.floor{position:relative;display:block;width:100%;height:auto}
+.wise{position:relative;text-align:center;padding:4px 24px 16px;font-size:20px;line-height:1.35;text-shadow:0 2px 6px rgba(0,0,0,.6)}.wise b{display:block;font-size:22px}.wise span{opacity:.85}
+/* one virtue, big */
+.one{position:relative;text-align:center;padding:18px 18px 22px}.one .pane{width:52%;max-width:460px;margin:0 auto}
+.one h2{margin:14px 0 2px;font-size:40px;font-weight:900;line-height:1.15;text-shadow:0 2px 8px rgba(0,0,0,.6)}.one .c{font-size:24px;font-weight:800;color:#ffe9a8;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.lad{display:-webkit-flex;display:flex;margin:14px -3px 0}.lad div{-webkit-flex:1 1 0;flex:1 1 0;min-width:0;margin:0 3px;text-align:center;font-size:16px;font-weight:900;color:rgba(255,255,255,.75)}
+.lad i{display:block;width:44px;height:44px;margin:0 auto 4px;border-radius:50%;border:3px solid rgba(255,255,255,.35);background:#2b2338}
+.lad .on{color:#ffffff}.lad .on i{border-color:#fff3c4;background:#ffb300;background:-webkit-radial-gradient(circle,#ffffff 0%,#ffe082 35%,#ff9800 100%);background:radial-gradient(circle,#ffffff 0%,#ffe082 35%,#ff9800 100%);box-shadow:0 0 18px #ffb300}
+.old{border-left:6px solid #ffb300;margin:14px 0 4px;padding:4px 0 4px 16px;font-size:24px;font-weight:800;line-height:1.35}.old span{display:block;font-size:18px;font-weight:700;color:#5f5668}
+.got{border-top:2px solid #eee2f2;padding:12px 0;line-height:1.35}.got b{font-size:1.05em}.got .tg{display:inline-block;padding:1px 14px;margin:2px 6px 2px 0;border-radius:999px;color:#ffffff;font-size:.82em;font-weight:900}
+/* giving a point */
+.vps{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:6px -5px}
+.vp{position:relative;width:31.3%;width:calc(33.33% - 10px);margin:5px;border:5px solid transparent;border-radius:24px;background:#3a3044;color:#ffffff;padding:10px 4px 12px;font-size:22px;font-weight:900;line-height:1.15}
+.vp .pane{width:58%;margin:0 auto 6px}.vp small{display:block;font-size:.78em;font-weight:700;color:#ffe9a8;margin-top:2px}
+.vp.sel{border-color:#ffb300;background:#5b2b5e}.vp.sel:after{content:"\2713";position:absolute;right:8px;top:8px;width:40px;height:40px;line-height:40px;border-radius:50%;background:#ffb300;color:#3a2350;font-size:26px;font-weight:900}
+.inp{display:block;width:100%;border:3px solid #ddcfe6;border-radius:18px;padding:14px 18px;font-size:26px;font-weight:800;color:#2a2233;background:#ffffff;margin:8px 0}
+.half{display:-webkit-flex;display:flex;margin:0 -6px}.half .btn{-webkit-flex:1 1 0;flex:1 1 0;margin:6px}.half .btn small{display:block;font-size:.72em;font-weight:700;margin-top:4px}
+/* the moment it lands */
+#win{position:fixed;left:0;top:0;right:0;bottom:0;z-index:70;overflow-x:hidden;overflow-y:auto;background:#120d1c;background:-webkit-radial-gradient(50% 36%,circle,#6b3a5e 0%,#2b1b3d 45%,#0f0a18 100%);background:radial-gradient(circle at 50% 36%,#6b3a5e 0%,#2b1b3d 45%,#0f0a18 100%);text-align:center;padding:30px 16px 40px}
+#win .in{position:relative;max-width:940px;margin:0 auto}#win h2,#win .why,#win .big{position:relative}#win h2{font-size:48px;margin:6px 0 18px;line-height:1.15}
+#win .ps{position:relative;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-justify-content:center;justify-content:center}
+#win .p1{width:62%;max-width:480px;margin:0 2% 16px}#win .ps.many .p1{width:42%;max-width:400px}#win .ps.lots .p1{width:29%}
+#win .p1 b{display:block;font-size:32px;font-weight:900;margin-top:14px}#win .p1 span{display:block;font-size:24px;font-weight:800;color:#ffe9a8;line-height:1.3}
+#win .up{display:inline-block!important;margin-top:8px;padding:4px 20px;border-radius:999px;background:#ffd23f;color:#3a2350!important;font-weight:900!important}
+#win .why{display:inline-block;max-width:92%;margin:10px 0 6px;padding:14px 26px;border-radius:24px;background:#fffaf2;color:#2a2233;font-size:30px;font-weight:900;line-height:1.3;word-wrap:break-word;overflow-wrap:break-word}#win .why small{display:block;font-size:.62em;font-weight:800;color:#5f5668}
+#win .big{max-width:680px;margin:18px auto 0}
+.beams{position:absolute;left:50%;top:30%;width:1px;height:1px;pointer-events:none}.beams svg{position:absolute;left:-600px;top:-600px;width:1200px;height:1200px;opacity:.5}
+#toast{position:fixed;left:50%;bottom:30px;z-index:80;width:640px;max-width:92%;background:#ffffff;color:#3a2350;border-radius:22px;padding:14px 20px;font-size:22px;font-weight:800;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.45);-webkit-transform:translateX(-50%);transform:translateX(-50%)}
+#toast .btn{margin:6px 0 0 12px;min-height:54px;font-size:20px}
+/* movement: opacity and transform only, and only a few things at once */
+.mv #win .gnew{-webkit-animation:lightup 2.2s ease-out both;animation:lightup 2.2s ease-out both}
+.mv #win .beams svg{-webkit-animation:turn 60s linear infinite;animation:turn 60s linear infinite}
+.mv #win .up{-webkit-animation:pop .7s ease-out 1.5s both;animation:pop .7s ease-out 1.5s both}
+.mv .win.new .pane{-webkit-animation:breathe 2.4s ease-in-out infinite;animation:breathe 2.4s ease-in-out infinite}
+@-webkit-keyframes lightup{0%,25%{opacity:0}35%{opacity:1}45%{opacity:.25}60%{opacity:1}70%{opacity:.6}100%{opacity:1}}@keyframes lightup{0%,25%{opacity:0}35%{opacity:1}45%{opacity:.25}60%{opacity:1}70%{opacity:.6}100%{opacity:1}}
+@-webkit-keyframes turn{to{-webkit-transform:rotate(360deg)}}@keyframes turn{to{transform:rotate(360deg)}}
+@-webkit-keyframes pop{0%{opacity:0;-webkit-transform:scale(.4)}70%{opacity:1;-webkit-transform:scale(1.12)}100%{opacity:1;-webkit-transform:scale(1)}}@keyframes pop{0%{opacity:0;transform:scale(.4)}70%{opacity:1;transform:scale(1.12)}100%{opacity:1;transform:scale(1)}}
+@-webkit-keyframes breathe{0%,100%{opacity:.75}50%{opacity:1}}@keyframes breathe{0%,100%{opacity:.75}50%{opacity:1}}
+.burst{position:absolute;left:50%;top:32%;width:0;height:0;z-index:5;pointer-events:none}
+.burst i{position:absolute;left:-9px;top:-9px;width:18px;height:18px;opacity:1;-webkit-transition:-webkit-transform 1.3s ease-out,opacity 1.3s ease-in;transition:transform 1.3s ease-out,opacity 1.3s ease-in}
+/* ===== THE FRIDGE (1080 x 1920) ===== */
+html.fit body{font-size:28px}html.fit #top h1{font-size:50px}html.fit .hb{font-size:28px;min-height:76px}
+html.fit .card{padding:24px 28px}html.fit .card h2{font-size:42px}html.fit .card h3{font-size:32px}html.fit .hint{font-size:24px}html.fit .src{font-size:21px}
+html.fit .btn{font-size:30px;min-height:84px}html.fit .big{min-height:116px;font-size:42px}html.fit .big.two{font-size:34px;min-height:96px}
+html.fit .pill{font-size:34px;padding:4px 28px}html.fit .win .t,html.fit .pn .t{font-size:32px}html.fit .win .c,html.fit .pn .c{font-size:25px}
+html.fit .wins{padding-top:30px}html.fit .wise{font-size:25px}html.fit .wise b{font-size:29px}
+html.fit .one h2{font-size:56px}html.fit .one .c{font-size:32px}html.fit .lad div{font-size:23px}html.fit .lad i{width:64px;height:64px}
+html.fit .old{font-size:31px}html.fit .old span{font-size:23px}html.fit .vp{font-size:29px}
+html.fit .inp{font-size:34px;padding:20px 24px}
+html.fit #win{padding-top:70px}html.fit #win h2{font-size:68px}html.fit #win .p1 b{font-size:44px}html.fit #win .p1 span{font-size:32px}html.fit #win .why{font-size:40px}html.fit #toast{font-size:28px}html.fit #toast .btn{font-size:26px}
+/* a phone or narrow screen: the shared Fit screen button would sit on top of the settings button */
+@media (max-width:900px){#fsfitb{display:none!important}}
+@media (max-width:620px){#top h1{font-size:26px}.win,.pn{padding:4px 2px 10px}.win .t,.pn .t{font-size:18px}.win .c,.pn .c{font-size:15px}.vp{font-size:16px}.lad div{font-size:11px}.lad i{width:32px;height:32px}.one .pane{width:66%}#win h2{font-size:32px}#win .why{font-size:22px}#win .p1 b{font-size:22px}#win .p1 span{font-size:17px}.half{display:block}.half .btn{display:block;width:96%}.pill{font-size:20px;padding:2px 14px}}
+/* a wide TV or computer */
+@media (min-width:1200px) and (min-aspect-ratio:13/10){.wrap{max-width:1400px}.pn{width:15%;margin:4px .6% 12px}.win{width:22%}.one .pane{max-width:320px}.vp{width:calc(16.66% - 10px)}#win .p1{max-width:300px}#win .ps.many .p1{max-width:270px}}
+/* ===== TYPING PREVIEW (a big copy of what you type, pinned to the top, above the on-screen keyboard) ===== */
+#tp{position:fixed;top:0;left:0;right:0;z-index:90;background:#2b1f3d;color:#ffffff;padding:12px 16px 14px;box-shadow:0 6px 18px rgba(0,0,0,.4);border-bottom:4px solid #ffb300}
+#tp .tph{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:8px}
+#tpl{-webkit-flex:1;flex:1;font-size:18px;font-weight:800;color:#ffe9a8;text-transform:uppercase;letter-spacing:.04em}
+#tpdone{background:#ffb300;color:#141b4d;border:0;border-radius:10px;font-size:20px;font-weight:800;padding:8px 22px;min-height:48px}
+#tpt{position:relative;background:#ffffff;color:#1f2a3a;border-radius:12px;padding:10px 14px;font-size:30px;line-height:1.3;min-height:56px;max-height:300px;overflow:hidden;white-space:pre-wrap;word-wrap:break-word}
+#tpt i{display:inline-block;width:3px;height:1.1em;vertical-align:-.15em;background:#ff5a36;margin-left:2px}
+#tpt.empty{color:#8a94a3}
+html.fit #tpt{font-size:40px}html.fit #tpl,html.fit #tpdone{font-size:26px}
+/* ===== TAP SCROLL: arrow buttons for a page taller than the screen (the fridge doesn't pass on swipes). Remove with its script block. ===== */
+#tspage{position:fixed;right:.4em;bottom:.6em;z-index:15;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
+#tspage button{width:2.9em;height:2.9em;margin-top:.35em;border-radius:50%;background:#233142;background:rgba(35,49,66,.82);color:#ffffff;font-size:1.15em;border:2px solid #ffffff;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#tspage button[disabled]{opacity:.3}
+</style>
+</head>
+<body>
+<!-- ===== TYPING PREVIEW (shows what you type, above the keyboard) ===== -->
+<div id="tp" hidden aria-hidden="true"><div class="tph"><span id="tpl"></span><button type="button" id="tpdone">Done</button></div><div id="tpt"></div></div>
+<div class="wrap">
+  <div id="top"><a class="hb" href="./">Home</a><button type="button" class="hb" id="back" hidden>Everyone</button><h1 id="ttl">Our virtues</h1></div>
+  <div id="main"></div>
+</div>
+<div id="win" hidden role="dialog" aria-modal="true"></div>
+<div id="toast" hidden></div>
+<script src="family.js?v=8"></script>
+<script src="hub.js?v=2"></script>
+<script>window.EventIdeas=["Take Ted for a walk","Throw the ball for Ted"];</script>
+<script src="event.js?v=2"></script>
+<script src="fit.js?v=3"></script>
+<script src="virtues-data.js?v=1"></script>
+<script>
+(function(){
+'use strict';
+var IDLE_MIN=10;
+/* =====================================================================
+   HELPERS
+   ===================================================================== */
+function $(id){return document.getElementById(id)}
+function on(el,ev,fn){if(el)el.addEventListener(ev,fn,false)}
+function up(el,attr,stop){while(el&&el!==stop&&el.nodeType===1){if(el.getAttribute(attr)!==null)return el;el=el.parentNode}return null}
+function now(){return new Date().getTime()}
+function trim(s){return String(s||'').replace(/\s+/g,' ').replace(/^ | $/g,'')}
+var G=window.Virtues;
+if(!G){$('main').innerHTML='<div class="card"><h2>The windows didn&#8217;t load</h2><p>Check the internet, then tap Home and try again.</p></div>';return}
+var esc=G.esc,LIST=G.LIST;
+function fit(){
+  var w=window.innerWidth,h=window.innerHeight,f=h>w*1.2&&w>=700,z=f?Math.max(0.8,Math.min(2.4,w/1080)):1;
+  document.documentElement.className=(f?'fit':'')+(G.sets().move?' mv':'');document.body.style.zoom=f?String(z):'';
+}
+fit();on(window,'resize',fit);
+var MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function said(s){var a,d;if(!s)return '';if(s===today())return 'Today';a=String(s).split('-');d=new Date(+a[0],a[1]-1,+a[2]);return isNaN(d.getTime())?'':d.getDate()+' '+MN[d.getMonth()]+(d.getFullYear()===new Date().getFullYear()?'':' '+d.getFullYear())}
+function pts(n){return n+(n===1?' point':' points')}
+function join(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1]}
+function person(id){var f=G.family(),i;for(i=0;i<f.length;i++)if(f[i].id===id)return f[i];return null}
+function pill(p){return '<span class="pill" style="background:'+esc(p.color)+'">'+esc(p.name)+'</span>'}
+/* nobody has touched the screen for a while: go back to Home */
+var lastT=now();
+(function(){var ev=['touchstart','mousedown','keydown'],i;for(i=0;i<ev.length;i++)document.addEventListener(ev[i],function(){lastT=now()},true)})();
+setInterval(function(){if(now()-lastT>=IDLE_MIN*60000)location.href='./'},15000);
+
+/* =====================================================================
+   THE ROOM: stone wall, and coloured light on the floor. The more a pane
+   is lit, the more of its colour falls on the floor.
+   ===================================================================== */
+function stone(){
+  var h='<svg class="stone" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g stroke="#1b1428" stroke-opacity=".3" stroke-width=".35">',y,x,r=0;
+  for(y=0;y<100;y+=6.25){h+='<path d="M0 '+y+'H100"/>';for(x=(r%2?0:8);x<100;x+=16)h+='<path d="M'+x+' '+y+'v6.25"/>';r++}
+  return h+'</g></svg>';
+}
+function catShape(x,y,s,f){
+  return '<g transform="translate('+x+' '+y+') scale('+(f?-s:s)+' '+s+')"><path d="M-9 0c-3-14 0-22 5-26-3-3-4-7-3-14l5 5h5l5-5c1 6 0 11-3 14 6 5 8 14 5 26z"/><path d="M9-3c9 1 12-5 9-12" fill="none" stroke="#171021" stroke-width="3.6" stroke-linecap="round"/></g>';
+}
+function floor(cols){   /* cols: [[colour, how bright 0 to 1], ...] */
+  var h='<svg class="floor" viewBox="0 0 1000 190" aria-hidden="true"><defs>',i,n=cols.length||1,x;
+  for(i=0;i<cols.length;i++)h+='<radialGradient id="fl'+i+'"><stop offset="0" stop-color="'+cols[i][0]+'" stop-opacity=".95"/><stop offset="1" stop-color="'+cols[i][0]+'" stop-opacity="0"/></radialGradient>';
+  h+='</defs><path d="M0 26H1000V190H0z" fill="#33283d"/><path d="M0 26H1000M0 66H1000M0 122H1000M160 26L60 190M330 26L280 190M500 26V190M670 26L720 190M840 26L940 190" stroke="#1b1428" stroke-opacity=".4" stroke-width="3" fill="none"/>';
+  for(i=0;i<cols.length;i++){x=1000*(i+.5)/n;if(cols[i][1]>0)h+='<ellipse cx="'+Math.round(x)+'" cy="104" rx="'+Math.round(620/n+50)+'" ry="74" fill="url(#fl'+i+')" opacity="'+(Math.round((.3+.7*Math.min(1,cols[i][1]))*100)/100)+'"/>'}
+  h+='<g fill="#171021"><g transform="translate(200 170)"><path d="M-30 4c-6-20 0-36 10-42 0-6 2-10 6-14l-2-14 9 6c5-3 11-3 15-1l9-7 1 12 12 0c3 3 1 7-3 8l-9 4c1 6 6 9 8 16l4 32z"/><path d="M-26-8c-18-2-26-16-18-28 4 4 7 3 8-2 5 6 12 8 16 16z"/></g>'+catShape(690,176,1.25)+catShape(752,168,1.05,1)+catShape(812,172,1.35)+'</g>';
+  return h+'</svg>';
+}
+function glassCol(k){for(var i=0;i<LIST.length;i++)if(LIST[i].k===k)return ['#ff7043','#5b9bff','#5fd38a','#b388ff','#ff7eb6','#ffb74d'][i];return '#ffffff'}
+function wise(){var d=new Date(),n=Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()/864e5),v=LIST[((n%6)+6)%6];return '<div class="wise"><b>&#8220;'+v.q+'&#8221;</b><span>'+v.b+'</span></div>'}
+
+/* =====================================================================
+   THE FRONT: one pane for each person, the last one that was lit. No
+   numbers here, so nobody is lined up against anybody.
+   ===================================================================== */
+var V={v:'front',id:'',k:'',arm:0},F=null;
+function frontPage(){
+  var ps=G.people(),o=G.data(),me=G.who(),h='',i,p,r,a,k,cols=[],nw;
+  $('ttl').innerHTML='Our virtues';$('back').hidden=true;
+  if(!ps.length){$('main').innerHTML='<div class="card"><h2>Nobody has a window yet</h2><p>'+(G.family().length?'Everyone is switched off in Settings below.':'Open Home once, so this page knows the family, then come back.')+'</p></div>'+settings();return}
+  for(i=0;i<ps.length;i++){p=ps[i];r=G.rec(o,p.id);nw=G.unseen(r)>-1;
+    a=null;for(k=r.log.length-1;k>=0&&!a;k--)if(r.log[k].seen)a=r.log[k];
+    k=a?a.v[0]:LIST[(i*2)%6].k;
+    var n=a?G.lit(G.points(r,k,nw?G.unseen(r):undefined)):0;cols.push([glassCol(k),n/G.PIECES]);
+    h+='<button type="button" class="win'+(me&&me.id===p.id?' me':'')+(nw?' new':'')+'" data-open="'+esc(p.id)+'">'+G.pane(k,n)+pill(p)
+      +'<span class="t">'+(nw?'New light!':a?G.virtue(k).n:'Ready to light')+'</span><span class="c">'+(nw?'Waiting for '+esc(p.name):a?'Last pane lit':'Tap to look')+'</span></button>';
+  }
+  h='<div class="room">'+stone()+'<div class="wins">'+h+'</div>'+floor(cols)+'</div>'
+    +'<div class="room" style="padding-top:14px">'+wise()+'</div>'
+    +'<button type="button" class="big" data-a="give">Give a point<small>For grown-ups, when you see something good</small></button>'
+    +'<div class="card" style="margin-top:16px"><h2>How it works</h2><p>There are six virtues, and everyone has a window with a pane for each. When Dad or Mum sees one in action, they give a point and a piece of glass lights up.</p><p>Points add up to levels: <b>'+G.LEVELS.join(', ')+'</b>. Your light never goes out, and it&#8217;s never a race. You&#8217;re only growing from where you were.</p></div>'
+    +settings()+about();
+  $('main').innerHTML=h;
+}
+
+/* =====================================================================
+   ONE PERSON'S WINDOW: all six panes
+   ===================================================================== */
+function lvText(n){var l=G.level(n),x=G.toNext(n);
+  if(!n)return 'Not lit yet';
+  return G.LEVELS[l-1]+(x?', '+x+' to '+G.LEVELS[l]:'')}
+function tags(a){var h='',i,v;for(i=0;i<a.v.length;i++){v=G.virtue(a.v[i]);h+='<span class="tg" style="background:'+v.c+'">'+v.n+(a.p>1?' +'+a.p:'')+'</span>'}return h}
+function gotRow(a,i,grown){var b=person(a.by);
+  return '<div class="got">'+tags(a)+'<br>'+(a.w?'<b>'+esc(a.w)+'</b><br>':'')+'<span class="hint">'+said(a.d)+(b?', from '+esc(b.name):'')+(a.seen?'':'. Not seen yet')+'</span>'
+    +(grown&&V.fix?'<br><button type="button" class="btn'+(V.arm===a.id?' warn':'')+'" data-back="'+a.id+'">'+(V.arm===a.id?'Tap again to take it out':'Take this one out')+'</button>':'')+'</div>'}
+function gotCard(r,k,grown){
+  var h='',i,n=0,max=V.all?999:6,t=0;
+  for(i=r.log.length-1;i>=0;i--){if(k&&r.log[i].v.indexOf(k)<0)continue;t++;if(n<max){n++;h+=gotRow(r.log[i],i,grown)}}
+  return '<div class="card"><h2>What the points were for</h2>'+(h||'<p>Nothing here yet.</p>')+(t>n?'<button type="button" class="btn" data-a="all">Show all '+t+'</button>':'')
+    +(grown&&t?(V.fix?'<p class="hint">Points are for good moments only, so don&#8217;t take one away for a bad day. This is for a wrong tap.</p>':'')+'<button type="button" class="btn" data-a="fix">'+(V.fix?'Done fixing':'Fix a mistake')+'</button>':'')+'</div>';
+}
+function personPage(){
+  var p=person(V.id),o=G.data(),me=G.who(),r,h='',i,v,n,cols=[],read,mine,grown,nw;
+  if(!p){go('');return}
+  r=G.rec(o,p.id);mine=!!(me&&me.id===p.id);grown=!!(me&&me.grown&&!mine);read=G.canRead(p.id,r);nw=G.unseen(r);
+  if(mine&&nw>-1){showAward(p,r,nw,true);nw=G.unseen(r)}
+  $('ttl').innerHTML=esc(p.name)+'&#8217;s window';$('back').hidden=false;$('back').innerHTML='Everyone';
+  /* light that is still waiting stays a surprise until that person comes for it */
+  var upto=nw>-1&&!grown?nw:undefined;
+  for(i=0;i<LIST.length;i++){v=LIST[i];n=G.points(r,v.k,upto);cols.push([glassCol(v.k),G.lit(n)/G.PIECES]);
+    h+='<button type="button" class="pn" data-pane="'+v.k+'">'+G.pane(v.k,G.lit(n))+'<span class="t">'+v.n+'</span><span class="c">'+(read?lvText(n):v.sub)+'</span></button>'}
+  h='<div class="room">'+stone()+'<div class="head">'+pill(p)+(nw>-1&&!grown?'<p><b>There is new light waiting.</b></p>':'')+'</div><div class="wins">'+h+'</div>'+floor(cols)+'</div>';
+  if(!me)h+='<button type="button" class="big" data-a="signin">I&#8217;m '+esc(p.name)+'<small>'+(nw>-1?'Sign in with your PIN to light it up':read?'Sign in with your PIN':'Sign in with your PIN to see your levels')+'</small></button><br>';
+  if(grown)h+='<button type="button" class="big" data-a="give">Give '+esc(p.name)+' a point</button><br>';
+  if(read)h+=upto===undefined?gotCard(r,'',grown):gotCard({log:r.log.slice(0,upto)},'',false);
+  if(mine)h+='<div class="card"><h2>Who can see your levels?</h2><p class="hint">Everyone can see your glass. This is about your levels and what your points were for.</p><div class="half"><button type="button" class="btn'+(r.see==='me'?' sel':'')+'" data-see="me">'+(p.name==='Dad'||p.name==='Mum'?'Only grown-ups':'Me, Dad and Mum')+'</button><button type="button" class="btn'+(r.see==='all'?' sel':'')+'" data-see="all">Everyone</button></div></div>';
+  $('main').innerHTML=h;
+}
+
+/* =====================================================================
+   ONE VIRTUE: the pane up close, what it means and how to grow it
+   ===================================================================== */
+function virtuePage(){
+  var p=person(V.id),v=G.virtue(V.k),o=G.data(),me=G.who(),r,n,l,h='',i,read,mine,grown,nw;
+  if(!p||!v){go('');return}
+  r=G.rec(o,p.id);mine=!!(me&&me.id===p.id);grown=!!(me&&me.grown&&!mine);read=G.canRead(p.id,r);nw=G.unseen(r);
+  n=G.points(r,v.k,nw>-1&&!grown?nw:undefined);l=G.level(n);
+  $('ttl').innerHTML=v.n;$('back').hidden=false;$('back').innerHTML=esc(p.name)+'&#8217;s window';
+  h='<div class="room">'+stone()+'<div class="one">'+G.pane(v.k,G.lit(n))+'<h2>'+v.n+'</h2><div class="c">'+v.sub+(read?'<br>'+(n?pts(n)+'. '+(G.toNext(n)?G.toNext(n)+' more to reach '+G.LEVELS[l]+'.':'Every piece is lit!'):'The first point lights the first piece.'):'')+'</div>';
+  if(read){h+='<div class="lad">';for(i=0;i<G.LEVELS.length;i++)h+='<div'+(i<l?' class="on"':'')+'><i></i>'+G.LEVELS[i]+'</div>';h+='</div>'}
+  h+='</div></div>';
+  if(grown)h+='<button type="button" class="big" data-a="give">Give '+esc(p.name)+' a point for this</button><br>';
+  h+='<div class="card"><h2>What it is</h2><p>'+v.what+'</p><div class="old">&#8220;'+v.q+'&#8221;<span>'+v.b+'</span></div><p class="hint">'+v.who+'</p><h3>Try this</h3><p>'+v.next+'</p>'
+    +(mine?'<a class="btn" href="goals.html#'+esc(p.id)+'">Make it a goal in Reach for the stars</a>':'')+'</div>';
+  if(read)h+=nw>-1&&!grown?gotCard({log:r.log.slice(0,nw)},v.k,false):gotCard(r,v.k,grown);
+  $('main').innerHTML=h;
+}
+
+/* =====================================================================
+   GIVE A POINT (grown-ups, with their own PIN). One page: who, which
+   virtues, what happened, how big. One moment can light several panes.
+   ===================================================================== */
+function givePage(){
+  var me=G.who(),f=G.family(),ps=G.people(),s=G.sets(),h='',i,j,v,b,ok,nm,ids=[];
+  $('ttl').innerHTML='Give a point';$('back').hidden=false;$('back').innerHTML='Everyone';
+  if(!me||!me.grown){
+    h='<div class="card"><h2>Who&#8217;s giving it?</h2><p class="hint">Only a grown-up can give a point. Tap your name, then your PIN.</p>';
+    for(i=0;i<f.length;i++)if(f[i].grown){j=1;h+='<button type="button" class="btn who" style="background:'+esc(f[i].color)+'" data-pin="'+esc(f[i].id)+'">'+esc(f[i].name)+'</button>'}
+    if(!j)h+='<p>Open Home once, so this page knows the family, then come back.</p>';
+    $('main').innerHTML=h+'</div>';return}
+  if(!F)F={id:V.id||'',v:V.k?[V.k]:[],p:1,w:''};
+  if(F.id===me.id)F.id='';
+  h='<div class="card"><h2>Who is it for?</h2>';
+  for(i=0;i<ps.length;i++)if(ps[i].id!==me.id){ids.push(ps[i].id);h+='<button type="button" class="btn who'+(F.id===ps[i].id?' sel':'')+'" style="background:'+esc(ps[i].color)+'" data-for="'+esc(ps[i].id)+'">'+esc(ps[i].name)+'</button>'}
+  if(ids.indexOf(F.id)<0)F.id='';
+  h+='</div><div class="card"><h2>What did you see?</h2><p class="hint">Tap one, or more if the moment took more than one.</p><div class="vps">';
+  for(i=0;i<LIST.length;i++){v=LIST[i];b=F.v.indexOf(v.k)>-1;h+='<button type="button" class="vp'+(b?' sel':'')+'" data-v="'+v.k+'">'+G.pane(v.k,b?G.PIECES:13)+v.n+'<small>'+v.sub+'</small></button>'}
+  h+='</div></div>';
+  if(F.v.length){
+    h+='<div class="card"><h2>What happened?</h2><p class="hint">You can skip this, but it&#8217;s the part they&#8217;ll remember. Say what they did.</p>';
+    for(i=0;i<F.v.length;i++){v=G.virtue(F.v[i]);for(j=0;j<v.ideas.length&&j<(F.v.length>2?3:F.v.length>1?4:6);j++)h+='<button type="button" class="btn'+(F.w===v.ideas[j]?' sel':'')+'" data-w="'+esc(v.ideas[j])+'">'+v.ideas[j]+'</button>'}
+    h+='<input class="inp" id="gw" type="text" maxlength="90" autocomplete="off" aria-label="What happened" placeholder="Or type your own" value="'+esc(F.w)+'">';
+    if(s.big>1){h+='<h3>How big was it?</h3>';b=['A good step','A big one','A mountain'];for(i=0;i<Math.min(3,s.big);i++)h+='<button type="button" class="btn'+(F.p===i+1?' sel':'')+'" data-p="'+(i+1)+'">'+b[i]+' (+'+(i+1)+')</button>'}
+    h+='</div>';
+  }
+  ok=F.id&&F.v.length;nm=F.id?esc(person(F.id).name):'them';
+  h+='<button type="button" class="big" data-a="now"'+(ok?'':' disabled')+'>'+(ok?'Show '+nm+' now':'Pick who it&#8217;s for and what you saw')+(ok?'<small>'+nm+' is here to see it light up</small>':'')+'</button>'
+    +(ok?'<button type="button" class="big two" data-a="later">Save it for '+nm+'<small>It lights up when '+nm+' next signs in and opens it</small></button>':'')
+    +'<p><button type="button" class="btn" data-a="cancel">Cancel</button></p>';
+  $('main').innerHTML=h;
+}
+function give(showNow){
+  var me=G.who(),o,r,a,p,ok;
+  if(!me||!me.grown){toast('You were signed out. Tap your name and PIN to carry on.');paint(1);return}
+  if(!F||!F.id||!F.v.length||F.id===me.id)return;
+  p=person(F.id);if(!p)return;
+  o=G.data();r=G.rec(o,F.id);
+  a={id:now(),v:F.v.slice(0),p:F.p,w:trim(F.w).slice(0,90),d:today(),by:me.id,seen:0};r.log.push(a);ok=G.keep(o);
+  if(!ok){toast('This screen couldn&#8217;t save that. It may be out of space.');return}
+  F=null;
+  if(showNow){showAward(p,r,r.log.length-1,false);go(p.id,'',1)}
+  else{go(p.id,'',1);toast('Saved. Home will tell '+esc(p.name)+' there&#8217;s new light waiting.',function(){takeOut(p.id,a.id)})}
+}
+function takeOut(id,aid){var o=G.data(),r=G.rec(o,id),i;for(i=0;i<r.log.length;i++)if(r.log[i].id===aid){r.log.splice(i,1);break}G.keep(o);paint()}
+
+/* =====================================================================
+   THE MOMENT IT LANDS: the new pieces flicker on, with what it was for.
+   Words praise what was done, not what the person is.
+   ===================================================================== */
+function beams(){var h='<div class="beams"><svg viewBox="-100 -100 200 200" aria-hidden="true">',i,a,b;for(i=0;i<12;i++){a=i*Math.PI/6;b=a+.16;h+='<path d="M0 0L'+Math.round(Math.cos(a)*100)+' '+Math.round(Math.sin(a)*100)+'L'+Math.round(Math.cos(b)*100)+' '+Math.round(Math.sin(b)*100)+'z" fill="#ffd23f" fill-opacity=".16"/>'}return h+'</svg></div>'}
+function showAward(p,r,at,mine){
+  var a=r.log[at],h='',i,v,b,n,adj=[],lup=0,o,q,left;if(!a)return;
+  for(i=0;i<a.v.length;i++){v=G.virtue(a.v[i]);b=G.points(r,v.k,at);n=b+a.p;adj.push(v.a);
+    h+='<div class="p1">'+G.pane(v.k,G.lit(n),{from:G.lit(b)})+'<b>'+v.n+' +'+a.p+'</b>';
+    if(G.level(n)>G.level(b)){lup++;h+='<span class="up">Level up: '+G.LEVELS[G.level(n)-1]+'!</span>'}
+    h+='<span>'+(G.toNext(n)?G.toNext(n)+' more to '+G.LEVELS[G.level(n)]:'Every piece is lit!')+'</span></div>'}
+  /* seen: write it back at once, so it never plays twice */
+  a.seen=1;o=G.data();q=G.rec(o,p.id);for(i=0;i<q.log.length;i++)if(q.log[i].id===a.id)q.log[i].seen=1;G.keep(o);
+  left=mine?G.unseen(r):-1;b=person(a.by);
+  $('win').innerHTML='<div class="in" id="wi">'+beams()+'<h2>'+(a.v.length===1&&G.virtue(a.v[0]).solo||'That was '+join(adj))+', '+esc(p.name)+'!</h2>'
+    +'<div class="ps'+(a.v.length>2?' many lots':a.v.length>1?' many':'')+'">'+h+'</div>'
+    +(a.w||b?'<div class="why">'+(a.w?esc(a.w):'')+(b?'<small>'+(a.w?'':'With love, ')+esc(b.name)+(a.w?' saw it, '+(a.d===today()?'today':said(a.d)):'')+'</small>':'')+'</div>':'')
+    +'<button type="button" class="big" data-win="'+(left>-1?'more':'x')+'">'+(left>-1?'There&#8217;s more!':'See '+(mine?'my':esc(p.name)+'&#8217;s')+' window')+'</button></div>';
+  $('win').hidden=false;$('win').scrollTop=0;
+  setTimeout(function(){burst($('wi'),lup?28:16)},700);if(lup)setTimeout(function(){burst($('wi'),22)},1600);
+  chime(0,3,.5);if(lup)chime(3,5,1.5);
+}
+on($('win'),'click',function(e){var b=up(e.target,'data-win',$('win'));if(!b)return;$('win').hidden=true;$('win').innerHTML='';paint(1)});
+
+/* =====================================================================
+   SETTINGS ('family-virtues-set' on this screen)
+     home   the card on Home               move   things that move
+     big    the biggest single award       pace   how fast levels climb
+     who    who has a window
+   The last three need a grown-up signed in.
+   ===================================================================== */
+function settings(){
+  var s=G.sets(),me=G.who(),f=G.family(),h,i,o,b='<button type="button" class="btn" data-a="sets">'+(V.sets?'Hide settings':'Settings')+'</button>';
+  if(!V.sets)return b;
+  function row(t,k,v,hint){var x='<div class="srow"><span class="lbl">'+t+'</span>',j;for(j=0;j<v.length;j++)x+='<button type="button" class="btn'+(s[k]===v[j][0]?' sel':'')+'" data-set="'+k+'" data-v="'+v[j][0]+'">'+v[j][1]+'</button>';return x+(hint?'<div class="hint">'+hint+'</div>':'')+'</div>'}
+  h=b+'<div class="card"><h2>Settings</h2>'+row('Show on Home','home',[[1,'On'],[0,'Off']],'Tells someone when new light is waiting, and gives grown-ups a quick way in.')+row('Moving light','move',[[1,'On'],[0,'Off']]);
+  if(me&&me.grown){
+    h+=row('Most points for one moment','big',[[1,'1'],[2,'2'],[3,'3']])
+      +row('How fast levels climb','pace',[['steady','Steady (21 points to Sunrise)'],['quick','Quick (12 points)']],'Best chosen at the start, because changing it later moves the levels people have already reached.');
+    h+='<div class="srow"><span class="lbl">Who has a window?</span>';for(i=0;i<f.length;i++){o=s.who[f[i].id]===undefined?!f[i].grown:!!s.who[f[i].id];h+='<button type="button" class="btn'+(o?' sel':'')+'" data-wst="'+esc(f[i].id)+'">'+esc(f[i].name)+'</button>'}h+='<div class="hint">Grown-ups can have one too, and get their points from the other grown-up. Switching someone off keeps their points.</div></div>'}
+  else h+='<p class="hint">A grown-up who is signed in can also choose who has a window, how fast levels climb and how big one award can be.</p>';
+  return h+'<p class="hint">Points are kept on this screen only. If this browser&#8217;s saved data is cleared, they go too.</p></div>';
+}
+function about(){
+  return V.about?'<div class="card"><h2>Where this comes from</h2><ul>'
+    +'<li><b>The virtues.</b> Courage, self-control, fairness and wisdom are the four cardinal virtues of ancient Greece, and the Church teaches them too. When three researchers compared eight old traditions, from Confucian to Christian, the same core virtues kept turning up: these four, and caring for others, among them. (Dahlsgaard, Peterson and Seligman, 2005) Perseverance is part of courage. It has its own pane because it&#8217;s so useful.</li>'
+    +'<li><b>Points for doing.</b> Aristotle said we get virtues the way we get skills: by practising them.</li>'
+    +'<li><b>Praise what was done.</b> Children praised for working hard took on harder puzzles and kept going. Children praised for being clever tended to pick the easy ones. (Mueller and Dweck, 1998) So each point says what happened.</li>'
+    +'<li><b>No prizes and no promises.</b> Rewards promised ahead of time can make children less keen to do a thing for its own sake. Surprise ones didn&#8217;t have that effect. (Deci, Koestner and Ryan, 2001) So points work best as a surprise, not a deal.</li></ul>'
+    +'<p class="src">Old words: Aristotle (translated by W. D. Ross), the King James Bible, Confucius (translated by James Legge) and Aesop (retold by Joseph Jacobs).</p></div>'
+    :'<button type="button" class="btn" data-a="about">Where this comes from</button>';
+}
+
+/* =====================================================================
+   SOUND: soft bells. Uses the one family volume.
+   ===================================================================== */
+var AC=null,NOTE=[392,494,587,784,988,1175,1568,1976];
+function chime(from,n,at){
+  var v=70,A=window.AudioContext||window.webkitAudioContext,i,s;try{s=localStorage.getItem('family-volume');if(s!==null&&s!==''&&!isNaN(+s))v=+s}catch(e){}
+  if(!v||!A)return;try{AC=AC||new A();if(AC.resume)AC.resume();for(i=0;i<n;i++)note(NOTE[(from+i)%NOTE.length],(at||0)+i*.16,v*v/10000)}catch(e){}
+}
+function note(f,at,v){var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+at+.02;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,.35*v),t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+1.4);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+1.5)}
+function burst(box,n){
+  if(!box||!G.sets().move)return;
+  var b=document.createElement('span'),i,x,a,d,C=['#ffd23f','#ff7043','#5b9bff','#5fd38a','#b388ff','#ff7eb6'];b.className='burst';
+  for(i=0;i<n;i++){x=document.createElement('i');x.style.background=C[i%C.length];b.appendChild(x)}
+  box.appendChild(b);void b.offsetWidth;
+  for(i=0;i<n;i++){a=i/n*6.283+Math.random()*.3;d=180+Math.random()*260;x=b.childNodes[i];x.style.webkitTransform=x.style.transform='translate('+Math.round(Math.cos(a)*d)+'px,'+Math.round(Math.sin(a)*d)+'px) rotate('+Math.round(Math.random()*300)+'deg) scale(.4)';x.style.opacity='0'}
+  setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b)},1500);
+}
+
+/* =====================================================================
+   TAPS AND MOVING ABOUT. The address keeps the place, so signing in comes
+   back to it: #p3 a window, #p3.courage a pane, #give or #give.p3.courage
+   ===================================================================== */
+var tt=null,undoFn=null;
+function toast(m,fn){var t=$('toast');undoFn=fn||null;t.innerHTML=m+(fn?'<button type="button" class="btn" id="tu">Undo</button>':'');t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},fn?9000:4200)}
+on($('toast'),'click',function(e){if(e.target&&e.target.id==='tu'&&undoFn){undoFn();undoFn=null}$('toast').hidden=true});
+function paint(top){if(V.v==='give')givePage();else if(V.v==='virtue')virtuePage();else if(V.v==='person')personPage();else frontPage();if(top)window.scrollTo(0,0)}
+function keepPlace(){var y=window.pageYOffset;paint();window.scrollTo(0,y)}
+function read(){
+  var a=location.hash.replace(/^#/,'').split('.');V.arm=0;V.all=0;V.fix=0;
+  if(a[0]==='give'){V.v='give';V.id=a[1]&&person(a[1])?a[1]:'';V.k=G.virtue(a[2])?a[2]:'';return}
+  F=null;V.id=a[0]&&person(a[0])?a[0]:'';V.k=V.id&&G.virtue(a[1])?a[1]:'';V.v=V.k?'virtue':V.id?'person':'front';
+}
+var skip=0;
+function go(id,k,quiet){var h='#'+(id||'')+(k?'.'+k:'');if(location.hash!==h&&(location.hash||h!=='#')){skip=1;location.hash=h}read();paint(1);if(!quiet)$('toast').hidden=true}
+on(window,'hashchange',function(){if(skip){skip=0;return}$('win').hidden=true;$('win').innerHTML='';read();paint(1)});
+var ACT={
+  signin:function(){if(window.FamBar&&FamBar.pin)FamBar.pin(V.id);else toast('Tap &#8220;Who&#8217;s playing?&#8221; at the top to sign in.')},
+  give:function(){F=null;go('give'+(V.id?'.'+V.id:'')+(V.k?'.'+V.k:''))},
+  now:function(){give(1)},later:function(){give(0)},cancel:function(){var id=F&&V.id;F=null;go(id||'')},
+  all:function(){V.all=1;keepPlace()},fix:function(){V.fix=!V.fix;V.arm=0;keepPlace()},about:function(){V.about=1;keepPlace()},sets:function(){V.sets=!V.sets;keepPlace()}
+};
+on($('back'),'click',function(){go(V.v==='virtue'?V.id:'')});
+on($('main'),'input',function(e){if(F&&e.target.id==='gw')F.w=e.target.value});
+on($('main'),'click',function(e){
+  var r=$('main'),b,k,s,o,w,i,id;
+  if(e.target.tagName==='INPUT')return;
+  if((b=up(e.target,'data-open',r))){go(b.getAttribute('data-open'));return}
+  if((b=up(e.target,'data-pane',r))){go(V.id,b.getAttribute('data-pane'));return}
+  if((b=up(e.target,'data-pin',r))){if(window.FamBar&&FamBar.pin)FamBar.pin(b.getAttribute('data-pin'));return}
+  if(F){
+    if((b=up(e.target,'data-for',r))){F.id=b.getAttribute('data-for');keepPlace();return}
+    if((b=up(e.target,'data-v',r))){k=b.getAttribute('data-v');i=F.v.indexOf(k);if(i>-1)F.v.splice(i,1);else F.v.push(k);keepPlace();return}
+    if((b=up(e.target,'data-w',r))){k=b.getAttribute('data-w');F.w=F.w===k?'':k;keepPlace();return}
+    if((b=up(e.target,'data-p',r))){F.p=+b.getAttribute('data-p');keepPlace();return}
+  }
+  if((b=up(e.target,'data-back',r))){w=G.who();if(!w||!w.grown){paint();return}i=+b.getAttribute('data-back');
+    if(V.arm!==i){V.arm=i;keepPlace();return}
+    V.arm=0;id=V.id;o=G.data();var R=G.rec(o,id),j,a=null;for(j=0;j<R.log.length;j++)if(R.log[j].id===i){a=R.log.splice(j,1)[0];break}G.keep(o);keepPlace();
+    if(a)toast('Taken out.',function(){var o2=G.data();G.rec(o2,id).log.splice(j,0,a);G.keep(o2);paint()});return}
+  if((b=up(e.target,'data-see',r))){w=G.who();if(!w||w.id!==V.id){paint();return}o=G.data();G.rec(o,V.id).see=b.getAttribute('data-see');G.keep(o);keepPlace();return}
+  if((b=up(e.target,'data-set',r))){s=G.sets();k=b.getAttribute('data-set');w=G.who();if((k==='big'||k==='pace')&&!(w&&w.grown))return;s[k]=k==='pace'?b.getAttribute('data-v'):+b.getAttribute('data-v');G.keepSets(s);fit();keepPlace();return}
+  if((b=up(e.target,'data-wst',r))){w=G.who();if(!w||!w.grown)return;s=G.sets();k=b.getAttribute('data-wst');s.who[k]=/ sel/.test(b.className)?0:1;G.keepSets(s);keepPlace();return}
+  if((b=up(e.target,'data-a',r))){k=b.getAttribute('data-a');if(!b.disabled&&ACT[k])ACT[k]();return}
+});
+read();paint();
+/* someone signed out by themselves (10 quiet minutes): stop showing their page as theirs */
+var lastWho=(G.who()||{}).id;setInterval(function(){var w=(G.who()||{}).id;if(w!==lastWho){lastWho=w;if($('win').hidden)paint()}},5000);
+})();
+</script>
+<script>
+/* =====================================================================
+   TYPING PREVIEW: when a text box is in use, a big copy of what you type
+   sits at the top of the screen, so the fridge keyboard can't hide it.
+   The same as the other pages'. Remove this block, its CSS and the #tp HTML.
+   ===================================================================== */
+(function(){
+  var el=null,timer=null,d=document;
+  function $(id){return d.getElementById(id)}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+  function wants(t){if(!t||!t.tagName)return false;var g=t.tagName,ty=(t.getAttribute('type')||'text').toLowerCase();if(g==='TEXTAREA')return true;return g==='INPUT'&&(ty==='text'||ty==='search'||ty==='')}
+  function draw(){
+    var box=$('tpt'),v,at,c=d.createElement('i');if(!el)return;v=el.value||'';
+    at=typeof el.selectionStart==='number'?el.selectionStart:v.length;if(at>v.length)at=v.length;
+    box.innerHTML='';
+    if(v){box.appendChild(d.createTextNode(v.slice(0,at)));box.appendChild(c);box.appendChild(d.createTextNode(v.slice(at)));box.className=''}
+    else{box.appendChild(c);box.appendChild(d.createTextNode(el.getAttribute('placeholder')||'Start typing'));box.className='empty'}
+  }
+  function show(t){el=t;$('tpl').innerHTML=esc(t.getAttribute('aria-label')||t.getAttribute('placeholder')||'Typing').replace(/&amp;#8217;/g,'&#8217;');draw();$('tp').hidden=false;
+    clearInterval(timer);timer=setInterval(function(){if(d.activeElement!==el)hide();else draw()},400)}
+  function hide(){clearInterval(timer);timer=null;el=null;$('tp').hidden=true}
+  function inn(e){var t=e.target;if(wants(t)&&el!==t)show(t)}
+  function out(e){if(e.target===el)setTimeout(function(){if(d.activeElement!==el)hide()},50)}
+  d.addEventListener('focus',inn,true);d.addEventListener('focusin',inn,false);
+  d.addEventListener('blur',out,true);d.addEventListener('focusout',out,false);
+  function typed(e){if(e.target===el)draw()}
+  d.addEventListener('input',typed,false);d.addEventListener('keyup',typed,false);
+  $('tp').addEventListener('mousedown',function(e){e.preventDefault()},false);
+  $('tp').addEventListener('click',function(){var t=el;hide();if(t&&t.blur)t.blur()},false);
+})();
+</script>
+<script>
+/* =====================================================================
+   TAP SCROLL: the fridge doesn't pass on swipes, so two round buttons at
+   the bottom right move the page when it is taller than the screen.
+   Remove this script block and the TAP SCROLL CSS block to take it away.
+   ===================================================================== */
+(function(){
+  'use strict';
+  var pb=null;
+  function top(){return window.pageYOffset||document.documentElement.scrollTop||document.body.scrollTop||0}
+  function check(){
+    var h=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight),v=window.innerHeight,t=top(),j;
+    if(!pb){pb=document.createElement('div');pb.id='tspage';pb.innerHTML='<button type="button" data-tp="-1" aria-label="Page up">&#9650;</button><button type="button" data-tp="1" aria-label="Page down">&#9660;</button>';document.body.appendChild(pb)}
+    pb.hidden=!(h>v+8);j=pb.getElementsByTagName('button');j[0].disabled=t<4;j[1].disabled=t+v>=h-4;
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target;while(b&&b.nodeType===1&&!b.getAttribute('data-tp'))b=b.parentNode;
+    if(!b||b.nodeType!==1)return;window.scrollBy(0,Math.round(window.innerHeight*0.7)*(+b.getAttribute('data-tp')));setTimeout(check,350);
+  },false);
+  window.addEventListener('resize',check,false);window.addEventListener('scroll',check,false);
+  setInterval(check,1500);setTimeout(check,300);
+})();
+</script>
+<script src="pad.js?v=2"></script>
+</body>
+</html>
