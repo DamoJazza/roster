@@ -9,5 +9,6 @@ if(get('clear')){localStorage.removeItem('family-virtues');localStorage.removeIt
 if(get('seed')){var V=['courage','control','fair','wisdom','kind','keep'],o={v:1,by:{}},n=0,i,j,G=0;for(k in P)if(P[k].name==='Dad')G=k;
   for(k in P){if(P[k].name==='Dad'||P[k].name==='Mum')continue;n++;o.by[k]={see:'me',log:[]};for(i=0;i<+get('seed')*n;i++)o.by[k].log.push({id:1000*n+i,v:i%5===4?[V[i%6],V[(i+2)%6]]:[V[(i*i+n)%6]],p:1+i%3,w:i%2?'Made-up test line':'',d:'2026-12-'+(10+i%18),by:G,seen:1})}
   localStorage.setItem('family-virtues',JSON.stringify(o))}
+if(get('new')){var O=JSON.parse(localStorage.getItem('family-virtues'));for(k in P)if(P[k].name===get('new'))O.by[k]={see:'me',log:[{id:7,v:['keep'],p:3,w:'Made-up test line',d:'2026-12-27',by:'p1',seen:0},{id:8,v:['fair','kind','control'],p:1,w:'',d:'2026-12-28',by:'p2',seen:0}]};localStorage.setItem('family-virtues',JSON.stringify(O))}
 location.replace(get('go')||'virtues.html');
 </script>

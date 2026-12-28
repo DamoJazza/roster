@@ -286,6 +286,6 @@ function card(){
   b.hidden=!h;
 }
 window.Virtues.card=card;
-function go(){if(!doc.getElementById('tiles'))return;card();setInterval(card,5000);window.addEventListener('storage',function(e){if(e&&(e.key===K||e.key===SK||e.key===WHOK))card()},false);window.addEventListener('pageshow',card,false)}
+function go(){if(!doc.getElementById('tiles'))return;card();setInterval(card,2000);window.addEventListener('storage',function(e){if(e&&(e.key===K||e.key===SK||e.key===WHOK))card()},false);window.addEventListener('pageshow',card,false)}
 if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',go,false);else go();
 })();
