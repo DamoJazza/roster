@@ -106,6 +106,7 @@ html.fit body{font-size:28px}
 html.fit #home{font-size:26px;padding:17px 26px;top:12px}
 html.fit #nav{padding:0 12px 18px}html.fit #nav button{min-height:104px;font-size:29px;max-width:none;border-radius:22px}html.fit #nav button.ar{-webkit-flex:0 0 128px;flex:0 0 128px;font-size:46px}
 html.fit #msg{bottom:150px}html.fit #shut{font-size:27px;min-height:70px;padding:10px 28px}
+@media (max-width:959px){#home{top:62px;left:8px;padding:8px 14px}}
 @media (max-width:560px){#home{top:58px;left:8px;font-size:14px;padding:6px 12px}#nav button{font-size:15px;padding:6px 3px;margin:0 3px}#nav button.ar{-webkit-flex:0 0 48px;flex:0 0 48px}}
 </style>
 </head>
@@ -139,7 +140,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.ch
 function now(){return new Date().getTime()}
 function s(k,d){var o=Fables.sets();return o[k]===undefined?d:o[k]}
 function set(k,v){var o=Fables.sets();o[k]=v;if(k==='move')delete o.slow;if(k==='flip')delete o.flipl;try{localStorage.setItem(Fables.KEY,JSON.stringify(o))}catch(e){}}
-function tall(){var w=window.innerWidth,h=window.innerHeight;return h>w*1.2&&w>=700}
+function tall(){var w=window.innerWidth,h=window.innerHeight;return h>w*1.2&&w>=960}
 var msgT=0;function tellUser(t){$('msg').innerHTML=t;$('msg').hidden=false;clearTimeout(msgT);msgT=setTimeout(function(){$('msg').hidden=true},6000)}
 if(!L.length||!window.FableBook){$('desk').innerHTML='<div class="bk"><p style="margin:120px 40px;color:#fbf3de;font-size:30px">The book didn&#8217;t load. Check the internet, then tap Home and try again.</p></div>';return}
 document.documentElement.className=tall()?'fit':'';
@@ -152,7 +153,7 @@ function canPlay(id){return !!(window.FableShow&&FableShow.hasPlay(id))}
    LAYING OUT PAGES: blocks of words and pictures are poured onto pages of
    the size this screen has, so nothing needs scrolling
    ===================================================================== */
-var bk=FableBook.mount($('desk'),{top:tall()?74:window.innerWidth<=560?66:44,pad:tall()?132:74,sound:true}),em=40,gauge=null,cache={};
+var bk=FableBook.mount($('desk'),{top:tall()?74:window.innerWidth<960?66:44,pad:tall()?132:74,sound:true}),em=40,gauge=null,cache={};
 function sizeUp(){
   document.documentElement.className=tall()?'fit':'';bk.layout();em=bk.w/22.5*[1,1,1.2,1.45][s('size',1)];
   bk.page.style.fontSize=em+'px';cache={};
