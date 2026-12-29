@@ -1,6 +1,0 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Weather probe (temporary)</title></head><body><pre id="o"></pre><script>
-var o=document.getElementById('o');function say(s){o.appendChild(document.createTextNode(s+'\n\n'))}
-function get(n,u){var x=new XMLHttpRequest();x.open('GET',u,true);x.timeout=15000;x.onload=function(){say(n+' OK '+x.status+' '+x.responseText.slice(0,6000))};x.onerror=function(){say(n+' BLOCKED or failed')};x.ontimeout=function(){say(n+' timed out')};x.send()}
-get('metservice','https://alerts.metservice.com/cap/rss');
-get('open-meteo','https://api.open-meteo.com/v1/forecast?latitude=-36.85&longitude=174.76&current=temperature_2m,apparent_temperature,relative_humidity_2m,is_day,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_gusts_10m&hourly=precipitation,weather_code,wind_gusts_10m,temperature_2m,apparent_temperature,precipitation_probability&daily=precipitation_sum,sunrise,sunset,uv_index_max,temperature_2m_max,temperature_2m_min&past_days=7&forecast_days=2&timezone=Pacific%2FAuckland');
-</script></body></html>
