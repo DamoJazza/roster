@@ -253,7 +253,11 @@ var LIST=[
  {n:54,day:'2026-12-29',kind:'better',t:'The old book of fables, read aloud',c:'#7a2318',i:BOOK,where:'Home, Aesop\u2019s fables, and We\u2019re eating',go:'fables.html',idea:'Dad',
   what:'All 147 fables are in now, in a worn old book whose pages flip up and over like a calendar. Real people read the stories aloud, at dinner or whenever you tap Read it to me.',
   how:['Tap the page to turn it. Tap the left edge to go back.','Tap Read it to me, and the words light up as they\u2019re read.','Look for the notes other readers left in the margins. They\u2019re all made up.','At dinner, the narrator tells each fable and the puppets keep time with the voice.'],
-  next:['Which margin note would you write?','Which fable should the puppets learn next?']}
+  next:['Which margin note would you write?','Which fable should the puppets learn next?']},
+ {n:55,day:'2026-12-29',kind:'better',t:'A much bigger quiz, for all ages',c:'#8e24aa',i:QUIZ,where:'Games, Topic trivia',go:'quiz.html?trivia',idea:'Dad',
+  what:'Topic trivia has grown from 197 built-in questions to 2,269, on 32 topics, from little kids to grandparents. Everyone gets questions at their own level, even in the same game.',
+  how:['Tap the names of who\u2019s playing. Each of you gets your own level, and Easier or Harder changes it.','Everyone picked by name grows their own wisdom age.','A question you got right won\u2019t come back until you\u2019ve run out of new ones at your level. Missed ones come back sooner, so you can crack them.','Daily 10 is a ladder now: it starts easy and ends hard, the same for everyone.','In Head to head and Buzzers, younger players get a head start.','Great Minds, Root of the day, Place names and School mode have grown too.'],
+  next:['Which topic should we add next?','Who can beat Dad on The good old days?']}
 ];var SK='family-news-seen',SET='family-news';
 /* who is signed in now (Who's here), or null; guests count as nobody */
 function who(){var o=null;try{o=JSON.parse(localStorage.getItem('family-who-now')||'null')}catch(e){}return o&&o.id&&!o.guest&&o.until>new Date().getTime()?o:null}
