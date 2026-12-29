@@ -1,0 +1,22 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Sound probe (temporary)</title>
+<p id="s">starting</p><div id="o"></div>
+<script>
+/* temporary: measures the pauses in the LibriVox recording so captions can follow the voice. Taken out again after use. */
+(async function(){
+ var q=new URLSearchParams(location.search),a=+(q.get('a')||1),b=+(q.get('b')||a),o=document.getElementById('o'),s=document.getElementById('s');
+ for(var t=a;t<=b;t++){
+  try{
+   var n=(t<10?'0':'')+t;s.textContent='track '+n;
+   var r=await fetch('https://archive.org/download/aesopforchildren_1308_librivox/theaesopforchildren_'+n+'_aesop_64kb.mp3'),buf=await r.arrayBuffer(),sz=buf.byteLength;
+   var c=new OfflineAudioContext(1,16000,16000),d=await c.decodeAudioData(buf),x=d.getChannelData(0),H=160,N=Math.floor(x.length/H),e=new Float32Array(N),i,j,v;
+   for(i=0;i<N;i++){v=0;for(j=0;j<H;j++)v+=x[i*H+j]*x[i*H+j];e[i]=Math.sqrt(v/H)}
+   var srt=Array.from(e).sort(function(p,q){return p-q}),fl=srt[Math.floor(N*.05)],hi=srt[Math.floor(N*.9)],th=Math.max(fl*2.2,hi*0.045);
+   /* pauses: runs under the threshold of 18 frames or more, blips of 3 frames forgiven */
+   var out=[],st=-1,bl=0;
+   for(i=0;i<=N;i++){if(i<N&&e[i]<th){if(st<0)st=i;bl=0}else if(st>=0){bl++;if(bl>3||i===N){var en=i-bl+1;if(en-st>=18)out.push(st.toString(36)+'.'+(en-st).toString(36));st=-1;bl=0}}}
+   var p=document.createElement('p');p.textContent='T'+n+' dur '+d.duration.toFixed(2)+' size '+sz+' fl '+fl.toFixed(5)+' hi '+hi.toFixed(4)+' P '+out.join(' ')+' END';o.appendChild(p);
+  }catch(err){var p2=document.createElement('p');p2.textContent='T'+t+' ERR '+err;o.appendChild(p2)}
+ }
+ s.textContent='all done';
+})();
+</script>
