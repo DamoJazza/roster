@@ -538,7 +538,7 @@ body.resting>#walkal{visibility:visible!important}
 #walkal .btn{margin:6px}
 #walkal .walon{display:block;width:100%;min-height:110px;font-size:44px;font-weight:900;background:#2e7d32;color:#ffffff;border-color:#2e7d32;border-radius:24px;margin:0 0 12px}
 #walkal .walsn,#walkal .walq{font-size:20px;background:#f3f5f8;color:#5b6673}
-#nextsec .btn.on,#sparksec .btn.on,#walkalsec .btn.on,#walkalsec .btn.aw.on{background:#2e7d32;color:#ffffff;border-color:#2e7d32}
+#nextsec .btn.on,#sparksec .btn.on,#brightsec .btn.on,#walkalsec .btn.on,#walkalsec .btn.aw.on{background:#2e7d32;color:#ffffff;border-color:#2e7d32}
 #walkalsec .awh{display:inline-block;margin:6px 14px 6px 0;font-weight:800}
 #walkalsec .awh b{display:inline-block;min-width:6.4em;text-align:center}
 #walkalsec .wwarn{color:#b71c1c;font-weight:800}
@@ -708,6 +708,11 @@ html.fit #myday .wb{font-size:28px;min-height:72px}
       <p class="hint">A card on Home with a small idea each day for reaching out to someone, and a line of old wisdom. Kids tap &#8220;I sparked one&#8221; to grow the week&#8217;s fire. Nothing is sent anywhere.</p>
       <div id="spui"></div>
     </div>
+    <!-- ===== BRIGHT SIDE: weather on the resting screen, settings (this screen only) ===== -->
+    <div id="brightsec"><h2>Weather on the resting screen</h2>
+      <p class="hint">When the screen rests, it shows the weather and what it&#8217;s good for. If the weather could be dangerous, it says so plainly.</p>
+      <div id="brightui"></div>
+    </div>
     <!-- ===== SCHOOL MORNINGS: the get-ready list and countdown ===== -->
     <div id="mornsec"><h2>School mornings</h2>
       <p class="hint">On the days ticked, between the start time and leaving time, the home page shows this person&#8217;s get-ready list with a countdown, and games are allowed only for the minutes chosen. Untick &#8220;On&#8221; for the school holidays.</p>
@@ -811,7 +816,7 @@ html.fit #myday .wb{font-size:28px;min-height:72px}
 <script>window.EventIdeas=["Take Ted for a walk","Throw the ball for Ted"];</script>
 <script src="event.js?v=3"></script>
 <script src="birds-data.js?v=2"></script>
-<script src="news-data.js?v=12"></script>
+<script src="news-data.js?v=13"></script>
 <script src="recipes-index.js?v=2"></script>
 <script src="calendar-data.js?v=2"></script>
 <script src="trust.js?v=1"></script>
@@ -2536,6 +2541,7 @@ App.add({
     setInterval(function(){me.tick()},10000);
     if($('hfoot'))$('hfoot').innerHTML='The screen rests after '+REST_MIN+' quiet minutes. Tap it to wake.<a class="hchk" href="check.html">Fridge check</a>';
     App.restNow=function(){me.sleep()};
+    App.restPaint=function(){me.painted='';me.paint()}; /* BRIGHT SIDE */
     App.restWake=function(){me.wake()};
   },
   busy:function(){
@@ -2565,7 +2571,7 @@ App.add({
     setClass(el,'night',hr>=21||hr<6);
     r=App.rotDay?App.rotDay(n):null;p=r?App.person(r.holder):null;
     /* the word clock block (if present) takes over the big clock every other minute */
-    if(App.restClock&&n.getMinutes()%2)h=App.restClock(n,r?App.rotName(r.holder):'',p?colorOf(p):'');
+    if(App.restClock&&n.getMinutes()%2&&!(window.Bright&&Bright.plain()))h=App.restClock(n,r?App.rotName(r.holder):'',p?colorOf(p):'');
     else h='<div class="rclock">'+(hr%12||12)+':'+pad(n.getMinutes())+'<small>'+(hr<12?'am':'pm')+'</small></div>';
     h+='<div class="rdate">'+LONGD[n.getDay()]+' '+n.getDate()+' '+['January','February','March','April','May','June','July','August','September','October','November','December'][n.getMonth()]+'</div>';
     if(r){
@@ -2578,6 +2584,7 @@ App.add({
     /* extra lines from other blocks (the moon, and so on) */
     for(j=0;j<(App.restBits||[]).length;j++)h+=App.restBits[j](n);
     $('rcard').innerHTML=h;
+    if(window.Bright)Bright.paint(); /* BRIGHT SIDE */
   }
 });
 
@@ -2676,6 +2683,7 @@ App.add({
   });
   App.restBits=App.restBits||[];
   App.restBits.push(function(){
+    if(window.Bright&&Bright.on())return ''; /* BRIGHT SIDE shows it bigger */
     var d=get();if(!d)return '';
     return '<div class="rline">Outside: '+Math.round(d.current.temperature_2m)+'&#176; and '+kind(d.current.weather_code)+', top of '+Math.round(d.daily.temperature_2m_max[0])+'&#176;</div>';
   });
@@ -3279,5 +3287,8 @@ status();
 <script src="marks.js?v=1"></script>
 <!-- BIRTHDAY PRESENT (birthday.js): shows nothing until a grown-up wraps one. Remove this line, the two bday lines in WHO'S HERE, the FridgeHome line and the Birthday line in UPDATE CHECK to take it away. -->
 <script src="birthday.js?v=8"></script>
+<!-- BRIGHT SIDE (bright.js, bright-data.js): the weather on the resting screen, told from its good side. Remove these two lines and the other BRIGHT SIDE lines on this page to take it away. -->
+<script src="bright-data.js?v=1"></script>
+<script src="bright.js?v=1"></script>
 </body>
 </html>
