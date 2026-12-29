@@ -134,6 +134,7 @@ html.fit .sz2 .st{font-size:56px}html.fit .sz3 .st{font-size:68px}
 <script>window.EventIdeas=["Act out a fable","Take Ted for a walk"];</script>
 <script src="event.js?v=2"></script>
 <script src="fit.js?v=3"></script>
+<script src="stay.js?v=1"></script><!-- STAY: keeps the screen on, and fills it (hub.js may have loaded it already) -->
 <script src="fables/index.js?v=1"></script>
 <script src="fables/text.js?v=1"></script>
 <script src="fables/plays.js?v=1"></script>
@@ -141,7 +142,7 @@ html.fit .sz2 .st{font-size:56px}html.fit .sz3 .st{font-size:68px}
 <script>
 (function(){
 'use strict';
-var VIEWS=['cover','list','fable','sets','about'],IDLE_MIN=10,L=window.Fables?Fables.LIST:[],cur=0;
+var VIEWS=['cover','list','fable','sets','about'],IDLE_MIN=20,L=window.Fables?Fables.LIST:[],cur=0;
 /* =====================================================================
    HELPERS
    ===================================================================== */
@@ -250,6 +251,7 @@ document.addEventListener('click',function(e){
   var b=e.target,a,x;
   while(b&&b.nodeType===1&&!b.getAttribute('data-go')&&b.getAttribute('data-open')===null&&!b.getAttribute('data-watch')&&!b.getAttribute('data-set'))b=b.parentNode;
   if(!b||b.nodeType!==1)return;
+  if(window.Stay){Stay.on('book');Stay.full()} /* STAY */
   if((a=b.getAttribute('data-go')))go(a);
   else if((a=b.getAttribute('data-open'))!==null)open(+a);
   else if((a=b.getAttribute('data-watch')))watch(a);

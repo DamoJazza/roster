@@ -7,8 +7,8 @@
 <title>We're eating</title>
 <!--
   WE'RE EATING: a dinner-time show for the fridge.
-  Pick 10, 20 or 30 minutes. The screen is asked to stay awake (Screen Wake
-  Lock, or a tiny silent looping video), and the fridge shows a fish tank or
+  Pick 10, 20 or 30 minutes. The screen is asked to stay awake, and filled
+  (stay.js), and the fridge shows a fish tank or
   the pet pen with Dad jokes, table talk and fun facts. When time is up it
   says so, then goes back to the home page, which rests as normal.
   Self-contained, ES5 only, taps only. It sends nothing anywhere and keeps
@@ -206,6 +206,7 @@ html.fit #start .mins .btn small{font-size:30px}
 <div id="over" hidden>
   <h2>Dinner&#8217;s done!</h2>
   <p>Plates to the bench, please.<br>The screen goes back to normal in a moment.</p>
+  <p id="overs" hidden></p>
   <a class="btn" href="./">Home now</a>
 </div>
 
@@ -234,6 +235,7 @@ var FamSound={
   setMic:function(v){try{localStorage.setItem(this.KM,v?'on':'off')}catch(e){}}
 };
 </script>
+<script src="stay.js?v=1"></script><!-- STAY: keeps the screen on, and fills it -->
 <!-- FABLES: the list, the words, the plays and the theatre -->
 <script src="fables/index.js?v=1"></script>
 <script src="fables/text.js?v=1"></script>
@@ -257,29 +259,10 @@ function fit(){
 fit();on(window,'resize',fit);
 
 /* =====================================================================
-   KEEP AWAKE: the Screen Wake Lock if the browser has one, otherwise a
-   tiny silent black video on a loop. Started by the tap that picks the
-   minutes (a video may only start after a tap). Let go at the end.
+   KEEP AWAKE and FULL SCREEN (STAY): both live in stay.js. They start with
+   the tap that picks the minutes and let go when dinner ends.
    ===================================================================== */
-var AW={lock:null,vid:null,how:'',
-  hold:function(){
-    var me=this;
-    if(navigator.wakeLock&&navigator.wakeLock.request){
-      try{navigator.wakeLock.request('screen').then(function(l){me.lock=l;me.how='lock'},function(){me.video()});return}catch(e){}
-    }
-    me.video();
-  },
-  video:function(){
-    var v=this.vid,me=this,p;
-    if(!v){v=document.createElement('video');v.muted=true;v.loop=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.setAttribute('aria-hidden','true');
-      v.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:1';
-      v.innerHTML='<source src="awake.webm" type="video/webm"><source src="awake.mp4" type="video/mp4">';document.body.appendChild(v);this.vid=v}
-    try{p=v.play();if(p&&p.then)p.then(function(){me.how='video'},function(){});else me.how='video'}catch(e){}
-  },
-  again:function(){if(!this.lock||this.lock.released){this.lock=null;this.hold()}},
-  letGo:function(){if(this.lock){try{this.lock.release()}catch(e){}this.lock=null}if(this.vid){try{this.vid.pause()}catch(e){}}this.how=''}
-};
-document.addEventListener('visibilitychange',function(){if(!document.hidden&&T.running)AW.again()},false);
+var AW={hold:function(){if(window.Stay){Stay.on('dinner');Stay.full()}},letGo:function(){if(window.Stay)Stay.off('dinner')}};
 
 /* =====================================================================
    FISH TANK: seaweed, bubbles, a treasure chest and fish that swim about.
@@ -480,11 +463,17 @@ var ES=(function(){var o={},k,v;try{o=JSON.parse(localStorage.getItem(EK)||'{}')
 function eKeep(){try{localStorage.setItem(EK,JSON.stringify(ES))}catch(e){}}
 function secs(n){return n<60?n+' seconds':n%60?Math.floor(n/60)+' min '+(n%60)+' s':(n/60)+(n===60?' minute':' minutes')}
 function micReady(){return !!(window.FamSound&&FamSound.micOn())}
+/* STAY: the full screen choice, and what is keeping the screen on */
+function stayRow(){
+  if(!window.Stay)return '';var m=Stay.mode(),r=Stay.report(),i,L=[['show','Shows and book'],['all','Every page'],['off','Off']],h='';
+  if(Stay.canFull){h='<div class="r">Full screen: ';for(i=0;i<3;i++)h+='<button type="button" class="btn'+(m===L[i][0]?' sel':'')+'" data-full="'+L[i][0]+'">'+L[i][1]+'</button>';h+='</div>'}
+  return h+'<p class="hint">The screen is asked to stay on until dinner ends.'+(r.covered?' Something covered it '+(r.covered===1?'once':r.covered+' times')+' today.':'')+' If the fridge&#8217;s own screen saver still comes on, change it on the fridge: Settings, then Display.</p>';
+}
 function paintES(){
   function row(k,lab,val){return '<div class="r">'+lab+': <button type="button" class="btn" data-e="'+k+'" data-d="-1" aria-label="Less">&#8722;</button><b>'+val+'</b><button type="button" class="btn" data-e="'+k+'" data-d="1" aria-label="More">+</button></div>'}
   function two(k,lab,a,b){return '<div class="r">'+lab+': <button type="button" class="btn'+(ES[k]?'':' sel')+'" data-t="'+k+'" data-v="0">'+a+'</button><button type="button" class="btn'+(ES[k]?' sel':'')+'" data-t="'+k+'" data-v="1">'+b+'</button></div>'}
   if(F.on())F.row();else $('gaprow').innerHTML='Cards change every <button type="button" class="btn" data-e="gap" data-d="-1" aria-label="Sooner">&#8722;</button><b>'+secs(ES.gap)+'</b><button type="button" class="btn" data-e="gap" data-d="1" aria-label="Later">+</button>';
-  var h=F.settings()+two('buttons','Buttons during dinner','Hidden','Shown')+'<p class="hint">Hidden means nothing on the screen asks to be tapped until dinner ends. A faint End button stays in the corner.</p>'
+  var h=F.settings()+stayRow()+two('buttons','Buttons during dinner','Hidden','Shown')+'<p class="hint">Hidden means nothing on the screen asks to be tapped until dinner ends. A faint End button stays in the corner.</p>'
     +two('noise','Noise meter','Off','On');
   if(ES.noise){
     h+=row('limit','Too loud at',ES.limit+' of 10')+row('hold','Loud for',ES.hold+' seconds')+row('rest','Dark for',ES.rest+' seconds');
@@ -604,9 +593,10 @@ var F={show:null,live:false,GRACE:240,TALK:[20,45,90,180],
   stop:function(){if(this.live)this.show.stop();this.live=false;$('fables').hidden=true}
 };
 on($('start'),'click',function(e){
-  var b=e.target,v,i,t;while(b&&b!==this&&!(b.getAttribute&&(b.getAttribute('data-show')||b.getAttribute('data-ft')||b.getAttribute('data-fk'))))b=b.parentNode;
+  var b=e.target,v,i,t;while(b&&b!==this&&!(b.getAttribute&&(b.getAttribute('data-show')||b.getAttribute('data-ft')||b.getAttribute('data-fk')||b.getAttribute('data-full'))))b=b.parentNode;
   if(!b||b===this)return;
-  if((v=b.getAttribute('data-show'))){ES.show=+v;eKeep();F.paint()}
+  if((v=b.getAttribute('data-full')))Stay.setMode(v);
+  else if((v=b.getAttribute('data-show'))){ES.show=+v;eKeep();F.paint()}
   else if((v=b.getAttribute('data-ft'))){t=F.TALK;i=t.indexOf(FableShow.sets().talk);if(i<0)i=1;FableShow.set('talk',t[Math.max(0,Math.min(t.length-1,i+(+v)))])}
   else{v=b.getAttribute('data-fv');FableShow.set(b.getAttribute('data-fk'),/^\d+$/.test(v)?+v:v)}
   paintES();
@@ -654,12 +644,14 @@ var T={running:false,end:0,total:0,timer:0,
     mm=Math.floor(left/60000);ss=Math.floor(left%60000/1000);
     $('left').innerHTML=mm+':'+(ss<10?'0':'')+ss+'<small>left</small>';
     f=Math.max(0,Math.min(1,left/this.total));setT($('progi'),'scaleX('+f.toFixed(4)+')');
-    if(AW.how==='lock')AW.again();
   },
   finish:function(){
     clearInterval(this.timer);this.running=false;C.stop();S.stop();F.stop();NZ.close();AW.letGo();
     $('bar').hidden=true;$('prog').hidden=true;$('over').hidden=false;
-    setTimeout(function(){location.href='./'},20000);
+    /* STAY: if the fridge's own screen saver got in the way, say where to change it */
+    var c=window.Stay?Stay.report().covered:0,o=$('overs');o.hidden=!c;
+    if(c)o.innerHTML='Something covered the show '+(c===1?'once':c+' times')+' today. If it was the fridge&#8217;s own screen saver, you can turn it off or make it wait: on the fridge, Settings, then Display.';
+    setTimeout(function(){if(window.Stay)Stay.unfull();location.href='./'},c?40000:20000);
   }
 };
 on($('start'),'click',function(e){var b=e.target;while(b&&b!==this&&!b.getAttribute('data-m'))b=b.parentNode;if(b&&b.getAttribute&&b.getAttribute('data-m'))T.start(+b.getAttribute('data-m'))});
