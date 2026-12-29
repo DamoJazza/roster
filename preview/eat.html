@@ -28,7 +28,7 @@
   shows whenever it is listening, and the microphone is let go the moment
   dinner ends. It is relative loudness, not real decibels.
 -->
-<link rel="stylesheet" href="fables/show.css?v=1"><!-- FABLES -->
+<link rel="stylesheet" href="fables/book.css?v=1"><link rel="stylesheet" href="fables/show.css?v=2"><!-- FABLES -->
 <style>
 [hidden]{display:none!important}
 *{-webkit-box-sizing:border-box;box-sizing:border-box}
@@ -236,11 +236,12 @@ var FamSound={
 };
 </script>
 <script src="stay.js?v=2"></script><!-- STAY: keeps the screen on, and fills it -->
-<!-- FABLES: the list, the words, the plays and the theatre -->
-<script src="fables/index.js?v=1"></script>
-<script src="fables/text.js?v=1"></script>
-<script src="fables/plays.js?v=1"></script>
-<script src="fables/show.js?v=1"></script>
+<!-- FABLES: the list (it fetches the words as they are needed), the old book, the narrator, the plays and the show -->
+<script src="fables/index.js?v=2"></script>
+<script src="fables/book.js?v=1"></script>
+<script src="fables/voice.js?v=1"></script>
+<script src="fables/plays.js?v=2"></script>
+<script src="fables/show.js?v=2"></script>
 <script>
 (function(){
 'use strict';
@@ -568,21 +569,21 @@ window.addEventListener('beforeunload',function(){NZ.close()},false);
    page, F's calls in paintES and TIMER, and show:1 in EDEF.
    ===================================================================== */
 var F={show:null,live:false,GRACE:240,TALK:[20,45,90,180],
-  can:function(){return !!(window.FableShow&&window.Fables&&window.FableText&&window.FablePlays)},
+  can:function(){return !!(window.FableShow&&window.Fables&&window.FableBook&&window.FableVoice&&window.FablePlays)},
   on:function(){return !!(ES.show&&this.can())},
   paint:function(){
     var b=$('pickshow').getElementsByTagName('button'),f=this.on();
     if(!this.can()){$('pickshow').hidden=true}
     b[0].className='btn'+(f?' sel':'');b[1].className='btn'+(f?'':' sel');document.body.className=f?'fables':'';if(!f)TANK.size();
-    $('startp').innerHTML=f?'Pick how long. Paper puppets act out Aesop&#8217;s fables, with a question to talk about after each one. Then the screen goes back to sleeping as normal.'
+    $('startp').innerHTML=f?'Pick how long. A narrator reads from an old book of Aesop&#8217;s fables, paper puppets act some of them out, and there&#8217;s a question to talk about after each one. Then the screen goes back to sleeping as normal.'
       :'Pick how long. The screen stays awake with fish, pets, Dad jokes and things to talk about, then goes back to sleeping as normal.';
   },
   row:function(){$('gaprow').innerHTML='Talk after each <button type="button" class="btn" data-ft="-1" aria-label="Less">&#8722;</button><b>'+secs(FableShow.sets().talk)+'</b><button type="button" class="btn" data-ft="1" aria-label="More">+</button>'},
   settings:function(){
     if(!this.on())return '';var o=FableShow.sets();
     function r(k,l,v){for(var i=0,h='<div class="r">'+l+': ';i<v.length;i++)h+='<button type="button" class="btn'+(o[k]===v[i][0]?' sel':'')+'" data-fk="'+k+'" data-fv="'+v[i][0]+'">'+v[i][1]+'</button>';return h+'</div>'}
-    return r('speed','Fables run',[[0,'Slow'],[1,'Normal'],[2,'Quick']])+r('first','Start with',[['carry','Next in turn'],['lion','Lion and Mouse']])+r('move','Puppets',[['auto','Auto'],['on','Moving'],['still','Still']])+r('voice','Read aloud',[[0,'Off'],[1,'On']])
-      +'<p class="hint">Auto changes to still scenes if this screen can&#8217;t keep up'+(o.slow&&o.move==='auto'?', and it has here. Tap Auto to try moving again':'')+'. Read aloud needs a browser with a voice.</p>';
+    return r('tell','Narrator',[[1,'Readers'],[2,'Screen\u2019s voice'],[0,'Captions only']])+(o.tell===1?r('loudness','Narrator\u2019s volume',[[40,'Soft'],[60,'Quieter'],[80,'Medium'],[100,'Full']]):r('speed','Captions run',[[0,'Slow'],[1,'Normal'],[2,'Quick']]))+r('first','Start with',[['carry','Next in turn'],['lion','Lion and Mouse']])+r('move','Puppets',[['auto','Auto'],['on','Moving'],['still','Still']])
+      +'<p class="hint">Auto changes to still scenes if this screen can&#8217;t keep up'+(o.slow&&o.move==='auto'?', and it has here. Tap Auto to try moving again':'')+'. The readers are LibriVox volunteers, and need the internet. Without it the captions carry on by themselves.</p>';
   },
   start:function(){
     var me=this;$('fables').hidden=false;$('scenebtn').hidden=true;$('fables').style.bottom=Math.max(60,$('bar').offsetHeight)+'px';

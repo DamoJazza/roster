@@ -1,0 +1,51 @@
+/* AESOP'S FABLES: the old book itself (used by the book page and the show). See fables/book.js. */
+@font-face{font-family:"Fable Hand A";src:url(font/hand-a.woff2) format("woff2")}
+@font-face{font-family:"Fable Hand B";src:url(font/hand-b.woff2) format("woff2")}
+@font-face{font-family:"Fable Hand C";src:url(font/hand-c.woff2) format("woff2")}
+@font-face{font-family:"Fable Stamp";src:url(font/stamp.woff2) format("woff2")}
+.bk{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;background:#3b2417 url(paper/table.jpg) 50% 0/540px auto;font-family:"Fable Goudy",Georgia,"Times New Roman",serif;font-weight:400;color:#33231a;-webkit-user-select:none;user-select:none}
+.bk *{-webkit-box-sizing:border-box;box-sizing:border-box}
+.bk-body{position:absolute}
+.bk-back{position:absolute;left:-10px;right:-10px;top:-6px;bottom:-20px;border-radius:8px 8px 16px 14px;background:#5c1d15;-webkit-box-shadow:0 14px 40px rgba(0,0,0,.6),inset 0 0 0 3px rgba(0,0,0,.2);box-shadow:0 14px 40px rgba(0,0,0,.6),inset 0 0 0 3px rgba(0,0,0,.2)}
+/* the pages still underneath: fewer show as you get further through */
+.bk-under{position:absolute;left:1px;right:1px;top:0;height:100%;border-radius:2px 2px 20px 15px;background:#e2cd9c;-webkit-box-shadow:0 1px 0 #a9885a;box-shadow:0 1px 0 #a9885a}
+.bk-page,.bk-pg{background-color:#ecdcb4;background-size:100% 100%;background-repeat:no-repeat}
+.bk-page{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:2px 2px 20px 15px;overflow:hidden}
+.pa{background-image:url(paper/page-a.jpg)}.pb{background-image:url(paper/page-b.jpg)}.pc{background-image:url(paper/page-c.jpg)}.pv{background-image:url(paper/cover.jpg);background-color:#7a2318}
+.bk-spine{position:absolute;left:-14px;right:-14px;height:62px;background:#4a261a url(paper/spine.jpg) 50% 0/100% 100%;border-radius:10px;-webkit-box-shadow:0 5px 12px rgba(0,0,0,.45);box-shadow:0 5px 12px rgba(0,0,0,.45);z-index:6}
+/* TURNING A PAGE: up from the bottom and over the top, like a wall calendar.
+   The leaf is a picture of the old page in strips, each hinged to the one
+   above, so the paper bends. .flat is one stiff sheet for a slower screen. */
+.bk-leaf{position:absolute;left:0;top:0;width:100%;height:100%;z-index:5;pointer-events:none}
+.bk-seg{position:absolute;left:0;width:100%;-webkit-transform-origin:50% 0;transform-origin:50% 0;-webkit-transform-style:preserve-3d;transform-style:preserve-3d;will-change:transform}
+.bk-clip,.bk-rev{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.bk-clip>.bk-pg{position:absolute;left:0;overflow:hidden}
+.bk-rev{-webkit-transform:rotateX(180deg);transform:rotateX(180deg);background:#d9c391 url(paper/page-c.jpg) 0 0/100% 400%}
+.bk-dk{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;background:-webkit-linear-gradient(top,rgba(60,30,8,.10),rgba(60,30,8,.62));background:linear-gradient(to bottom,rgba(60,30,8,.10),rgba(60,30,8,.62))}
+.bk-lit{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;z-index:4;pointer-events:none;background:-webkit-linear-gradient(top,rgba(40,18,4,.75),rgba(40,18,4,.12));background:linear-gradient(to bottom,rgba(40,18,4,.75),rgba(40,18,4,.12))}
+.bk-seg,.bk-dk,.bk-lit,.bk-fade{-webkit-animation-duration:1.3s;animation-duration:1.3s;-webkit-animation-fill-mode:both;animation-fill-mode:both}
+.bk-seg{-webkit-animation-timing-function:linear;animation-timing-function:linear}
+.bk-seg.top{-webkit-animation-name:bkover;animation-name:bkover;-webkit-animation-timing-function:cubic-bezier(.45,.05,.6,.95);animation-timing-function:cubic-bezier(.45,.05,.6,.95)}
+.bk-seg.sub{-webkit-animation-name:bkbend;animation-name:bkbend}
+.bk-dk{-webkit-animation-name:bkdark;animation-name:bkdark}
+.bk-lit{-webkit-animation-name:bklit;animation-name:bklit}
+.bk-fade{-webkit-animation-name:bkfade;animation-name:bkfade;-webkit-animation-duration:.45s;animation-duration:.45s}
+.down .bk-seg,.down .bk-dk,.down .bk-lit,.down.bk-fade{-webkit-animation-direction:reverse;animation-direction:reverse}
+.bk.down .bk-lit{-webkit-animation-direction:reverse;animation-direction:reverse}
+@-webkit-keyframes bkover{0%{-webkit-transform:rotateX(0);opacity:1}92%{opacity:1}100%{-webkit-transform:rotateX(176deg);opacity:0}}
+@keyframes bkover{0%{transform:rotateX(0);opacity:1}92%{opacity:1}100%{transform:rotateX(176deg);opacity:0}}
+@-webkit-keyframes bkbend{0%{-webkit-transform:rotateX(0)}24%{-webkit-transform:rotateX(19deg)}52%{-webkit-transform:rotateX(9deg)}78%{-webkit-transform:rotateX(-9deg)}100%{-webkit-transform:rotateX(0)}}
+@keyframes bkbend{0%{transform:rotateX(0)}24%{transform:rotateX(19deg)}52%{transform:rotateX(9deg)}78%{transform:rotateX(-9deg)}100%{transform:rotateX(0)}}
+@-webkit-keyframes bkdark{0%{opacity:0}35%{opacity:.55}60%{opacity:.8}100%{opacity:.2}}
+@keyframes bkdark{0%{opacity:0}35%{opacity:.55}60%{opacity:.8}100%{opacity:.2}}
+@-webkit-keyframes bklit{0%{opacity:.9}100%{opacity:0}}
+@keyframes bklit{0%{opacity:.9}100%{opacity:0}}
+@-webkit-keyframes bkfade{0%{opacity:1}100%{opacity:0}}
+@keyframes bkfade{0%{opacity:1}100%{opacity:0}}
+/* handwriting and stamps: all made up */
+.hw{display:block;line-height:1.05;-webkit-transform-origin:100% 50%;transform-origin:100% 50%}
+.hw.ha{font-family:"Fable Hand A",cursive;color:#5a3a22;font-size:.92em}
+.hw.hb{font-family:"Fable Hand B",cursive;color:#5b5a5e;font-size:1.28em}
+.hw.hc{font-family:"Fable Hand C",cursive;color:#2f4a80;font-size:1.02em}
+.hw.hd{font-family:"Fable Hand C",cursive;color:#6b625a;font-size:.96em}
+.stamp{font-family:"Fable Stamp","Courier New",monospace;color:#7c2b3a;opacity:.72;text-transform:uppercase;letter-spacing:.04em}
