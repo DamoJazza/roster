@@ -55,8 +55,9 @@ var BASE=/\/heroes\//.test(location.pathname)?'../':'';
 /* ------------------------------ EXTRAS ------------------------------
    Blocks that belong on every page, each in a file of its own:
      sound.js  louder sound          walk.js  Ted's walk alarm
+     stay.js   full screen, keeping the screen on, when Home rests
    To take one away, delete its name here (and its file). */
-var EXTRAS=['sound.js?v=1','walk.js?v=1'];
+var EXTRAS=['sound.js?v=1','walk.js?v=1','stay.js?v=1'];
 (function(){var i,s;for(i=0;i<EXTRAS.length;i++){
   if(doc.readyState==='loading'&&doc.write)doc.write('<script src="'+BASE+EXTRAS[i]+'"><\/script>');
   else{s=doc.createElement('script');s.async=false;s.src=BASE+EXTRAS[i];(doc.head||root).appendChild(s)}
@@ -140,6 +141,7 @@ var css='.hubb{display:inline-block;margin-right:8px;border:2px solid rgba(0,0,0
 +'.hubw{display:block;width:100%;margin:6px 0 0;padding:12px;min-height:48px;border:2px solid #d9e2ec;background:#f5f7fa;color:#1f2933;border-radius:14px;font-weight:800;font-size:16px;line-height:1.2;font-family:inherit;cursor:pointer;text-align:center;box-sizing:border-box}'
 +'.hubw.go{background:#1f2933;border-color:#1f2933;color:#ffffff}'
 +'.hubl button{font-size:16px;padding:0 12px}.hubl button.on{background:#1f2933;border-color:#1f2933;color:#ffffff}html.fit .hubl button{font-size:28px;padding:0 20px}'
++'.hubud{position:absolute;right:2%;bottom:7%;z-index:2}.hubud button{display:block;width:64px;height:64px;margin-top:10px;border-radius:50%;border:2px solid #ffffff;background:#1f2933;color:#ffffff;font-size:24px;cursor:pointer}html.fit .hubud button{width:92px;height:92px;font-size:34px}'
 +'#home .htop .hubb{position:absolute;right:14px;top:14px;margin:0;z-index:2}'
 /* the fridge (1080 x 1920): everything bigger, as with the family bar */
 +'html.fit .hubb{font-size:30px;padding:12px 28px;border-width:3px;margin-right:14px}'
@@ -166,6 +168,10 @@ var Hub={
     if(win.Loud){x=Loud.mode();h+='<div class="hubrow hubl"><span>Louder sound</span>';
       for(i=0;i<3;i++)h+='<button type="button"'+(x===['off','loud','extra'][i]?' class="on"':'')+' data-hubl="'+['off','loud','extra'][i]+'">'+['Off','Loud','Extra'][i]+'</button>';
       h+='</div>'+(x!=='off'&&v>=70?'<p>Still quiet? Turn up the screen&#8217;s own volume.</p>':'')}
+    if(win.Stay){ /* STAY: full screen, and Home's resting screen */
+      h+='<h4>Screen</h4>';x=Stay.mode();
+      if(Stay.canFull){h+='<div class="hubrow hubl"><span>Full screen</span>';for(i=0;i<3;i++)h+='<button type="button"'+(x===['off','show','all'][i]?' class="on"':'')+' data-hubf="'+['off','show','all'][i]+'">'+['Off','Shows','Every page'][i]+'</button>';h+='</div>'+(x==='all'?'<p>It starts with your first tap on each page.</p>':'')}
+      x=Stay.rest();h+='<div class="hubrow"><span>Home rests after</span><button type="button" data-hubr="-1" aria-label="Sooner">&#8722;</button><em>'+(x?x+' min':'Never')+'</em><button type="button" data-hubr="1" aria-label="Later">+</button></div><p>For the fridge&#8217;s own screen saver: on the fridge, Settings, then Display.</p>'}
     h+='<h4>More settings</h4>';
     if(ps)h+='<button type="button" class="hubw" data-hubg="page">This page&#8217;s settings</button>';
     if(win.EventMode)h+='<button type="button" class="hubw" data-hubg="event">&#9201; Event mode (play timer)</button>';
@@ -176,20 +182,26 @@ var Hub={
     return h;
   },
   paint:function(){
-    var v=$('hubov');
+    var v=$('hubov'),x,t;
     if(!this.open){if(v)v.parentNode.removeChild(v);return}
     if(!v){v=doc.createElement('div');v.id='hubov';v.setAttribute('role','dialog');v.setAttribute('aria-modal','true');v.setAttribute('aria-label','Settings and colour');doc.body.appendChild(v);
       on(v,'click',function(e){if(e.target===v){Hub.close();return}Hub.click(e,v)})}
+    x=$('hubp');t=x?x.scrollTop:0;
     v.innerHTML='<div id="hubp" data-hubp="1">'+this.html()+'</div>';
+    /* taller than the screen: arrows, because the fridge doesn't pass on swipes */
+    x=$('hubp');x.scrollTop=t;if(x.scrollHeight>x.clientHeight+6)v.insertAdjacentHTML('beforeend','<div class="hubud"><button type="button" data-hubu="-1" aria-label="Up">&#9650;</button><button type="button" data-hubu="1" aria-label="Down">&#9660;</button></div>');
   },
   show:function(){this.open=true;this.msg='';this.paint()},
   close:function(){this.open=false;this.paint()},
   click:function(e,v){
     var b,a,o;
+    if((b=up(e.target,'data-hubu',v))){a=$('hubp');a.scrollTop+=Math.round(a.clientHeight*0.6)*(+b.getAttribute('data-hubu'));return}
     if((b=up(e.target,'data-hubt',v))){lss(TK,{c:b.getAttribute('data-hubt')});applyTheme();this.paint();return}
     if((b=up(e.target,'data-hubc',v))){setMyColour(b.getAttribute('data-hubc'));this.msg='Saved. Your new colour shows as each page opens.';this.paint();return}
     if((b=up(e.target,'data-hubv',v))){setVol(vol()+(+b.getAttribute('data-hubv')));if(win.Loud){Loud.refresh();Loud.tune()}this.paint();return}
     if((b=up(e.target,'data-hubl',v))&&win.Loud){Loud.setMode(b.getAttribute('data-hubl'));Loud.tune();this.paint();return}
+    if((b=up(e.target,'data-hubf',v))&&win.Stay){a=b.getAttribute('data-hubf');Stay.setMode(a);if(a==='all')Stay.full();this.paint();return}
+    if((b=up(e.target,'data-hubr',v))&&win.Stay){a=[1,3,5,10,15,20,30,60,0];o=a.indexOf(Stay.rest());if(o<0)o=1;Stay.setRest(a[Math.max(0,Math.min(a.length-1,o+(+b.getAttribute('data-hubr'))))]);this.paint();return}
     if((b=up(e.target,'data-hubg',v))){a=b.getAttribute('data-hubg');
       if(a==='x'){this.close();return}
       if(a==='page'){o=pageSets();this.close();if(!o)return;

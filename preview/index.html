@@ -2353,6 +2353,8 @@ App.add({
    To remove: delete this module, the RESTING SCREEN CSS and the #rest HTML.
    ===================================================================== */
 var REST_MIN=3;
+/* STAY: Colour and settings, Home rests after ('family-rest', minutes, 0 for never) */
+function restMin(){var v=NaN;try{v=parseFloat(localStorage.getItem('family-rest'))}catch(e){}return v>=0?v:REST_MIN}
 App.add({
   last:0,on:false,painted:'',
   init:function(){
@@ -2362,7 +2364,7 @@ App.add({
     for(i=0;i<ev.length;i++)document.addEventListener(ev[i],poke,true);
     on($('rest'),'click',function(e){e.preventDefault();e.stopPropagation();me.wake()});
     setInterval(function(){me.tick()},10000);
-    if($('hfoot'))$('hfoot').innerHTML='The screen rests after '+REST_MIN+' quiet minutes. Tap it to wake.<a class="hchk" href="check.html">Fridge check</a>';
+    if($('hfoot'))$('hfoot').innerHTML=(restMin()?'The screen rests after '+(restMin()===1?'a quiet minute':restMin()+' quiet minutes')+'. Tap it to wake.':'The screen doesn&#8217;t rest.')+'<a class="hchk" href="check.html">Fridge check</a>';
     App.restNow=function(){me.sleep()};
     App.restPaint=function(){me.painted='';me.paint()}; /* BRIGHT SIDE */
     App.restWake=function(){me.wake()};
@@ -2373,7 +2375,7 @@ App.add({
   },
   tick:function(){
     if(this.on){if(App.noRest&&App.noRest())this.wake();else this.paint();return}
-    if(new Date().getTime()-this.last>=REST_MIN*60000&&!this.busy())this.sleep();
+    if(new Date().getTime()-this.last>=restMin()*60000&&restMin()&&!this.busy())this.sleep();
   },
   sleep:function(){
     if(this.on)return;
