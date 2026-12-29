@@ -10,7 +10,8 @@
         light pages a light one, so text stays easy to read.
      2. YOUR COLOUR: whoever is signed in picks their own colour. It is
         the same colour as on the roster, Home and the family bar.
-     3. SOUND: the one volume every page uses ('family-volume').
+     3. SOUND: the one volume every page uses ('family-volume'), and how
+        much louder to make it (sound.js, 'family-loud').
      4. MORE: this page's own settings, Event mode, ages and skill, and
         the grown-up settings on the roster (people, chores, PINs, backup,
         alarms), which still ask for the PIN.
@@ -50,6 +51,16 @@ function now(){return new Date().getTime()}
 var PAGE=(location.pathname.split('/').pop()||'index.html').replace(/\.html$/,'')||'index';
 var HOME=PAGE==='index'&&!/\/heroes\/|\/family\//.test(location.pathname)&&!!$('home');
 var BASE=/\/heroes\//.test(location.pathname)?'../':'';
+
+/* ------------------------------ EXTRAS ------------------------------
+   Blocks that belong on every page, each in a file of its own:
+     sound.js  louder sound          walk.js  Ted's walk alarm
+   To take one away, delete its name here (and its file). */
+var EXTRAS=['sound.js?v=1','walk.js?v=1'];
+(function(){var i,s;for(i=0;i<EXTRAS.length;i++){
+  if(doc.readyState==='loading'&&doc.write)doc.write('<script src="'+BASE+EXTRAS[i]+'"><\/script>');
+  else{s=doc.createElement('script');s.async=false;s.src=BASE+EXTRAS[i];(doc.head||root).appendChild(s)}
+}})();
 
 /* ------------------------------ DEBUG (?debug only) ------------------------------ */
 (function(){
@@ -128,6 +139,7 @@ var css='.hubb{display:inline-block;margin-right:8px;border:2px solid rgba(0,0,0
 +'.hubrow button{min-width:52px;height:48px;margin-left:6px;border:2px solid #d9e2ec;background:#f5f7fa;border-radius:12px;font-weight:900;font-size:20px;line-height:1;font-family:inherit;cursor:pointer;color:#1f2933}.hubrow em{font-style:normal;font-weight:900;min-width:70px;text-align:center}'
 +'.hubw{display:block;width:100%;margin:6px 0 0;padding:12px;min-height:48px;border:2px solid #d9e2ec;background:#f5f7fa;color:#1f2933;border-radius:14px;font-weight:800;font-size:16px;line-height:1.2;font-family:inherit;cursor:pointer;text-align:center;box-sizing:border-box}'
 +'.hubw.go{background:#1f2933;border-color:#1f2933;color:#ffffff}'
++'.hub3{display:-webkit-box;display:-webkit-flex;display:flex}.hub3 .hubw{-webkit-box-flex:1;-webkit-flex:1;flex:1;margin:0 3px}'
 +'#home .htop .hubb{position:absolute;right:14px;top:14px;margin:0;z-index:2}'
 /* the fridge (1080 x 1920): everything bigger, as with the family bar */
 +'html.fit .hubb{font-size:30px;padding:12px 28px;border-width:3px;margin-right:14px}'
@@ -151,6 +163,9 @@ var Hub={
       for(i=0;i<PAL.length;i++)h+='<button type="button" class="hubsw'+(String(o.color).toLowerCase()===PAL[i]?' on':'')+'" data-hubc="'+PAL[i]+'" aria-label="Colour '+(i+1)+'" style="background:'+PAL[i]+'"></button>'}
     else h+='<p>Sign in with <b>'+(HOME?'Who&#8217;s here':'Who&#8217;s playing')+'</b> to choose your own colour.</p>';
     h+='<h4>Sound</h4><div class="hubrow"><span>Volume for every page</span><button type="button" data-hubv="-10" aria-label="Quieter">&#8722;</button><em>'+(v?v+'%':'Off')+'</em><button type="button" data-hubv="10" aria-label="Louder">+</button></div>';
+    if(win.Loud){x=Loud.mode();h+='<div class="hubrow"><span>Louder sound</span></div><div class="hub3">';
+      for(i=0;i<3;i++)h+='<button type="button" class="hubw'+(x===['off','loud','extra'][i]?' go':'')+'" data-hubl="'+['off','loud','extra'][i]+'">'+['Off','Loud','Extra loud'][i]+'</button>';
+      h+='</div><p>Lifts every page&#8217;s sound for small speakers. If it&#8217;s still quiet, turn up the screen&#8217;s own volume too.</p>'}
     h+='<h4>More settings</h4>';
     if(ps)h+='<button type="button" class="hubw" data-hubg="page">This page&#8217;s settings</button>';
     if(win.EventMode)h+='<button type="button" class="hubw" data-hubg="event">&#9201; Event mode (play timer)</button>';
@@ -173,7 +188,8 @@ var Hub={
     var b,a,o;
     if((b=up(e.target,'data-hubt',v))){lss(TK,{c:b.getAttribute('data-hubt')});applyTheme();this.paint();return}
     if((b=up(e.target,'data-hubc',v))){setMyColour(b.getAttribute('data-hubc'));this.msg='Saved. Your new colour shows as each page opens.';this.paint();return}
-    if((b=up(e.target,'data-hubv',v))){setVol(vol()+(+b.getAttribute('data-hubv')));this.paint();return}
+    if((b=up(e.target,'data-hubv',v))){setVol(vol()+(+b.getAttribute('data-hubv')));if(win.Loud){Loud.refresh();Loud.tune()}this.paint();return}
+    if((b=up(e.target,'data-hubl',v))&&win.Loud){Loud.setMode(b.getAttribute('data-hubl'));Loud.tune();this.paint();return}
     if((b=up(e.target,'data-hubg',v))){a=b.getAttribute('data-hubg');
       if(a==='x'){this.close();return}
       if(a==='page'){o=pageSets();this.close();if(!o)return;
