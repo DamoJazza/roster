@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Our TV</title>
+<!--
+  OUR TV, THE PLAIN ONE (telly-plain.html): the TV home screen for a TV's
+  own built-in browser, when that is too old to draw telly.html.
+
+  telly.html sends old browsers here by itself (its OLDER TVS lines), and
+  nothing else links to it. Same clock, same day, same family tiles, over a
+  still picture of the harbour. Films and music are left out, because their
+  websites don't play in browsers this old: the TV's own apps, or a small
+  computer or box plugged in, do that part.
+
+  Written the old way on purpose (no CSS variables, no flex or grid, old
+  JavaScript), and tested in an engine of 2014's kind. Keep it that way.
+
+  Blocks, each one removable: PICTURE, HEADER, TILES, MOVING ABOUT, RESTING,
+  UPDATE CHECK. The tiles are the family row from telly/data.js, or from
+  this browser if they were changed on telly.html ('family-telly').
+  Settings it follows, if set there: rest, dark, today, wx ('family-telly-set').
+  ?rest and ?rest=dark start it resting. ?hour=20 tries another time's sky.
+  To remove: delete this file and the OLDER TVS lines in telly.html.
+-->
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#050818}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;-webkit-transform-origin:0 0;transform-origin:0 0;overflow:hidden;color:#fdf6e6;font-family:"Century Gothic","Segoe UI",Arial,sans-serif}
+#pic,#pic svg{position:absolute;left:0;top:0;width:1920px;height:1080px}
+#head{position:absolute;left:96px;right:96px;top:56px}
+#clock{position:absolute;left:0;top:0;font-size:150px;line-height:150px;font-weight:bold;white-space:nowrap}
+#clock i{font-style:normal;font-size:46px;margin-left:16px}
+#left{position:absolute;left:4px;top:172px;font-size:40px;line-height:52px}
+#today{position:absolute;right:0;top:4px;text-align:right;font-size:40px;line-height:52px}
+#today .who{font-size:62px;line-height:76px;font-weight:bold}
+#today .who{margin-bottom:14px}
+#today .who b{border-bottom:8px solid #fdf6e6}
+#head,#fam,#note{text-shadow:0 2px 10px rgba(4,10,30,.55)}
+#fam{position:absolute;left:100px;top:432px;font-size:34px;font-weight:bold}
+#tiles{position:absolute;left:96px;top:486px;width:1760px}
+.tile{position:relative;display:block;float:left;width:408px;height:230px;margin:0 32px 30px 0;border-radius:14px;overflow:hidden;color:#fdf6e6;text-decoration:none;border:6px solid transparent;-webkit-box-sizing:border-box;box-sizing:border-box}
+.tile svg{position:absolute;left:0;top:0;width:396px;height:218px}
+.tile span{position:absolute;left:0;right:0;bottom:0;padding:10px 20px 14px;font-size:36px;line-height:42px;font-weight:bold;white-space:nowrap}
+.tile:focus,.tile:hover,.tile.padf{outline:none!important;border-color:#fdf6e6}
+.tile.padf{border-color:#ffd400}
+#note{position:absolute;left:100px;top:1010px;font-size:28px}
+#rest{display:none;position:absolute;left:0;top:0;width:1920px;height:1080px;background:#050818}
+#rest div{position:absolute;left:120px;top:140px;color:#cfc6b0;font-size:44px;line-height:60px}
+#rest b{display:block;font-size:200px;line-height:210px}
+#rest i{font-style:normal;font-size:48px;margin-left:16px}
+#rest.dark div{color:#6b6250}#rest.dark p{display:none}
+#rest p{margin:0}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="pic"></div>
+  <div id="head"><div id="clock"></div><div id="left"></div><div id="today"></div></div>
+  <div id="fam"></div>
+  <div id="tiles"></div>
+  <div id="note">For films and music, use the TV’s own apps or whatever is plugged into it.</div>
+  <div id="rest"><div></div></div>
+</div>
+<script>try{sessionStorage.removeItem('family-telly')}catch(e){}</script>
+<script src="calendar-data.js?v=2"></script>
+<script src="telly/data.js?v=1"></script>
+<script src="telly/art.js?v=1"></script>
+<script src="pad.js?v=6"></script>
+<script>
+(function(){
+'use strict';
+var doc=document,D=window.TellyData,A=window.TellyArt,C=window.Cal,P=window.Pad;
+function $(id){return doc.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function lsg(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
+function sets(){var o=lsg('family-telly-set')||{},r={},k;for(k in D.SET)r[k]=typeof o[k]===typeof D.SET[k]?o[k]:D.SET[k];return r}
+var S=sets(),HQ=/[?&]hour=(\d+)/.exec(location.search);
+function hour(){return HQ?+HQ[1]:new Date().getHours()}
+
+/* the stage is always 1920 x 1080, and grows or shrinks to fill what there is */
+function fit(){
+  var w=window.innerWidth||1280,h=window.innerHeight||720,z=Math.min(w/1920,h/1080),s=$('stage').style,
+      t='translate('+Math.round((w-1920*z)/2)+'px,'+Math.round((h-1080*z)/2)+'px) scale('+z+')';
+  s.webkitTransform=t;s.transform=t;
+}
+
+/* ============================== PICTURE ==============================
+   Rangitoto across the water, in four still versions through the day. */
+var SKY={ /* sky top, sky low, far land, light side, shaded side, sea top, sea low */
+  night:['#0a1030','#28305f','#0c1329','#12193a','#0b0f25','#1c2450','#070a1c'],
+  edge:['#2c3f74','#e09a6a','#4c3862','#4b3a63','#2d2346','#b0776a','#1f274c'],
+  day:['#1b5f87','#a9cfc8','#4f8079','#3a7361','#235350','#4c8a98','#103a55']};
+function picture(){
+  var h=hour(),m=(new Date()).getMonth(),long=m>=9||m<=2,up=long?6:7,down=long?20:17,
+      k=SKY[h<up-1||h>down?'night':h<=up||h===down?'edge':'day'];
+  $('pic').innerHTML='<svg viewBox="0 0 1920 1080" preserveAspectRatio="none">'
+   +'<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+k[0]+'"/><stop offset="1" stop-color="'+k[1]+'"/></linearGradient>'
+   +'<linearGradient id="se" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+k[5]+'"/><stop offset=".62" stop-color="'+k[6]+'"/></linearGradient></defs>'
+   +'<rect width="1920" height="422" fill="url(#sk)"/><rect y="420" width="1920" height="660" fill="url(#se)"/>'
+   +'<g transform="translate(0,248)"><path fill="'+k[2]+'" d="M0 172L0 150Q90 138 170 146Q260 128 340 144Q420 150 470 160L520 172ZM1500 172Q1560 150 1640 152Q1700 132 1770 146Q1850 138 1920 150L1920 172Z"/>'
+   +'<path fill="'+k[3]+'" d="M470 172Q600 160 700 143Q806 122 868 92Q900 74 917 66L928 70L938 58Q960 50 982 58L992 69L1003 65Q1022 74 1052 92Q1114 122 1220 143Q1322 160 1450 172Z"/>'
+   +'<path fill="'+k[4]+'" d="M960 53Q972 54 982 58L992 69L1003 65Q1022 74 1052 92Q1114 122 1220 143Q1322 160 1450 172L980 172Q1010 150 990 132Q968 112 984 92Q966 78 960 53Z"/></g></svg>';
+}
+
+/* ============================== HEADER ============================== */
+function clock(d){var h=d.getHours(),m=d.getMinutes(),c24=C&&C.sets().clock===24;m=(m<10?'0':'')+m;return c24?(h<10?'0':'')+h+':'+m:(h%12||12)+':'+m+'<i>'+(h<12?'am':'pm')+'</i>'}
+function poss(n){return n+(/s$/.test(n)?'’':'’s')}
+function dog(d){var n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5),L=D.DOG;return L[(n*7)%L.length]}
+function turns(){var d,r,h,w;if(!S.today||!C)return null;d=C.today();r=C.rot(d);h=C.person(r.holder);w=C.person(r.holder===D.NOWALK?r.poo:r.holder);return h&&w?{h:h,w:w,hol:C.holiday(d),dog:dog(d)}:null}
+function weather(){
+  var s=lsg('family-weather'),d=s&&s.data&&s.data.current,c;
+  if(!S.wx||!d||new Date().getTime()-s.at>3*3600000)return '';
+  c=d.weather_code;
+  return Math.round(d.temperature_2m)+'° and '+(c<=1?'clear':c===2?'some cloud':c===3?'cloudy':c<=48?'foggy':c<=57?'drizzle':c<=67?'rain':c<=77?'snow':c<=82?'showers':c<=86?'snow':'thunder');
+}
+function date(){var d=new Date();return C.DAYS[d.getDay()]+' '+d.getDate()+' '+C.MONTHS[d.getMonth()]}
+function head(){
+  var d=new Date(),h=d.getHours(),t=turns(),o='<div>'+date()+'</div>';
+  $('clock').innerHTML=clock(d);
+  $('left').innerHTML=(h<12?'Mōrena':h<18?'Kia ora':'Pō mārie')+', whānau<br>'+esc(weather());
+  if(t){if(t.hol)o+='<div>'+esc(t.hol)+'</div>';o+='<div class="who"><b style="border-color:'+esc(t.h.color)+'">'+esc(poss(t.h.name))+'</b> day</div><div>'+esc(t.w.name)+' walks '+esc(t.dog)+'</div>'}
+  $('today').innerHTML=o;
+}
+/* The forecast, for Auckland, as telly.html and weather.html ask for it. With another town
+   chosen on this screen, it shows what the Weather page last fetched instead. */
+function getWeather(){
+  var s=lsg('family-weather')||{},x;
+  if(!S.wx||(typeof s.town==='number'&&s.town!==1)||(s.data&&new Date().getTime()-s.at<30*60000))return;
+  try{x=new XMLHttpRequest();
+    x.open('GET','https://api.open-meteo.com/v1/forecast?latitude=-36.85&longitude=174.76&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day&hourly=temperature_2m,precipitation_probability,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max,wind_speed_10m_max&timezone=Pacific%2FAuckland&forecast_days=3',true);
+    x.onload=function(){var d=null;try{if(x.status===200)d=JSON.parse(x.responseText)}catch(e){}if(!d||!d.current||!d.daily)return;try{localStorage.setItem('family-weather',JSON.stringify({town:1,data:d,at:new Date().getTime()}))}catch(e){}head()};
+    x.send()}catch(e){}
+}
+
+/* ============================== TILES ============================== */
+function hex(h){return [parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)]}
+function mix(a,b,k){a=hex(a);b=hex(b);var o='#',i,v;for(i=0;i<3;i++){v=Math.round(a[i]+(b[i]-a[i])*k).toString(16);o+=(v.length<2?'0':'')+v}return o}
+/* the posters are drawn with CSS variables, which these browsers don't have, so the real colours are put in here */
+function art(t,x){
+  var i=D.INKS[t.col]||D.INKS.slate,K={i:i,d:mix(i,'#04101f',.38),dd:mix(i,'#040a16',.76),l:mix(i,'#ffd9a0',.32),ll:mix(i,'#ffe9c4',.68),p:'#fdf0d5'};
+  return {bg:K.dd,svg:A.svg(t.pic,x).replace(/var\(--(\w+)\)/g,function(m,n){return K[n]||i})};
+}
+function family(){
+  var o=lsg('family-telly'),r=o&&o.rows&&o.rows[1],L=[],all=[],i,j;
+  if(r&&r.L){for(i=0;i<r.L.length;i++)L.push(r.L[i])}
+  else{for(i=0;i<D.SHELF.length;i++)all=all.concat(D.SHELF[i].L);for(i=0;i<D.ROWS[1].L.length;i++)for(j=0;j<all.length;j++)if(all[j].id===D.ROWS[1].L[i])L.push(all[j])}
+  /* our own pages only, and as many as fit */
+  for(i=0,j=[];i<L.length;i++)if(!/^[a-z][a-z0-9+.-]*:/i.test(L[i].go)&&j.length<8)j.push(L[i]);
+  return {name:r&&r.name||D.ROWS[1].name,L:j};
+}
+var drawn=0;
+function tiles(){
+  var d=new Date(),f=family(),x={day:d.getDate(),month:C.MONTHS[d.getMonth()].toUpperCase().slice(0,3),kids:[]},t=turns(),i,p,o='',a;
+  for(i=0;t&&i<3;i++){p=C.person(C.rot(C.add(C.today(),i)).holder);if(p)x.kids.push({id:p.id,c:p.color,on:t.h.id===p.id})}
+  x.kids.sort(function(q,z){return q.id<z.id?-1:1});
+  for(i=0;i<f.L.length;i++){a=art(f.L[i],x);o+='<a class="tile" href="'+esc(f.L[i].go)+'" style="background:'+a.bg+'">'+a.svg+'<span style="background:'+a.bg+'">'+esc(f.L[i].name)+'</span></a>'}
+  $('fam').innerHTML=esc(f.name);$('tiles').innerHTML=o;drawn=d.getDate();
+}
+/* tells our other pages they were opened from the TV, so they open bigger and get a Back to the TV button */
+function leaving(){try{sessionStorage.setItem('family-telly','home');sessionStorage.setItem('family-telly-zoom',S.pages)}catch(e){}}
+$('tiles').addEventListener('click',leaving,false);
+
+/* ============================== MOVING ABOUT ==============================
+   Many TV browsers jump from link to link with the arrows by themselves, or
+   show a pointer. Where the arrows reach the page instead, pad.js does it. */
+if(P){P.wake();P.on(function(e){if(poke())return true;return e.btn==='b'});setTimeout(P.first,400)}
+
+/* ============================== RESTING ============================== */
+var last=new Date().getTime(),mode='',minute=-1;
+function poke(){last=new Date().getTime();if(!mode)return false;mode='';$('rest').style.display='none';return true}
+function drift(){
+  var b=$('rest').firstChild,t=turns(),w=weather();
+  b.innerHTML='<b>'+clock(new Date())+'</b><p>'+date()+(w?', '+esc(w):'')+'.'+(t?'<br>'+esc(poss(t.h.name))+' day, and '+esc(t.w.name)+' walks '+esc(t.dog)+'.':'')+'</p>';
+  b.style.left=Math.round(100+Math.random()*(mode==='dark'?1000:640))+'px';b.style.top=Math.round(90+Math.random()*560)+'px';
+}
+function sleep(m){mode=m;$('rest').className=m;$('rest').style.display='block';drift()}
+function tick(){
+  var d=new Date(),q=(d.getTime()-last)/60000,m=d.getMinutes();
+  if(!mode&&S.rest&&q>=S.rest)sleep('rest');
+  else if(mode==='rest'&&S.dark&&q>=S.rest+S.dark)sleep('dark');
+  if(m!==minute){minute=m;head();if(mode)drift();if(m%10===0){picture();getWeather()}if(d.getDate()!==drawn)tiles()}
+}
+function wakeBy(e){if(e.padWake)return;if(poke()){e.preventDefault();e.stopPropagation()}}
+doc.addEventListener('mousedown',wakeBy,true);doc.addEventListener('click',function(){last=new Date().getTime()},true);
+var mx=-1,my=-1;doc.addEventListener('mousemove',function(e){if(Math.abs(e.clientX-mx)+Math.abs(e.clientY-my)<3)return;mx=e.clientX;my=e.clientY;poke()},false);
+
+window.addEventListener('resize',fit,false);
+window.addEventListener('pageshow',function(e){if(e.persisted){try{sessionStorage.removeItem('family-telly')}catch(x){}poke();tick()}},false);
+fit();picture();tiles();tick();getWeather();setInterval(tick,1000);
+var RQ=/[?&]rest(=dark)?(&|$)/.exec(location.search);if(RQ){last=new Date().getTime()-((S.rest||1)+(RQ[1]?S.dark||1:0))*60000;sleep(RQ[1]?'dark':'rest')}
+
+/* ============================== UPDATE CHECK ============================== */
+var first=null,want=false;
+function look(){var x=new XMLHttpRequest();x.open('GET','version.txt?t='+new Date().getTime(),true);x.onload=function(){if(x.status!==200)return;var v=x.responseText.replace(/\s+/g,'');if(!v)return;if(first===null)first=v;else if(v!==first)want=true};x.send()}
+look();setInterval(look,20*60000);setInterval(function(){if(want&&mode)location.reload()},30000);
+})();
+</script>
+</body>
+</html>

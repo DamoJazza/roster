@@ -247,7 +247,9 @@ var LIST=[
  {n:52,day:'2026-12-29',kind:'new',t:'Aesop\u2019s fables',c:'#9a3a22',i:BOOK,where:'Home, Aesop\u2019s fables, and We\u2019re eating',go:'fables.html',idea:'Dad',
   what:'A picture book of 41 old stories, with Milo Winter\u2019s pictures from 1919. At dinner, paper puppets cut from those pictures act the stories out. The Lion and the Mouse goes first.',
   how:['Sitting down to eat? Open We\u2019re eating, leave Aesop\u2019s fables picked and choose your minutes. It runs by itself.','After each fable there\u2019s a question to talk about while you eat.','Want to read instead? Open Aesop\u2019s fables on Home. There\u2019s a new one picked for you each day.','Tap the show to pause it, go back or skip to the next fable.'],
-  next:['Which fable should the puppets learn next?','Write a fable of our own, starring Ted']}
+  next:['Which fable should the puppets learn next?','Write a fable of our own, starring Ted']},
+ {n:53,day:'2026-12-29',kind:'design',t:'Our TV on older TVs, and on Linux',c:'#1d3f6e',i:SPARK,where:'Our TV',go:'',idea:'Dad',
+  notes:['A TV whose own browser is too old for the full screen now gets a plain version by itself, with the clock, whose day it is and the family tiles.','Set it up, in its Settings, has steps for a Linux computer as well as Windows.']}
 ];var SK='family-news-seen',SET='family-news';
 /* who is signed in now (Who's here), or null; guests count as nobody */
 function who(){var o=null;try{o=JSON.parse(localStorage.getItem('family-who-now')||'null')}catch(e){}return o&&o.id&&!o.guest&&o.until>new Date().getTime()?o:null}

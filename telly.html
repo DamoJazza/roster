@@ -7,6 +7,10 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.open-meteo.com; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Our TV</title>
+<script>
+/* OLDER TVS: a browser too old to draw this page (many TVs' own built-in ones) goes to the plain version. ?full stays here. To remove: delete this script and telly-plain.html. */
+(function(){var c=window.CSS;if(/[?&]full/.test(location.search)||(c&&c.supports&&c.supports('color','color-mix(in oklab,red,blue)')))return;location.replace('telly-plain.html'+location.search)})();
+</script>
 <!--
   OUR TV HOME SCREEN (telly.html): the first thing on the TV, run full
   screen from the computer plugged into it.
@@ -27,7 +31,8 @@
     telly/data.js   the tiles and settings it starts with
     telly/art.js    the pictures on the tiles
     telly/scene.js  the view behind (needs sky.js and stars-data.js)
-    in this file: LOOK, ART MOVES, STORE, HEADER, WEATHER, TILES, MOVING
+    telly-plain.html  the plain version for TVs with an old browser
+    in this file: OLDER TVS, LOOK, ART MOVES, STORE, HEADER, WEATHER, TILES, MOVING
     ABOUT, OPENING A TILE, CHANGING TILES, SETTINGS, SET IT UP, RESTING,
     TYPING PREVIEW, UPDATE CHECK
   Arrow keys and controllers come from pad.js, whose TV HOME part also
@@ -548,16 +553,27 @@ acts.town=function(v){names();var s=wx();s.town=+v;s.data=null;s.at=0;lss(WK,s);
 acts.reset=function(){var was=copy(R);R=start();keep();after=null;$('dlg').hidden=true;sel={z:'row',r:0,i:0};draw();toast('The tiles are back as they came.',function(){R=was;keep();draw()})};
 
 /* ============================== SET IT UP ============================== */
-acts.setup=function(){
-  names();var u=location.href.replace(/[?#].*$/,'');
-  panel('<h2>Set it up</h2><button type="button" class="main" data-a="close" data-first>Done</button><p>Do this once, at the computer plugged into the TV, with a mouse and keyboard. It works the same in Chrome and Edge.</p>'
+/* The steps differ between Windows and Linux. It opens on the kind of computer it's running on; the two buttons show the other. */
+var osNow=/Linux/.test(navigator.platform||'')&&!/Android/.test(navigator.userAgent)?'linux':'win';
+acts.os=function(v){osNow=v;setup(v)};
+acts.setup=function(){names();setup()};
+function setup(picked){
+  var u=location.href.replace(/[?#].*$/,''),L=osNow==='linux';
+  function osb(k,n){return '<button type="button" data-a="os" data-v="'+k+'"'+(osNow===k?' class="on"':'')+(picked===k?' data-first':'')+'>'+n+'</button>'}
+  panel('<h2>Set it up</h2><button type="button" class="main" data-a="close"'+(picked?'':' data-first')+'>Done</button><p>Do this once, at the computer plugged into the TV, with a mouse and keyboard.</p>'
+   +'<h3>That computer runs</h3>'+osb('win','Windows')+osb('linux','Linux')
+   +(L?'<p class="small">These are the names in Linux Mint. Other kinds of Linux have the same things under slightly different ones. Use Google Chrome itself: Netflix has refused to play in Chromium. On Linux, Netflix goes no higher than Full HD and Disney+ can look softer.</p>'
+      :'<p class="small">It works the same in Chrome and Edge.</p>')
    +'<h3>1. Make it the browser’s home page</h3><p>This is what makes <kbd>Alt</kbd> + <kbd>Home</kbd> bring you back from Netflix, or from anywhere.</p><ol><li>In the browser’s menu, open <b>Settings</b>, then <b>Appearance</b>.</li><li>Switch on <b>Show home button</b>, and put this address in the box under it:</li></ol><code>'+esc(u)+'</code>'
-   +'<h3>2. Fill the screen</h3><p>Come back here and press <kbd>F11</kbd>. It stays full while you go to Netflix and back. <kbd>F11</kbd> again brings the edges back.</p>'
-   +'<h3>3. Open it when the computer starts</h3><ol><li>Press the Windows key and <kbd>R</kbd>, type <b>shell:startup</b> and press Enter. A folder opens.</li><li>Right-click in it and choose <b>New</b>, then <b>Shortcut</b>.</li><li>Paste one of these, press <b>Next</b>, and call it Our TV.</li></ol><p>Chrome:</p><code>"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe" --start-fullscreen '+esc(u)+'</code><p>Edge:</p><code>"C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe" --start-fullscreen '+esc(u)+'</code><p>To undo it, delete that shortcut.</p>'
+   +'<h3>2. Fill the screen</h3><p>Come back here and press <kbd>F11</kbd>. It stays full while you go to Netflix and back. <kbd>F11</kbd> again brings the edges back.</p><p>If the TV itself cuts off the edges of the picture, look in the TV’s picture settings for the picture size, and choose the one that fits the whole screen.</p>'
+   +'<h3>3. Open it when the computer starts</h3>'
+   +(L?'<ol><li>Open the menu, type <b>startup</b> and open <b>Startup Applications</b>.</li><li>Press the plus, then <b>Custom command</b>. Call it Our TV, and paste this as the command:</li></ol><code>google-chrome-stable --start-fullscreen '+esc(u)+'</code><p>To undo it, take Our TV off that list.</p>'
+      +'<h3>4. Stop it nodding off</h3><p>In <b>Power Management</b>, set the screen to never turn off, and in <b>Screensaver</b>, set the delay to never. This page dims itself when it’s left alone.</p>'
+      :'<ol><li>Press the Windows key and <kbd>R</kbd>, type <b>shell:startup</b> and press Enter. A folder opens.</li><li>Right-click in it and choose <b>New</b>, then <b>Shortcut</b>.</li><li>Paste one of these, press <b>Next</b>, and call it Our TV.</li></ol><p>Chrome:</p><code>"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe" --start-fullscreen '+esc(u)+'</code><p>Edge:</p><code>"C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe" --start-fullscreen '+esc(u)+'</code><p>To undo it, delete that shortcut.</p>')
    +'<h3>If someone also works on that computer</h3><p>Skip step 3 and keep a shortcut on the desktop instead. It also helps to add a browser profile called TV, so everyone’s watching stays out of the work one.</p>'
    +'<h3>The keys</h3><p><kbd>Arrows</kbd> choose, <kbd>Enter</kbd> opens, <kbd>Esc</kbd> goes back. <kbd>Alt</kbd> + <kbd>Home</kbd> comes back here. <kbd>Ctrl</kbd> + <kbd>1</kbd> comes back and leaves music playing. A game controller works on this screen and on our own pages, but not inside Netflix and the others.</p>','Set it up');
   after=function(){settings()};
-};
+}
 
 /* ============================== RESTING ============================== */
 var last=new Date().getTime(),mode='',spotAt=0;
