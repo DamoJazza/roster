@@ -298,6 +298,8 @@ var STARTER=[
 ];
 
 </script>
+<!-- MORE STARTER PROMPTS (minds-data.js) -->
+<script src="minds-data.js?v=1" charset="utf-8"></script>
 <script>
 /* =====================================================================
    FAMILY PROMPTS (our defaults layer): the prompts the family answers
@@ -522,7 +524,7 @@ function boards(){
   if(S.src==='family')out=fam.slice(0,S.rounds);
   else if(S.src==='mix'){while(out.length<S.rounds&&(fam.length||st.length))out.push((out.length%2===0&&fam.length)||!st.length?fam.shift():st.shift())}
   else out=st.slice(0,S.rounds);
-  for(i=0;i<out.length;i++){rec.push(out[i].key)}if(rec.length>40)rec=rec.slice(rec.length-40);keep(RKEY,rec);
+  for(i=0;i<out.length;i++){rec.push(out[i].key)}if(rec.length>90)rec=rec.slice(rec.length-90);keep(RKEY,rec);
   return out;
 }
 
