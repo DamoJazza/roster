@@ -202,7 +202,7 @@ function css(){
   +'#walkal .wkname{color:#ffffff;border-radius:1.6em;border:.35em solid #ffffff;box-shadow:0 .5em 1.4em rgba(60,30,0,.35);padding:.3em .4em;overflow:hidden}'
   +'#walkal .wkname b{display:inline-block;white-space:nowrap;font-weight:900;line-height:1.08}'
   +'#walkal .wkted{height:14em;position:relative}#walkal .wkted svg{height:100%;width:auto;max-width:90%}'
-  +'#wkline{background:rgba(255,255,255,.94);border-radius:1em;padding:.45em .7em;font-size:2.3em;font-weight:900;min-height:2.3em;color:#7a1140;margin:0;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center}'
+  +'#wkline{background:rgba(255,255,255,.94);border-radius:1em;padding:.45em .7em;font-size:2.3em;font-weight:900;min-height:2.3em;color:#7a1140;margin:0 0 .3em;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center}'
   +'#walkal button{font-family:inherit;font-weight:900;border:0;cursor:pointer;line-height:1.1;margin:.3em;border-radius:.7em;box-shadow:0 .18em .5em rgba(60,30,0,.35)}'
   +'#walkal .wkgo{display:block;width:100%;margin:0 0 .25em;font-size:3.3em;padding:.5em .3em;background:#1b7a2f;color:#ffffff}'
   +'#walkal .wkdone{font-size:1.9em;padding:.6em 1em;background:#1d2633;color:#ffffff}'
@@ -414,7 +414,7 @@ function paint(){
     if(c.vol<50)ck+=chk(false,'','The alarm volume is low.');
     h+=ck;
   }
-  h+='<p class="hint">One of our fridge pages has to be open and in front at walk time. If it wasn\u2019t, the alarm shows as soon as the page is back, until '+hm(end(c))+'. The fridge\u2019s own volume sits on top: Settings, Sound, Media.'+(win.speechSynthesis?'':' This browser can\u2019t talk, so it pips and shows the words.')+'</p>';
+  h+='<p class="hint">One of our fridge pages has to be open and in front at walk time. If it wasn\u2019t, the alarm shows as soon as the page is back, until '+hm(end(c))+'. The fridge\u2019s own volume sits on top of this one, usually in its Settings, under Sound.'+(win.speechSynthesis?'':' This browser can\u2019t talk, so it pips and shows the words.')+'</p>';
   if(h!==was||!el.firstChild){was=h;el.innerHTML=h}
 }
 

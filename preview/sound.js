@@ -13,14 +13,14 @@
      3. quiet parts are brought up and loud parts held back,
      4. a soft ceiling, so nothing can go past the browser's own full
         volume, however high it is set.
-   The fridge's own volume (Settings, Sound, Media) still sits on top.
+   The fridge's own volume (usually Settings, Sound) still sits on top.
 
    The volume people have chosen stays as it is ('family-volume'). The
    lift is full from 70% up, and fades away to nothing at 30%, so a volume
    turned right down stays quiet.
 
-   Setting: Colour and settings, Sound, Louder sound: Off, Loud or Extra
-   loud, kept on this screen in 'family-loud'. Until someone chooses, it is
+   Setting: Colour and settings, Sound, Louder sound: Off, Loud or Extra,
+   kept on this screen in 'family-loud'. Until someone chooses, it is
    Loud on a tall fridge-shaped screen and Off on phones, computers and TVs.
 
    For other blocks:

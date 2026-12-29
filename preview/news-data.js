@@ -232,7 +232,7 @@ var LIST=[
   next:['Make up a good-news line of your own for the fridge','A new plant or visitor for the garden']},
  {n:51,day:'2026-12-29',kind:'better',t:'Ted\u2019s walk alarm takes over the screen',c:'#b45309',i:BELL,where:'Every page',go:'./#roster',idea:'Dad',
   what:'At walk time the whole screen turns into a moving yellow board with your name in giant letters. It shows on nearly every page, and if the screen was asleep, it shows as soon as it\u2019s back.',
-  notes:['Tap I\u2019m on it, or Ted\u2019s had his walk, and it goes away.','It has a new, louder klaxon. After 10 minutes the noise stops, but the board waits for an answer.','Every page is louder on the fridge. Tap Colour and settings, then Louder sound, to choose Off, Loud or Extra loud.','A volume turned right down stays quiet.'],
+  notes:['Tap I\u2019m on it, or Ted\u2019s had his walk, and it goes away.','It has a new, louder klaxon. After 10 minutes the noise stops, but the board waits for an answer.','Every page is louder on the fridge. Tap Colour and settings, then Louder sound, to choose Off, Loud or Extra.','A volume turned right down stays quiet.'],
   next:['Record your own call for Ted','A walk streak for each walker']},
  {n:31,day:'2026-12-14',kind:'design',t:'Full screen and background picture',c:'#455a64',i:SPARK,where:'Roster',go:'./#roster',idea:'Dad',
   notes:['A Full screen button on the top banner, beside Edit.','The roster can show a background picture picked under Edit. It stays on this screen only.']},

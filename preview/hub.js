@@ -139,7 +139,7 @@ var css='.hubb{display:inline-block;margin-right:8px;border:2px solid rgba(0,0,0
 +'.hubrow button{min-width:52px;height:48px;margin-left:6px;border:2px solid #d9e2ec;background:#f5f7fa;border-radius:12px;font-weight:900;font-size:20px;line-height:1;font-family:inherit;cursor:pointer;color:#1f2933}.hubrow em{font-style:normal;font-weight:900;min-width:70px;text-align:center}'
 +'.hubw{display:block;width:100%;margin:6px 0 0;padding:12px;min-height:48px;border:2px solid #d9e2ec;background:#f5f7fa;color:#1f2933;border-radius:14px;font-weight:800;font-size:16px;line-height:1.2;font-family:inherit;cursor:pointer;text-align:center;box-sizing:border-box}'
 +'.hubw.go{background:#1f2933;border-color:#1f2933;color:#ffffff}'
-+'.hub3{display:-webkit-box;display:-webkit-flex;display:flex}.hub3 .hubw{-webkit-box-flex:1;-webkit-flex:1;flex:1;margin:0 3px}'
++'.hubl button{font-size:16px;padding:0 12px}.hubl button.on{background:#1f2933;border-color:#1f2933;color:#ffffff}html.fit .hubl button{font-size:28px;padding:0 20px}'
 +'#home .htop .hubb{position:absolute;right:14px;top:14px;margin:0;z-index:2}'
 /* the fridge (1080 x 1920): everything bigger, as with the family bar */
 +'html.fit .hubb{font-size:30px;padding:12px 28px;border-width:3px;margin-right:14px}'
@@ -163,9 +163,9 @@ var Hub={
       for(i=0;i<PAL.length;i++)h+='<button type="button" class="hubsw'+(String(o.color).toLowerCase()===PAL[i]?' on':'')+'" data-hubc="'+PAL[i]+'" aria-label="Colour '+(i+1)+'" style="background:'+PAL[i]+'"></button>'}
     else h+='<p>Sign in with <b>'+(HOME?'Who&#8217;s here':'Who&#8217;s playing')+'</b> to choose your own colour.</p>';
     h+='<h4>Sound</h4><div class="hubrow"><span>Volume for every page</span><button type="button" data-hubv="-10" aria-label="Quieter">&#8722;</button><em>'+(v?v+'%':'Off')+'</em><button type="button" data-hubv="10" aria-label="Louder">+</button></div>';
-    if(win.Loud){x=Loud.mode();h+='<div class="hubrow"><span>Louder sound</span></div><div class="hub3">';
-      for(i=0;i<3;i++)h+='<button type="button" class="hubw'+(x===['off','loud','extra'][i]?' go':'')+'" data-hubl="'+['off','loud','extra'][i]+'">'+['Off','Loud','Extra loud'][i]+'</button>';
-      h+='</div><p>'+(x!=='off'&&v>=70?'This is close to as loud as our pages can go. Still quiet? Turn up the screen&#8217;s own volume.':'Lifts every page&#8217;s sound for small speakers.')+'</p>'}
+    if(win.Loud){x=Loud.mode();h+='<div class="hubrow hubl"><span>Louder sound</span>';
+      for(i=0;i<3;i++)h+='<button type="button"'+(x===['off','loud','extra'][i]?' class="on"':'')+' data-hubl="'+['off','loud','extra'][i]+'">'+['Off','Loud','Extra'][i]+'</button>';
+      h+='</div>'+(x!=='off'&&v>=70?'<p>Still quiet? Turn up the screen&#8217;s own volume.</p>':'')}
     h+='<h4>More settings</h4>';
     if(ps)h+='<button type="button" class="hubw" data-hubg="page">This page&#8217;s settings</button>';
     if(win.EventMode)h+='<button type="button" class="hubw" data-hubg="event">&#9201; Event mode (play timer)</button>';

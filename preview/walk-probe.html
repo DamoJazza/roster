@@ -1,8 +1,0 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><title>Walk probe</title><style>html,body{margin:0;height:100%}iframe{border:0;width:100%;height:calc(100% - 40px);display:block}#b{height:40px}</style></head><body><div id="b"><button id="t">test</button><button id="p">settings</button><button id="h">hub</button><button id="r">rest</button></div><iframe id="f"></iframe><script>
-/* temporary: drives the alarm on a page inside a frame, for looking at it */
-var f=document.getElementById('f'),q=location.search.slice(1)||'index.html',W=function(){return f.contentWindow};f.src=q;
-document.getElementById('t').onclick=function(){W().WalkAlarm.test()};
-document.getElementById('h').onclick=function(){W().Hub.show()};
-document.getElementById('r').onclick=function(){W().FridgeHome.restNow()};
-document.getElementById('p').onclick=function(){W().location.hash='roster';setTimeout(function(){var d=W().document;d.getElementById('panel').hidden=false;W().document.body.style.height='';d.getElementById('awakesec').scrollIntoView()},300)};
-</script></body></html>
