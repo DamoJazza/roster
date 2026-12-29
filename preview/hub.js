@@ -165,7 +165,7 @@ var Hub={
     h+='<h4>Sound</h4><div class="hubrow"><span>Volume for every page</span><button type="button" data-hubv="-10" aria-label="Quieter">&#8722;</button><em>'+(v?v+'%':'Off')+'</em><button type="button" data-hubv="10" aria-label="Louder">+</button></div>';
     if(win.Loud){x=Loud.mode();h+='<div class="hubrow"><span>Louder sound</span></div><div class="hub3">';
       for(i=0;i<3;i++)h+='<button type="button" class="hubw'+(x===['off','loud','extra'][i]?' go':'')+'" data-hubl="'+['off','loud','extra'][i]+'">'+['Off','Loud','Extra loud'][i]+'</button>';
-      h+='</div><p>Lifts every page&#8217;s sound for small speakers. If it&#8217;s still quiet, turn up the screen&#8217;s own volume too.</p>'}
+      h+='</div><p>'+(x!=='off'&&v>=70?'This is close to as loud as our pages can go. Still quiet? Turn up the screen&#8217;s own volume.':'Lifts every page&#8217;s sound for small speakers.')+'</p>'}
     h+='<h4>More settings</h4>';
     if(ps)h+='<button type="button" class="hubw" data-hubg="page">This page&#8217;s settings</button>';
     if(win.EventMode)h+='<button type="button" class="hubw" data-hubg="event">&#9201; Event mode (play timer)</button>';
