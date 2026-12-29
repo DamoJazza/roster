@@ -239,7 +239,7 @@ function sky(h){return '<div class="sky">'+specks(90,17)+'<span class="shoot"></
    THE STAR: this week's picture, and the one big button
    ===================================================================== */
 function page(){
-  var p=D.owner(),o,g,x,h='';
+  var p=D.owner(),o,g,x,ans,h='';
   if(!p){$('main').innerHTML='<div class="card"><h2>Dad isn&#8217;t here yet</h2><p>Open Home once, so this page knows the family, then come back.</p></div>';return}
   if(E){editPage(p);return}
   $('ttl').innerHTML=esc(p.name)+'&#8217;s stars';
@@ -248,8 +248,8 @@ function page(){
     h=sky('<div class="one">'+G.draw({pic:'whale',n:7,done:0},p.color,{next:1})+'<span class="pill" style="background:'+esc(p.color)+'">'+esc(p.name)+'</span><h2>What should Dad aim for?</h2><div class="c">'+(dadIn()?'Choose something the kids can hold you to.':'He hasn&#8217;t picked a goal. Go and ask him!')+'</div>'
       +(dadIn()?'<button type="button" class="big" data-a="new">Choose a goal</button>':'<button type="button" class="big alt" data-pin="'+esc(p.id)+'">I&#8217;m Dad</button>')+'</div>');
     $('main').innerHTML=h+gone(o)+reached(o,p)+settings()+about();return}
-  x=D.week(g);
-  h=hero(o,g,x,p)+picker(g,x,p)+owed(g,p)+seen(g,p)+when(g)+talk(g)+jobs(g,x)+gone(o)+reached(o,p,g)+tools(o,g)+settings()+about();
+  x=D.week(g);ans=(D.owes(g)||{}).ans;   /* an answer still owed comes first */
+  h=hero(o,g,x,p)+picker(g,x,p)+(ans?'':owed(g,p))+seen(g,p)+(ans?owed(g,p):'')+when(g)+talk(g)+jobs(g,x)+gone(o)+reached(o,p,g)+tools(o,g)+settings()+about();
   $('main').innerHTML=h;V.just=0;
 }
 function hero(o,g,x,p){
@@ -299,7 +299,8 @@ function seen(g,p){
   for(i=0;i<g.log.length;i++){l=g.log[i];if(l.no&&!l.by&&(g.kind==='once'||l.d>=from))b.push(l)}
   if(!w.length&&!b.length)return '';
   if(w.length){
-    h='<h2>Did you see it?</h2><p>'+esc(p.name)+' says he did '+(w.length===1?'this':'these')+'. '+(k?'Go and look, then you decide.':'Only a kid who has seen it can light the star.')+'</p>';
+    h=dadIn()?'<h2>Waiting for a witness</h2><p>Only a kid who has seen it can light the star. Go and show them!</p>'
+      :'<h2>Did you see it?</h2><p>'+esc(p.name)+' says he did '+(w.length===1?'this':'these')+'. '+(k?'Go and look, then you decide.':'Only a kid who has seen it can light the star.')+'</p>';
     for(i=0;i<w.length;i++){l=w[i];h+='<div class="job"><b>'+jobName(l)+'</b> <span class="hint">'+cap(said(l.d))+'</span>';
       if(k&&V.no===l.id)h+='<span class="who">Why not yet?</span>'+btns(NOTYET,'data-no')+'<button type="button" class="btn" data-a="nono">Never mind</button>';
       else if(k)h+='<button type="button" class="btn sel" data-yes="'+esc(l.id)+'">Yes, light his star</button><button type="button" class="btn" data-not="'+esc(l.id)+'">Not yet</button>';
@@ -347,7 +348,7 @@ function talk(g){
   for(id in g.asks)if(g.asks.hasOwnProperty(id)){n++;asks+='<span class="quote"><small>'+esc(D.name(id))+' would like Dad to do this next</small>'+esc(g.asks[id])+'</span>'}
   if(!st.asks)asks='';
   for(i=0;i<g.say.length;i++){s=g.say[i];h+='<span class="bub" style="background:'+esc(pers(s.w).color)+'">'+esc(pers(s.w).name)+': '+esc(s.c)+'</span>'}
-  h='<h2>Talk to Dad</h2>'+asks+h;
+  h='<h2>'+(dadIn()?'From the kids':'Talk to Dad')+'</h2>'+asks+h;
   if(st.nudge<99&&q>=st.nudge)h+='<p>It&#8217;s been '+q+' days since Dad did one. Time for a nudge?</p>';
   if(k){
     a=NUDGE.concat(g.id==='clean'?NUDGE_CLEAN:[]);
