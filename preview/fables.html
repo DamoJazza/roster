@@ -134,7 +134,7 @@ html.fit .sz2 .st{font-size:56px}html.fit .sz3 .st{font-size:68px}
 <script>window.EventIdeas=["Act out a fable","Take Ted for a walk"];</script>
 <script src="event.js?v=2"></script>
 <script src="fit.js?v=3"></script>
-<script src="stay.js?v=1"></script><!-- STAY: keeps the screen on, and fills it (hub.js may have loaded it already) -->
+<script src="stay.js?v=2"></script><!-- STAY: keeps the screen on, and fills it (hub.js may have loaded it already) -->
 <script src="fables/index.js?v=1"></script>
 <script src="fables/text.js?v=1"></script>
 <script src="fables/plays.js?v=1"></script>
@@ -218,6 +218,10 @@ function watch(id){
   if(!theatre)theatre=FableShow.mount($('show'),{onend:shut});
   theatre.start(id,true);
 }
+/* STAY: the screen is held on only while a show is playing, or a fable has
+   been open for less than READ_MIN minutes since the last tap */
+var READ_MIN=10;
+if(window.Stay)Stay.when('book',function(){return !$('stage').hidden||(!$('fable').hidden&&Stay.quiet()<READ_MIN)});
 function shut(){if(theatre)theatre.stop();$('stage').hidden=true;document.body.className='';lastT=now()}
 on($('shut'),'click',shut);
 /* Ted's walk alarm covers the page: hold the play until it has been answered */

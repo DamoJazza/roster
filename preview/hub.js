@@ -57,7 +57,7 @@ var BASE=/\/heroes\//.test(location.pathname)?'../':'';
      sound.js  louder sound          walk.js  Ted's walk alarm
      stay.js   full screen, keeping the screen on, when Home rests
    To take one away, delete its name here (and its file). */
-var EXTRAS=['sound.js?v=1','walk.js?v=1','stay.js?v=1'];
+var EXTRAS=['sound.js?v=1','walk.js?v=1','stay.js?v=2'];
 (function(){var i,s;for(i=0;i<EXTRAS.length;i++){
   if(doc.readyState==='loading'&&doc.write)doc.write('<script src="'+BASE+EXTRAS[i]+'"><\/script>');
   else{s=doc.createElement('script');s.async=false;s.src=BASE+EXTRAS[i];(doc.head||root).appendChild(s)}
