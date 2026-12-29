@@ -793,13 +793,14 @@ html.fit #myday .wb{font-size:28px;min-height:72px}
 <script>window.EventIdeas=["Take Ted for a walk","Throw the ball for Ted"];</script>
 <script src="event.js?v=3"></script>
 <script src="birds-data.js?v=2"></script>
-<script src="news-data.js?v=14"></script>
+<script src="news-data.js?v=15"></script>
 <script src="recipes-index.js?v=2"></script>
 <script src="calendar-data.js?v=2"></script>
 <script src="trust.js?v=1"></script>
 <script src="goals-data.js?v=2"></script>
 <script src="dad-data.js?v=1"></script><!-- DAD'S STARS: remove this line to take them off Home -->
 <script src="virtues-data.js?v=1"></script>
+<script src="fables/index.js?v=1"></script><!-- FABLES: remove this line to take today's fable off Home -->
 <script src="wallet-data.js?v=5"></script>
 <script>
 /* =====================================================================
@@ -1830,6 +1831,7 @@ ICON.move='<circle cx="12" cy="4.5" r="2"/><path d="M12 7v7M5 5.5l7 3.5 7-3.5M12
 ICON.recipes='<path d="M4 11h16v3a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6z"/><path d="M2 11h20M9 4c-1 1.5 1 2.5 0 4M13 4c-1 1.5 1 2.5 0 4M17 4c-1 1.5 1 2.5 0 4"/>';
 /* KITCHEN SKILLS tile icon: a chef's hat */
 ICON.kitchen='<path d="M6 13a4 4 0 0 1 1.5-7.7A4.5 4.5 0 0 1 16.5 5.3 4 4 0 0 1 18 13v6H6z"/><path d="M6 16h12"/>';
+ICON.fables='<path d="M12 6.5C10 5 6.5 4.6 3 5v13.5c3.5-.4 7 0 9 1.5 2-1.5 5.5-1.9 9-1.5V5c-3.5-.4-7 0-9 1.5z"/><path d="M12 6.5V20"/>'; /* FABLES */
 ICON.heroes='<path d="M12 2l2 4 4 .5-3 3 .8 4.5L12 12l-3.8 2 .8-4.5-3-3 4-.5z"/><path d="M7 15l-3 6h16l-3-6"/>';
 ICON.bank='<rect x="3" y="9" width="18" height="12" rx="1.5"/><path d="M2 9h20M12 9v12M12 9c-2-4-6-5-6-2s6 2 6 2zM12 9c2-4 6-5 6-2s-6 2-6 2z"/>';
 /* GOALS tile icon: a star with a trail */
@@ -1848,7 +1850,7 @@ var TILES=[
   {id:'whiteboard',name:'Whiteboard',color:'#00838f',go:'board.html',sub:'Draw, colour in, dot to dot and pixel art'},
   {id:'todo',name:'To-do',color:'#2e7d32',soon:'Lists to tick off'},
   {id:'games',name:'Games',color:'#7c4dff',go:'games.html',sub:'24 games and a pet pen'},
-  {id:'eat',name:'We\u2019re eating',color:'#0277bd',go:'eat.html',sub:'Fish, pets and Dad jokes for 10, 20 or 30 minutes'},
+  {id:'eat',name:'We\u2019re eating',color:'#0277bd',go:'eat.html',sub:'Aesop\u2019s fables acted out, or fish and Dad jokes, for 10, 20 or 30 minutes'},
   {id:'back',name:'Backwards talk',color:'#5e35b1',go:'backwards.html',sub:'Say a word, hear it backwards, then copy it'},
   /* FAMILY BANK tile (wallet.html, wallet-data.js, trust.js). Remove this line and those two script lines to take it away. */
   {id:'bank',name:'Family bank',color:'#0b6b4f',go:'wallet.html',sub:(window.Wallet?Wallet.tileText():'Game credit and walk swaps')},
@@ -1862,6 +1864,8 @@ var TILES=[
   {id:'virtues',name:'Our virtues',color:'#7a2f5c',go:'virtues.html',sub:'Brave, kind, fair and more. Watch your window light up'},
   /* STARS tile (stars.html, sky.js and stars-data.js). Remove this line and the ICON.stars line to take it away. */
   {id:'stars',name:'Tonight\u2019s stars',color:'#2f52b8',go:'stars.html',sub:'What to look for in the southern sky, and which way to face'},
+  /* AESOP'S FABLES tile (fables.html and the fables folder). Remove this line, the ICON.fables line and the FABLES script line to take it away. */
+  {id:'fables',name:'Aesop\u2019s fables',color:'#9a3a22',go:'fables.html',sub:(window.Fables?Fables.tileText():'A picture book of old stories')},
   /* HERO TALES tile (the heroes/ folder). Remove this line and the ICON.heroes line to take it away. */
   {id:'heroes',name:'Hero tales',color:'#8e24aa',go:'heroes/',sub:'Your hero\u2019s adventure today, as a comic'},
   /* RECIPES tile (recipes.html, recipes-index.js and the recipes-data*.js files). Remove this line and the ICON.recipes line to take it away. */

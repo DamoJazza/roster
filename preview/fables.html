@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Aesop's fables</title>
+<!--
+  AESOP'S FABLES: a picture book, and a paper theatre that plays the fables.
+  The words and pictures are from "The Aesop for Children, with pictures by
+  Milo Winter" (Rand McNally, 1919), out of copyright. The full credit, the
+  rights and what we changed are at the top of fables/text.js and under
+  About. The questions and virtue tags are our own.
+
+  Files: fables/index.js (the list, today's fable), fables/text.js (words),
+  fables/img (pictures, loaded as each fable opens), fables/font (Sorts Mill
+  Goudy, Open Font License). SHOW: fables/show.js, show.css, plays.js and
+  puppets/. Dinner plays the same show from eat.html.
+  An address can name a fable: fables.html#lion-mouse, or
+  fables.html#watch-lion-mouse to play it.
+  Taps only. ES5 for the 2016 fridge. Settings are kept on this screen in
+  'family-fables'. It sends nothing anywhere.
+  Blocks: HELPERS, COVER, CONTENTS, A FABLE, SHOW, SETTINGS, TAPS, TAP SCROLL.
+  To remove: git revert the commit that added it, or delete this page and
+  the fables folder, the FABLES lines in index.html and the FABLES blocks
+  in eat.html.
+-->
+<link rel="stylesheet" href="fables/show.css?v=1">
+<style>
+[hidden]{display:none!important}
+*{-webkit-box-sizing:border-box;box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{background-color:#5b2a1c}
+body{background:#5b2a1c;background:-webkit-linear-gradient(170deg,#7a3a24 0%,#5b2a1c 60%,#3e1c13 100%);background:linear-gradient(170deg,#7a3a24 0%,#5b2a1c 60%,#3e1c13 100%);color:#33231a;font-family:"SamsungOne","Samsung Sans",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:22px;font-weight:600;min-height:100vh}
+button,a{font-family:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1000px;margin:0 auto;padding:16px 16px 40px}
+#top{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:12px}
+#top h1{margin:0 0 0 14px;font-size:38px;font-weight:900;color:#ffffff;-webkit-flex:1;flex:1}
+.hb{display:inline-block;background:#fbf3de;border:0;color:#5b2a1c;border-radius:16px;min-height:60px;padding:14px 20px;font-weight:900;font-size:22px;text-decoration:none;margin-right:8px}
+.page{background:#fbf3de;border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.4);padding:26px 30px;margin:0 0 16px}
+.page h2{margin:0 0 8px;font-size:32px;font-weight:900}
+.page h3{margin:18px 0 4px;font-size:24px;font-weight:900;color:#7a2a1e}
+.page p{margin:8px 0;line-height:1.4}
+.g{font-family:"Fable Goudy",Georgia,"Times New Roman",serif;font-weight:400}
+.hint{font-size:18px;color:#6d5a48}
+.btn{display:inline-block;border:3px solid #e2cfa6;border-radius:18px;min-height:64px;padding:12px 20px;margin:6px 8px 6px 0;font-size:24px;font-weight:900;line-height:1.2;background:#fffaf0;color:#5b2a1c;text-decoration:none}
+.btn:active,.big:active{-webkit-transform:scale(.97);transform:scale(.97)}
+.btn.sel{background:#5b2a1c;border-color:#5b2a1c;color:#ffffff}
+.btn[disabled]{opacity:.35}
+.big{display:block;width:100%;min-height:90px;padding:22px 16px;margin:12px 0 0;border:0;border-radius:24px;background:#9a3a22;color:#ffffff;font-size:34px;font-weight:900;line-height:1.2;text-align:center;text-decoration:none;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.big.b2{background:#fffaf0;color:#5b2a1c;border:3px solid #e2cfa6;box-shadow:none}
+.srow{margin:12px 0}.srow .lbl{display:block;font-weight:900;margin-bottom:2px}
+/* the cover */
+.cover{text-align:center;padding:34px 30px}
+.cover .t{font-size:96px;line-height:1;margin:6px 0 4px;color:#7a2a1e}
+.cover .by{font-size:30px;font-style:italic;margin:0 0 20px}
+.cover img{display:block;width:100%;height:auto;border:10px solid #ffffff;box-shadow:0 4px 14px rgba(60,30,10,.35)}
+.cover .cap{font-size:26px;font-style:italic;margin:12px 0 0}
+/* contents */
+.li{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;width:100%;text-align:left;background:transparent;border:0;border-top:2px solid #ead9b5;padding:10px 4px;min-height:64px;font-size:32px;line-height:1.15}
+.li b{font-weight:400;-webkit-flex:1;flex:1}
+.li .n{width:1.7em;color:#9a3a22;font-style:italic}
+.li .pl{font-family:"SamsungOne",Roboto,Arial,sans-serif;font-size:.58em;font-weight:900;background:#9a3a22;color:#ffffff;border-radius:999px;padding:.25em .8em;margin-left:.5em;white-space:nowrap}
+.li.now{background:#fff0c4}
+/* a fable */
+#pic{display:block;margin:0 auto;border:10px solid #ffffff;box-shadow:0 4px 14px rgba(60,30,10,.35);max-width:100%;height:auto;background:#efe2c2}
+.ft{font-size:62px;line-height:1.05;text-align:center;margin:22px 0 4px;color:#7a2a1e}
+.no{text-align:center;font-size:24px;font-style:italic;margin:0;color:#6d5a48}
+.st{font-size:34px}
+.st p{margin:0 0 .7em;line-height:1.36}
+.st:not(.nd) p:first-child:first-letter{font-size:3.1em;line-height:.8;float:left;padding:.08em .08em 0 0;color:#9a3a22}
+.st img{display:block;margin:.4em auto 1em;max-width:78%;height:auto;border:10px solid #ffffff;box-shadow:0 4px 14px rgba(60,30,10,.35)}
+.moral{border-top:3px double #b98f5a;border-bottom:3px double #b98f5a;padding:20px 10px;margin:22px 0;text-align:center;font-size:42px;font-style:italic;line-height:1.2}
+.moral small{display:block;font-size:.55em;color:#9a3a22;margin-bottom:4px}
+.q{border-left:10px solid #d9a441;background:#fff6dc;border-radius:0 16px 16px 0;padding:14px 20px;margin:0 0 14px;line-height:1.35;font-size:26px}
+.q.r{border-color:#9a3a22}
+.q b{display:block;font-weight:900;color:#7a2a1e;font-size:.8em}
+.tag{display:inline-block;padding:6px 16px;border-radius:999px;color:#ffffff;font-size:20px;font-weight:900;text-decoration:none;margin:0 8px 8px 0}
+.nav{display:-webkit-flex;display:flex;margin:0 -4px}
+.nav .btn{-webkit-flex:1;flex:1;margin:4px;text-align:center;min-width:0}
+/* SHOW: the theatre over the whole page */
+#stage{position:fixed;left:0;top:0;right:0;bottom:0;z-index:60;background:#f6ecd4}
+#show{position:absolute;left:0;top:0;right:0;bottom:0}
+body.showing #fsfitb{display:none!important}
+#shut{position:absolute;right:12px;top:12px;z-index:9;border:0;border-radius:999px;background:rgba(51,35,26,.82);color:#fbf3de;font-size:22px;font-weight:900;min-height:60px;padding:10px 24px}
+html.fit body{font-size:28px}
+html.fit #top h1{font-size:50px}
+html.fit .hb{font-size:28px;min-height:76px}
+html.fit .page h2{font-size:42px}html.fit .page h3{font-size:32px}
+html.fit .hint{font-size:24px}html.fit .tag{font-size:26px}
+html.fit .btn{font-size:30px;min-height:84px}
+html.fit .big{min-height:116px;font-size:42px;padding:30px 16px}
+html.fit .cover .t{font-size:140px}html.fit .cover .by{font-size:42px}html.fit .cover .cap{font-size:34px}
+html.fit .li{font-size:42px;min-height:84px}
+html.fit .ft{font-size:84px}html.fit .no{font-size:32px}
+html.fit .st{font-size:46px}html.fit .moral{font-size:56px}
+html.fit .q{font-size:35px}
+html.fit #shut{font-size:30px;min-height:80px}
+.sz2 .st{font-size:42px}.sz3 .st{font-size:52px}
+html.fit .sz2 .st{font-size:56px}html.fit .sz3 .st{font-size:68px}
+/* ===== TAP SCROLL: arrow buttons for a page taller than the screen (the fridge doesn't pass on swipes). Remove with its script block. ===== */
+#tspage{position:fixed;right:.4em;bottom:.6em;z-index:15;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
+#tspage button{width:2.9em;height:2.9em;margin-top:.35em;border-radius:50%;background:#233142;background:rgba(35,49,66,.82);color:#ffffff;font-size:1.15em;border:2px solid #ffffff;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#tspage button[disabled]{opacity:.3}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <div id="top"><a class="hb" href="./">Home</a><h1 id="h1">Aesop&#8217;s fables</h1><button type="button" class="hb" data-go="list" id="listb">Contents</button></div>
+  <div id="cover"></div>
+  <div id="list" hidden></div>
+  <div id="fable" hidden></div>
+  <div id="sets" hidden></div>
+  <div id="about" hidden>
+    <div class="page"><h2>About this book</h2>
+      <p>The words and pictures are from <i>The Aesop for Children, with pictures by Milo Winter</i>, printed in Chicago in 1919 by Rand McNally. Our copy comes from Project Gutenberg, ebook 19994.</p>
+      <h3>May we use it?</h3>
+      <p>Yes. Project Gutenberg and the Library of Congress both list it as public domain in the United States. In New Zealand, copyright in a picture ends 50 years after the year its artist died, and Milo Winter died in 1956.</p>
+      <h3>What we changed</h3>
+      <p>The spelling is New Zealand&#8217;s. The Miller&#8217;s Ass is now a Donkey, the young men in The Milkmaid want to &#8220;court&#8221; her, and the Dog in the Manger is driven out without being hit. The pictures are brightened, not redrawn. A few fables still have a sad end, as Aesop&#8217;s do.</p>
+      <p>The questions, and the virtue each fable goes with, are ours.</p>
+      <h3>The show</h3>
+      <p>The puppets are cut from Milo Winter&#8217;s own pictures. The scenery is ours, and the words are the 1919 ones made shorter. The lettering is Sorts Mill Goudy by Barry Schwartz (Open Font License).</p>
+      <h3>Who was Aesop?</h3>
+      <p>Nobody is sure. Greek writers say he was a slave who lived about 2,600 years ago and was famous for his stories. Tellers have been adding to them ever since. The numbers under each fable come from the list a scholar called Ben Perry made of the ancient ones.</p>
+      <button type="button" class="big" data-go="list">Back to the contents</button>
+    </div>
+  </div>
+</div>
+<!-- SHOW: remove this line and the SHOW block in the script to take the theatre off the book -->
+<div id="stage" hidden><div id="show"></div><button type="button" id="shut">Close</button></div>
+<script src="family.js?v=7"></script>
+<script src="hub.js?v=3"></script>
+<script>window.EventIdeas=["Act out a fable","Take Ted for a walk"];</script>
+<script src="event.js?v=2"></script>
+<script src="fit.js?v=3"></script>
+<script src="fables/index.js?v=1"></script>
+<script src="fables/text.js?v=1"></script>
+<script src="fables/plays.js?v=1"></script>
+<script src="fables/show.js?v=1"></script>
+<script>
+(function(){
+'use strict';
+var VIEWS=['cover','list','fable','sets','about'],IDLE_MIN=10,L=window.Fables?Fables.LIST:[],cur=0;
+/* =====================================================================
+   HELPERS
+   ===================================================================== */
+function $(id){return document.getElementById(id)}
+function on(el,ev,fn){if(el)el.addEventListener(ev,fn,false)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function now(){return new Date().getTime()}
+function fit(){
+  var w=window.innerWidth,h=window.innerHeight,f=h>w*1.2&&w>=700,z=f?Math.max(0.8,Math.min(2.4,w/1080)):1;
+  document.documentElement.className=f?'fit':'';document.body.style.zoom=f?String(z):'';
+}
+fit();on(window,'resize',fit);
+if(!L.length||!window.FableText){$('cover').innerHTML='<div class="page"><h2>The book didn&#8217;t load</h2><p>Check the internet, then tap Home and try again.</p></div>';return}
+function show(v){for(var i=0;i<VIEWS.length;i++)$(VIEWS[i]).hidden=VIEWS[i]!==v;$('listb').hidden=v==='list';window.scrollTo(0,0)}
+function s(k,d){var o=Fables.sets();return o[k]===undefined?d:o[k]}
+function set(k,v){if(window.FableShow)FableShow.set(k,v);else{var o=Fables.sets();o[k]=v;try{localStorage.setItem(Fables.KEY,JSON.stringify(o))}catch(e){}}}
+function size(){$('wrap').className='wrap sz'+s('size',1)}
+var lastT=now();
+(function(){var ev=['touchstart','mousedown','keydown'],i;for(i=0;i<ev.length;i++)document.addEventListener(ev[i],function(){lastT=now()},true)})();
+setInterval(function(){if(!$('stage').hidden)lastT=now();if(now()-lastT>=IDLE_MIN*60000)location.href='./'},15000);
+function canPlay(id){return !!(window.FableShow&&FableShow.hasPlay(id))}
+
+/* =====================================================================
+   COVER
+   ===================================================================== */
+function cover(){
+  var t=Fables.todayIndex(),im=FableText['lion-mouse'].im[0];
+  $('cover').innerHTML='<div class="page cover"><p class="t g">Aesop\u2019s Fables</p><p class="by g">with pictures by Milo Winter, 1919</p>'
+    +'<img src="fables/img/'+im[0]+'" width="'+im[1]+'" height="'+im[2]+'" alt="'+esc(FableText['lion-mouse'].alt[0])+'"><p class="cap g">The Lion and the Mouse</p>'
+    +'<button type="button" class="big" data-open="'+t+'">Today: '+esc(L[t].t)+'</button>'
+    +(window.FableShow?'<button type="button" class="big b2" data-watch="lion-mouse">Watch The Lion and the Mouse</button><a class="big b2" href="eat.html#fables">Play the fables at dinner</a>':'')
+    +'<button type="button" class="big b2" data-go="list">All '+L.length+' fables</button></div>';
+}
+
+/* =====================================================================
+   CONTENTS
+   ===================================================================== */
+function list(){
+  var h='<div class="page"><h2>Contents</h2>'+(window.FableShow?'<p class="hint">Fables marked Play have a paper puppet show.</p>':''),i,t=Fables.todayIndex();
+  for(i=0;i<L.length;i++)h+='<button type="button" class="li g'+(i===t?' now':'')+'" data-open="'+i+'"><span class="n">'+(i+1)+'</span><b>'+esc(L[i].t)+'</b>'+(i===t?'<span class="pl" style="background:#a86a00">Today</span>':'')+(canPlay(L[i].id)?'<span class="pl">Play</span>':'')+'</button>';
+  $('list').innerHTML=h+'</div><div class="page"><button type="button" class="btn" data-go="cover">Cover</button><button type="button" class="btn" data-go="sets">Settings</button><button type="button" class="btn" data-go="about">About this book</button></div>';
+}
+
+/* =====================================================================
+   A FABLE
+   ===================================================================== */
+var VN={courage:['Courage','#c62828'],control:['Self-control','#1565c0'],fair:['Fairness','#2e7d32'],wisdom:['Wisdom','#6a1b9a'],kind:['Kindness','#ad1457'],keep:['Perseverance','#a84300']};
+function pic(im,alt,id){return '<img'+(id?' id="'+id+'"':'')+' src="fables/img/'+im[0]+'" width="'+im[1]+'" height="'+im[2]+'" alt="'+esc(alt)+'">'}
+function open(i){
+  var f,t,h,j,m,tall;cur=(i+L.length)%L.length;f=L[cur];t=FableText[f.id];tall=t.im[0][2]>t.im[0][1];
+  h='<div class="page">'+pic(t.im[0],t.alt[0],'pic')+'<p class="ft g">'+esc(f.t)+'</p><p class="no g">'+(cur+1)+' of '+L.length+(cur===Fables.todayIndex()?', and today\u2019s fable':'')+'</p>'
+    +(window.FableShow?'<button type="button" class="big" data-watch="'+f.id+'">'+(canPlay(f.id)?'Watch the puppets play it':'Watch it as a picture story')+'</button>':'')+'<div style="height:22px"></div><div class="st g">';
+  m=Math.ceil(t.p.length/2);
+  for(j=0;j<t.p.length;j++){if(t.im[1]&&j===m)h+='</div>'+'<div class="st g">'+pic(t.im[1],t.alt[1])+'</div><div class="st g nd">';h+='<p>'+esc(t.p[j])+'</p>'}
+  h+='</div><div class="moral g"><small>The moral</small>'+esc(f.m)+'</div>'
+    +'<div class="q"><b>Ask the table</b>'+esc(t.ask)+'</div><div class="q r"><b>Argue it</b>'+esc(t.argue)+'</div><p>';
+  for(j=0;j<f.v.length;j++)h+='<a class="tag" href="virtues.html" style="background:'+VN[f.v[j]][1]+'">'+VN[f.v[j]][0]+'</a>';
+  h+='</p><p class="hint">'+esc(t.src)+'</p>'
+    +'<div class="nav"><button type="button" class="btn" data-open="'+(cur-1)+'">&#9664; Back a fable</button><button type="button" class="btn" data-go="list">Contents</button><button type="button" class="btn" data-open="'+(cur+1)+'">Next fable &#9654;</button></div></div>';
+  $('fable').innerHTML=h;
+  if(tall)$('pic').style.maxWidth='72%';
+  show('fable');mark(f.id);
+}
+/* the address names the fable, so a link or a reload opens the same one */
+function mark(id){try{history.replaceState(null,'',location.pathname+location.search+(id?'#'+id:''))}catch(e){}}
+
+/* =====================================================================
+   SHOW: plays one fable in the paper theatre over the page
+   ===================================================================== */
+var theatre=null;
+function watch(id){
+  if(!window.FableShow)return;$('stage').hidden=false;document.body.className='showing';
+  if(!theatre)theatre=FableShow.mount($('show'),{onend:shut});
+  theatre.start(id,true);
+}
+function shut(){if(theatre)theatre.stop();$('stage').hidden=true;document.body.className='';lastT=now()}
+on($('shut'),'click',shut);
+/* Ted's walk alarm covers the page: hold the play until it has been answered */
+var held=false;
+setInterval(function(){if(!theatre||$('stage').hidden){held=false;return}var w=$('walkal'),up=!!(w&&w.offsetHeight);if(up&&!held){held=true;theatre.pause(true)}else if(!up&&held){held=false;theatre.pause(false)}},700);
+
+/* =====================================================================
+   SETTINGS ('family-fables' on this screen; the dinner ones are used by
+   We're eating too)
+   ===================================================================== */
+var SETS=[
+  {k:'size',d:1,t:'Size of the words',v:[[1,'Normal'],[2,'Big'],[3,'Biggest']]},
+  {k:'home',d:1,t:'Today\u2019s fable on the Home tile',v:[[1,'On'],[0,'Off']]},
+  {k:'speed',d:1,t:'Speed of the show',show:1,v:[[0,'Slow'],[1,'Normal'],[2,'Quick']]},
+  {k:'talk',d:45,t:'Time to talk after each fable',show:1,v:[[20,'20 seconds'],[45,'45 seconds'],[90,'1\u00bd minutes'],[180,'3 minutes']]},
+  {k:'first',d:'carry',t:'At dinner, start with',show:1,v:[['carry','The next one in turn'],['lion','The Lion and the Mouse']]},
+  {k:'move',d:'auto',t:'Moving puppets',show:1,v:[['auto','Automatic'],['on','Always'],['still','Still scenes']],h:'Automatic changes to still scenes if this screen can\u2019t keep up.'},
+  {k:'voice',d:0,t:'Read the captions aloud',show:1,v:[[0,'Off'],[1,'On']],h:'Only works where the browser has a voice. It uses the main volume.'}
+];
+function sets(){
+  var h='<div class="page"><h2>Book and show settings</h2>',i,j,x;
+  for(i=0;i<SETS.length;i++){x=SETS[i];if(x.show&&!window.FableShow)continue;h+='<div class="srow"><span class="lbl">'+x.t+'</span>';for(j=0;j<x.v.length;j++)h+='<button type="button" class="btn'+(s(x.k,x.d)===x.v[j][0]?' sel':'')+'" data-set="'+i+'" data-v="'+j+'">'+x.v[j][1]+'</button>';h+=(x.h?'<span class="hint" style="display:block">'+x.h+(x.k==='move'&&s('slow',0)?' It has done that here. Tap Automatic to try again.':'')+'</span>':'')+'</div>'}
+  $('sets').innerHTML=h+'<p class="hint">Saved on this screen.</p><button type="button" class="big" data-go="list">Back to the contents</button></div>';
+}
+
+/* =====================================================================
+   TAPS
+   ===================================================================== */
+function go(v){if(v==='list')list();if(v==='sets')sets();if(v==='cover')cover();show(v);mark('')}
+document.addEventListener('click',function(e){
+  var b=e.target,a,x;
+  while(b&&b.nodeType===1&&!b.getAttribute('data-go')&&b.getAttribute('data-open')===null&&!b.getAttribute('data-watch')&&!b.getAttribute('data-set'))b=b.parentNode;
+  if(!b||b.nodeType!==1)return;
+  if((a=b.getAttribute('data-go')))go(a);
+  else if((a=b.getAttribute('data-open'))!==null)open(+a);
+  else if((a=b.getAttribute('data-watch')))watch(a);
+  else{x=SETS[+b.getAttribute('data-set')];set(x.k,x.v[+b.getAttribute('data-v')][0]);size();sets()}
+},false);
+function route(){
+  var m=location.hash.slice(1),i;
+  if(m.indexOf('watch-')===0){i=Fables.find(m.slice(6));if(i>=0){open(i);watch(L[i].id);return}}
+  i=Fables.find(m);if(i>=0)open(i);else if(m==='list'||m==='sets'||m==='about')go(m);else{cover();show('cover')}
+}
+on(window,'hashchange',route);size();list();route();
+})();
+</script>
+<script>
+/* =====================================================================
+   TAP SCROLL: the fridge doesn't pass on swipes, so two round buttons at
+   the bottom right move the page when it is taller than the screen.
+   Remove this script block and the TAP SCROLL CSS block to take it away.
+   ===================================================================== */
+(function(){
+  'use strict';
+  var pb=null;
+  function top(){return window.pageYOffset||document.documentElement.scrollTop||document.body.scrollTop||0}
+  function check(){
+    var h=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight),v=window.innerHeight,t=top(),j;
+    if(!pb){pb=document.createElement('div');pb.id='tspage';pb.innerHTML='<button type="button" data-tp="-1" aria-label="Page up">&#9650;</button><button type="button" data-tp="1" aria-label="Page down">&#9660;</button>';document.body.appendChild(pb)}
+    pb.hidden=!(h>v+8);j=pb.getElementsByTagName('button');j[0].disabled=t<4;j[1].disabled=t+v>=h-4;
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target;while(b&&b.nodeType===1&&!b.getAttribute('data-tp'))b=b.parentNode;
+    if(!b||b.nodeType!==1)return;window.scrollBy(0,Math.round(window.innerHeight*0.7)*(+b.getAttribute('data-tp')));setTimeout(check,350);
+  },false);
+  window.addEventListener('resize',check,false);window.addEventListener('scroll',check,false);
+  setInterval(check,1500);setTimeout(check,300);
+})();
+</script>
+<script src="pad.js?v=6"></script>
+</body>
+</html>

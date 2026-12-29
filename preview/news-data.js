@@ -243,7 +243,11 @@ var LIST=[
  {n:34,day:'2026-12-15',kind:'design',t:'Home page polish',c:'#455a64',i:SPARK,where:'Home',go:'./',idea:'Dad',
   notes:['Tiles pop in with a little animation.','Coloured borders on every tile.','The resting screen is no longer see-through.']},
  {n:35,day:'2026-12-16',kind:'design',t:'Fit screen and tidier pages',c:'#455a64',i:SPARK,where:'Every page',go:'',idea:'Dad',
-  notes:['A Fit screen button at the top left shrinks a long page so it all fits with no scrolling. Tap Normal size to go back.','The button only shows when a page is taller than the screen.','Settings boxes fold into one Settings button, so the useful part of each page comes first.','In Topic trivia, the topics now come before the wisdom board.','Fit screen choices are on Fridge check.']}
+  notes:['A Fit screen button at the top left shrinks a long page so it all fits with no scrolling. Tap Normal size to go back.','The button only shows when a page is taller than the screen.','Settings boxes fold into one Settings button, so the useful part of each page comes first.','In Topic trivia, the topics now come before the wisdom board.','Fit screen choices are on Fridge check.']},
+ {n:52,day:'2026-12-29',kind:'new',t:'Aesop\u2019s fables',c:'#9a3a22',i:BOOK,where:'Home, Aesop\u2019s fables, and We\u2019re eating',go:'fables.html',idea:'Dad',
+  what:'A picture book of 41 old stories, with Milo Winter\u2019s pictures from 1919. At dinner, paper puppets cut from those pictures act the stories out. The Lion and the Mouse goes first.',
+  how:['Sitting down to eat? Open We\u2019re eating, leave Aesop\u2019s fables picked and choose your minutes. It runs by itself.','After each fable there\u2019s a question to talk about while you eat.','Want to read instead? Open Aesop\u2019s fables on Home. There\u2019s a new one picked for you each day.','Tap the show to pause it, go back or skip to the next fable.'],
+  next:['Which fable should the puppets learn next?','Write a fable of our own, starring Ted']}
 ];var SK='family-news-seen',SET='family-news';
 /* who is signed in now (Who's here), or null; guests count as nobody */
 function who(){var o=null;try{o=JSON.parse(localStorage.getItem('family-who-now')||'null')}catch(e){}return o&&o.id&&!o.guest&&o.until>new Date().getTime()?o:null}
