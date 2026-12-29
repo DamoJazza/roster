@@ -117,7 +117,7 @@ td:first-child{width:42%;font-weight:800}
 </div>
 <div id="tprev" hidden><small>You are typing</small><span id="tptext"></span></div>
 <script src="family.js?v=7"></script>
-<script src="hub.js?v=2"></script>
+<script src="hub.js?v=3"></script>
 <script>window.EventIdeas=["Take Ted for a walk","Throw the ball for Ted"];</script>
 <script src="event.js?v=2"></script>
 <script src="fit.js?v=3"></script>
@@ -263,7 +263,8 @@ on('tBeep',function(){
    get quieter but the second three do, this browser ignores volume nodes. */
 on('tSteps',function(){
   if(!AC){test('Volume steps','no Web Audio');return}
-  try{var ac=new AC(),lv=[1,0.25,0.04],t=ac.currentTime+0.1,i,o,g,b,d,n,j,sr=ac.sampleRate,s;
+  try{var ac=new AC();ac._plain=1; /* _plain: straight to the speakers, past Louder sound (sound.js) */
+    var lv=[1,0.25,0.04],t=ac.currentTime+0.1,i,o,g,b,d,n,j,sr=ac.sampleRate,s;
     for(i=0;i<3;i++){o=ac.createOscillator();g=ac.createGain?ac.createGain():ac.createGainNode();o.frequency.value=660;g.gain.value=0.3*lv[i];o.connect(g);g.connect(ac.destination);if(o.start){o.start(t);o.stop(t+0.3)}else{o.noteOn(t);o.noteOff(t+0.3)}t+=0.6}
     t+=0.6;n=Math.round(sr*0.3);
     for(i=0;i<3;i++){b=ac.createBuffer(1,n,sr);d=b.getChannelData(0);for(j=0;j<n;j++)d[j]=0.3*lv[i]*Math.sin(2*Math.PI*880*j/sr);s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);if(s.start)s.start(t);else s.noteOn(t);t+=0.6}

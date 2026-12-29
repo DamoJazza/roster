@@ -155,7 +155,7 @@ var FamSound={
   setMic:function(v){try{localStorage.setItem(this.KM,v?'on':'off')}catch(e){}}
 };</script>
 <script src="family.js?v=7"></script>
-<script src="hub.js?v=2"></script>
+<script src="hub.js?v=3"></script>
 <script>window.EventIdeas=["Take Ted for a walk","Throw the ball for Ted"];</script>
 <script src="event.js?v=2"></script>
 <script src="fit.js?v=3"></script>
@@ -227,7 +227,7 @@ function play(b,secs,cb){
   var lv=window.FamSound?FamSound.level():1,a,started=false,p;
   if(lv<=0){cb('off');return}
   a=new Audio();snd.a=a;snd.cb=cb;
-  a.preload='auto';try{a.volume=lv}catch(e){}
+  a.preload='auto';try{a.volume=window.Loud?Loud.media(lv):lv}catch(e){}
   on(a,'playing',function(){if(snd.a!==a)return;if(!started){started=true;cb('play')}});
   on(a,'ended',function(){if(snd.a===a)stop()});
   on(a,'error',function(){if(snd.a!==a)return;snd.cb=null;stop(true);cb('fail')});
@@ -264,7 +264,7 @@ function state(s){
     $('bmsg').innerHTML=s==='fail'?FAIL:s==='off'?OFF:s==='blocked'?'Tap Play the call to hear it.':b.what+'. Recording: Department of Conservation.'}
 }
 on($('bplay'),'click',function(){if(snd.a){stop();return}$('bmsg').innerHTML='Loading the call&#8230;';play(L[cur],S.secs,state)});
-on($('bmore'),'click',function(){if(!snd.a)return;clearInterval(snd.f);snd.f=null;try{snd.a.volume=window.FamSound?FamSound.level():1}catch(e){}
+on($('bmore'),'click',function(){if(!snd.a)return;clearInterval(snd.f);snd.f=null;try{snd.a.volume=window.Loud?Loud.media(FamSound.level()):window.FamSound?FamSound.level():1}catch(e){}
   clearInterval(snd.t);snd.t=null;$('bmore').hidden=true;});
 on($('day'),'click',function(e){
   var b=up(e.target,'data-b',$('day')),k;if(!b)return;k=b.getAttribute('data-b');
