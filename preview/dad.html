@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Dad's stars</title>
+<!--
+  DAD'S STARS (Dad's ask, 29 December 2026: his own Reach for the stars, so
+  the kids can see his goals and hold him to them. First goal: help more
+  with keeping the house clean).
+
+  RULES BUILT IN:
+  - Dad can't light his own stars. He says what he did, then one of the kids
+    who has seen it lights the star. They can also catch him doing a job and
+    light one without being asked.
+  - "Not yet" always comes with a kind reason, and Dad can have another go.
+  - A promise for every week starts fresh each Monday with a new picture.
+    Coming up short takes nothing away. Dad owes the kids an answer: what got
+    in the way, and what he'll do about it. They answer back.
+  - Dad can't make a week easier halfway through it. A change to the number
+    starts next Monday, and the kids can see that he changed it. Only a kid
+    can let him off a week.
+  - The first week, if it starts partway through, is a warm-up.
+  - No money, prizes or race, and it never compares anybody.
+  - Everything stays on this screen, apart from the words of the first goal.
+
+  WHY IT WORKS THIS WAY (read 29 December 2026):
+  - Checking progress works better when others can see it and it's written
+    down: Harkin and colleagues (2016), 138 experiments (abstract).
+  - Habits took 18 to 254 days, 66 on average, and a missed chance made no
+    real difference: Lally and colleagues (2010), from University College
+    London's and the University of Surrey's pages about the study.
+  - Choosing when you'll do it: Gollwitzer and Sheeran (2006), described in
+    a 2021 review of goal plans.
+  - Little ones try harder after seeing a grown-up keep trying: Leonard, Lee
+    and Schulz (2017), from MIT's page about the study.
+  - A daily reckoning is an old idea: Seneca, On Anger, book 3 (tr. Stewart).
+  - Saying: Massey University's whakatauki page.
+
+  Taps only, ES5 for the 2016 fridge. The only typing is Dad's goal in his
+  own words and a job of his own.
+  Blocks: HELPERS, WORDS TO TAP, THE STAR, SEEN IT?, HOW LAST WEEK WENT, TALK
+  TO DAD, DAD'S SKY, MAKE OR CHANGE, SETTINGS, SOUND, TAPS, TYPING PREVIEW,
+  TAP SCROLL.
+  To remove: delete this page and dad-data.js, and the DAD'S STARS lines in
+  index.html, goals.html and goals-data.js.
+-->
+<style>
+[hidden]{display:none!important}
+*{-webkit-box-sizing:border-box;box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{background-color:#141b4d}
+body{background:#0b1030;background:-webkit-linear-gradient(180deg,#0b1030 0%,#141b4d 60%,#1d2a6b 100%);background:linear-gradient(180deg,#0b1030 0%,#141b4d 60%,#1d2a6b 100%);color:#ffffff;font-family:"SamsungOne","Samsung Sans",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:22px;font-weight:600;min-height:100vh}
+button,a,input{font-family:inherit;color:inherit}button,a{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:1000px;margin:0 auto;padding:16px 16px 40px}
+#top{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:12px}
+#top h1{margin:0 0 0 14px;font-size:36px;font-weight:900;-webkit-flex:1;flex:1;line-height:1.1}
+.hb{display:inline-block;display:-webkit-inline-flex;display:inline-flex;-webkit-align-items:center;align-items:center;background:#ffffff;border:0;color:#141b4d;border-radius:16px;min-height:60px;padding:14px 20px;font-weight:900;font-size:22px;text-decoration:none;margin-right:8px}
+.card{background:#ffffff;color:#1d2633;border-radius:28px;box-shadow:0 10px 28px rgba(0,0,0,.3);padding:18px 22px;margin:0 0 16px}
+.card h2{margin:0 0 8px;font-size:30px;font-weight:900;color:#141b4d}.card h3{margin:16px 0 4px;font-size:24px;font-weight:900;color:#141b4d}
+.card p{margin:6px 0;line-height:1.38}.card li{margin:6px 0;line-height:1.35}.card ul{margin:6px 0;padding-left:1.3em}
+.hint{font-size:18px;color:#56616d;line-height:1.35}.src{font-size:16px;color:#56616d}
+.btn{display:inline-block;border:3px solid #cdd4f2;border-radius:18px;min-height:64px;padding:10px 20px;margin:6px 8px 6px 0;font-size:24px;font-weight:900;line-height:1.2;background:#eef0fc;color:#141b4d;text-align:center}
+.btn:active,.big:active,.star:active{-webkit-transform:scale(.97);transform:scale(.97)}
+.btn.sel{background:#141b4d;border-color:#141b4d;color:#ffe9a8}
+.btn.warn{background:#fff3e0;border-color:#ef6c00;color:#a33c00}
+.btn[disabled],.big[disabled]{opacity:.4}
+.big{display:block;width:100%;min-height:90px;margin:12px 0 0;border:0;border-radius:24px;background:#ffd54f;color:#141b4d;font-size:32px;font-weight:900;line-height:1.2;padding:10px 20px;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.big small{display:block;font-size:.62em;font-weight:800;margin-top:2px}
+.pill{display:inline-block;padding:2px 20px;border-radius:999px;border:3px solid rgba(255,255,255,.9);color:#ffffff;font-size:26px;font-weight:900}
+.srow{margin:12px 0}.srow .lbl{display:block;font-weight:900;margin-bottom:2px}
+.gsv{display:block;margin:0 auto}
+/* ===== THE SKY ===== */
+.sky{position:relative;overflow:hidden;border-radius:34px;margin:0 0 16px;box-shadow:0 10px 28px rgba(0,0,0,.4);background:#141b4d;background:-webkit-linear-gradient(180deg,#0a0e2c 0%,#18215c 42%,#4a3a86 72%,#a9577f 90%,#e58f6b 100%);background:linear-gradient(180deg,#0a0e2c 0%,#18215c 42%,#4a3a86 72%,#a9577f 90%,#e58f6b 100%)}
+.bg{pointer-events:none}.one{position:relative}
+.sky .bg,.panel .bg,#win .bg{position:absolute;left:0;top:0;width:100%;height:100%}
+.sky .land{position:absolute;left:0;right:0;bottom:-2px;width:100%;height:auto;display:block}
+/* one goal, big */
+.one{text-align:center;padding:16px 18px 24px}
+.one .gsv{width:76%;max-width:620px;position:relative}
+.one h2{position:relative;margin:4px 0 4px;font-size:38px;font-weight:900;line-height:1.18;word-wrap:break-word;overflow-wrap:break-word;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.one .c{position:relative;font-size:24px;font-weight:800;color:#ffe9a8;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.one .pill,.one .tabs{position:relative}
+.step{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;border-top:2px solid #e6e8f6;padding:10px 2px;min-height:60px;line-height:1.3}
+.step i{font-style:normal;-webkit-flex:none;flex:none;width:46px;height:46px;line-height:42px;border-radius:50%;border:2px solid #cdd4f2;margin-right:14px;text-align:center;font-weight:900;font-size:22px;color:#56616d;background:#ffffff}
+.step.on i{background:#141b4d;border-color:#141b4d;color:#ffd54f}.step.nx{background:#fff8e1;border-radius:16px;padding-left:10px}.step.nx i{border-color:#ffb300;color:#a15c00}
+.pics{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:6px -5px}
+.pc{width:23%;width:calc(25% - 10px);margin:5px;border:4px solid transparent;border-radius:22px;background:#141b4d;color:#ffffff;padding:6px 2px 10px;font-size:18px;font-weight:900}
+.pc .gsv{width:88%}.pc.sel{border-color:#ffb300;background:#2b3a8c}
+.num{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center}
+.num .btn{min-width:92px;font-size:38px;margin:6px 14px}.num em{font-style:normal;font-size:64px;font-weight:900;min-width:120px;text-align:center;color:#141b4d}
+.inp{display:block;width:100%;border:3px solid #cdd4f2;border-radius:18px;padding:14px 18px;font-size:26px;font-weight:800;color:#1d2633;background:#ffffff;margin:8px 0}
+.say{background:#141b4d;color:#ffffff;border-radius:22px;padding:14px 20px;font-size:28px;font-weight:900;line-height:1.25;margin:10px 0}.say small{display:block;font-size:.62em;color:#ffe9a8}
+/* our sky */
+.got{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-justify-content:center;justify-content:center;position:relative;padding:4px 8px 14px}
+.gt{width:31%;margin:6px 1%;text-align:center;border:0;background:transparent;color:#ffffff;padding:0}.gt .gsv{width:74%}.gt b{display:block;font-size:20px;line-height:1.2}.gt span{font-size:17px;color:#ffe9a8;font-weight:800}
+.panel{position:relative;overflow:hidden;border-radius:34px;margin:0 0 16px;background:#0d1338;box-shadow:0 10px 28px rgba(0,0,0,.4)}.panel h2{position:relative;margin:14px 20px 0;font-size:28px;font-weight:900;color:#ffe9a8;text-align:center}.panel p{position:relative;text-align:center;margin:6px 24px 18px;line-height:1.35}
+/* reached */
+#win{position:fixed;left:0;top:0;right:0;bottom:0;z-index:70;overflow:auto;background:#0b1030;background:-webkit-linear-gradient(180deg,#0a0e2c 0%,#2b2f7a 55%,#8a4c86 100%);background:linear-gradient(180deg,#0a0e2c 0%,#2b2f7a 55%,#8a4c86 100%);text-align:center;padding:24px 16px 40px}
+#win .in{position:relative;max-width:860px;margin:0 auto}#win .gsv{width:70%;max-width:560px}#win h2{font-size:46px;margin:6px 0;line-height:1.15}#win p{font-size:24px;line-height:1.35;margin:8px 0}
+#toast{position:fixed;left:50%;bottom:30px;z-index:80;width:640px;max-width:92%;background:#ffffff;color:#141b4d;border-radius:22px;padding:14px 20px;font-size:22px;font-weight:800;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.45);-webkit-transform:translateX(-50%);transform:translateX(-50%)}
+#toast .btn{margin:6px 0 0 12px;min-height:54px;font-size:20px}
+/* DAD'S OWN BITS */
+.big.alt{background:#ffffff;color:#141b4d}.big.go{background:#a5e8b0}
+.ids .btn{border:0;color:#ffffff}
+.job{border-top:2px solid #e6e8f6;padding:14px 2px;line-height:1.35}.job b{font-weight:900}.job .hint{display:block}
+.quote{display:block;margin:10px 0;padding:14px 20px;border-radius:22px;background:#eef0fc;color:#141b4d;font-size:1.12em;font-weight:900;line-height:1.3}.quote small{display:block;font-size:.72em;font-weight:800;color:#56616d}
+.bub{display:inline-block;margin:6px 8px 6px 0;padding:8px 20px;border-radius:999px;color:#ffffff;font-weight:900;line-height:1.25}
+.owe{border:6px solid #ffb300}
+.who{display:block;font-weight:900;margin:12px 0 2px}
+/* movement: opacity and transform only, and only a few things at once */
+.mv .gnext{-webkit-animation:pulse 1.8s ease-in-out infinite;animation:pulse 1.8s ease-in-out infinite}
+.mv .gjust{-webkit-animation:born 1.1s ease-out both;animation:born 1.1s ease-out both}
+.mv .shoot{-webkit-animation:shoot 17s linear infinite;animation:shoot 17s linear infinite}
+@-webkit-keyframes pulse{0%,100%{opacity:.25}50%{opacity:1}}@keyframes pulse{0%,100%{opacity:.25}50%{opacity:1}}
+@-webkit-keyframes born{0%{opacity:0}40%{opacity:1}60%{opacity:.3}100%{opacity:1}}@keyframes born{0%{opacity:0}40%{opacity:1}60%{opacity:.3}100%{opacity:1}}
+.shoot{position:absolute;left:6%;top:9%;width:120px;height:3px;border-radius:3px;opacity:0;background:-webkit-linear-gradient(left,rgba(255,255,255,0),#ffffff);background:linear-gradient(to right,rgba(255,255,255,0),#ffffff)}
+@-webkit-keyframes shoot{0%,90%{opacity:0;-webkit-transform:rotate(18deg) translateX(0)}92%{opacity:1}97%{opacity:0;-webkit-transform:rotate(18deg) translateX(560px)}100%{opacity:0}}
+@keyframes shoot{0%,90%{opacity:0;transform:rotate(18deg) translateX(0)}92%{opacity:1}97%{opacity:0;transform:rotate(18deg) translateX(560px)}100%{opacity:0}}
+.burst{position:absolute;left:50%;top:38%;width:0;height:0;z-index:5;pointer-events:none}
+.burst i{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;opacity:1;-webkit-transition:-webkit-transform 1.1s ease-out,opacity 1.1s ease-in;transition:transform 1.1s ease-out,opacity 1.1s ease-in}
+/* ===== THE FRIDGE (1080 x 1920) ===== */
+html.fit body{font-size:28px}html.fit #top h1{font-size:50px}html.fit .hb{font-size:28px;min-height:76px}
+html.fit .card{padding:24px 28px}html.fit .card h2{font-size:42px}html.fit .card h3{font-size:32px}html.fit .hint{font-size:24px}html.fit .src{font-size:21px}
+html.fit .btn{font-size:30px;min-height:84px}html.fit .big{min-height:116px;font-size:42px}
+html.fit .pill{font-size:34px;padding:4px 28px}html.fit .star .w{font-size:33px}html.fit .star .c{font-size:26px}html.fit .star{padding-bottom:20px}
+html.fit .stars{padding-top:26px}html.fit .wise{font-size:25px}html.fit .wise b{font-size:29px}
+html.fit #say{font-size:30px}html.fit .one h2{font-size:52px}html.fit .one .c{font-size:32px}
+html.fit .step{min-height:78px}html.fit .step i{width:62px;height:62px;line-height:58px;font-size:28px}
+html.fit .inp{font-size:34px;padding:20px 24px}html.fit .say{font-size:38px}html.fit .num em{font-size:92px;min-width:170px}html.fit .num .btn{font-size:52px;min-width:120px}
+html.fit .pc{font-size:23px}html.fit .gt b{font-size:26px}html.fit .gt span{font-size:22px}html.fit .panel h2{font-size:38px}
+html.fit #win h2{font-size:64px}html.fit #win p{font-size:32px}html.fit #toast{font-size:28px}html.fit #toast .btn{font-size:26px}
+/* a phone or narrow screen: the shared Fit screen button would sit on top of the settings button */
+@media (max-width:900px){#fsfitb{display:none!important}}
+@media (max-width:620px){.star{width:98%}.star .gsv{width:64%}.pc{width:47%;width:calc(50% - 10px)}.gt{width:46%}#top h1{font-size:26px}.one h2{font-size:30px}.half{display:block}.half .btn{display:block;width:96%}}
+/* a wide TV or computer */
+@media (min-width:1200px) and (min-aspect-ratio:13/10){.wrap{max-width:1500px}.star{width:31%}.star .gsv{width:74%}.sky .ground{padding-bottom:15%}#pets{width:30%}.one .gsv{max-width:460px}.pc{width:calc(12.5% - 10px)}}
+/* ===== TYPING PREVIEW (a big copy of what you type, pinned to the top, above the on-screen keyboard) ===== */
+#tp{position:fixed;top:0;left:0;right:0;z-index:90;background:#1f2a3a;color:#ffffff;padding:12px 16px 14px;box-shadow:0 6px 18px rgba(0,0,0,.4);border-bottom:4px solid #ffb300}
+#tp .tph{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:8px}
+#tpl{-webkit-flex:1;flex:1;font-size:18px;font-weight:800;color:#ffe9a8;text-transform:uppercase;letter-spacing:.04em}
+#tpdone{background:#ffb300;color:#141b4d;border:0;border-radius:10px;font-size:20px;font-weight:800;padding:8px 22px;min-height:48px}
+#tpt{position:relative;background:#ffffff;color:#1f2a3a;border-radius:12px;padding:10px 14px;font-size:30px;line-height:1.3;min-height:56px;max-height:300px;overflow:hidden;white-space:pre-wrap;word-wrap:break-word}
+#tpt i{display:inline-block;width:3px;height:1.1em;vertical-align:-.15em;background:#ff5a36;margin-left:2px}
+#tpt.empty{color:#8a94a3}
+html.fit #tpt{font-size:40px}html.fit #tpl,html.fit #tpdone{font-size:26px}
+/* ===== TAP SCROLL: arrow buttons for a page taller than the screen (the fridge doesn't pass on swipes). Remove with its script block. ===== */
+#tspage{position:fixed;right:.4em;bottom:.6em;z-index:15;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
+#tspage button{width:2.9em;height:2.9em;margin-top:.35em;border-radius:50%;background:#233142;background:rgba(35,49,66,.82);color:#ffffff;font-size:1.15em;border:2px solid #ffffff;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#tspage button[disabled]{opacity:.3}
+</style>
+</head>
+<body>
+<!-- ===== TYPING PREVIEW (shows what you type, above the keyboard) ===== -->
+<div id="tp" hidden aria-hidden="true"><div class="tph"><span id="tpl"></span><button type="button" id="tpdone">Done</button></div><div id="tpt"></div></div>
+<div class="wrap">
+  <div id="top"><a class="hb" href="./">Home</a><a class="hb" id="back" href="goals.html">Our sky</a><h1 id="ttl">Dad&#8217;s stars</h1></div>
+  <div id="main"></div>
+</div>
+<div id="win" hidden role="dialog" aria-modal="true"></div>
+<div id="toast" hidden></div>
+<script src="family.js?v=8"></script>
+<script src="hub.js?v=2"></script>
+<script>window.EventIdeas=["Take Ted for a walk","Throw the ball for Ted"];</script>
+<script src="event.js?v=2"></script>
+<script src="fit.js?v=3"></script>
+<script src="goals-data.js?v=2"></script>
+<script src="dad-data.js?v=1"></script>
+<script>
+(function(){
+'use strict';
+var IDLE_MIN=10,MAX_GOALS=3;
+/* =====================================================================
+   HELPERS
+   ===================================================================== */
+function $(id){return document.getElementById(id)}
+function on(el,ev,fn){if(el)el.addEventListener(ev,fn,false)}
+function up(el,attr,stop){while(el&&el!==stop&&el.nodeType===1){if(el.getAttribute(attr)!==null)return el;el=el.parentNode}return null}
+function now(){return new Date().getTime()}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function trim(s){return String(s||'').replace(/\s+/g,' ').replace(/^ | $/g,'')}
+function tidy(t,n){t=trim(t).slice(0,n||60);return t.charAt(0).toUpperCase()+t.slice(1)}
+var G=window.Goals,D=window.DadStars;
+if(!G||!D){$('main').innerHTML='<div class="card"><h2>The stars didn&#8217;t load</h2><p>Check the internet, then tap Home and try again.</p></div>';return}
+var esc=G.esc;
+function fit(){
+  var w=window.innerWidth,h=window.innerHeight,f=h>w*1.2&&w>=700,z=f?Math.max(0.8,Math.min(2.4,w/1080)):1;
+  document.documentElement.className=(f?'fit':'')+(G.sets().move?' mv':'');document.body.style.zoom=f?String(z):'';
+}
+fit();on(window,'resize',fit);
+var MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],DN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function dm(k){var d=D.date(k);return d.getDate()+' '+MN[d.getMonth()]}
+function said(k){var n=D.between(k,D.today());return n===0?'today':n===1?'yesterday':n>1&&n<7?'on '+DN[D.date(k).getDay()]:'on '+dm(k)}
+function starsWord(n){return n+(n===1?' star':' stars')}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+var lastT=now();
+(function(){var ev=['touchstart','mousedown','keydown'],i;for(i=0;i<ev.length;i++)document.addEventListener(ev[i],function(){lastT=now()},true)})();
+setInterval(function(){if(now()-lastT>=IDLE_MIN*60000)location.href='./'},15000);
+
+/* =====================================================================
+   WORDS TO TAP. Add a phrase to add a choice. What people tapped is kept
+   as words, so changing a list here never changes what was said before.
+   ===================================================================== */
+var NOTYET=['I haven\u2019t seen it yet','You missed a bit','Show me?','Nice try, Dad'];
+var WHY=['Work ran late','I forgot','I ran out of puff','I put it off','No excuse'];
+var FIX=['I\u2019ll do one straight after dinner','I\u2019ll do one before work','I\u2019ll start on Monday, not Sunday','I\u2019ll do one with you','I\u2019ll pick smaller jobs'];
+var BACK=['Fair enough','Good plan','We\u2019ll help you','We\u2019re watching you, Dad!'];
+var CHEER=['Nice one, Dad!','You\u2019re on a roll!','Proud of you, Dad!','High five!'];
+var NUDGE=['Tick tock, Dad!','Your turn, Dad!','Need a hand, Dad?','Ted is waiting.'];
+var NUDGE_CLEAN=['The floor misses you, Dad.','Ted found a crumb.'];   /* only on the house cleaning goal */
+var WHEN=['Before work','Straight after work','Straight after dinner','Before bed','On weekends'];
+var IDEAS=['Read with one of you','Get moving','Cook something new','Put my phone away at dinner','Play a game with one of you','Finish a project I started'];
+var WISE=['&#8220;He rau ringa e oti ai.&#8221; Many hands make light work. (M&#257;ori saying)','&#8220;What bad habit of yours have you cured to-day? What vice have you checked? In what respect are you better?&#8221; A Roman called Sextius asked himself that every night. (Seneca, On Anger, about 2,000 years ago)'];
+
+/* =====================================================================
+   WHERE WE ARE. gi: which goal. pick: 'claim' (Dad picks what he did),
+   'spot' (a kid picks what Dad did), 'ask' (a kid picks a job for Dad),
+   'pic' (a kid picks the picture). E: the goal being made or changed.
+   ===================================================================== */
+var V={gi:0,pick:'',no:'',just:0,arm:'',why:-1,fix:-1},E=null;
+function cur(o){if(V.gi>=o.goals.length)V.gi=0;return o.goals[V.gi]||null}
+function dadIn(){var w=G.who();return !!(w&&w.name===D.OWNER)}
+function kidIn(){var w=G.who();return D.canLight(w)?w:null}
+function pers(id){var f=G.family(),i;for(i=0;i<f.length;i++)if(f[i].id===id)return f[i];return {name:'Someone',color:'#455a64'}}
+/* name buttons: tap yours, then your PIN, and come back to the same place */
+function ids(what){var a=D.lighters(),h='<div class="ids">',i;for(i=0;i<a.length;i++)h+='<button type="button" class="btn" data-pin="'+esc(a[i].id)+'" data-do="'+what+'" style="background:'+esc(a[i].color)+'">I&#8217;m '+esc(a[i].name)+'</button>';return h+'</div>'}
+function btns(a,attr,sel){var h='',i;for(i=0;i<a.length;i++)h+='<button type="button" class="btn'+(sel===i?' sel':'')+'" '+attr+'="'+i+'">'+esc(a[i])+'</button>';return h}
+function specks(n,seed){
+  var h='<svg class="bg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">',i,s=seed||7,x,y;
+  function r(){s=(s*16807)%2147483647;return s/2147483647}
+  for(i=0;i<n;i++){x=r()*100;y=r()*98;h+='<ellipse cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" rx="'+(.1+r()*.13).toFixed(2)+'" ry="'+(.08+r()*.1).toFixed(2)+'" fill="#ffffff" fill-opacity="'+(.25+r()*.6).toFixed(2)+'"/>'}
+  return h+'</svg>';
+}
+function sky(h){return '<div class="sky">'+specks(90,17)+'<span class="shoot"></span>'+h+'</div>'}
+
+/* =====================================================================
+   THE STAR: this week's picture, and the one big button
+   ===================================================================== */
+function page(){
+  var p=D.owner(),o,g,x,h='';
+  if(!p){$('main').innerHTML='<div class="card"><h2>Dad isn&#8217;t here yet</h2><p>Open Home once, so this page knows the family, then come back.</p></div>';return}
+  if(E){editPage(p);return}
+  $('ttl').innerHTML=esc(p.name)+'&#8217;s stars';
+  o=D.data();g=cur(o);
+  if(!g){
+    h=sky('<div class="one">'+G.draw({pic:'whale',n:7,done:0},p.color,{next:1})+'<span class="pill" style="background:'+esc(p.color)+'">'+esc(p.name)+'</span><h2>What should Dad aim for?</h2><div class="c">'+(dadIn()?'Choose something the kids can hold you to.':'He hasn&#8217;t picked a goal. Go and ask him!')+'</div>'
+      +(dadIn()?'<button type="button" class="big" data-a="new">Choose a goal</button>':'<button type="button" class="big alt" data-pin="'+esc(p.id)+'">I&#8217;m Dad</button>')+'</div>');
+    $('main').innerHTML=h+gone(o)+reached(o,p)+settings()+about();return}
+  x=D.week(g);
+  h=hero(o,g,x,p)+picker(g,x,p)+owed(g,p)+seen(g,p)+when(g)+talk(g)+jobs(g,x)+gone(o)+reached(o,p,g)+tools(o,g)+settings()+about();
+  $('main').innerHTML=h;V.just=0;
+}
+function hero(o,g,x,p){
+  var h='',i,left=x.n-x.done,k=kidIn(),wk=g.kind==='week',d=D.between(D.today(),D.add(x.w,6)),nx=D.target(g,D.add(x.w,7));
+  if(o.goals.length>1){h+='<div class="tabs">';for(i=0;i<o.goals.length;i++)h+='<button type="button" class="btn'+(i===V.gi?' sel':'')+'" data-tab="'+i+'">Goal '+(i+1)+'</button>';h+='</div>'}
+  h+=G.draw({pic:x.pic,n:x.n,done:x.done},p.color,{next:1,just:V.just})+'<span class="pill" style="background:'+esc(p.color)+'">'+esc(p.name)+'</span><h2>'+esc(g.t)+'</h2><div class="c">';
+  if(x.off)h+=esc(D.name(x.off))+' let Dad off this week.';
+  else{
+    h+=x.lit.length+' of '+x.n+' stars '+(wk?'this week':'lit')+(x.extra?'. That&#8217;s '+x.extra+' more than he promised!':'');
+    if(wk&&!x.full)h+='<br>'+(d===0?'Last day of the week':d===1?'1 day left after today':d+' days left after today')+', '+left+' to go';
+    if(g.when!==undefined&&WHEN[g.when])h+='<br>Dad&#8217;s time for it: '+WHEN[g.when].toLowerCase();
+  }
+  if(wk&&nx!==x.n)h+='<br>From Monday: '+starsWord(nx)+' a week';
+  h+='</div>';
+  if(!wk&&x.full)h+=(dadIn()||k)?'<button type="button" class="big" data-a="shelve">Put it in Dad&#8217;s sky</button>':'';
+  else if(x.off)h+='';
+  else if(dadIn())h+='<button type="button" class="big" data-a="claim">I did one!<small>Then find a kid who saw it. Only they can light it</small></button>';
+  else if(k)h+='<button type="button" class="big go" data-a="spot">I saw Dad do one!<small>Light a star for him</small></button>';
+  else h+='<button type="button" class="big go" data-a="spot">I saw Dad do one!<small>Tap if you&#8217;re one of the kids</small></button><button type="button" class="btn" data-pin="'+esc(p.id)+'" data-do="claim">I&#8217;m Dad, and I did one</button>';
+  return sky('<div class="one" id="one">'+h+'</div>');
+}
+function picker(g,x,p){
+  var h='',i,j=g.jobs,k=kidIn(),me=V.pick,P=G.PICS;
+  if(!me)return '';
+  if(me==='claim'&&!dadIn()||me!=='claim'&&!k){
+    if(me==='claim')return '';
+    return '<div class="card" id="pk"><h2>Who are you?</h2><p>Tap your name, then your PIN.</p>'+ids(me)+'<button type="button" class="btn" data-a="shut">Never mind</button></div>'}
+  if(me==='pic'){
+    h='<h2>Pick '+(g.kind==='week'?'this week&#8217;s picture':'Dad&#8217;s picture')+'</h2><p class="hint">Dad doesn&#8217;t get a say.</p><div class="pics">';
+    for(i=0;i<P.length;i++)h+='<button type="button" class="pc'+(x.pic===P[i].k?' sel':'')+'" data-pc="'+P[i].k+'">'+G.draw({pic:P[i].k,n:x.n,done:x.pic===P[i].k?x.n:Math.round(x.n*.4)},p.color,{mini:1})+P[i].n+'</button>';
+    h+='</div>';
+  }else{
+    h='<h2>'+(me==='claim'?'What did you do?':me==='spot'?'What did you see Dad do?':'What should Dad do next?')+'</h2>';
+    for(i=0;i<j.length;i++)h+='<button type="button" class="btn" data-job="'+i+'">'+esc(j[i])+'</button>';
+    if(me!=='ask')h+='<button type="button" class="btn" data-job="-1">'+(j.length?'Something else':me==='claim'?'I did it':'I saw it')+'</button>';
+  }
+  return '<div class="card" id="pk">'+h+'<div><button type="button" class="btn" data-a="shut">'+(me==='pic'?'Done':'Never mind')+'</button></div></div>';
+}
+
+/* =====================================================================
+   SEEN IT? Jobs Dad says he did. One of the kids lights the star, or says
+   not yet and why. Then Dad can have another go.
+   ===================================================================== */
+function jobName(l){return l.j?esc(l.j):'One step'}
+function seen(g,p){
+  var w=D.waiting(g),h='',i,l,k=kidIn(),b=[],from=D.add(D.monday(),-7);
+  for(i=0;i<g.log.length;i++){l=g.log[i];if(l.no&&!l.by&&(g.kind==='once'||l.d>=from))b.push(l)}
+  if(!w.length&&!b.length)return '';
+  if(w.length){
+    h='<h2>Did you see it?</h2><p>'+esc(p.name)+' says he did '+(w.length===1?'this':'these')+'. '+(k?'Go and look, then you decide.':'Only a kid who has seen it can light the star.')+'</p>';
+    for(i=0;i<w.length;i++){l=w[i];h+='<div class="job"><b>'+jobName(l)+'</b> <span class="hint">'+cap(said(l.d))+'</span>';
+      if(k&&V.no===l.id)h+='<span class="who">Why not yet?</span>'+btns(NOTYET,'data-no')+'<button type="button" class="btn" data-a="nono">Never mind</button>';
+      else if(k)h+='<button type="button" class="btn sel" data-yes="'+esc(l.id)+'">Yes, light his star</button><button type="button" class="btn" data-not="'+esc(l.id)+'">Not yet</button>';
+      else if(dadIn())h+='<button type="button" class="btn" data-out="'+esc(l.id)+'">Take it back</button>';
+      h+='</div>'}
+    if(!k&&!dadIn())h+=ids('see');
+  }
+  if(b.length){
+    h+='<h2'+(w.length?' style="margin-top:20px"':'')+'>Have another go, Dad</h2>';
+    for(i=0;i<b.length;i++){l=b[i];h+='<div class="job"><b>'+jobName(l)+'</b> <span class="hint">'+cap(said(l.d))+'</span><span class="quote"><small>'+esc(D.name(l.no.w))+'</small>'+esc(l.no.r)+'</span>'
+      +(dadIn()?'<button type="button" class="btn sel" data-again="'+esc(l.id)+'">Look again, please</button><button type="button" class="btn" data-out="'+esc(l.id)+'">Take it back</button>':k?'<button type="button" class="btn sel" data-yes="'+esc(l.id)+'">Good now, light it</button>':'')+'</div>'}
+  }
+  return '<div class="card" id="seen">'+h+'</div>';
+}
+
+/* =====================================================================
+   HOW LAST WEEK WENT: if Dad came up short, he owes an answer
+   ===================================================================== */
+function owed(g,p){
+  var x=D.owes(g),h,k=kidIn(),w=G.who(),r,id;if(!x)return '';
+  h='<h2>Last week: '+x.lit.length+' of '+x.n+' stars</h2>';
+  if(!x.ans){
+    if(dadIn())h+='<p>You owe the kids an answer. It doesn&#8217;t need to be a good one, just a true one.</p><span class="who">What got in the way?</span>'+btns(WHY,'data-why',V.why)+'<span class="who">What will you do about it this week?</span>'+btns(FIX,'data-fix',V.fix)
+      +'<button type="button" class="big" data-a="answer"'+(V.why<0||V.fix<0?' disabled':'')+'>Tell the kids</button>';
+    else h+='<p>Dad came up short, so he owes you an answer. The stars he did get still count, and this week starts fresh.</p>'+(k?'<button type="button" class="btn" data-a="offlast">We were away. Let him off last week</button>':'')+(w?'':'<button type="button" class="btn" data-pin="'+esc(p.id)+'">I&#8217;m Dad, and I&#8217;ll answer</button>');
+    return '<div class="card owe" id="owed">'+h+'</div>'}
+  h+='<span class="quote"><small>Dad&#8217;s answer</small>'+esc(x.ans.r)+'. '+esc(x.ans.f)+'.</span>';
+  for(id in x.rep)if(x.rep.hasOwnProperty(id))h+='<span class="bub" style="background:'+esc(pers(id).color)+'">'+esc(pers(id).name)+': '+esc(x.rep[id])+'</span>';
+  if(k){r=x.rep[k.id];h+='<span class="who">What do you say to that?</span>'+btns(BACK,'data-rep',indexOf(BACK,r))}
+  return '<div class="card" id="owed">'+h+'</div>';
+}
+function indexOf(a,v){for(var i=0;i<a.length;i++)if(a[i]===v)return i;return -1}
+
+/* Dad's own nudge to choose a time: only he sees it */
+function when(g){
+  if(!dadIn()||g.when!==undefined)return '';
+  return '<div class="card"><h2>When will you do it?</h2><p>Picking a time makes it more likely to happen. The kids will see it too.</p>'+btns(WHEN,'data-wh')+'</div>';
+}
+
+/* =====================================================================
+   TALK TO DAD: cheers, nudges and a job a kid would like done
+   ===================================================================== */
+function talk(g){
+  var h='',i,s,k=kidIn(),id,q=D.quiet(g),st=D.sets(),n=0,asks='',a;
+  for(id in g.asks)if(g.asks.hasOwnProperty(id)){n++;asks+='<span class="quote"><small>'+esc(D.name(id))+' would like Dad to do this next</small>'+esc(g.asks[id])+'</span>'}
+  if(!st.asks)asks='';
+  for(i=0;i<g.say.length;i++){s=g.say[i];h+='<span class="bub" style="background:'+esc(pers(s.w).color)+'">'+esc(pers(s.w).name)+': '+esc(s.c)+'</span>'}
+  h='<h2>Talk to Dad</h2>'+asks+h;
+  if(st.nudge<99&&q>=st.nudge)h+='<p>It&#8217;s been '+q+' days since Dad did one. Time for a nudge?</p>';
+  if(k){
+    a=NUDGE.concat(g.id==='clean'?NUDGE_CLEAN:[]);
+    h+='<span class="who">Cheer him on</span>'+btns(CHEER,'data-ch')+'<span class="who">Give him a nudge</span>'+btns(a,'data-nu');
+    h+='<div style="margin-top:8px">'+(st.asks&&g.jobs.length?'<button type="button" class="btn sel" data-a="ask">'+(g.asks[k.id]?'Change the job I asked for':'Ask Dad for a job')+'</button>'+(g.asks[k.id]?'<button type="button" class="btn" data-a="unask">Cancel my ask</button>':''):'')
+      +'<button type="button" class="btn" data-a="pic">Pick '+(g.kind==='week'?'this week&#8217;s':'Dad&#8217;s')+' picture</button></div>';
+    if(g.kind==='week')h+=D.week(g).off?'<button type="button" class="btn" data-a="onn">We&#8217;re back. This week counts</button>':'<button type="button" class="btn" data-a="off">'+(V.arm==='off'?'Tap again to let him off':'We&#8217;re away. Let Dad off this week')+'</button>';
+  }else if(!G.who())h+='<p>Kids: cheer him on, give him a nudge, or ask him for a job.</p>'+ids('talk');
+  else if(dadIn()&&!g.say.length&&!asks)h+='<p>The kids can cheer you on, give you a nudge or ask you for a job here.</p>';
+  return '<div class="card" id="talk">'+h+'</div>';
+}
+
+/* the stars lit this week, and who saw them */
+function jobs(g,x){
+  var h='',i,l,k=G.who();if(!x.lit.length)return '';
+  for(i=x.lit.length-1;i>=0;i--){l=x.lit[i];h+='<div class="step on"><i>&#9733;</i><span>'+jobName(l)+' <span class="hint">'+cap(said(l.d))+'. '+esc(D.name(l.by))+(l.sp?' caught him doing it.':' saw it.')+'</span>'
+    +(k&&k.id===l.by&&kidIn()?' <button type="button" class="btn" style="min-height:0" data-unlit="'+esc(l.id)+'">Undo</button>':'')+'</span></div>'}
+  return '<div class="card"><h2>'+(g.kind==='week'?'This week&#8217;s stars':'Stars so far')+'</h2>'+h+'</div>';
+}
+
+/* =====================================================================
+   DAD'S SKY: the weeks gone by, and one-off goals he has reached
+   ===================================================================== */
+function reached(o,p,g){
+  var a=g?D.past(g,12):[],h='',i,x,n=g?D.kept(g):0;
+  for(i=0;i<a.length;i++){x=a[i];h+='<div class="gt">'+G.draw({pic:x.pic,n:x.n,done:x.done},p.color,{mini:1})+'<b>'+(x.off?'A week off':x.full?'Kept it!':x.lit.length+' of '+x.n)+'</b><span>Week of '+dm(x.w)+'</span></div>'}
+  for(i=o.sky.length-1;i>=0;i--){x=o.sky[i];h+='<div class="gt">'+G.draw({pic:x.pic,n:x.n,done:x.n},p.color,{})+'<b>'+esc(x.t)+'</b><span>'+(x.got?dm(x.got):'')+'</span></div>'}
+  return '<div class="panel">'+specks(40,23)+'<h2>Dad&#8217;s sky</h2>'+(h?(n?'<p>'+(n===1?'1 week':n+' weeks')+' kept so far.</p>':'')+'<div class="got">'+h+'</div>':'<p>'+(g&&g.kind==='week'?'Every week&#8217;s picture moves in here on Monday, finished or not.':'Goals Dad reaches will stay here.')+'</p>')+'</div>';
+}
+function gone(o){
+  var h='',i,x;for(i=0;i<o.gone.length;i++){x=o.gone[i];if(D.between(x.d,D.today())<=14)h+='<p>'+cap(said(x.d))+', Dad let this goal go: <b>'+esc(x.t)+'</b></p>'}
+  return h?'<div class="card">'+h+'<p class="hint">It&#8217;s fine to change your mind. It&#8217;s also fine to ask him why.</p></div>':'';
+}
+function tools(o,g){
+  var c=g.chg&&D.between(g.chg.d,D.today())<=14?'<p class="hint">'+cap(said(g.chg.d))+', Dad changed this from '+g.chg.f+' to '+starsWord(g.chg.t)+(g.kind==='week'?' a week, from the week of '+dm(g.chg.w):'')+'.</p>':'';
+  if(!dadIn())return c?'<div class="card">'+c+'</div>':'';
+  return '<div class="card"><h2>Dad&#8217;s part</h2>'+c+'<button type="button" class="btn" data-a="edit">Change this goal</button>'+(o.goals.length<MAX_GOALS?'<button type="button" class="btn" data-a="new">Add another goal</button>':'')
+    +(V.gi?'<button type="button" class="btn" data-a="first">Show this one on Home</button>':'')+'<button type="button" class="btn'+(V.arm==='drop'?' warn':'')+'" data-a="drop">'+(V.arm==='drop'?'Tap again to let it go':'Let this goal go')+'</button></div>';
+}
+
+/* =====================================================================
+   MAKE OR CHANGE (Dad only)
+   ===================================================================== */
+function editPage(p){
+  var h,i,A,all;
+  if(!dadIn()){E=null;page();toast('You were signed out. Sign in and try again.');return}
+  $('ttl').innerHTML=E.id?'Change my goal':'My new goal';
+  h='<div class="card"><h2>What are you aiming for?</h2><p class="hint">The kids will see these words, on Home too.</p>'
+    +(E.id?'':btns(IDEAS,'data-idea',indexOf(IDEAS,E.t)))+'<input class="inp" id="gt" type="text" maxlength="60" autocomplete="off" aria-label="My goal" placeholder="Type it your own way" value="'+esc(E.t)+'"></div>';
+  if(!E.id)h+='<div class="card"><h2>What sort of goal is it?</h2><div class="kinds"><button type="button" class="btn'+(E.kind==='week'?' sel':'')+'" data-kind="week">Keep it up every week</button><button type="button" class="btn'+(E.kind==='once'?' sel':'')+'" data-kind="once">Get it done once</button></div></div>';
+  h+='<div class="card"><h2>How many stars'+(E.kind==='week'?' a week':'')+'?</h2><p class="hint">'+(E.kind==='week'?'One star is one job or one go. Pick a number you&#8217;d keep in a busy week.'+(E.fixed?' A new number starts next Monday, so this week&#8217;s promise stands.':''):'One star is one step.')+'</p>'
+    +'<div class="num"><button type="button" class="btn" data-n="-1" aria-label="Fewer">&#8722;</button><em>'+E.n+'</em><button type="button" class="btn" data-n="1" aria-label="More">+</button></div></div>';
+  h+='<div class="card"><h2>When will you do it?</h2>'+btns(WHEN,'data-ewh',E.when)+'<button type="button" class="btn'+(E.when===undefined?' sel':'')+'" data-ewh="-1">Not sure yet</button></div>';
+  h+='<div class="card"><h2>What counts?</h2><p class="hint">These are the jobs you and the kids pick from. Tap one to take it off or put it back. You can leave this empty.</p>';
+  for(i=0;i<E.all.length;i++)h+='<button type="button" class="btn'+(E.on[i]?' sel':'')+'" data-jt="'+i+'">'+esc(E.all[i])+'</button>';
+  h+='<input class="inp" id="gj" type="text" maxlength="30" autocomplete="off" aria-label="Another job" placeholder="Add one of your own" value="'+esc(E.nj)+'"><button type="button" class="btn" data-a="addjob">Add it</button></div>';
+  h+='<button type="button" class="big" data-a="save"'+(trim(E.t)?'':' disabled')+'>Save</button><p><button type="button" class="btn" style="margin-top:16px" data-a="cancel">Cancel</button></p>';
+  $('main').innerHTML=h;
+}
+/* made this week and nothing done yet: the number can still change straight away */
+function fresh(g){return !g.log.length&&D.monday(g.made)===D.monday()}
+function startEdit(g){
+  var x,i;if(!dadIn()){page();return}
+  if(g){x=D.week(g);E={id:g.id,t:g.t,kind:g.kind,n:g.kind==='week'?D.target(g,D.add(x.w,7)):x.n,min:g.kind==='once'?Math.max(1,x.lit.length):1,fixed:g.kind==='week'&&!fresh(g),when:g.when,all:g.jobs.slice(0),on:[],nj:''}}
+  else E={id:'',t:'',kind:'week',n:3,min:1,when:undefined,all:[],on:[],nj:''};
+  for(i=0;i<E.all.length;i++)E.on.push(1);
+  V.arm='';paint(1);
+}
+function addJob(){var t=tidy(E.nj,30),i;E.nj='';if(!t)return;for(i=0;i<E.all.length;i++)if(E.all[i].toLowerCase()===t.toLowerCase()){E.on[i]=1;return}if(E.all.length<20){E.all.push(t);E.on.push(1)}}
+function saveEdit(){
+  var o=D.data(),g,j=[],i,w,was,k;
+  if(!dadIn()){E=null;paint(1);toast('You were signed out. Sign in and try again.');return}
+  if(!trim(E.t))return;addJob();
+  for(i=0;i<E.all.length;i++)if(E.on[i])j.push(E.all[i]);
+  if(!E.id){g=D.make(tidy(E.t),E.kind,E.n,j,E.when);o.goals.push(g);V.gi=o.goals.length-1}
+  else{
+    g=D.find(o,E.id);if(!g){E=null;paint(1);return}
+    g.t=tidy(E.t);g.jobs=j;if(E.when===undefined)delete g.when;else g.when=E.when;
+    for(k in g.asks)if(indexOf(j,g.asks[k])<0)delete g.asks[k];
+    if(g.kind==='once'){was=g.per[g.per.length-1].n;if(was!==E.n){g.per=[{w:D.monday(),n:E.n}];g.chg={f:was,t:E.n,d:D.today(),w:D.monday()}}}
+    else if(fresh(g))g.per=[{w:D.monday(),n:E.n}];
+    else{w=D.add(D.monday(),7);was=D.target(g,D.monday());
+      for(i=g.per.length-1;i>=0;i--)if(g.per[i].w>=w)g.per.splice(i,1);
+      if(was!==E.n){g.per.push({w:w,n:E.n});g.chg={f:was,t:E.n,d:D.today(),w:w}}else delete g.chg}
+  }
+  var isNew=!E.id;E=null;save(o);paint(1);if(isNew){chime(0,3);toast('It&#8217;s up there. The kids can see it now.')}
+}
+
+/* =====================================================================
+   SETTINGS ('family-dad-set' on this screen). Everyone can read them, and
+   Dad or Mum can change them once signed in.
+     mum    Mum can light Dad's stars too       asks   kids can ask for a job
+     home   Dad's star on Home                  nudge  quiet days before the page suggests a nudge
+   ===================================================================== */
+function settings(){
+  var s=D.sets(),me=G.who(),ok=!!(me&&me.grown),b='<button type="button" class="btn" data-a="sets">'+(V.sets?'Hide settings':'Settings')+'</button>';
+  if(!V.sets)return b;
+  function row(t,k,v){var x='<div class="srow"><span class="lbl">'+t+'</span>',j;for(j=0;j<v.length;j++)x+='<button type="button" class="btn'+(s[k]===v[j][0]?' sel':'')+'" data-set="'+k+'" data-v="'+v[j][0]+'"'+(ok?'':' disabled')+'>'+v[j][1]+'</button>';return x+'</div>'}
+  return b+'<div class="card"><h2>Settings</h2>'+(ok?'':'<p>Dad or Mum can change these once signed in.</p>')
+    +row('Who can light Dad&#8217;s stars?','mum',[[0,'Just the kids'],[1,'The kids and Mum']])+row('Kids can ask for a job','asks',[[1,'On'],[0,'Off']])
+    +row('Suggest a nudge after','nudge',[[2,'2 days'],[3,'3 days'],[5,'5 days'],[99,'Never']])+row('Show Dad&#8217;s star on Home','home',[[1,'On'],[0,'Off']])
+    +'<p class="hint">The number of stars and the jobs are under Change this goal, when Dad is signed in. Moving stars and the volume are shared with the other pages.</p><p class="hint">All of this is kept on this screen only. If this browser&#8217;s saved data is cleared, it goes too, and the first goal starts again.</p></div>';
+}
+function about(){
+  if(!V.about)return '<button type="button" class="btn" data-a="about">Why it works this way</button>';
+  return '<div class="card"><h2>Why it works this way</h2><ul>'
+    +'<li><b>Somebody else is looking.</b> Across 138 experiments, checking progress helped people reach their goals, more so when it was written down or shared. (Harkin and colleagues, 2016)</li>'
+    +'<li><b>A miss isn&#8217;t the end.</b> In a study of new daily habits, they took 66 days to stick on average, and anywhere from 18 to 254. Missing a chance made no real difference. (Lally and colleagues, 2010) So each week starts fresh.</li>'
+    +'<li><b>Choosing a time.</b> Deciding when and where you&#8217;ll do something makes it more likely to happen. (Gollwitzer and Sheeran, 2006)</li>'
+    +'<li><b>You&#8217;re watching.</b> Fifteen-month-olds tried harder at a tricky toy after seeing a grown-up struggle and keep going. (Leonard, Lee and Schulz, 2017)</li>'
+    +'<li><b>It&#8217;s an old idea.</b> '+WISE[1]+'</li></ul><p>'+WISE[0]+'</p>'
+    +'<p class="src">Seneca is translated by Aubrey Stewart. The M&#257;ori saying is from Massey University&#8217;s whakatauk&#299; page.</p></div>';
+}
+
+/* =====================================================================
+   SOUND: the same notes as Reach for the stars. Uses the one family volume.
+   ===================================================================== */
+var AC=null,NOTE=[523,587,659,784,880,1047,1175,1319,1568];
+function chime(from,n){
+  var v=70,A=window.AudioContext||window.webkitAudioContext,i,s;try{s=localStorage.getItem('family-volume');if(s!==null&&s!==''&&!isNaN(+s))v=+s}catch(e){}
+  if(!v||!A)return;try{AC=AC||new A();if(AC.resume)AC.resume();for(i=0;i<n;i++)note(NOTE[(from+i)%NOTE.length],i*.13,v*v/10000)}catch(e){}
+}
+function note(f,at,v){var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+at+.02;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,.4*v),t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.9);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+1)}
+function burst(box,n){
+  if(!box||!G.sets().move)return;
+  var b=document.createElement('span'),i,x,a,d,C=['#ffd54f','#ffffff','#80deea','#ce93d8','#ffab91'];b.className='burst';
+  for(i=0;i<n;i++){x=document.createElement('i');x.style.background=C[i%C.length];b.appendChild(x)}
+  box.appendChild(b);void b.offsetWidth;
+  for(i=0;i<n;i++){a=i/n*6.283+Math.random()*.3;d=140+Math.random()*220;x=b.childNodes[i];x.style.webkitTransform=x.style.transform='translate('+Math.round(Math.cos(a)*d)+'px,'+Math.round(Math.sin(a)*d)+'px) scale(.3)';x.style.opacity='0'}
+  setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b)},1300);
+}
+
+/* a week or a goal finished: the last star is lit */
+function winShow(g,x,by){
+  var p=D.owner(),h;if(!p)return;
+  h='<div class="in" id="wi"><h2>'+(g.kind==='week'?'Dad kept his promise!':'Dad got there!')+'</h2>'+G.draw({pic:x.pic,n:x.n,done:x.n},p.color,{just:x.n})+'<p style="font-size:1.4em;font-weight:900">'+esc(g.t)+'</p><p>'+starsWord(x.n)+(g.kind==='week'?' this week':'')+'. '+esc(by)+' lit the last one.</p><button type="button" class="big" data-win="1">High five, Dad!</button></div>';
+  $('win').innerHTML=specks(120,31)+h;$('win').hidden=false;$('win').scrollTop=0;
+  burst($('wi'),26);setTimeout(function(){burst($('wi'),18)},700);chime(0,8);
+}
+on($('win'),'click',function(e){if(up(e.target,'data-win',$('win'))){$('win').hidden=true;$('win').innerHTML=''}});
+
+/* =====================================================================
+   TAPS. The address keeps the goal and what you were about to do
+   (dad.html#clean.spot), so signing in comes back to the same place.
+   ===================================================================== */
+var tt=null,undoFn=null;
+function toast(m,fn){var t=$('toast');undoFn=fn||null;t.innerHTML=m+(fn?'<button type="button" class="btn" id="tu">Undo</button>':'');t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true;undoFn=null},fn?8000:3800)}
+on($('toast'),'click',function(e){var f=undoFn;$('toast').hidden=true;undoFn=null;if(e.target&&e.target.id==='tu'&&f)f()});
+function save(o){if(!D.keep(o)){toast('This screen couldn&#8217;t save that. It may be out of space.');return false}return true}
+function paint(top){page();if(top)window.scrollTo(0,0)}
+function keepPlace(){var y=window.pageYOffset;paint();window.scrollTo(0,y)}
+function show(id){var e=$(id),r;if(e){r=e.getBoundingClientRect();window.scrollBy(0,Math.round((r.top-90)*(parseFloat(document.body.style.zoom)||1)))}}
+function place(what){var o=D.data(),g=cur(o);try{history.replaceState(null,'','#'+(g?g.id:'')+(what?'.'+what:''))}catch(e){}}
+function open(k){V.pick=k;V.no='';V.arm='';place();paint();show('pk')}
+/* every change goes through here: read again, check who it is, change, save */
+function change(okFn,fn){var o=D.data(),g=cur(o);if(!g)return null;if(!okFn()){paint();toast('You were signed out. Sign in and try again.');return null}if(fn(g,o)===false)return null;return save(o)?g:null}
+function entry(g,id){var i;for(i=0;i<g.log.length;i++)if(g.log[i].id===id)return g.log[i];return null}
+function met(g,j){var k;for(k in g.asks)if(j&&g.asks[k]===j)delete g.asks[k]}   /* a job a kid asked for is done */
+function light(id,j){   /* id: a job Dad said he did. Without one, a kid caught him doing j */
+  var w=kidIn(),was,g=change(kidIn,function(g){
+    var l,x;was=D.week(g,id&&entry(g,id)?D.monday(entry(g,id).d):undefined);
+    if(id){l=entry(g,id);if(!l||l.by)return false;l.by=w.id;delete l.no;met(g,l.j)}
+    else{g.log.push({id:D.newId(),d:D.today(),j:j,by:w.id,sp:1});met(g,j)}
+    while(g.log.length>1500)g.log.shift();
+  }),x;
+  if(!g){paint();return}
+  x=D.week(g,was.w);V.pick='';V.no='';if(x.w===D.monday()||g.kind==='once')V.just=x.done;
+  paint(1);chime(Math.min(5,x.done-1),3);
+  if(!was.full&&x.full){setTimeout(function(){winShow(g,x,w.name)},700);return}
+  burst($('one'),12);toast(id?'Star lit. Tell him he did well!':'Caught him! Star lit.');
+}
+var ACT={
+  claim:function(){if(!dadIn()){paint();return}open('claim')},
+  spot:function(){open('spot');place(kidIn()?'':'spot')},
+  ask:function(){open('ask')},pic:function(){open('pic')},shut:function(){V.pick='';place();keepPlace()},nono:function(){V.no='';keepPlace()},
+  unask:function(){var w=kidIn();change(kidIn,function(g){delete g.asks[w.id]});keepPlace()},
+  off:function(){if(V.arm!=='off'){V.arm='off';keepPlace();return}V.arm='';var w=kidIn();change(kidIn,function(g){var m=D.monday();g.wk[m]=g.wk[m]||{};g.wk[m].off=w.id});paint(1)},
+  offlast:function(){var w=kidIn();change(kidIn,function(g){var m=D.add(D.monday(),-7);g.wk[m]=g.wk[m]||{};g.wk[m].off=w.id});keepPlace();toast('Let off. Last week doesn&#8217;t count against him.')},
+  onn:function(){change(kidIn,function(g){var m=D.monday();if(g.wk[m])delete g.wk[m].off});paint(1)},
+  answer:function(){if(V.why<0||V.fix<0)return;var r=WHY[V.why],f=FIX[V.fix],g=change(dadIn,function(g){var m=D.add(D.monday(),-7);g.wk[m]=g.wk[m]||{};g.wk[m].ans={r:r,f:f}});V.why=V.fix=-1;keepPlace();if(g)toast('Said. Now show them.')},
+  shelve:function(){change(function(){return dadIn()||kidIn()},function(g,o){var x=D.week(g);if(g.kind!=='once'||!x.full)return false;o.sky.push({t:g.t,pic:x.pic,n:x.n,got:D.today()});o.goals.splice(V.gi,1);V.gi=0});place();paint(1)},
+  'new':function(){startEdit(null)},edit:function(){startEdit(cur(D.data()))},save:saveEdit,cancel:function(){E=null;paint(1)},addjob:function(){addJob();keepPlace()},
+  first:function(){change(dadIn,function(g,o){o.goals.splice(V.gi,1);o.goals.unshift(g);V.gi=0});place();paint(1);toast('This one shows on Home now.')},
+  drop:function(){
+    if(V.arm!=='drop'){V.arm='drop';keepPlace();return}V.arm='';
+    var at=V.gi,g=change(dadIn,function(g,o){o.goals.splice(at,1);o.gone.push({t:g.t,d:D.today()});while(o.gone.length>5)o.gone.shift();V.gi=0});place();paint(1);
+    if(g)toast('Let go. The kids can see that you did.',function(){var o=D.data();if(!D.find(o,g.id)){o.goals.splice(at,0,g);o.gone.pop();save(o)}paint(1)})},
+  about:function(){V.about=1;keepPlace()},sets:function(){V.sets=!V.sets;keepPlace()}
+};
+on($('main'),'input',function(e){var t=e.target,b;if(!E)return;if(t.id==='gt'){E.t=t.value;b=$('main').querySelector('[data-a="save"]');if(b)b.disabled=!trim(E.t)}else if(t.id==='gj')E.nj=t.value});
+on($('main'),'click',function(e){
+  var r=$('main'),b,k,s,w,j,g;
+  if(e.target.tagName==='INPUT')return;
+  function at(a){b=up(e.target,a,r);return b&&!b.disabled?(k=b.getAttribute(a),true):false}
+  if(at('data-pin')){V.pick='';place(b.getAttribute('data-do')||'');if(window.FamBar&&FamBar.pin)FamBar.pin(k);else toast('Tap &#8220;Who&#8217;s playing?&#8221; at the top to sign in.');return}
+  if(at('data-tab')){V.gi=+k;V.pick='';V.no='';V.arm='';V.why=V.fix=-1;place();paint();return}
+  if(at('data-job')){
+    g=cur(D.data());j=+k>-1&&g?g.jobs[+k]||'':'';
+    if(V.pick==='spot'){light('',j);return}
+    if(V.pick==='ask'){w=kidIn();g=change(kidIn,function(g){g.asks[w.id]=j});V.pick='';paint();show('talk');if(g)toast('Asked. It shows on Home too.');return}
+    if(V.pick==='claim'){s=D.newId();g=change(dadIn,function(g){g.log.push({id:s,d:D.today(),j:j})});V.pick='';paint();show('seen');
+      if(g)toast('Nice work. Now go and find a witness!',function(){change(dadIn,function(g){var i;for(i=0;i<g.log.length;i++)if(g.log[i].id===s&&!g.log[i].by)g.log.splice(i,1)});paint()});return}
+    return}
+  if(at('data-yes')){light(k);return}
+  if(at('data-not')){V.no=k;keepPlace();return}
+  if(at('data-no')){w=kidIn();s=V.no;V.no='';g=change(kidIn,function(g){var l=entry(g,s);if(!l||l.by)return false;l.no={w:w.id,r:NOTYET[+k]}});keepPlace();if(g)toast('Told him. He can have another go.');return}
+  if(at('data-again')){change(dadIn,function(g){var l=entry(g,k);if(l)delete l.no});keepPlace();return}
+  if(at('data-out')){change(dadIn,function(g){var i;for(i=0;i<g.log.length;i++)if(g.log[i].id===k&&!g.log[i].by)g.log.splice(i,1)});keepPlace();return}
+  if(at('data-unlit')){w=kidIn();change(kidIn,function(g){var i,l;for(i=0;i<g.log.length;i++){l=g.log[i];if(l.id===k&&l.by===w.id){if(l.sp)g.log.splice(i,1);else delete l.by;return}}});keepPlace();return}
+  if(at('data-why')){V.why=+k;keepPlace();return}
+  if(at('data-fix')){V.fix=+k;keepPlace();return}
+  if(at('data-rep')){w=kidIn();change(kidIn,function(g){var m=D.add(D.monday(),-7);g.wk[m]=g.wk[m]||{};g.wk[m].rep=g.wk[m].rep||{};g.wk[m].rep[w.id]=BACK[+k]});keepPlace();return}
+  if(at('data-wh')){change(dadIn,function(g){g.when=+k});keepPlace();return}
+  if(at('data-ch')||at('data-nu')){
+    s=b.getAttribute('data-ch')!==null?CHEER[+k]:NUDGE.concat(NUDGE_CLEAN)[+k];w=kidIn();
+    /* one message a day from each kid; a new one takes its place. The newest six stay. */
+    g=change(kidIn,function(g){var i;for(i=g.say.length-1;i>=0;i--)if(g.say[i].w===w.id&&g.say[i].d===D.today())g.say.splice(i,1);g.say.push({w:w.id,c:s,d:D.today()});while(g.say.length>6)g.say.shift()});
+    keepPlace();if(g)toast('Sent. Dad will see it on Home.');return}
+  if(at('data-pc')){change(kidIn,function(g){var m=D.monday();if(g.kind==='once')g.pic=k;else{g.wk[m]=g.wk[m]||{};g.wk[m].pic=k}});keepPlace();return}
+  if(at('data-set')){w=G.who();if(!w||!w.grown){paint();return}s=D.sets();s[k]=+b.getAttribute('data-v');D.keepSets(s);keepPlace();return}
+  if(E){
+    if(at('data-idea')){E.t=IDEAS[+k];keepPlace();return}
+    if(at('data-kind')){E.kind=k;E.n=k==='week'?3:8;keepPlace();return}
+    if(at('data-n')){E.n=Math.max(E.min,Math.min(E.kind==='week'?14:30,E.n+(+k)));keepPlace();return}
+    if(at('data-ewh')){E.when=+k<0?undefined:+k;keepPlace();return}
+    if(at('data-jt')){E.on[+k]=E.on[+k]?0:1;keepPlace();return}
+  }
+  if(at('data-a')&&ACT[k])ACT[k]();
+});
+
+/* open the goal in the address, and what they signed in to do */
+(function(){
+  var a=location.hash.slice(1).split('.'),o=D.owner()?D.data():{goals:[]},i;
+  for(i=0;i<o.goals.length;i++)if(o.goals[i].id===a[0])V.gi=i;
+  if(a[1]==='claim'&&dadIn()||a[1]==='spot'&&kidIn())V.pick=a[1];
+  paint();if(a[1]){if(G.who())place();if(V.pick)show('pk');else if(kidIn())show(a[1]==='see'?'seen':'talk')}
+})();
+/* someone signed out by themselves (10 quiet minutes), or midnight came: show the page as it now is */
+var lastWho=(G.who()||{}).id,lastDay=D.today();setInterval(function(){var w=(G.who()||{}).id,d=D.today();if(w!==lastWho||d!==lastDay){lastWho=w;lastDay=d;if(!E){V.pick='';V.no='';keepPlace()}}},5000);
+})();
+</script>
+<script>
+/* =====================================================================
+   TYPING PREVIEW: when a text box is in use, a big copy of what you type
+   sits at the top of the screen, so the fridge keyboard can't hide it.
+   The same as the other pages'. Remove this block, its CSS and the #tp HTML.
+   ===================================================================== */
+(function(){
+  var el=null,timer=null,d=document;
+  function $(id){return d.getElementById(id)}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+  function wants(t){if(!t||!t.tagName)return false;var g=t.tagName,ty=(t.getAttribute('type')||'text').toLowerCase();if(g==='TEXTAREA')return true;return g==='INPUT'&&(ty==='text'||ty==='search'||ty==='')}
+  function draw(){
+    var box=$('tpt'),v,at,c=d.createElement('i');if(!el)return;v=el.value||'';
+    at=typeof el.selectionStart==='number'?el.selectionStart:v.length;if(at>v.length)at=v.length;
+    box.innerHTML='';
+    if(v){box.appendChild(d.createTextNode(v.slice(0,at)));box.appendChild(c);box.appendChild(d.createTextNode(v.slice(at)));box.className=''}
+    else{box.appendChild(c);box.appendChild(d.createTextNode(el.getAttribute('placeholder')||'Start typing'));box.className='empty'}
+  }
+  function show(t){el=t;$('tpl').innerHTML=esc(t.getAttribute('aria-label')||t.getAttribute('placeholder')||'Typing').replace(/&amp;#8217;/g,'&#8217;');draw();$('tp').hidden=false;
+    clearInterval(timer);timer=setInterval(function(){if(d.activeElement!==el)hide();else draw()},400)}
+  function hide(){clearInterval(timer);timer=null;el=null;$('tp').hidden=true}
+  function inn(e){var t=e.target;if(wants(t)&&el!==t)show(t)}
+  function out(e){if(e.target===el)setTimeout(function(){if(d.activeElement!==el)hide()},50)}
+  d.addEventListener('focus',inn,true);d.addEventListener('focusin',inn,false);
+  d.addEventListener('blur',out,true);d.addEventListener('focusout',out,false);
+  function typed(e){if(e.target===el)draw()}
+  d.addEventListener('input',typed,false);d.addEventListener('keyup',typed,false);
+  $('tp').addEventListener('mousedown',function(e){e.preventDefault()},false);
+  $('tp').addEventListener('click',function(){var t=el;hide();if(t&&t.blur)t.blur()},false);
+})();
+</script>
+<script>
+/* =====================================================================
+   TAP SCROLL: the fridge doesn't pass on swipes, so two round buttons at
+   the bottom right move the page when it is taller than the screen.
+   Remove this script block and the TAP SCROLL CSS block to take it away.
+   ===================================================================== */
+(function(){
+  'use strict';
+  var pb=null;
+  function top(){return window.pageYOffset||document.documentElement.scrollTop||document.body.scrollTop||0}
+  function check(){
+    var h=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight),v=window.innerHeight,t=top(),j;
+    if(!pb){pb=document.createElement('div');pb.id='tspage';pb.innerHTML='<button type="button" data-tp="-1" aria-label="Page up">&#9650;</button><button type="button" data-tp="1" aria-label="Page down">&#9660;</button>';document.body.appendChild(pb)}
+    pb.hidden=!(h>v+8);j=pb.getElementsByTagName('button');j[0].disabled=t<4;j[1].disabled=t+v>=h-4;
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target;while(b&&b.nodeType===1&&!b.getAttribute('data-tp'))b=b.parentNode;
+    if(!b||b.nodeType!==1)return;window.scrollBy(0,Math.round(window.innerHeight*0.7)*(+b.getAttribute('data-tp')));setTimeout(check,350);
+  },false);
+  window.addEventListener('resize',check,false);window.addEventListener('scroll',check,false);
+  setInterval(check,1500);setTimeout(check,300);
+})();
+</script>
+<script src="pad.js?v=6"></script>
+</body>
+</html>

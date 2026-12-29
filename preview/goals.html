@@ -168,7 +168,8 @@ html.fit #tpt{font-size:40px}html.fit #tpl,html.fit #tpdone{font-size:26px}
 <script>window.EventIdeas=["Take Ted for a walk","Throw the ball for Ted"];</script>
 <script src="event.js?v=2"></script>
 <script src="fit.js?v=3"></script>
-<script src="goals-data.js?v=1"></script>
+<script src="goals-data.js?v=2"></script>
+<script src="dad-data.js?v=1"></script>
 <script>
 (function(){
 'use strict';
@@ -273,6 +274,7 @@ function frontPage(){
          :'<span class="w">'+(me&&me.id===p.id?'What will you aim for?':'Your star is waiting')+'</span><span class="c">Tap to aim</span>')+'</button>';
     for(j=0;j<r.sky.length;j++)got.push({p:p,g:r.sky[j],i:j});
   }
+  if(window.DadStars)h+=DadStars.star();   /* DAD'S STARS line (dad.html, dad-data.js): remove it to take Dad's star off this page */
   h=sky('<div class="stars">'+h+'</div>'+wise()+'<div class="ground">'+land()+'<button type="button" id="pets" aria-label="Ted and the cats"></button></div><div id="say" hidden></div>');
   got.sort(function(a,b){return a.g.got<b.g.got?1:a.g.got>b.g.got?-1:0});
   h+='<div class="panel">'+specks(40,23)+'<h2>Stars we&#8217;ve reached</h2>';
@@ -505,6 +507,7 @@ on($('main'),'input',function(e){var t=e.target,b;if(!D)return;if(t.id==='gt'){D
 on($('main'),'click',function(e){
   var r=$('main'),b,k,s,o,g,w,i;
   if(e.target.tagName==='INPUT')return;
+  if((b=up(e.target,'data-href',r))){location.href=b.getAttribute('data-href');return}
   if((b=up(e.target,'data-open',r))){go('one',b.getAttribute('data-open'));return}
   if(up(e.target,'id',r)&&e.target.id==='pets'){b=$('say');b.innerHTML=pick(PETS);b.hidden=false;clearTimeout(r.st);r.st=setTimeout(function(){if($('say'))$('say').hidden=true},3500);return}
   if((b=up(e.target,'data-tab',r))){V.gi=+b.getAttribute('data-tab');V.arm='';paint();return}

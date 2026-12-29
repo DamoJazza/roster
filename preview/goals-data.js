@@ -167,12 +167,12 @@ function strip(){
       +'#hgoals button:active{background:rgba(255,255,255,.18)}'
       +'#hgoals .gsv{display:block;width:112px;height:112px;margin:0 auto}'
       +'#hgoals b{display:inline-block;padding:1px 14px;border-radius:999px;border:2px solid rgba(255,255,255,.85);font-size:18px;font-weight:900}'
-      +'#hgoals span{display:block;font-size:17px;font-weight:700;line-height:1.25;margin-top:4px;word-wrap:break-word;overflow-wrap:break-word}#hgoals i{display:block;font-style:normal;font-size:15px;font-weight:800;color:#ffe9a8;margin-top:2px}'
+      +'#hgoals span{display:block;font-size:17px;font-weight:700;line-height:1.25;margin-top:4px;word-wrap:break-word;overflow-wrap:break-word}#hgoals i{display:block;font-style:normal;font-size:15px;font-weight:800;color:#ffe9a8;margin-top:2px}#hgoals u{text-decoration:none;font-weight:900;color:#ffe9a8}'
       +'html.fit #home #hgoals{-webkit-flex:none;flex:none;margin-top:16px;border-radius:32px;padding:14px 16px 16px}html.fit #hgoals h3{font-size:30px}'
       +'html.fit #hgoals .gsv{width:168px;height:168px}html.fit #hgoals b{font-size:26px;padding:2px 20px}html.fit #hgoals span{font-size:25px}html.fit #hgoals i{font-size:22px}'));
     (doc.head||doc.documentElement).appendChild(s);
     box=doc.createElement('div');box.id='hgoals';box.hidden=true;t.parentNode.insertBefore(box,doc.getElementById('hnext')||t);
-    box.addEventListener('click',function(e){var b=e.target;while(b&&b!==box&&!(b.getAttribute&&b.getAttribute('data-g')))b=b.parentNode;if(b&&b!==box)location.href='goals.html#'+b.getAttribute('data-g')},false);
+    box.addEventListener('click',function(e){var b=e.target;while(b&&b!==box&&!(b.getAttribute&&(b.getAttribute('data-g')||b.getAttribute('data-href'))))b=b.parentNode;if(b&&b!==box)location.href=b.getAttribute('data-href')||'goals.html#'+b.getAttribute('data-g')},false);
   }
   ps=people();
   if(!sets().home||!ps.length){box.hidden=true;return}
@@ -183,7 +183,9 @@ function strip(){
     else{w=g.see==='all'&&!g.hid?esc(g.t):'A secret star';h+='<span>'+w+'</span><i>'+(g.done>=g.n?'Reached!':(g.done||0)+' of '+g.n+' stars')+'</i>'}
     h+='</button>';
   }
-  h='<h3>Reach for the stars</h3><div class="gr">'+h+'</div>';
+  /* DAD'S STARS (dad.html, dad-data.js): Dad's star beside the kids', and a line under the strip when there's something to see. Remove this line to take it away. */
+  var D=window.DadStars;if(D)h+=D.tile();
+  h='<h3>Reach for the stars</h3><div class="gr">'+h+'</div>'+(D?D.line():'');
   if(h!==last){box.innerHTML=h;last=h}
   box.hidden=false;
 }
