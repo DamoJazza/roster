@@ -400,6 +400,18 @@ function stepText(p){var d=p.d||p.t||'',i,w;
   return esc(d).replace('{water}',water()).replace(/\{([0-9.]+):(\w*)\}/g,function(m,n,u){return qty(+n,u,f())})}
 
 /* ------------------------------ draw ------------------------------ */
+/* SCREEN ON WHILE COOKING (STAY, stay.js): with a recipe open the screen is
+   held on, and let go when the last tap was too long ago (S.hold minutes, 0
+   to never hold it), a few minutes after every job is ticked, and on leaving.
+   The step you're on is kept, so nothing is lost if the screen rests. */
+var HOLDS=[[0,'Off'],[30,'30 min'],[60,'1 hour'],[120,'2 hours'],[180,'3 hours']],DONE_MIN=5;
+function holdMin(){return typeof S.hold==='number'?S.hold:60}
+function allDone(){var t=ticks(),cs=cards(),i;for(i=0;i<cs.length;i++)if(!t[cs[i].k])return false;return cs.length>0}
+if(window.Stay)Stay.when('recipe',function(){return !!R&&Stay.quiet()<(allDone()?Math.min(DONE_MIN,holdMin()):holdMin())});
+function holdCard(){
+  if(!window.Stay)return '';var i,h='<div class="card holdc" style="margin-top:18px"><h2>Keep the screen on while cooking</h2><p class="note">'+(holdMin()?'It stays on until this long after your last tap, or '+DONE_MIN+' minutes after the last job is ticked. Then the fridge\u2019s own screen saver takes over, and your place is kept.':'The fridge\u2019s own screen saver comes on as usual, and your place is kept.')+'</p>';
+  for(i=0;i<HOLDS.length;i++)h+=chip('data-hold',String(HOLDS[i][0]),HOLDS[i][1],null,holdMin()===HOLDS[i][0]);return h+'</div>'}
+
 function draw(){
   if(!R){drawPick();return}
   var t=ticks(),cs=cards(),done=0,i,h='',fd=feed(),P=[10,20,30,40,60];
@@ -422,6 +434,7 @@ function draw(){
      Left off a recipe with no amounts. */
   if(R.serves)h+='<div class="scl">Feeding '+fd+' &middot; '+(Math.round(f()*100)/100)+'x</div>';
   h+=mode()==='step'?drawStep(cs,t):drawWhole(cs,t);
+  h+=holdCard();
   if(OPEN)h+=panel();
   app.innerHTML=h;
 }
@@ -527,7 +540,7 @@ function need(id,cb){var r=find(id),e=null,i,sc;if(r){cb(r);return}
   sc.onload=function(){cb(find(id))};
   sc.onerror=function(){app.innerHTML='<div class="hd"><div class="lab">Recipes</div><h1>That recipe didn\u2019t load</h1><p>Check the internet, then tap the button to try again.</p><button type="button" class="chp" data-r="'+esc(id)+'">Try again</button> <a class="hb" href="recipes.html">All recipes</a></div>'};
   document.getElementsByTagName('head')[0].appendChild(sc)}
-function openR(id){need(id,function(r){R=r;if(!R){draw();return}try{history.replaceState(null,'','recipes.html?r='+R.id)}catch(x){}$('allr').hidden=false;draw();window.scrollTo(0,0)})}
+function openR(id){need(id,function(r){R=r;if(!R){draw();return}try{history.replaceState(null,'','recipes.html?r='+R.id)}catch(x){}$('allr').hidden=false;draw();window.scrollTo(0,0);if(window.Stay)Stay.weigh()})}
 
 /* ------------------------------ taps ------------------------------ */
 app.addEventListener('click',function(e){
@@ -543,6 +556,7 @@ app.addEventListener('click',function(e){
     else{S.lm='';S.lg='';S.lc=''}
     save(S);draw();return}
   if(!R)return;
+  if((b=up(e.target,'data-hold'))){S.hold=+b.getAttribute('data-hold');save(S);draw();return}
   if((b=up(e.target,'data-alt'))){OPEN=b.getAttribute('data-alt');draw();return}
   if((b=up(e.target,'data-ac'))){a=b.getAttribute('data-ac');if(!S.alt[R.id])S.alt[R.id]={};
     if(a==='sw')S.alt[R.id][OPEN]=+b.getAttribute('data-i');else if(a==='skip')S.alt[R.id][OPEN]='skip';else if(a==='orig')delete S.alt[R.id][OPEN];else OPEN=null;
