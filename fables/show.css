@@ -1,10 +1,15 @@
 /* AESOP'S FABLES: the paper theatre (used by eat.html and fables.html). To remove: see fables/show.js. */
 @font-face{font-family:"Fable Goudy";src:url(font/goudy.woff2) format("woff2");font-weight:400;font-style:normal}
 @font-face{font-family:"Fable Goudy";src:url(font/goudy-italic.woff2) format("woff2");font-weight:400;font-style:italic}
-.fs{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;background:#f6ecd4;color:#33231a;font-family:"Fable Goudy",Georgia,"Times New Roman",serif;font-weight:400;-webkit-user-select:none;user-select:none}
+.fs{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;color:#33231a;font-family:"Fable Goudy",Georgia,"Times New Roman",serif;font-weight:400;-webkit-user-select:none;user-select:none}
 .fs *{-webkit-box-sizing:border-box;box-sizing:border-box}
-.fs-box{position:absolute;overflow:hidden;background:#2c1d16}
-.fs-stage{position:absolute;left:0;top:0;width:1000px;height:1000px;-webkit-transform-origin:0 0;transform-origin:0 0;overflow:hidden}
+/* the plate: the puppets' stage, or a picture from 1919, tipped onto the page */
+.fs-box{position:absolute;overflow:visible}
+.fs-tp,.fs-stage,.fs-pic,.fs-cap{display:none}
+.fs.tp .fs-tp,.fs.play .fs-stage,.fs.pic .fs-pic,.fs.ask .fs-pic{display:block}
+.fs.play .fs-cap,.fs.pic .fs-cap,.fs.ask .fs-cap{display:-webkit-flex;display:flex}
+.fs.play .fs-box{background:#fbf3de;-webkit-box-shadow:0 3px 10px rgba(70,40,10,.45);box-shadow:0 3px 10px rgba(70,40,10,.45)}
+.fs-stage{position:absolute;left:10px;top:10px;width:1000px;height:1000px;-webkit-transform-origin:0 0;transform-origin:0 0;overflow:hidden}
 .fs-play{position:absolute;left:0;top:0;width:1000px;height:1000px;overflow:hidden}
 .fs-play svg{display:block}
 /* a puppet: .fa moves, .fb turns and sizes, .fm walks and breathes */
@@ -79,26 +84,36 @@
 .fs-cur.l{left:0}.fs-cur.r{right:0}
 .fs.open .fs-cur.l{-webkit-transform:translateX(-520px);transform:translateX(-520px)}
 .fs.open .fs-cur.r{-webkit-transform:translateX(520px);transform:translateX(520px)}
-.fs-title{position:absolute;left:130px;right:130px;top:250px;background:#fbf3de;border:3px solid #7a2a1e;-webkit-box-shadow:0 0 0 12px #fbf3de,0 18px 0 8px rgba(40,10,5,.35);box-shadow:0 0 0 12px #fbf3de,0 18px 0 8px rgba(40,10,5,.35);padding:44px 34px 48px;text-align:center;-webkit-transition:opacity .6s,-webkit-transform .8s;transition:opacity .6s,transform .8s}
-.fs-title small{display:block;font-size:38px;font-style:italic;color:#7a2a1e;line-height:1.2}
-.fs-title b{display:block;font-weight:400;font-size:86px;line-height:1.06;margin-top:14px}
-.fs.open .fs-title,.fs.pic .fs-title{opacity:0;-webkit-transform:translateY(-60px);transform:translateY(-60px)}
-/* a 1919 picture on a mount, for the moral and for the picture stories */
-.fs-pic{position:absolute;left:0;top:0;width:1000px;height:1000px;background:#33231a;opacity:0;visibility:hidden;-webkit-transition:opacity .9s,visibility 0s .9s;transition:opacity .9s,visibility 0s .9s}
-.fs.pic .fs-pic{opacity:1;visibility:visible;-webkit-transition:opacity .9s;transition:opacity .9s}
-.fs-pic div{position:absolute;background-color:#fbf3de;background-size:contain;background-repeat:no-repeat;background-position:50% 50%;border:14px solid #fbf3de;overflow:hidden}
+/* the title page */
+.fs-run{position:absolute;left:7%;right:7%;top:2.4%;font-size:.48em;font-style:italic;color:#7a5c3c;display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;border-bottom:2px solid rgba(122,92,60,.35);padding-bottom:.2em}
+.fs-tp{position:absolute;left:0;top:0;right:0;bottom:0;text-align:center}
+.fs-tpi{position:absolute;left:9%;right:9%;top:50%;-webkit-transform:translateY(-56%);transform:translateY(-56%)}
+.fs-tpi small{display:block;font-size:.66em;font-style:italic;color:#9a3a22}
+.fs-tpi b{display:block;font-weight:400;font-size:1.9em;line-height:1.06;margin:.22em 0 .3em}
+.fs-tpi em{display:block;font-size:.58em;color:#6d5a48;margin-top:.9em}
+.orn{display:block;width:4.6em;height:1.1em;margin:0 auto;background:url(paper/orn.svg) 50% 50%/contain no-repeat}
+.fs-ft{position:absolute;left:8%;right:8%;bottom:3.4%;font-size:.42em;font-style:italic;color:#7a5c3c}
+.wide .fs-tpi b{font-size:1.7em}
+.wide .fs-run{display:none}
+/* a 1919 picture mounted on the page, or a pen sketch where the book had none */
+.fs-pic{position:absolute;left:0;top:0;width:100%;height:100%}
+.fs-pic div{position:absolute}
+.fs-pic .pl{background:#fbf3de;padding:10px;-webkit-box-shadow:0 3px 10px rgba(70,40,10,.45);box-shadow:0 3px 10px rgba(70,40,10,.45)}
+.fs-pic img{display:block}
+.fs.ask .fs-pic{opacity:.92}
 /* captions */
 .fs-cap{position:absolute;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;text-align:center;overflow:hidden}
 .fs-line{width:100%;opacity:0;-webkit-transition:opacity .4s;transition:opacity .4s;line-height:1.22}
-.fs-line.on{opacity:1}
+.fs-line.on{opacity:1}.fs-line.now{-webkit-transition:none;transition:none}
 .fs-line .lab{display:block;font-size:.62em;font-style:italic;color:#9a3a22;margin-bottom:.25em}
 .fs-line .mor{display:block}
 .fs-line .foot{display:block;font-size:.52em;color:#6d5a48;margin-top:.7em;line-height:1.3}
-.fs-prog{position:absolute;left:0;bottom:0;height:8px;width:100%;background:rgba(154,58,34,.15)}
+.fs-line .hw{margin:.75em .3em 0 0;text-align:right;-webkit-transform:rotate(-3deg);transform:rotate(-3deg)}
+.fs-prog{position:absolute;left:7%;bottom:1.2%;height:6px;width:86%;z-index:5}
 .fs-prog i{display:block;height:8px;background:#9a3a22;width:100%;-webkit-transform-origin:0 0;transform-origin:0 0;-webkit-transform:scaleX(0);transform:scaleX(0)}
 /* the buttons: hidden until the screen is tapped */
-.fs-ctl{position:absolute;left:0;right:0;text-align:center;visibility:hidden;opacity:0;-webkit-transition:opacity .3s;transition:opacity .3s;z-index:5}
-.fs.ctl .fs-ctl{visibility:visible;opacity:1}
+.fs-ctl{position:absolute;left:0;right:0;bottom:2.2%;text-align:center;visibility:hidden;opacity:0;-webkit-transition:opacity .3s;transition:opacity .3s;z-index:7}
+.fs-ctl.on{visibility:visible;opacity:1}
 .fs-ctl button{border:0;border-radius:999px;background:#33231a;color:#fbf3de;font-family:inherit;font-size:1em;min-height:2.3em;padding:.3em 1em;margin:.2em;cursor:pointer}
 .fs-ctl button svg{display:inline-block;width:.8em;height:.8em;vertical-align:-.06em;margin-right:.35em}
 /* paused, and still pictures */

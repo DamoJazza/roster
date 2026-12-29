@@ -4,6 +4,8 @@
    telling is in text.js and the book.
 
    A play:  {id, set, cast:{name:{…}}, beats:[[caption, [who,{…}], …], …]}
+            at: with the narrator the captions are the book's full words,
+                and each beat starts at this caption (5.5: halfway through it)
             pic: 1 puts the book's second picture behind the moral
    A puppet in the cast:
      i,w   picture in puppets/ and its width on the 1000 x 1000 stage
@@ -104,7 +106,7 @@ var STEAM='<path d="M20 110 q-22 -26 0 -52 t0 -50 M64 110 q-22 -26 0 -52 t0 -50 
 
 /* ---------- THE PLAYS ---------- */
 var LIST=[
-{id:'lion-mouse',set:'forest',cast:{
+{id:'lion-mouse',at:[0,1,1.5,2,3,4,4.55,5,5.55,6,7,8,8.6,9,9.5],set:'forest',cast:{
   rock:{svg:ROCK,w:480,h:300,x:790,y:850},
   slab:{svg:SLAB,w:470,h:200,x:730,y:930,o:0},
   lion:{p:{lie:['lion-lie',640],sit:['lion-sit',400],roar:['lion-roar',880]},x:610,y:880,m:'sleep'},
@@ -131,7 +133,7 @@ var LIST=[
   ['\u201cNow you see that even a Mouse can help a Lion.\u201d',['lion',{t:4,m:'nod',x:610}],['mouse',{t:4.5,x:360,m:'talk'}]]
  ]},
 
-{id:'hare-tortoise',set:'road',wide:2600,cast:{
+{id:'hare-tortoise',at:[0,1,2,4,5,6,8,8.55,9,9.6,10,10.45],set:'road',wide:2600,cast:{
   flag:{svg:FLAG,w:190,h:404,x:1500,y:850},
   fox:{i:'fox-sit',w:190,x:850,y:868,m:'breathe'},
   zed:{svg:ZED,w:160,h:160,x:-300,y:520,o:0,m:'float'},
@@ -154,7 +156,7 @@ var LIST=[
   ['\u2026but he could not overtake the Tortoise in time.',['tort',{x:790,t:2,m:'plod',e:'linear',z:'breathe'}],['hare',{d:0.4,x:420,t:1.8,m:'leap',e:'ease-out',z:''}],['dust',{d:0.4,x:228,t:1.8,m:'leap',e:'ease-out',z:''}],['dust',{d:2.3,t:0.8,o:0,s:1.8}],['flag',{d:2,t:2.5,m:'tug'}],['fox',{d:2,t:3,m:'nod'}],['hare',{d:2.4,t:0,p:'sit',y:920,z:'breathe'}],['tort',{d:2.6,t:2,m:'nod'}]]
  ]},
 
-{id:'fox-crow',set:'branch',cast:{
+{id:'fox-crow',at:[0,1.2,4,5,6,8,9,11,13,13.55,14,14.5],set:'branch',cast:{
   crow:{i:'crow',w:330,x:520,y:396,m:'breathe',at:'0 0'},
   cheese:{svg:CHEESE,w:140,h:110,x:366,y:252,s:0.72},
   note:{svg:NOTE,w:110,h:130,x:250,y:240,o:0,m:'float'},
@@ -175,7 +177,7 @@ var LIST=[
   ['\u201cThough it is cracked, you have a voice sure enough. But where are your wits?\u201d',['fox',{t:0,p:'sit',f:1,x:200}],['fox',{d:0.1,t:4.5,m:'talk'}],['crow',{d:3,t:2,r:7}]]
  ]},
 
-{id:'crow-pitcher',set:'dry',cast:{
+{id:'crow-pitcher',at:[0,1,2,2.5,3,4,4.6,5,5.7],set:'dry',cast:{
   back:{svg:'<ellipse cx="122" cy="138" rx="120" ry="136" fill="#3a2a1e"/>',w:244,h:276,x:643,y:805},
   water:{svg:'<path d="M0 14 q30 -16 60 0 t60 0 t60 0 t60 0 t60 0 V420 H0Z" fill="#5fb0c4"/><path d="M0 14 q30 -16 60 0 t60 0 t60 0 t60 0 t60 0" fill="none" stroke="#dff3f5" stroke-width="8"/>',w:300,h:420,x:643,y:1180,box:[522,529,242,276]},
   s1:{svg:STONE('#8d8778'),w:70,h:56,x:330,y:900},s2:{svg:STONE('#a89a80'),w:70,h:56,x:404,y:914},s3:{svg:STONE('#77705f'),w:70,h:56,x:270,y:926},s4:{svg:STONE('#b8a98a'),w:70,h:56,x:352,y:946},s5:{svg:STONE('#8d8778'),w:70,h:56,x:432,y:952},
@@ -193,7 +195,7 @@ var LIST=[
   ['\u2026until at last it was near enough so he could drink.',['s5',{x:640,y:170,t:0.8}],['s5',{d:0.9,x:670,y:754,t:0.8,e:'ease-in'}],['water',{d:1.5,y:960,t:1}],['crow',{d:2.6,t:0.6,r:32}],['crow',{d:3.2,t:3.4,m:'peck'}]]
  ]},
 
-{id:'wind-sun',pic:1,set:'sky',cast:{
+{id:'wind-sun',at:[0,1,2,3,5,6,7,9,9.65,10.4,11],pic:1,set:'sky',cast:{
   dusk:{svg:'<rect width="1000" height="1000" fill="#5f7f98"/>',w:1000,h:1000,x:500,y:1000,o:0},
   rays:{svg:RAYS,w:500,h:500,x:760,y:470,at:'0 -250px',m:'spin',s:0.9},
   sun:{i:'sunface',w:230,x:760,y:335,m:'float'},
@@ -216,7 +218,7 @@ var LIST=[
   ['\u2026and threw himself down in the welcome shade of a tree by the roadside.',['sun',{t:4,m:'nod'}]]
  ]},
 
-{id:'fox-stork',pic:1,set:'marsh',cast:{
+{id:'fox-stork',at:[0,1,2,3,4.4,6,7,8,9.3,11,12,13],pic:1,set:'marsh',cast:{
   table:{svg:STUMP,w:300,h:164,x:500,y:930},
   dish:{i:'dish',w:300,x:500,y:795},
   steam:{svg:STEAM,w:130,h:120,x:500,y:715,m:'float'},
@@ -239,7 +241,7 @@ var LIST=[
   ['And when the Fox lost his temper, the Stork said calmly:',['fox',{t:0,p:'sit',f:1,x:210,y:930}],['fox',{d:0.2,t:3.6,m:'shake'}],['stork',{d:3,t:0,p:'a',f:-1,x:810}]]
  ]},
 
-{id:'bell-cat',set:'wall',cast:{
+{id:'bell-cat',at:[0,2,3,3.65,4,5,6,7,8,9,9.7],set:'wall',cast:{
   cat:{i:'cat-door',w:240,x:836,y:832,o:0},
   door:{svg:P('M10 640 V160 q0 -146 136 -146 t136 146 V640Z','#8a5b34',7)+'<path d="M78 40 V640 M146 14 V640 M214 40 V640" stroke="#6a4224" stroke-width="6"/>'+C(48,360,14,'#d9a441'),w:292,h:642,x:840,y:834,at:'-146px 0'},
   crowd:{i:'mice-crowd',w:380,x:200,y:930,m:'breathe'},
@@ -262,7 +264,7 @@ var LIST=[
   ['\u201cWho will bell the Cat?\u201d',['door',{d:1.4,x:1080,t:1.4}],['old',{t:2,m:'nod'}],['crowd',{d:2.8,t:3,m:'shake'}],['young',{d:2.8,t:3,m:'shake'}]]
  ]},
 
-{id:'fox-grapes',set:'vine',cast:{
+{id:'fox-grapes',at:[0,1,2,4,5,6,7,9],set:'vine',cast:{
   g2:{i:'grapes',w:95,x:590,y:440,m:'sway',at:'0 -150px'},
   g1:{i:'grapes',w:112,x:470,y:458,m:'sway',at:'0 -180px'},
   stars:{svg:STARS,w:240,h:120,x:470,y:640,o:0},
