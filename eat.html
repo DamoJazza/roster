@@ -15,7 +15,9 @@
   nothing except which cards were shown last (so they don't repeat).
   To remove: delete this file and the "We're eating" tile in index.html.
   Each part below is its own block: KEEP AWAKE, FISH TANK, CARDS, SHOW,
-  DINNER SETTINGS, NOISE METER, TIMER.
+  DINNER SETTINGS, NOISE METER, TIMER, and two added for Aesop: FABLES
+  (the paper theatre from the fables folder, picked on the start screen)
+  and WALK STRIP (a line when Ted's walk is due during any show).
   Once dinner starts nothing asks to be tapped: the cards change by
   themselves (the time between them is set on the start screen) and the
   extra buttons stay hidden unless switched on in the settings there.
@@ -26,6 +28,7 @@
   shows whenever it is listening, and the microphone is let go the moment
   dinner ends. It is relative loudness, not real decibels.
 -->
+<link rel="stylesheet" href="fables/show.css?v=1"><!-- FABLES -->
 <style>
 [hidden]{display:none!important}
 *{-webkit-box-sizing:border-box;box-sizing:border-box}
@@ -131,6 +134,25 @@ html.fit #ears svg{width:340px;height:340px}
 #over h2{font-size:64px;font-weight:900;margin:0 0 12px}
 #over p{font-size:30px;margin:0 0 24px;line-height:1.35}
 
+/* ---------- FABLES: the theatre, and the choice of show on the start screen ---------- */
+#fables{position:fixed;left:0;top:0;right:0;bottom:84px;z-index:9;background:#f6ecd4}
+body.fables{background:#33231a}
+body.fables #tank{display:none}
+body.fables #bar{background:#33231a}
+body.fables #start{background:rgba(51,35,26,.94)}
+#pickshow{margin:0 0 18px}
+#pickshow .btn{min-width:250px;min-height:84px;background:rgba(255,255,255,.18);color:#ffffff;font-size:28px;box-shadow:none}
+#pickshow .btn.sel{background:#ffffff;color:#1d2633}
+#start.setting #pickshow{display:none}
+html.fit #pickshow .btn{min-width:380px;min-height:110px;font-size:38px}
+html.fit #fables{bottom:104px}
+@media (max-width:560px){#start h1{font-size:44px}#start p{font-size:19px;margin-bottom:14px;padding:0 14px}#pickshow .btn{min-width:136px;min-height:60px;font-size:17px;padding:8px 10px;margin:4px}#start .mins .btn{min-width:96px;min-height:96px;font-size:36px;padding:6px;margin:4px}#gaprow{font-size:18px;margin-top:8px}#start .btn{min-height:54px}#start .mins .btn small{font-size:17px}}
+
+/* ---------- WALK STRIP ---------- */
+#walkst{position:fixed;left:50%;top:14px;z-index:36;-webkit-transform:translateX(-50%);transform:translateX(-50%);width:92%;max-width:980px;background:#ffb300;color:#1d2633;border-radius:20px;padding:6px 8px 6px 22px;box-shadow:0 6px 18px rgba(0,0,0,.35);display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;font-size:24px;font-weight:900}
+#walkst span{-webkit-flex:1;flex:1;line-height:1.25}
+html.fit #walkst{font-size:32px}
+
 /* fridge fit: the same sizes as the other pages on the tall fridge screen */
 html.fit #card{top:150px;padding:36px 40px 32px}
 html.fit #card .kind{font-size:28px}
@@ -151,7 +173,9 @@ html.fit #start .mins .btn small{font-size:30px}
 <div id="card" aria-live="polite"></div>
 <div id="start">
   <h1>We&#8217;re eating</h1>
-  <p>Pick how long. The screen stays awake with fish, pets, Dad jokes and things to talk about, then goes back to sleeping as normal.</p>
+  <!-- FABLES: the choice of show -->
+  <div id="pickshow"><button type="button" class="btn" data-show="1">Aesop&#8217;s fables</button><button type="button" class="btn" data-show="0">Fish and jokes</button></div>
+  <p id="startp">Pick how long. The screen stays awake with fish, pets, Dad jokes and things to talk about, then goes back to sleeping as normal.</p>
   <div class="mins">
     <button type="button" class="btn" data-m="10">10<small>minutes</small></button>
     <button type="button" class="btn" data-m="20">20<small>minutes</small></button>
@@ -163,9 +187,13 @@ html.fit #start .mins .btn small{font-size:30px}
   <button type="button" class="btn more" id="esetb">Settings</button>
   <a class="btn home" href="./">Home</a>
 </div>
+<!-- FABLES: the theatre goes here -->
+<div id="fables" hidden></div>
+<!-- WALK STRIP -->
+<div id="walkst" hidden><span>It&#8217;s time for Ted&#8217;s walk. The alarm rings when dinner ends.</span><a class="btn" href="./">Go now</a></div>
 <!-- NOISE METER: badge while listening, and the "My ears!" screen -->
 <div id="nbadge" hidden><i></i>Listening for loudness only</div>
-<div id="ears" aria-live="polite"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M62 20c-14-10-36-2-36 22 0 10 6 14 6 22s-6 10-6 16c0 8 10 12 18 6" fill="none" stroke="#ffcc80" stroke-width="7" stroke-linecap="round"/><path d="M52 40c0-8 10-8 10 0 0 6-8 8-8 14" fill="none" stroke="#ffcc80" stroke-width="6" stroke-linecap="round"/><path d="M74 30l12-8M78 46h14M74 62l12 8" stroke="#ef5350" stroke-width="6" stroke-linecap="round"/></svg><h2>My ears!</h2><p>Too loud. Quieter voices bring the fish back.</p></div>
+<div id="ears" aria-live="polite"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M62 20c-14-10-36-2-36 22 0 10 6 14 6 22s-6 10-6 16c0 8 10 12 18 6" fill="none" stroke="#ffcc80" stroke-width="7" stroke-linecap="round"/><path d="M52 40c0-8 10-8 10 0 0 6-8 8-8 14" fill="none" stroke="#ffcc80" stroke-width="6" stroke-linecap="round"/><path d="M74 30l12-8M78 46h14M74 62l12 8" stroke="#ef5350" stroke-width="6" stroke-linecap="round"/></svg><h2>My ears!</h2><p>Too loud. Quieter voices bring the show back.</p></div>
 <div id="bar" hidden>
   <span id="left"></span>
   <button type="button" class="btn xb" data-b="next">Next card</button>
@@ -206,6 +234,11 @@ var FamSound={
   setMic:function(v){try{localStorage.setItem(this.KM,v?'on':'off')}catch(e){}}
 };
 </script>
+<!-- FABLES: the list, the words, the plays and the theatre -->
+<script src="fables/index.js?v=1"></script>
+<script src="fables/text.js?v=1"></script>
+<script src="fables/plays.js?v=1"></script>
+<script src="fables/show.js?v=1"></script>
 <script>
 (function(){
 'use strict';
@@ -433,14 +466,15 @@ var S={scene:'tank',timer:0,
 
 /* =====================================================================
    DINNER SETTINGS (this screen only, kept as 'family-eat-settings').
-   gap: seconds between cards. buttons: show Next card, Pet pen, +5 minutes
+   show: 1 for Aesop's fables, 0 for fish and jokes. gap: seconds between
+   cards (fables keep their own talking time). buttons: show Next card, Pet pen, +5 minutes
    and We're done during dinner (off, so nothing asks to be tapped).
    noise: the noise meter. limit: how loud is too loud (1 to 10).
    hold: seconds it must stay too loud. rest: seconds the screen stays dark.
    To remove: delete this block, its CSS and HTML; cards then change every
    minute and the buttons stay hidden.
    ===================================================================== */
-var EK='family-eat-settings',EDEF={gap:60,buttons:0,noise:0,limit:6,hold:3,rest:10};
+var EK='family-eat-settings',EDEF={show:1,gap:60,buttons:0,noise:0,limit:6,hold:3,rest:10};
 var GAPS=[20,30,45,60,90,120,180,300];
 var ES=(function(){var o={},k,v;try{o=JSON.parse(localStorage.getItem(EK)||'{}')||{}}catch(e){o={}}for(k in EDEF)if(EDEF.hasOwnProperty(k)&&typeof o[k]!=='number')o[k]=EDEF[k];return o})();
 function eKeep(){try{localStorage.setItem(EK,JSON.stringify(ES))}catch(e){}}
@@ -449,8 +483,8 @@ function micReady(){return !!(window.FamSound&&FamSound.micOn())}
 function paintES(){
   function row(k,lab,val){return '<div class="r">'+lab+': <button type="button" class="btn" data-e="'+k+'" data-d="-1" aria-label="Less">&#8722;</button><b>'+val+'</b><button type="button" class="btn" data-e="'+k+'" data-d="1" aria-label="More">+</button></div>'}
   function two(k,lab,a,b){return '<div class="r">'+lab+': <button type="button" class="btn'+(ES[k]?'':' sel')+'" data-t="'+k+'" data-v="0">'+a+'</button><button type="button" class="btn'+(ES[k]?' sel':'')+'" data-t="'+k+'" data-v="1">'+b+'</button></div>'}
-  $('gaprow').innerHTML='Cards change every <button type="button" class="btn" data-e="gap" data-d="-1" aria-label="Sooner">&#8722;</button><b>'+secs(ES.gap)+'</b><button type="button" class="btn" data-e="gap" data-d="1" aria-label="Later">+</button>';
-  var h=two('buttons','Buttons during dinner','Hidden','Shown')+'<p class="hint">Hidden means nothing on the screen asks to be tapped until dinner ends. A faint End button stays in the corner.</p>'
+  if(F.on())F.row();else $('gaprow').innerHTML='Cards change every <button type="button" class="btn" data-e="gap" data-d="-1" aria-label="Sooner">&#8722;</button><b>'+secs(ES.gap)+'</b><button type="button" class="btn" data-e="gap" data-d="1" aria-label="Later">+</button>';
+  var h=F.settings()+two('buttons','Buttons during dinner','Hidden','Shown')+'<p class="hint">Hidden means nothing on the screen asks to be tapped until dinner ends. A faint End button stays in the corner.</p>'
     +two('noise','Noise meter','Off','On');
   if(ES.noise){
     h+=row('limit','Too loud at',ES.limit+' of 10')+row('hold','Loud for',ES.hold+' seconds')+row('rest','Dark for',ES.rest+' seconds');
@@ -534,7 +568,71 @@ var NZ={err:'',st:null,ac:null,src:null,an:null,buf:null,t:0,want:0,testing:fals
 };
 window.addEventListener('pagehide',function(){NZ.close()},false);
 window.addEventListener('beforeunload',function(){NZ.close()},false);
-paintES();
+
+/* =====================================================================
+   FABLES: Aesop's fables as a paper theatre (fables/show.js). Picked on the
+   start screen, and remembered. Plays by itself until dinner ends. A fable
+   that has begun gets to finish: the clock waits up to GRACE seconds for
+   the moral, and no new fable starts when there isn't time for it.
+   eat.html#fables opens with the fables picked.
+   To remove: delete this block, the lines marked FABLES in the CSS and the
+   page, F's calls in paintES and TIMER, and show:1 in EDEF.
+   ===================================================================== */
+var F={show:null,live:false,GRACE:240,TALK:[20,45,90,180],
+  can:function(){return !!(window.FableShow&&window.Fables&&window.FableText&&window.FablePlays)},
+  on:function(){return !!(ES.show&&this.can())},
+  paint:function(){
+    var b=$('pickshow').getElementsByTagName('button'),f=this.on();
+    if(!this.can()){$('pickshow').hidden=true}
+    b[0].className='btn'+(f?' sel':'');b[1].className='btn'+(f?'':' sel');document.body.className=f?'fables':'';if(!f)TANK.size();
+    $('startp').innerHTML=f?'Pick how long. Paper puppets act out Aesop&#8217;s fables, with a question to talk about after each one. Then the screen goes back to sleeping as normal.'
+      :'Pick how long. The screen stays awake with fish, pets, Dad jokes and things to talk about, then goes back to sleeping as normal.';
+  },
+  row:function(){$('gaprow').innerHTML='Talk after each <button type="button" class="btn" data-ft="-1" aria-label="Less">&#8722;</button><b>'+secs(FableShow.sets().talk)+'</b><button type="button" class="btn" data-ft="1" aria-label="More">+</button>'},
+  settings:function(){
+    if(!this.on())return '';var o=FableShow.sets();
+    function r(k,l,v){for(var i=0,h='<div class="r">'+l+': ';i<v.length;i++)h+='<button type="button" class="btn'+(o[k]===v[i][0]?' sel':'')+'" data-fk="'+k+'" data-fv="'+v[i][0]+'">'+v[i][1]+'</button>';return h+'</div>'}
+    return r('speed','Fables run',[[0,'Slow'],[1,'Normal'],[2,'Quick']])+r('first','Start with',[['carry','Next in turn'],['lion','Lion and Mouse']])+r('move','Puppets',[['auto','Auto'],['on','Moving'],['still','Still']])+r('voice','Read aloud',[[0,'Off'],[1,'On']])
+      +'<p class="hint">Auto changes to still scenes if this screen can&#8217;t keep up'+(o.slow&&o.move==='auto'?', and it has here. Tap Auto to try moving again':'')+'. Read aloud needs a browser with a voice.</p>';
+  },
+  start:function(){
+    var me=this;$('fables').hidden=false;$('scenebtn').hidden=true;$('fables').style.bottom=Math.max(60,$('bar').offsetHeight)+'px';
+    if(!me.show)me.show=FableShow.mount($('fables'),{left:function(){return (T.end-now())/1000}});
+    me.live=true;me.show.start();
+  },
+  holds:function(left){if(!this.live||!this.show.busy()||left<-this.GRACE*1000)return false;$('left').innerHTML='Last fable';return true},
+  stop:function(){if(this.live)this.show.stop();this.live=false;$('fables').hidden=true}
+};
+on($('start'),'click',function(e){
+  var b=e.target,v,i,t;while(b&&b!==this&&!(b.getAttribute&&(b.getAttribute('data-show')||b.getAttribute('data-ft')||b.getAttribute('data-fk'))))b=b.parentNode;
+  if(!b||b===this)return;
+  if((v=b.getAttribute('data-show'))){ES.show=+v;eKeep();F.paint()}
+  else if((v=b.getAttribute('data-ft'))){t=F.TALK;i=t.indexOf(FableShow.sets().talk);if(i<0)i=1;FableShow.set('talk',t[Math.max(0,Math.min(t.length-1,i+(+v)))])}
+  else{v=b.getAttribute('data-fv');FableShow.set(b.getAttribute('data-fk'),/^\d+$/.test(v)?+v:v)}
+  paintES();
+});
+
+/* =====================================================================
+   WALK STRIP: Ted's walk alarm (walk.js) stays off We're eating so it
+   doesn't stop dinner. When it's due (switched on, not ticked, not muted, before
+   its evening cut-off) a line shows here until it's dealt with, and the
+   alarm itself shows and rings when the page goes back to Home. It only reads.
+   To remove: delete this block, its CSS and #walkst.
+   ===================================================================== */
+(function(){
+  function two(n){return (n<10?'0':'')+n}
+  function key(d){return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())}
+  function due(){
+    var a,s,n=new Date(),m=n.getHours()*60+n.getMinutes(),mon,at;
+    try{a=JSON.parse(localStorage.getItem('family-walkalarm')||'null');s=JSON.parse(localStorage.getItem('family-roster-v2')||'null')}catch(e){return false}
+    if(!a||a.on!==true||a.muted===key(n)||a.handled===key(n))return false;
+    at=typeof a.at==='number'?a.at:1050;if(m<at||m>=(typeof a.until==='number'?a.until:1260))return false;
+    mon=new Date(n.getFullYear(),n.getMonth(),n.getDate()-(n.getDay()+6)%7);
+    return !(s&&s.ticks&&s.ticks[key(mon)+'_walk_'+((n.getDay()+6)%7)]);
+  }
+  function look(){$('walkst').hidden=!(T.running&&due())}
+  setInterval(look,3000);
+})();
 
 /* =====================================================================
    TIMER: 10, 20 or 30 minutes, +5 minutes, or We're done. At the end it
@@ -546,27 +644,28 @@ var T={running:false,end:0,total:0,timer:0,
     AW.hold();
     NZ.close();
     $('start').hidden=true;$('bar').hidden=false;$('bar').className=ES.buttons?'btns':'';$('prog').hidden=false;$('over').hidden=true;
-    C.start();S.start();NZ.dinner();
+    if(F.on())F.start();else{C.start();S.start()}NZ.dinner();
     clearInterval(me.timer);me.timer=setInterval(function(){me.tick()},1000);me.tick();
   },
   more:function(){this.end+=5*60000;this.total+=5*60000;this.tick()},
   tick:function(){
     var left=this.end-now(),mm,ss,f;
-    if(left<=0){this.finish();return}
+    if(left<=0){if(F.holds(left))return;this.finish();return}
     mm=Math.floor(left/60000);ss=Math.floor(left%60000/1000);
     $('left').innerHTML=mm+':'+(ss<10?'0':'')+ss+'<small>left</small>';
     f=Math.max(0,Math.min(1,left/this.total));setT($('progi'),'scaleX('+f.toFixed(4)+')');
     if(AW.how==='lock')AW.again();
   },
   finish:function(){
-    clearInterval(this.timer);this.running=false;C.stop();S.stop();NZ.close();AW.letGo();
+    clearInterval(this.timer);this.running=false;C.stop();S.stop();F.stop();NZ.close();AW.letGo();
     $('bar').hidden=true;$('prog').hidden=true;$('over').hidden=false;
     setTimeout(function(){location.href='./'},20000);
   }
 };
 on($('start'),'click',function(e){var b=e.target;while(b&&b!==this&&!b.getAttribute('data-m'))b=b.parentNode;if(b&&b.getAttribute&&b.getAttribute('data-m'))T.start(+b.getAttribute('data-m'))});
 on($('bar'),'click',function(e){var b=e.target;while(b&&b!==this&&!b.getAttribute('data-b'))b=b.parentNode;if(!b||!b.getAttribute)return;var a=b.getAttribute('data-b');
-  if(a==='next')C.next();else if(a==='more')T.more();else if(a==='scene')S.toggle();else if(a==='done')T.finish()});
+  if(a==='next'){if(F.live)F.show.next();else C.next()}else if(a==='more')T.more();else if(a==='scene')S.toggle();else if(a==='done')T.finish()});
+if(/^#fables/.test(location.hash))ES.show=1;F.paint();paintES();
 /* if nobody picks a time, go back home after 2 quiet minutes */
 var quiet=now();document.addEventListener('click',function(){quiet=now()},true);
 setInterval(function(){if(!T.running&&$('over').hidden&&now()-quiet>120000){NZ.close();location.href='./'}},5000);

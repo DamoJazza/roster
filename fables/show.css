@@ -1,0 +1,108 @@
+/* AESOP'S FABLES: the paper theatre (used by eat.html and fables.html). To remove: see fables/show.js. */
+@font-face{font-family:"Fable Goudy";src:url(font/goudy.woff2) format("woff2");font-weight:400;font-style:normal}
+@font-face{font-family:"Fable Goudy";src:url(font/goudy-italic.woff2) format("woff2");font-weight:400;font-style:italic}
+.fs{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;background:#f6ecd4;color:#33231a;font-family:"Fable Goudy",Georgia,"Times New Roman",serif;font-weight:400;-webkit-user-select:none;user-select:none}
+.fs *{-webkit-box-sizing:border-box;box-sizing:border-box}
+.fs-box{position:absolute;overflow:hidden;background:#2c1d16}
+.fs-stage{position:absolute;left:0;top:0;width:1000px;height:1000px;-webkit-transform-origin:0 0;transform-origin:0 0;overflow:hidden}
+.fs-play{position:absolute;left:0;top:0;width:1000px;height:1000px;overflow:hidden}
+.fs-play svg{display:block}
+/* a puppet: .fa moves, .fb turns and sizes, .fm walks and breathes */
+.fa,.fb,.fm{position:absolute;left:0;top:0;width:0;height:0}
+.fa{-webkit-transition:-webkit-transform 1s;transition:transform 1s;will-change:transform}
+.fb{-webkit-transition:-webkit-transform .5s,opacity .5s;transition:transform .5s,opacity .5s}
+.fm img,.fm svg{position:absolute;display:block;max-width:none}
+.fm .off{visibility:hidden}
+.fm{-webkit-animation-iteration-count:infinite;animation-iteration-count:infinite;-webkit-animation-direction:alternate;animation-direction:alternate;-webkit-animation-timing-function:ease-in-out;animation-timing-function:ease-in-out}
+.m-walk{-webkit-animation-name:fwalk;animation-name:fwalk;-webkit-animation-duration:.42s;animation-duration:.42s}
+.m-plod{-webkit-animation-name:fplod;animation-name:fplod;-webkit-animation-duration:.9s;animation-duration:.9s}
+.m-run{-webkit-animation-name:frun;animation-name:frun;-webkit-animation-duration:.2s;animation-duration:.2s}
+.m-hop{-webkit-animation-name:fhop;animation-name:fhop;-webkit-animation-duration:.36s;animation-duration:.36s}
+.m-leap{-webkit-animation-name:fleap;animation-name:fleap;-webkit-animation-duration:.55s;animation-duration:.55s}
+.m-breathe{-webkit-animation-name:fbreathe;animation-name:fbreathe;-webkit-animation-duration:2.4s;animation-duration:2.4s}
+.m-sleep{-webkit-animation-name:fsleep;animation-name:fsleep;-webkit-animation-duration:2.8s;animation-duration:2.8s}
+.m-talk{-webkit-animation-name:ftalk;animation-name:ftalk;-webkit-animation-duration:.45s;animation-duration:.45s}
+.m-nod{-webkit-animation-name:fnod;animation-name:fnod;-webkit-animation-duration:.8s;animation-duration:.8s}
+.m-shake{-webkit-animation-name:fshake;animation-name:fshake;-webkit-animation-duration:.13s;animation-duration:.13s}
+.m-tug{-webkit-animation-name:ftug;animation-name:ftug;-webkit-animation-duration:.3s;animation-duration:.3s}
+.m-gnaw{-webkit-animation-name:fgnaw;animation-name:fgnaw;-webkit-animation-duration:.18s;animation-duration:.18s}
+.m-peck{-webkit-animation-name:fpeck;animation-name:fpeck;-webkit-animation-duration:.6s;animation-duration:.6s}
+.m-dip{-webkit-animation-name:fdip;animation-name:fdip;-webkit-animation-duration:.6s;animation-duration:.6s}
+.m-float{-webkit-animation-name:ffloat;animation-name:ffloat;-webkit-animation-duration:3.2s;animation-duration:3.2s}
+.m-blow{-webkit-animation-name:fblow;animation-name:fblow;-webkit-animation-duration:.7s;animation-duration:.7s}
+.m-lean{-webkit-animation-name:flean;animation-name:flean;-webkit-animation-duration:.5s;animation-duration:.5s}
+.m-sway{-webkit-animation-name:fsway;animation-name:fsway;-webkit-animation-duration:3s;animation-duration:3s}
+.m-spin{-webkit-animation:fspin 40s linear infinite;animation:fspin 40s linear infinite}
+.m-streak{-webkit-animation:fstreak 1.5s linear infinite;animation:fstreak 1.5s linear infinite}
+@-webkit-keyframes fwalk{from{-webkit-transform:rotate(-2.2deg)}to{-webkit-transform:translateY(-9px) rotate(2.2deg)}}
+@keyframes fwalk{from{transform:rotate(-2.2deg)}to{transform:translateY(-9px) rotate(2.2deg)}}
+@-webkit-keyframes fplod{from{-webkit-transform:rotate(-1.8deg)}to{-webkit-transform:translateY(-6px) rotate(1.8deg)}}
+@keyframes fplod{from{transform:rotate(-1.8deg)}to{transform:translateY(-6px) rotate(1.8deg)}}
+@-webkit-keyframes frun{from{-webkit-transform:rotate(-3deg)}to{-webkit-transform:translateY(-10px) rotate(4deg)}}
+@keyframes frun{from{transform:rotate(-3deg)}to{transform:translateY(-10px) rotate(4deg)}}
+@-webkit-keyframes fhop{from{-webkit-transform:translateY(0)}to{-webkit-transform:translateY(-34px)}}
+@keyframes fhop{from{transform:translateY(0)}to{transform:translateY(-34px)}}
+@-webkit-keyframes fleap{from{-webkit-transform:translateY(0) rotate(7deg)}to{-webkit-transform:translateY(-70px) rotate(-12deg)}}
+@keyframes fleap{from{transform:translateY(0) rotate(7deg)}to{transform:translateY(-70px) rotate(-12deg)}}
+@-webkit-keyframes fbreathe{from{-webkit-transform:scale(1,1)}to{-webkit-transform:scale(1.008,1.022)}}
+@keyframes fbreathe{from{transform:scale(1,1)}to{transform:scale(1.008,1.022)}}
+@-webkit-keyframes fsleep{from{-webkit-transform:scale(1,1)}to{-webkit-transform:scale(1.02,1.045)}}
+@keyframes fsleep{from{transform:scale(1,1)}to{transform:scale(1.02,1.045)}}
+@-webkit-keyframes ftalk{from{-webkit-transform:rotate(-1.4deg)}to{-webkit-transform:translateY(-7px) rotate(1.6deg)}}
+@keyframes ftalk{from{transform:rotate(-1.4deg)}to{transform:translateY(-7px) rotate(1.6deg)}}
+@-webkit-keyframes fnod{from{-webkit-transform:rotate(-2deg)}to{-webkit-transform:rotate(5deg)}}
+@keyframes fnod{from{transform:rotate(-2deg)}to{transform:rotate(5deg)}}
+@-webkit-keyframes fshake{from{-webkit-transform:translateX(-5px)}to{-webkit-transform:translateX(5px)}}
+@keyframes fshake{from{transform:translateX(-5px)}to{transform:translateX(5px)}}
+@-webkit-keyframes ftug{from{-webkit-transform:rotate(-2.5deg)}to{-webkit-transform:rotate(2.5deg)}}
+@keyframes ftug{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+@-webkit-keyframes fgnaw{from{-webkit-transform:translate(0,0) rotate(-3deg)}to{-webkit-transform:translate(5px,-3px) rotate(4deg)}}
+@keyframes fgnaw{from{transform:translate(0,0) rotate(-3deg)}to{transform:translate(5px,-3px) rotate(4deg)}}
+@-webkit-keyframes fpeck{from{-webkit-transform:rotate(0)}to{-webkit-transform:rotate(-11deg)}}
+@keyframes fpeck{from{transform:rotate(0)}to{transform:rotate(-11deg)}}
+@-webkit-keyframes fdip{from{-webkit-transform:translateY(-30px)}to{-webkit-transform:translateY(8px)}}
+@keyframes fdip{from{transform:translateY(-30px)}to{transform:translateY(8px)}}
+@-webkit-keyframes ffloat{from{-webkit-transform:translateY(8px)}to{-webkit-transform:translateY(-8px)}}
+@keyframes ffloat{from{transform:translateY(8px)}to{transform:translateY(-8px)}}
+@-webkit-keyframes fblow{from{-webkit-transform:scale(1)}to{-webkit-transform:translateX(16px) scale(1.07)}}
+@keyframes fblow{from{transform:scale(1)}to{transform:translateX(16px) scale(1.07)}}
+@-webkit-keyframes flean{from{-webkit-transform:rotate(3deg)}to{-webkit-transform:rotate(9deg)}}
+@keyframes flean{from{transform:rotate(3deg)}to{transform:rotate(9deg)}}
+@-webkit-keyframes fsway{from{-webkit-transform:rotate(-1.5deg)}to{-webkit-transform:rotate(1.5deg)}}
+@keyframes fsway{from{transform:rotate(-1.5deg)}to{transform:rotate(1.5deg)}}
+@-webkit-keyframes fspin{from{-webkit-transform:rotate(0)}to{-webkit-transform:rotate(360deg)}}
+@keyframes fspin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@-webkit-keyframes fstreak{from{-webkit-transform:translateX(-260px);opacity:0}20%{opacity:.9}80%{opacity:.9}to{-webkit-transform:translateX(620px);opacity:0}}
+@keyframes fstreak{from{transform:translateX(-260px);opacity:0}20%{opacity:.9}80%{opacity:.9}to{transform:translateX(620px);opacity:0}}
+/* the curtain: two sheets of red paper, a title card on top */
+.fs-cur{position:absolute;top:0;height:1000px;width:512px;-webkit-transition:-webkit-transform 1.7s ease-in-out;transition:transform 1.7s ease-in-out}
+.fs-cur.l{left:0}.fs-cur.r{right:0}
+.fs.open .fs-cur.l{-webkit-transform:translateX(-520px);transform:translateX(-520px)}
+.fs.open .fs-cur.r{-webkit-transform:translateX(520px);transform:translateX(520px)}
+.fs-title{position:absolute;left:130px;right:130px;top:250px;background:#fbf3de;border:3px solid #7a2a1e;-webkit-box-shadow:0 0 0 12px #fbf3de,0 18px 0 8px rgba(40,10,5,.35);box-shadow:0 0 0 12px #fbf3de,0 18px 0 8px rgba(40,10,5,.35);padding:44px 34px 48px;text-align:center;-webkit-transition:opacity .6s,-webkit-transform .8s;transition:opacity .6s,transform .8s}
+.fs-title small{display:block;font-size:38px;font-style:italic;color:#7a2a1e;line-height:1.2}
+.fs-title b{display:block;font-weight:400;font-size:86px;line-height:1.06;margin-top:14px}
+.fs.open .fs-title,.fs.pic .fs-title{opacity:0;-webkit-transform:translateY(-60px);transform:translateY(-60px)}
+/* a 1919 picture on a mount, for the moral and for the picture stories */
+.fs-pic{position:absolute;left:0;top:0;width:1000px;height:1000px;background:#33231a;opacity:0;visibility:hidden;-webkit-transition:opacity .9s,visibility 0s .9s;transition:opacity .9s,visibility 0s .9s}
+.fs.pic .fs-pic{opacity:1;visibility:visible;-webkit-transition:opacity .9s;transition:opacity .9s}
+.fs-pic div{position:absolute;background-color:#fbf3de;background-size:contain;background-repeat:no-repeat;background-position:50% 50%;border:14px solid #fbf3de;overflow:hidden}
+/* captions */
+.fs-cap{position:absolute;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;text-align:center;overflow:hidden}
+.fs-line{width:100%;opacity:0;-webkit-transition:opacity .4s;transition:opacity .4s;line-height:1.22}
+.fs-line.on{opacity:1}
+.fs-line .lab{display:block;font-size:.62em;font-style:italic;color:#9a3a22;margin-bottom:.25em}
+.fs-line .mor{display:block}
+.fs-line .foot{display:block;font-size:.52em;color:#6d5a48;margin-top:.7em;line-height:1.3}
+.fs-prog{position:absolute;left:0;bottom:0;height:8px;width:100%;background:rgba(154,58,34,.15)}
+.fs-prog i{display:block;height:8px;background:#9a3a22;width:100%;-webkit-transform-origin:0 0;transform-origin:0 0;-webkit-transform:scaleX(0);transform:scaleX(0)}
+/* the buttons: hidden until the screen is tapped */
+.fs-ctl{position:absolute;left:0;right:0;text-align:center;visibility:hidden;opacity:0;-webkit-transition:opacity .3s;transition:opacity .3s;z-index:5}
+.fs.ctl .fs-ctl{visibility:visible;opacity:1}
+.fs-ctl button{border:0;border-radius:999px;background:#33231a;color:#fbf3de;font-family:inherit;font-size:1em;min-height:2.3em;padding:.3em 1em;margin:.2em;cursor:pointer}
+.fs-ctl button svg{display:inline-block;width:.8em;height:.8em;vertical-align:-.06em;margin-right:.35em}
+/* paused, and still pictures */
+.fs.paused .fm{-webkit-animation-play-state:paused;animation-play-state:paused}
+.fs.still .fm{-webkit-animation:none!important;animation:none!important}
+.fs.still .fa{-webkit-transition:none!important;transition:none!important}
+.fs.still .fb{-webkit-transition:opacity .3s!important;transition:opacity .3s!important}
